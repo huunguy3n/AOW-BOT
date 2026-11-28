@@ -72,7 +72,7 @@ def test_ctx_tap_skips_and_logs_exp(monkeypatch):
     fail(L, "gather/btn_recommended", 144, 888, 20)
     taps = []
     c = ctxmod.Ctx.__new__(ctxmod.Ctx)
-    c.cfg = {"learn": {}}
+    c.cfg = {"learn": {"block_taps": True}}       # luat chan cu
     c.dev = types.SimpleNamespace(idx=3, tap=lambda x, y: taps.append((x, y)))
     c.step, c._exp, c._img = "gather", [], None
     monkeypatch.setattr(ctxmod.Ctx, "learner", property(lambda self: L))
@@ -88,3 +88,23 @@ def test_skip_rows_do_not_count_as_taps():
     L = make()
     L.record([{"kind": "ml_skip", "tpl": "a/b", "x": 1, "y": 1}])
     assert L.spot("a/b", 1, 1) == (0, 0)
+
+
+def test_default_never_blocks_taps(monkeypatch):
+    """Chu du an 2026-11-29: "ML la de thao tac chinh xac va dung hon, chu khong phai chan"."""
+    L = make()
+    fail(L, "gather/btn_recommended", 144, 888, 20)
+    taps = []
+    c = ctxmod.Ctx.__new__(ctxmod.Ctx)
+    c.cfg = {"learn": {}}
+    c.dev = types.SimpleNamespace(idx=3, tap=lambda x, y: taps.append((x, y)))
+    c.step, c._exp, c._img, c.wait_scale = "gather", [], None, 0.0
+    monkeypatch.setattr(ctxmod.Ctx, "learner", property(lambda self: L))
+    monkeypatch.setattr(ctxmod.Ctx, "blocked_tap", lambda self, x, y, img=None: False)
+    monkeypatch.setattr(ctxmod.Ctx, "human_gate", lambda self, why="": 0)
+    monkeypatch.setattr(ctxmod.Ctx, "_exp_begin", lambda self, *a: None)
+    monkeypatch.setattr(ctxmod.Ctx, "_tapped", lambda self, x, y: None)
+    monkeypatch.setattr(ctxmod.Ctx, "_after_tap", lambda self, w: None)
+    c.tap(144, 888, tpl="gather/btn_recommended")
+    assert taps == [(144, 888)]
+    assert not [e for e in c._exp if e.get("kind") == "ml_skip"]

@@ -236,6 +236,12 @@ class Ctx:
             if not r:
                 return False
             act, reason = r
+            if not (self.cfg.get("learn") or {}).get("block_taps", False):
+                # chu du an 2026-11-29: "ML la de thao tac chinh xac va dung hon, chu khong phai chan" -> KHONG BAO GIO bo
+                # cham; chi ghi debug 'le ra da chan' de do (432 lan chan / 3 ngay, phan lon sai: tab Lien minh, nut doi
+                # hinh, tuong, tab bang Qua)
+                log.debug("ML (khong chan): le ra bo %s @%d,%d (%s, buoc %s)", tpl or why, x, y, reason, self.step)
+                return False
             if act == "probe":
                 log.debug("ML: cham thu (%s) %s @%d,%d (buoc %s)", reason, tpl or why, x, y, self.step)
                 return False

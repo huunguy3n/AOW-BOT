@@ -88,7 +88,7 @@ def test_exempt_and_switch_and_explore():
 def _ctx(L, monkeypatch, img=None):
     taps = []
     c = ctxmod.Ctx.__new__(ctxmod.Ctx)
-    c.cfg = {"learn": {}}
+    c.cfg = {"learn": {"block_taps": True}}        # luat chan cu (tat mac dinh tu 2026-11-29)
     c.dev = types.SimpleNamespace(idx=2, tap=lambda x, y: taps.append((x, y)))
     c.step, c._exp, c._img, c._img_t, c.wait_scale = "alliance", [], img, time.time(), 1.0
     monkeypatch.setattr(ctxmod.Ctx, "learner", property(lambda self: L))

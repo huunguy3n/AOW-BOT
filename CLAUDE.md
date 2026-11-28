@@ -88,6 +88,9 @@ bot/ocr.py           Tesseract (chỉ gói 'eng' → tiếng Việt mất dấu,
 bot/badges.py        Tìm chấm đỏ theo màu HSV
 bot/build.py         Nâng cấp công trình (đi theo nút "Nhảy" tới điều kiện), KHÔNG bấm "Tăng cấp ngay"
 bot/learn.py         Học máy mini (giai đoạn E+F): nhật ký kinh nghiệm mỗi lần chạm (bảng `exp`), kNN màn hình, biến thể ảnh mẫu tự học (`templates/<tên>@auto<N>.png`), "chỗ chết"
+                     **29/11 (chủ dự án: "ML là để thao tác chính xác và đúng hơn, chứ không phải chặn"): `learn.block_taps`
+                     false → J1 / M1 bên dưới KHÔNG bỏ chạm nào, chỉ log debug "lẽ ra đã chặn". Kế hoạch C0–C4 (đo thành công
+                     theo bước, bản đồ logic từng bước, chạm chính xác, tự sửa sai): docs/strategy/ml-chinh-xac.md**
                      J1 (chủ dự án 2026-11-27): chỗ chết (tỉ lệ ăn < `learn.dead_rate` VÀ trượt liên tiếp ≥ `dead_min`)
                      chặn ở MỌI lần chạm qua Ctx (tap/tap_tpl/tap_first, `Ctx.ml_skip`), không chỉ goto; nút common/*
                      không chặn; chạm thử lại sau `probe_min` phút gấp đôi (≤ `probe_cap_h`), thử ăn → hết chết.
