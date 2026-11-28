@@ -91,6 +91,16 @@ def pred_win(img):
     return int(g.sum()) >= 150
 
 
+def wait_pred(ctx, tries=3, gap=0.8):
+    """Chu "Thang toan dien" co the hien cham sau khi doi tab quan doan (29/11 #1: chi 1 khung sau 1,5 s) -> thu lai."""
+    for i in range(tries):
+        if pred_win(ctx.shot()):
+            return True
+        if i < tries - 1:
+            time.sleep(gap)
+    return False
+
+
 def popup_level(img, title):
     """"Phan quan Co giap Lv.N" -> N (doc phan ben phai tieu de)."""
     m = re.search(r"[Ll][vV]\.?\s*(\d{1,2})", ocr.text(img, (title[0] + 100, title[1] - 15, 120, 32)) or "")
@@ -205,10 +215,14 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
         if rc.get("recommend", True):                          # #1 (TK chinh): GIU doi hinh chu du an da xep
             recommend(ctx)                                     # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
-        img = ctx.shot()
-        if pred_win(img):
+        if wait_pred(ctx):
             won = True
             break
+        try:                                                   # 29/11 #1: 5/5 quan doan "thua" Lv.25 (chu du an: 2-5
+            from bot import build                              # chac thang) -> luu man de doi chieu
+            build.inv_capture(ctx, f"rebels_pred_lv{lv}_q{legion}")
+        except Exception as e:                                 # anh chan doan khong duoc lam hong buoc
+            log.debug("luu anh du doan phan quan loi: %s", e)
         log.info("Phan quan Lv.%d: quan doan %s khong du doan thang%s", lv, legion,
                  " -> thu quan doan khac" if cand else "")
     if not won:

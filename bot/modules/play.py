@@ -233,6 +233,17 @@ def _loot_save(ctx, d):
         m.set_fact(ctx.dev.idx, "loot_mem", d)
 
 
+def same_target(name, power, rec, tol):
+    """Ham thuan: xe dang xet co phai doi thu da ghi (rec: {'name', 'power'}) khong. Ca hai deu doc duoc ten -> CHI so
+    ten. Luc chien +-tol chi dung khi 1 ben khong co ten (OCR hong). 29/11 #1: '(VNA)Skyper1' 161.005.348 bi bo vi
+    '(S88)REAPERDAA' 160.511.338 da bo truoc do (lech 0,3 %) - 2 nguoi khac nhau."""
+    rn = rec.get("name")
+    if name and rn:
+        return name == rn
+    rp = rec.get("power")
+    return bool(power and rp and abs(power - rp) <= tol * power)
+
+
 def loot_ok(lm, power, name=None, legion=None, margin=0.97, now=None):
     """Co nen cuop doi thu luc chien 'power' khong (ham thuan). -> (True|False, ly do)
     - da THUA nguoi nay (ten hoac luc chien +-3 %) trong 14 ngay -> khong
@@ -245,7 +256,7 @@ def loot_ok(lm, power, name=None, legion=None, margin=0.97, now=None):
     for x in lm.get("lost", []):
         if now - x.get("at", 0) > 14 * 86400:
             continue
-        if (name and x.get("name") and name == x["name"]) or abs(power - x.get("power", 0)) <= 0.03 * power:
+        if same_target(name, power, x, 0.03):
             return False, f"da thua {x.get('name') or ''} truoc day"
     if lm.get("lose_min") and power >= lm["lose_min"] * margin:
         return False, f"luc chien >= nguong da thua {lm['lose_min']:,}"
@@ -354,12 +365,13 @@ def _account_power(ctx):
 
 
 def _skipped(lm, name, power, now=None):
-    """Xe (ten / luc chien +-1 %) da bo vi ho ve manh hon trong SKIP_H gio."""
+    """Xe (cung ten; khong doc duoc ten thi luc chien +-1 %) da bo trong SKIP_H gio (ho ve manh hon / con 1/2 luot /
+    popup sai)."""
     now = now or time.time()
     for x in lm.get("skip", []):
         if now - x.get("at", 0) > SKIP_H * 3600:
             continue
-        if (name and x.get("name") == name) or (power and x.get("power") and abs(power - x["power"]) <= 0.01 * power):
+        if same_target(name, power, x, 0.01):
             return True
     return False
 
@@ -513,7 +525,7 @@ def _loot_once(ctx, lc):
             elif crystal_only and not has_crystal(ctx, p):
                 ok, why = False, "khong cho pha le xanh"
             elif _skipped(lm, name, pw):
-                ok, why = False, f"da bo trong {SKIP_H}h (ho ve manh hon)"
+                ok, why = False, f"da bo trong {SKIP_H}h"
             elif ok:                                    # P8-2/P10-1 loc som: luc doi (lan truoc) / tong luc chien
                 ok, why = pre_check(pw, legion, account, pmargin)
             log.info("Cuop boc: xe %s %s '%s' luc chien %s -> %s", col, r, name, pw,
