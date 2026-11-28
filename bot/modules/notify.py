@@ -521,7 +521,11 @@ def blocked_classes(ctx):
     nc = ctx.cfg.get("notify", {})
     p, now = _power(ctx), time.time()
     out, keep = {}, {}
+    need = nc.get("intel_lose_streak", 3)
     for cls, entry in lost.items():
+        if not IR.lose_blocked(entry, need):        # 29/11: chua thua lien tiep du -> van danh lop nay
+            keep[cls] = entry
+            continue
         skip, new = IR.lost_gate(entry, p, now, nc.get("intel_lose_power_pct", 5), nc.get("intel_lose_h", 24))
         if skip:
             keep[cls] = new
@@ -556,10 +560,15 @@ def note_fight(ctx, r, cls):
             _save_lost(ctx, lost)
         return
     p = _power(ctx)
-    lost[cls] = {"power": p, "at": time.time()}
+    n = int((lost.get(cls) or {}).get("n") or 0) + 1
+    need = ctx.cfg.get("notify", {}).get("intel_lose_streak", 3)
+    lost[cls] = {"power": p, "at": time.time(), "n": n}
     _save_lost(ctx, lost)
-    log.info("Tinh bao: thua ghim %s (luc chien %s) -> bo qua lop nay toi khi luc chien tang >= %s%%", cls, p,
-             ctx.cfg.get("notify", {}).get("intel_lose_power_pct", 5))
+    if IR.lose_blocked(lost[cls], need):
+        log.info("Tinh bao: thua ghim %s %d lan lien tiep (luc chien %s) -> bo qua lop nay toi khi luc chien tang >= %s%%",
+                 cls, n, p, ctx.cfg.get("notify", {}).get("intel_lose_power_pct", 5))
+    else:
+        log.info("Tinh bao: thua ghim %s lan %d/%s lien tiep -> van danh lop nay", cls, n, need)
 
 
 def intel(ctx, max_n):
@@ -575,6 +584,7 @@ def intel(ctx, max_n):
     city_trips = 0              # P13-5: ve thanh pho TOI DA 1 lan trong buoc (khi khong con cach nao thay icon Tinh bao)
     dead = _dead_pins(ctx)      # P13l: ghim bam hut / bi khoa trong luot ghe -> khong chon lai
     said = set()                # P13l: lop ghim da log "bo qua" trong lan goi nay
+    retried = {}                # 29/11: ghim da thu lai sau khi uong thuoc (toi da 1 lan)
     for _ in range(max_n):
         if not ctx.find("intel/title"):
             if not ctx.find("campaign/btn_open"):
@@ -617,7 +627,8 @@ def intel(ctx, max_n):
                 said.add("no_legion")
                 log.info("Tinh bao: het quan doan ranh -> bo %d ghim phan quan, lam tiep te / chien dich",
                          len(pins) - len(keep))
-            pins = keep
+            # chu du an 2026-11-29: het quan (hanh quan 1/1) -> tiep te truoc (toi da 2 cung luc), roi tran chien dich
+            pins = sorted(keep, key=lambda p: IR.no_legion_rank(intel_pins.class_at(heads, p[0], p[1])))
         if lost:
             for p in pins:
                 cls = intel_pins.class_at(heads, p[0], p[1])
@@ -667,6 +678,10 @@ def intel(ctx, max_n):
             continue
         if r in IR.STOP:
             break
+        if r == IR.RETRY and retried.get((x // 20, y // 20), 0) < 1:
+            retried[(x // 20, y // 20)] = 1
+            tried.discard((x // 20, y // 20))
+            log.info("Tinh bao: da uong thuoc the luc -> thu lai ghim @%d,%d", x, y)
         if r in IR.SKIP:
             if not ctx.find("intel/title"):
                 ctx.close_popups()      # P13-5: o lai ban do, vong sau mo lai bang tinh bao (khong ensure_city)
@@ -948,7 +963,7 @@ def intel_mission(ctx):
                 return IR.NO_ENERGY
             drank = True
             if not ctx.tap_tpl("intel/btn_attack", wait=2.5):
-                return "skipped"
+                return IR.RETRY         # 29/11: da uong thuoc, bang dong -> thu lai ghim (truoc day 'skipped' = ghim chet)
             continue
         time.sleep(0.7)
     if ctx.find("campaign/btn_fight", fresh=False):  # Chien dich Tuong: tran tu danh

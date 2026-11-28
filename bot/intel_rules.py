@@ -137,7 +137,9 @@ SKIP = SKIP + (PICKUP_BUSY, NOT_DEPARTED)
 # P13j: da cham theo huong dan xanh trong thanh, huong dan het ma khong co bang nao -> sang ghim ke (tick xanh nhan sau)
 GUIDED = "guided"
 SKIP = SKIP + (GUIDED,)
-NO_MARCH = "no_march"           # P13j: het quan doan ranh -> DUNG buoc Tinh bao toi het luot ghe may
+NO_MARCH = "no_march"           # 28/11: het quan doan ranh -> bo ghim phan quan, van lam tiep te / chien dich
+RETRY = "retry"                 # 29/11: vua uong thuoc the luc ma bang da dong -> ghim nay thu lai (khong phai ghim chet)
+SKIP = SKIP + (RETRY,)
 
 
 def departed(before, after, screen_gone):
@@ -204,6 +206,23 @@ def dead_pin(result):
     """P13l: ket qua nay -> khong chon lai ghim do trong luot ghe may (3 duong goi: buoc intel, cham do, notify) - khong
     vong lai bam hut / nhiem vu khoa. Dang nhat / chua xuat phat / huong dan / het quan: lan sau thu lai duoc."""
     return is_unknown(result) and result != NOT_DEPARTED or result in ("skipped", "lose_pred", "skip", "lose", LOCKED)
+
+
+def lose_blocked(entry, need=3):
+    """Chu du an 2026-11-29 ("chi chap nhan thua khi lien tiep thua 3 lan"): lop ghim chi bi bo khi thua LIEN TIEP
+    >= need lan (entry["n"]; ban ghi cu khong co n = 1 lan). need <= 1 = luat cu (thua 1 lan la bo)."""
+    if not isinstance(entry, dict):
+        return False
+    return int(entry.get("n") or 1) >= max(1, int(need or 1))
+
+
+NO_LEGION_ORDER = ("crate", "guns")     # het quan doan: tiep te truoc, roi tran kieu chien dich
+
+
+def no_legion_rank(cls):
+    """Thu tu ghim khi het quan doan (ham thuan): crate (tiep te) -> guns (chien dich) -> lop khac / khong ro."""
+    icon = (cls or "").split("-")[0]
+    return NO_LEGION_ORDER.index(icon) if icon in NO_LEGION_ORDER else len(NO_LEGION_ORDER)
 
 
 def lost_gate(entry, power, now, pct=5, ttl_h=24):

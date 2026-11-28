@@ -107,7 +107,7 @@ class Mem:
 
 class IntelCtx:
     def __init__(self, mem):
-        self.cfg = {"notify": {"intel_rescans": 0}}
+        self.cfg = {"notify": {"intel_rescans": 0, "intel_lose_streak": 1}}   # luat cu: thua 1 lan la bo lop
         self.v, self.mem, self.dev = Loose(), mem, types.SimpleNamespace(idx=3)
         self.taps = []
 
@@ -162,9 +162,10 @@ def test_losing_blocks_only_that_class(monkeypatch, caplog):
 
 def test_lost_classes_are_per_instance_and_survive_restart(tmp_path):
     m = memory.Memory(str(tmp_path / "memory.db"))
-    a = types.SimpleNamespace(cfg={"notify": {}}, mem=m, dev=types.SimpleNamespace(idx=2))
+    a = types.SimpleNamespace(cfg={"notify": {"intel_lose_streak": 1}}, mem=m, dev=types.SimpleNamespace(idx=2))
     notify.note_fight(a, "lose", "skull-green")
-    again = types.SimpleNamespace(cfg={"notify": {}}, mem=memory.Memory(str(tmp_path / "memory.db")),
+    again = types.SimpleNamespace(cfg={"notify": {"intel_lose_streak": 1}},
+                                  mem=memory.Memory(str(tmp_path / "memory.db")),
                                   dev=types.SimpleNamespace(idx=2))
     assert list(notify.blocked_classes(again)) == ["skull-green"]
     again.dev = types.SimpleNamespace(idx=4)
