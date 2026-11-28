@@ -210,21 +210,36 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
     tab = ctx.find("rebels/tab_odin", th=0.75)                 # hang tab quan doan (y theo anh mau)
     ty = tab[1] if tab else 424
     won = False
-    for cand in legions_for(rc, lv):
-        legion = legion_no(cand or rec.get("legion") or rc.get("legion", 1))
+    cands = legions_for(rc, lv)
+    legion = legion_no(rc.get("legion", 1))
+    if cands and cands[0] is not None:
+        # chu du an 2026-11-29: man tap ket KHONG co chu du doan "Thang toan dien" -> dung TRI NHO legion_levels (#1:
+        # quan doan 1 -> 30, 2-5 -> 25). Quan doan 1 la mac dinh khi mo man -> khong bam tab. Truoc day bot cho chu
+        # du doan -> 5/5 quan doan "thua" Lv.25 (log #1 01:52).
+        legion = cands[0]
+        if legion != "1":
+            ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
+        if rc.get("recommend", True):
+            recommend(ctx)
+        won = True
+        lvmax = {legion_no(k): v for k, v in (rc.get("legion_levels") or {}).items()}.get(legion)
+        log.info("Phan quan Lv.%d: quan doan %s theo tri nho (legion_levels: danh duoc toi cap %s)%s", lv, legion,
+                 lvmax, "" if legion != "1" else " - mac dinh, khong bam tab")
+    elif cands:
+        legion = legion_no(rec.get("legion") or rc.get("legion", 1))
         ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
-        if rc.get("recommend", True):                          # #1 (TK chinh): GIU doi hinh chu du an da xep
-            recommend(ctx)                                     # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
-        if wait_pred(ctx):
-            won = True
-            break
-        try:                                                   # 29/11 #1: 5/5 quan doan "thua" Lv.25 (chu du an: 2-5
-            from bot import build                              # chac thang) -> luu man de doi chieu
-            build.inv_capture(ctx, f"rebels_pred_lv{lv}_q{legion}")
-        except Exception as e:                                 # anh chan doan khong duoc lam hong buoc
-            log.debug("luu anh du doan phan quan loi: %s", e)
-        log.info("Phan quan Lv.%d: quan doan %s khong du doan thang%s", lv, legion,
-                 " -> thu quan doan khac" if cand else "")
+        if rc.get("recommend", True):                          # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
+            recommend(ctx)
+        won = wait_pred(ctx)
+        if not won:
+            try:                                               # du doan thua -> luu man de doi chieu
+                from bot import build
+                build.inv_capture(ctx, f"rebels_pred_lv{lv}_q{legion}")
+            except Exception as e:                             # anh chan doan khong duoc lam hong buoc
+                log.debug("luu anh du doan phan quan loi: %s", e)
+            log.info("Phan quan Lv.%d: quan doan %s khong du doan thang", lv, legion)
+    else:
+        log.info("Phan quan Lv.%d: khong quan doan nao du cap theo legion_levels %s", lv, rc.get("legion_levels"))
     if not won:
         rec.setdefault("fail", {})[str(lv)] = time.time()
         _save(ctx, rec)

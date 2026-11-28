@@ -135,3 +135,30 @@ def test_hq_below_15_never_joins_mech_rally():
     mem = types.SimpleNamespace(fact=lambda i, k: 14)
     assert not rebels.join_hq_ok(mem, 0, {"min_hq_level": 15})
     assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: 30), 1, {"min_hq_level": 15})
+
+
+I1 = {"legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}, "recommend": False}
+
+
+def test_legion_levels_march_without_prediction(monkeypatch):
+    """Chu du an 2026-11-29: man tap ket KHONG co chu du doan -> #1 dung tri nho: Lv.30 = quan doan 1 (mac dinh, khong
+    bam tab); Lv.25 = quan doan 2 (yeu nhat du cap). Khong bao gio cho chu "Thang toan dien"."""
+    monkeypatch.setattr(rebels, "pred_win", lambda img: False)
+    monkeypatch.setattr(rebels, "rally_started", lambda ctx: True)
+    monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
+    monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
+    c = RallyCtx()
+    assert rebels.launch_rally(c, I1, {}, 30) == 1
+    assert "rebels/btn_march_out" in c.seq and "play/btn_arena_recommend" not in c.seq
+    assert not [t for t in c.seq if isinstance(t, tuple) and t[1] in rebels.LEGION_TABS.values()]   # qd 1: khong bam tab
+    c = RallyCtx()
+    assert rebels.launch_rally(c, I1, {}, 25) == 1
+    assert ("tap", rebels.LEGION_TABS["2"], 424) in c.seq
+
+
+def test_legion_levels_level_too_high_skips(monkeypatch):
+    monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
+    monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
+    c = RallyCtx()
+    assert rebels.launch_rally(c, I1, {}, 35) == -1
+    assert "rebels/btn_march_out" not in c.seq
