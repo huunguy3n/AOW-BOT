@@ -131,9 +131,36 @@ def arm_table(stats):
 
 
 # ---------------------------------------------------------------- S2 bo loc ung vien
-CLASSES = ("buff", "nerf", "danger", "block")
+CLASSES = ("buff", "nerf", "danger", "block", "buff_loose")
+ADD_CLASSES = ("buff_loose",)   # S2b: lop THEM vat (ung vien nguong mau nong) - chi them khi doan "that" du chinh xac
 MODEL_DIR = "data/steer_verifier"
 PAD = 10
+
+
+LOOSE_Y = (110, 600)
+
+
+def loose_buffs(img, det):
+    """S2b: ung vien buff NOI nguong (xanh la / xanh duong nhat hon detect(): S >= 70, V >= 140) trong dai phia truoc,
+    khong trung buff da co (60 px). Do HSV cu bo sot vat sang nhat / bi hieu ung che. -> [(cx, cy, w)].
+    Khong tu dung de lai: chi qua bo loc S2 (lop buff_loose) khi lop do dat chot."""
+    y0, y1 = LOOSE_Y
+    hsv = cv2.cvtColor(img[y0:y1], cv2.COLOR_BGR2HSV)
+    H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    m = (((H >= 38) & (H <= 90)) | ((H >= 90) & (H <= 125))) & (S >= 70) & (V >= 140)
+    m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    have = list(det.get("buff", []))
+    out = []
+    for k in range(1, n):
+        x, y, w, h, a = st[k]
+        if a < 600 or not (30 <= w <= 160 and 25 <= h <= 140) or a / float(w * h) < 0.3:
+            continue
+        cx, cy = int(x + w // 2), int(y0 + y + h // 2)
+        if any(abs(cx - bx) < 60 and abs(cy - by) < 60 for bx, by, _ in have + out):
+            continue
+        out.append((cx, cy, int(w)))
+    return out[:6]
 
 
 def crop(img, cx, cy, w):
@@ -217,7 +244,10 @@ def cross_val(X, y, cls, k=5, seed=1):
     for c in CLASSES:
         s = (cls == c) & (pred >= 0)
         rej = s & (pred == 0)
+        acc = s & (pred == 1)
         out[c] = {"n": int((cls == c).sum()), "false": int(((cls == c) & (y == 0)).sum()),
+                  "accept": int(acc.sum()), "accept_ok": int((acc & (y == 1)).sum()),
+                  "accept_precision": round(float((acc & (y == 1)).sum() / acc.sum()), 3) if acc.sum() else None,
                   "reject": int(rej.sum()), "reject_ok": int((rej & (y == 0)).sum()),
                   "reject_precision": round(float((rej & (y == 0)).sum() / rej.sum()), 3) if rej.sum() else None,
                   "true_lost": round(float((rej & (y == 1)).sum() / max(1, (s & (y == 1)).sum())), 3)}
@@ -225,9 +255,17 @@ def cross_val(X, y, cls, k=5, seed=1):
 
 
 def gated_classes(report, min_labels=100, precision=0.95):
-    """Lop duoc phep LOAI ung vien: du nhan, co ca nhan sai, doan 'sai' dung >= precision."""
-    return [c for c, r in report.items()
-            if r["n"] >= min_labels and r["false"] >= 5 and (r["reject_precision"] or 0) >= precision]
+    """Lop duoc phep tac dong: du nhan, co ca nhan dung lan sai, va
+    - lop loc (buff/nerf/danger/block): doan 'sai' dung >= precision -> LOAI ung vien doan sai;
+    - lop them (buff_loose, S2b): doan 'that' dung >= precision -> THEM ung vien doan that vao buff."""
+    out = []
+    for c, r in report.items():
+        if r["n"] < min_labels or r["false"] < 5 or r["n"] - r["false"] < 5:
+            continue
+        p = r.get("accept_precision") if c in ADD_CLASSES else r.get("reject_precision")
+        if (p or 0) >= precision:
+            out.append(c)
+    return out
 
 
 _cache = {"key": None, "v": None}
@@ -288,11 +326,16 @@ class Verifier:
         out, drop = {}, set()
         for (c, o), p in zip(keys, pred, strict=True):
             out.setdefault(c, []).append([int(o[0]), int(o[1]), int(o[2]), int(p)])
-            if p == 0 and c in self.gated:
+            if p == 0 and c in self.gated and c not in ADD_CLASSES:
                 drop.add((c, o))
         for c in self.gated:
+            if c in ADD_CLASSES:
+                continue
             if c in det:
                 det[c] = [o for o in det[c] if (c, o) not in drop]
+        if "buff_loose" in self.gated:                   # S2b: ung vien nong doan "that" -> them vao buff
+            det.setdefault("buff", []).extend(o for (c, o), p in zip(keys, pred, strict=True)
+                                              if c == "buff_loose" and p == 1)
         if "nerf" in self.gated and "target" in det:
             det["target"] = [o for o in det["target"] if ("nerf", o) not in drop]
         return out

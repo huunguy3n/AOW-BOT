@@ -150,3 +150,67 @@ def test_labels_last_one_wins(tmp_path):
 
 def test_no_model_means_no_verifier(tmp_path):
     assert steerml.Verifier.load({}, model_dir=str(tmp_path)) is None
+
+
+# ---------------------------------------------------------------- S2b ung vien nong (vat bi bo sot)
+def _pale_crate(img, cx, cy):
+    pale = cv2.cvtColor(np.uint8([[[60, 110, 200]]]), cv2.COLOR_HSV2BGR)[0, 0].tolist()   # xanh la nhat (S 110)
+    cv2.rectangle(img, (cx - 30, cy - 25), (cx + 30, cy + 25), pale, -1)
+    return img
+
+
+def test_loose_buffs_finds_pale_item_missed_by_detect():
+    img = np.zeros((960, 540, 3), np.uint8)
+    img[:] = (95, 115, 140)
+    _pale_crate(img, 200, 300)
+    assert not steer.detect(img)["buff"]                       # nguong cu bo sot
+    assert [(c[0], c[1]) for c in steerml.loose_buffs(img, {"buff": []})] == [(200, 300)]
+    assert steerml.loose_buffs(img, {"buff": [(210, 310, 60)]}) == []    # trung buff da co
+    _pale_crate(img, 300, 800)                                 # duoi dai phia truoc -> bo
+    assert len(steerml.loose_buffs(img, {"buff": []})) == 1
+
+
+def test_gated_add_class_needs_accept_precision():
+    rep = {"buff_loose": {"n": 150, "false": 60, "reject_precision": 0.5, "accept_precision": 0.97},
+           "buff": {"n": 150, "false": 60, "reject_precision": 0.5, "accept_precision": 0.99}}
+    assert steerml.gated_classes(rep) == ["buff_loose"]
+    rep["buff_loose"]["accept_precision"] = 0.9
+    assert steerml.gated_classes(rep) == []
+
+
+def test_verifier_adds_accepted_loose_candidates(tmp_path):
+    root, labels, mdir = str(tmp_path / "rec"), str(tmp_path / "l.jsonl"), str(tmp_path / "m")
+    rng = random.Random(4)
+    os.makedirs(os.path.join(root, "9_i1"))
+    with open(labels, "w", encoding="utf-8") as fl:
+        for i in range(70):
+            img, t, f = _scene(rng)
+            name = f"f_{i:03d}.jpg"
+            cv2.imwrite(os.path.join(root, "9_i1", name), img)
+            for b, ok in [(b, True) for b in t] + [(b, False) for b in f]:
+                fl.write(json.dumps({"rec": "9_i1", "img": name, "cls": "buff_loose", "box": list(b), "ok": ok}) + "\n")
+    rep = steerml.train(root, labels, mdir)
+    assert rep["cv"]["buff_loose"]["accept_precision"] >= 0.95
+    v = steerml.Verifier.load({"steer_ml": {"min_labels": 100}}, model_dir=mdir)
+    assert v.gated == {"buff_loose"}
+    img, t, f = _scene(random.Random(77), 2, 2)
+    det = {"buff": [], "buff_loose": t + f}
+    v.apply(img, det)
+    assert sorted(det["buff"]) == sorted(t)                    # chi them vat that, khong them bao cat
+
+
+def test_choose_keeps_lane_unless_clearly_better():
+    det = {"buff": [(150, 520, 60), (400, 520, 60)], "nerf": [], "danger": [], "enemy": [], "block": [],
+           "target": [], "bolt": []}
+    best = steer.choose(det, 270)[0]
+    other = 400 if best < 270 else 150
+    assert abs(steer.choose(det, 270, prev=other)[0] - other) <= 8   # 2 buff ngang nhau -> khong lat lan
+    det["danger"] = [(other, 520, 120)]
+    assert abs(steer.choose(det, 270, prev=other)[0] - other) > 60  # lan cu co bom -> doi
+
+
+def test_step_limit_scales_with_decision_interval():
+    assert steer.step_limit(False, 1.3) == steer.MAX_SQUAD_STEP
+    assert 50 <= steer.step_limit(False, 0.43) <= 70
+    assert steer.step_limit(True, 0.43) > steer.step_limit(False, 0.43)
+    assert steer.step_limit(False, 0.01) == 30

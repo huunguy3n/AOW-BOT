@@ -189,3 +189,19 @@ Kết luận: chưa học được gì khi "mắt" chậm và dữ liệu bẩn.
 Nghiệm thu S0 + S1 (1 lượt đầy đủ + 1 lượt kiểm lại, ≤ 2 máy): `python tools/steer_data.py summary` — quyết định/giây trung vị ≥ 2,5, `dropped` ≈ 0, cột tiến độ có số; log "Keo khong co hieu luc" không tăng so với trước. Đội quân không theo kịp / giật → tắt `battle.async_drag` trên web (quay về kéo đồng bộ).
 
 Dữ liệu lúc làm S2 + S3 (28/11): `logs/steer_rec` **trống** — S1 chưa chạy thật trận nào; khung `logs/steer` cũ có vẽ chú thích nên không dùng cho S2. Vì vậy S2 + S3 được làm để **tự học dần**: không có dữ liệu thì hành vi = bộ lái gốc. Ước lượng cần: S3 khoảng 20 trận/nhóm để bandit bắt đầu nghiêng (4 bộ × 5 trận), vài trăm trận để phân biệt chênh lệch ~10 điểm phần trăm thắng; S2 khoảng 100 nhãn/lớp. Theo dõi: `python tools/steer_label.py report` (nhãn + bảng bandit), `python tools/steer_data.py summary` (cột "bo trong so").
+
+### Chạy thật đầu tiên (#0, 29/11/2026 00:24–00:29, 4 trận Tình báo, lực chiến 1,5M)
+
+| Đo | Kết quả |
+|---|---|
+| Quyết định/giây | **2,04–2,35** (trước S0 trung vị 0,76) — S0 đạt mục tiêu ≥ 2 |
+| Kết quả | thua, thua, thắng, thua; màn kết quả "Thất bại nặng nề", game gợi ý "Tăng lực chiến Tướng" → thua chủ yếu do **lực chiến**; bot đã tự bỏ lớp ghim thua tới khi lực chiến +5 % |
+| Hồi quy S0 | ngón tay chạm mép, nhấc lên đặt lại **12 lần/30 s** (trước 4,4) và "kéo không hiệu lực" 1 lần/30 s (trước 0): mỗi quyết định vẫn đẩy tối đa 100 px trong khi quyết định dày gấp 3 |
+| Đội quân có dịch ngang? | vị trí đo bằng màu đồng phục (`squad_x`) không tương quan với cú kéo, **cả trước S0** (60 trận cũ, hệ số ~0); 2 trận thua đầu độ dịch khung–khung trung vị 0 px. Chưa rõ trận Tình báo có cho lái ngang không — cần chủ dự án thử tay |
+| Vật bỏ sót | thùng tiếp tế (tấm đỏ có số + vật xanh phía trên: 333, 399, 255, 479) nhiều khung không được nhận là buff |
+
+Sửa (29/11):
+- `steer.step_limit`: bước tối đa mỗi quyết định = tốc độ lính × thời gian giữa 2 quyết định (× 1,2; né gấp × 2), chỉ ở chế độ kéo luồng riêng.
+- `choose(..., prev, keep=0,5)`: giữ làn cũ nếu chỉ kém làn tốt nhất ≤ 0,5 điểm (trừ lúc né tia/con lăn). Phát lại nhận diện 4 trận: lật làn ≥ 150 px 6,3 → ~3,5 lần/30 s, đặt lại tay 8,4 → ~2,5.
+- `DragWatch(need=8)` ở chế độ luồng riêng (khung dày hơn → cần nhiều khung hơn mới kết luận kéo không ăn).
+- **S2b** `steerml.loose_buffs`: ứng viên buff ngưỡng màu nới (0,47/khung, 4 ms), ghi trace `det.buff_loose`; **chỉ thêm vào buff** khi lớp `buff_loose` có ≥ 100 nhãn và đoán "thật" đúng ≥ 95 %. Gán nhãn chung công cụ `tools/steer_label.py label`.

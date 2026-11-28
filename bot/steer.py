@@ -430,12 +430,26 @@ WEIGHTS = {"buff": 1.0, "attack": 1.0, "attack_with_buff": 0.25, "nerf": 1.6, "d
            "bolt": 4.0, "move": 0.002}   # S3: bo trong so goc (truoc 2026-11-28); bandit chon bien the (bot/steerml.py)
 
 
-def choose(det, cur_x, w=None):
+def step_limit(urgent, dt):
+    """S0 sua (live #0 29/11): buoc linh toi da moi quyet dinh THEO THOI GIAN giua 2 quyet dinh. Truoc S0 ~1,3 s/quyet
+    dinh -> 100 px hop ly; sau S0 ~0,45 s ma van 100 px -> ngon tay chay truoc doi quan, cham mep, nhac tay dat lai 12
+    lan / 30 s (truoc 4,4). Gio: ~ toc do linh (VX_S) x dt x 1,2 (ne gap x 2). Ham thuan."""
+    dt = max(0.1, min(2.0, dt))
+    if urgent:
+        return max(50.0, min(float(DODGE_STEP), VX_S * dt * 2.0))
+    return max(30.0, min(float(MAX_SQUAD_STEP), VX_S * dt * 1.2))
+
+
+LANE_KEEP = 0.5           # S0 sua: lan cu chi kem lan tot nhat <= muc nay -> giu lan cu. Phat lai 4 tran #0 29/11: lat
+                          # lan >= 150 px 6,3 -> ~3,5 lan/30 s, dat lai tay 8,4 -> ~2,5. Dang ne gap (tia / con lan) -> khong giu
+
+
+def choose(det, cur_x, w=None, prev=None, keep=LANE_KEEP):
     """Chon lan theo uu tien:
       1. co buff con KIP toi -> nhat buff
       2. khong co buff kip toi -> TAN CONG: vao lan co nhieu linh dich nhat (doi quan ban thang phia truoc)
       luon tranh di XUYEN bang do -N; vung nem bom chi tru nhe (tan cong uu tien hon ne).
-    w: trong so (S3), thieu khoa -> WEIGHTS."""
+    w: trong so (S3), thieu khoa -> WEIGHTS. prev: lan vua chon - giu neu diem chi kem toi da `keep`."""
     wt = WEIGHTS if not w else {**WEIGHTS, **w}
     def layer(objs, only_reachable=False):
         sc = np.zeros(len(LANES))
@@ -460,6 +474,10 @@ def choose(det, cur_x, w=None):
     score = (wt["buff"] * buff + attack_w * enemy - wt["nerf"] * layer(near_nerf) - wt["danger"] * layer(det["danger"])
              - wt["block"] * layer(det.get("block", [])) - wt["bolt"] * bolt)        # hang rao gai: ne rat manh
     score -= wt["move"] * np.abs(LANES - cur_x)   # uu tien it di chuyen khi khong co gi
+    if prev is not None:
+        ip = int(np.argmin(np.abs(LANES - prev)))
+        if score[ip] >= score.max() - keep:
+            return int(LANES[ip]), float(score[ip])
     return int(LANES[int(np.argmax(score))]), float(score.max())
 
 
@@ -712,13 +730,14 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     rec = None
     gates = GateTrack()
     bolts = BoltTrack()
-    watch = DragWatch()
+    watch = DragWatch(need=8 if opts.get("async_drag", True) else 4)   # S0: ~2,3 khung/s -> can nhieu khung hon
     pos = SquadEstimate(270.0)
     hud = None
     stalls, reissued = 0, 0
     t0, last, i = time.time(), 0, 0
     lat_all = []
     prog_last = None
+    prev_tx = prev_t = None
     result = "error"
     mlc = {"steer_ml": opts.get("ml") or {}}
     arm, wts = steerml.choose_weights(mlc, opts.get("rec_dir"), (opts.get("meta") or {}).get("step"))
@@ -786,6 +805,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
                 merge_buffs(det, template_buffs(vision, img, tbuffs))
             if tblocks:
                 merge_blocks(det, template_blocks(vision, img, tblocks))
+            det["buff_loose"] = steerml.loose_buffs(img, det) if rec or ver else []   # S2b: ung vien nong (ghi / loc)
             vs = ver.apply(img, det) if ver else None         # S2: loai ung vien lop da du tin (con lai: chi cham diem)
             if det["nerf"]:
                 classify_gates(det, img, gates, time.time() - t0)   # P7-8: cong do lat duoc -> lao vao
@@ -796,10 +816,15 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             pos.x = est
             est = pos.see(sx)
             cur = int(est)
-            tx, sc = choose(det, cur, wts)                    # S3: bo trong so do bandit chon
-            # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
             urgent = threatened(det["bolt"] + [cx for cx, cy, _ in det["block"] if cy >= FAR_Y], cur)
-            limit = DODGE_STEP if urgent else MAX_SQUAD_STEP
+            tx, sc = choose(det, cur, wts, prev=prev_tx if use_async and not urgent else None)   # S3: trong so bandit
+            prev_tx = tx
+            # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
+            if use_async:
+                limit = step_limit(urgent, t_new - (prev_t or t_new - 0.45))
+                prev_t = t_new
+            else:
+                limit = DODGE_STEP if urgent else MAX_SQUAD_STEP
             d = max(-limit, min(limit, tx - est))
             recenter = 0
             if fg.down_ and watch.update(sx, moved if use_async else (d / GAIN if abs(d) >= 8 else 0.0)):
