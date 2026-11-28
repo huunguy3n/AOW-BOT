@@ -155,6 +155,69 @@ def find_row(ctx, img, hours):
     return (r12[0], int(y), 0.0)
 
 
+ACTIVE_RX = re.compile(r"(?:(\d{1,2})d:?)?(\d{1,2}):(\d{2}):(\d{2})")
+
+
+def active_left(text):
+    """Chu dong 'Thoi gian co hieu luc' ('2d:05:54:58' / '05:54:58' / '00:00:00') -> giay | None (khong doc duoc)."""
+    m = ACTIVE_RX.search((text or "").replace(" ", ""))
+    if not m:
+        return None
+    d, h, mi, s = (int(g) if g else 0 for g in m.groups())
+    return d * 86400 + h * 3600 + mi * 60 + s
+
+
+def verified(left_before, left_after, hours, gems_before, gems_after, price):
+    """Ham thuan: bat khien `hours` gio co THAT khong. Da mua va kim cuong giam >= 90 % gia -> co (xet truoc: OCR thoi
+    gian sai khong duoc dan toi mua lap). Con lai: thoi gian hieu luc tang >= nua so gio khien -> co."""
+    if price and gems_before is not None and gems_after is not None and gems_before - gems_after >= price * 0.9:
+        return True             # kim cuong bi tru that -> da mua (khong mua lap vi OCR thoi gian sai)
+    if left_after is not None:
+        return left_after - (left_before or 0) >= hours * 3600 // 2
+    return False
+
+
+def recheck_left(ctx):
+    """Mo lai bang Bao Ho Chien Tranh, doc thoi gian hieu luc con lai -> giay | None, roi dong bang."""
+    ctx.ensure_city()
+    if not ctx.tap_tpl("defense/btn_shield_icon", wait=1.5) or not ctx.wait_for("defense/title", timeout=3):
+        return None
+    img = ctx.shot()
+    left = active_left(ocr.text(img, ACTIVE_ROI, "0123456789d:"))
+    ctx.back_out()
+    return left
+
+
+CONFIRM_RX = re.compile(r"x\w{0,2}c nh\w{0,2}n|\bdong y\b|\bok\b")
+
+
+def confirm_dialog(ctx):
+    """Hop xac nhan mua khien khong khop anh mau common/btn_confirm (nghi ngo 29/11) -> nut xanh co chu 'Xac nhan' /
+    'Dong y' / 'OK' giua man. Khong bam nut nao khac."""
+    from bot import buttons
+    img = ctx.shot()
+    for b in buttons.find(img, (40, 250, 460, 550)):
+        t = buttons.read_text(img, b)
+        if CONFIRM_RX.search(t):
+            log.info("Khien: bam '%s' @%d,%d (hop xac nhan)", t, b.x, b.y)
+            ctx.tap(b.x, b.y, wait=1.5)
+            return True
+    return False
+
+
+def _snap(ctx, tag):
+    """Anh tung buoc mua / dung khien -> logs/inv/shield/ (chua co anh that luong mua, 29/11)."""
+    try:
+        import os
+        img = ctx.shot()
+        if img is None:
+            return
+        os.makedirs("logs/inv/shield", exist_ok=True)
+        cv2.imwrite(f"logs/inv/shield/{time.strftime('%Y%m%d-%H%M%S')}-i{ctx.dev.idx}-{tag}.png", img)
+    except Exception as e:     # anh chan doan khong duoc lam hong viec bat khien
+        log.debug("luu anh khien loi: %s", e)
+
+
 def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_CFG, src="shield"):
     """hours/allow_buy: ghi de cau hinh. extend=True: bat them khi van con khien (gia han truoc khi het) thay vi coi
     la 'active'. cap: tran kim cuong/ngay (mac dinh defense.gem_cap_daily; None = khong gioi han - CHI ngay chien
@@ -204,10 +267,25 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
                     gems_before, why)
     else:
         log.info("Bat khien %dh: %s", hours, why)
+    left_before = active_left(ocr.text(img, ACTIVE_ROI, "0123456789d:"))
     ctx.tap(*btn, wait=1.5)
-    ctx.tap_tpl("common/btn_confirm", wait=1.5)  # hop thoai xac nhan (neu co)
+    _snap(ctx, f"{hours}h-{act}-1tap")
+    if not ctx.tap_tpl("common/btn_confirm", wait=1.5):  # hop thoai xac nhan (neu co)
+        confirm_dialog(ctx)
+    _snap(ctx, f"{hours}h-{act}-2confirm")
     ctx.back_out()
     gems_after = ocr.topbar(ctx.shot()).get("gems")
+    # 29/11 (#4 #5 #6 ngay chien tranh): log "Da bat khien" + gem_ev ghi tieu 4800/500 nhung kim cuong KHONG giam va
+    # man hinh "chua bao ho" -> lich tuong con khien, khong ghe lai. -> KIEM LAI tren bang truoc khi bao thanh cong.
+    left_after = recheck_left(ctx)
+    ok = verified(left_before, left_after, hours, gems_before, gems_after, price if act == "buy" else 0)
+    if not ok:
+        _snap(ctx, f"{hours}h-{act}-3fail")
+        log.error("Bat khien %dh (%s) KHONG thanh cong: hieu luc %s -> %s, kim cuong %s -> %s - anh logs/inv/shield/",
+                  hours, "mua" if act == "buy" else "vat pham", left_before, left_after, gems_before, gems_after)
+        if act == "buy" and gems_before is not None and gems_after is not None and gems_after < gems_before:
+            _add_spent(ctx, gems_before - gems_after, src)   # kim cuong giam that -> van tinh
+        return "unverified"
     if act == "buy":
         _add_spent(ctx, spent_amount(gems_before, gems_after, price), src)
     elif gems_before is not None and gems_after is not None and gems_after < gems_before:

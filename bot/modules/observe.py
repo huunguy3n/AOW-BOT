@@ -325,6 +325,32 @@ def progress_bars(img, roi=(0, 150, 540, 650)):
     return out
 
 
+def shield_contradicts(now, shield_until, war_until, peace_at, prep_s, slack_s=300):
+    """Ham thuan: man hinh 'chua bao ho' ma tri nho ghi con khien -> danh sach khoa can xoa. Hiep uoc dang chuan bi
+    (icon xam la binh thuong, trong prep_s sau peace_at) -> khong xoa."""
+    if peace_at is not None and now < peace_at + prep_s + slack_s:
+        return []
+    return [k for k, v in (("shield_until", shield_until), ("war_shield_until", war_until)) if v is not None and v > now]
+
+
+def stale_shield(m, idx, now, cfg):
+    """29/11: #4 #5 #6 'Da bat khien' (that ra mua hong) -> war_shield_until con 9-12 h -> lich khong ghe buoc warday
+    du observe moi lan deu 'chua bao ho'. Man hinh thang tri nho: xoa han khien da ghi -> lich ghe lai ngay."""
+    def num(k):
+        try:
+            v = m.fact(idx, k)
+            return float(v) if v is not None else None
+        except (TypeError, ValueError):
+            return None
+    prep = float(((cfg or {}).get("warday") or {}).get("peace_prep_min", 60)) * 60
+    keys = shield_contradicts(now, num("shield_until"), num("war_shield_until"), num("peace_at"), prep)
+    for k in keys:
+        log.warning("Khien: tri nho ghi %s con toi %s nhung man hinh 'chua bao ho' -> xoa de bat lai", k,
+                    time.strftime("%H:%M", time.localtime(num(k))))
+        m.set_fact(idx, k, now)
+    return keys
+
+
 def base_state(ctx, img, builders=None):
     """Khien + hang cho dang chay (thanh tien do tren cong trinh) -> state.json (web) + timer (lich).
     Chu du an 2026-11-21: "web chua luu trang thai khien, thoi gian con lai; chua luu thoi gian xay / nghien cuu".
@@ -343,6 +369,8 @@ def base_state(ctx, img, builders=None):
             m.set_timer(ctx.dev.idx, f"build:{i}", now + t, "ocr_bar", 0.7)   # lich: ghe khi hang cho xong
         if sh.get("left"):
             m.set_fact(ctx.dev.idx, "shield_until", now + sh["left"])
+        elif sh["state"] == "off":
+            stale_shield(m, ctx.dev.idx, now, ctx.cfg)
     if getattr(ctx, "store", None):
         ctx.store.update(ctx.dev.idx, **info)
     log.info("Khien: %s%s | hang cho dang chay: %s", "CO" if sh["state"] == "on" else "chua bao ho",
