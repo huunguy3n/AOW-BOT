@@ -33,7 +33,10 @@ RARITY_ROI = (55, 360, 70, 65)        # chu N / R / SR / SSR goc trai popup
 CARGO_ROI = (150, 450, 260, 80)       # hang vat pham van chuyen (tinh the xanh)
 GEAR = (467, 587)                     # banh rang "Doi ho ve" (cai dat quan doan)
 HANDSHAKE = (468, 768)                # nut bat tay "Ho tro"
-CHECKBOX_ROI = (80, 380, 60, 60)      # o tick "Hom nay khong hien thi lai" trong hop Chu y - KHONG BAO GIO cham
+# o tick "Hom nay khong hien thi lai" trong hop Chu y - KHONG BAO GIO cham. Anh that 29/11: o tick ~(95,527), nut Huy
+# ~(156,602), Xac nhan ~(383,602) (doi chieu nut "Xuat phat" @270,778) -> vung cu (80,380) + y 430-550 deu truot
+CHECKBOX_ROI = (60, 370, 90, 200)
+ATTN_ROI = (250, 430, 290, 230)       # nut "Xac nhan" hop Chu y (phu ca vi tri cu uoc luong va vi tri that)
 POWER_ROW_X = (370, 520)              # cot luc chien moi dong trong bang Ho tro (x 370-520)
 LEFT_RX = re.compile(r"(\d)\s*/\s*(\d)")
 SLASH_RX = re.compile(r"(\d+)\s*/\s*(\d+)")
@@ -133,7 +136,12 @@ def _tap_text(ctx, pattern, roi=None, wait=1.5, why=""):
 
 def attention_confirm(ctx):
     """Hop "Chu y" (xe gia tri thap): CHI "Xac nhan" (khong tick o 'Hom nay khong hien thi lai')."""
-    return _tap_text(ctx, r"x\w{0,2}c nh\w{0,2}n", (250, 430, 290, 120), why="Xac nhan (Chu y)")
+    for i in range(2):                     # hop hien cham sau "Xuat phat" -> thu lai 1 lan
+        if _tap_text(ctx, r"x\w{0,2}c nh\w{0,2}n", ATTN_ROI, why="Xac nhan (Chu y)"):
+            return True
+        if i == 0:
+            time.sleep(1.0)
+    return False
 
 
 def _depart(ctx):
