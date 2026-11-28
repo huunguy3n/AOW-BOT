@@ -267,8 +267,13 @@ def _handle(ctx, kind, x, y):
                 return 0
             ctx.save_debug("shop_gift")
             from bot import claimloop    # P9-3: lap toi khi bang Qua het cham do (tab + o mien phi)
+            # 29/11 (chu du an: "#0 Qua $ van chua nhan"): tab co cham do nam NGOAI man ben phai luc mo bang -> khong
+            # thay cham do nao -> until_clear dung o vong 0, _shop_gift (keo hang tab) khong bao gio chay (log moi may
+            # "0 vong"). -> LUON chay 1 vong truoc, roi moi lap khi con cham do.
+            n0 = _shop_gift(ctx) or 0
             n, rounds, left = claimloop.until_clear(lambda: _shop_gift(ctx),
-                                                    lambda: bool(red_dots(ctx.shot(), SHOP_DOTS)), max_rounds=4)
+                                                    lambda: bool(red_dots(ctx.shot(), SHOP_DOTS)), max_rounds=3)
+            n, rounds = n + n0, rounds + 1
             log.info("Qua ($): nhan %d lan / %d vong%s", n, rounds, " - con cham do khong nhan an toan duoc" if left else "")
             return n
         if kind in ("recruit", "hero"):

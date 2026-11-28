@@ -33,3 +33,16 @@ def test_dark_chest_dot_found_with_loose_threshold():
     cv2.circle(img, (122, 258), 8, color, -1)
     assert red_dots(img, (0, 125, 540, 700)) == []
     assert red_dots(img, (0, 125, 540, 700), min_v=150, hue=10) == [(122, 258)]
+
+
+def test_khong_thay_cham_do_luc_mo_bang_van_keo_tab(monkeypatch):
+    """29/11 moi may log "Qua ($): nhan 0 lan / 0 vong": tab co cham do nam ngoai man ben phai -> truoc day khong
+    bao gio chay _shop_gift (keo hang tab). Gio luon chay 1 vong."""
+    calls = []
+    monkeypatch.setattr(reddots, "red_dots", lambda img, roi=None, **k: [])
+    monkeypatch.setattr(reddots, "_shop_gift", lambda ctx: calls.append(1) or 1)
+    monkeypatch.setattr(reddots.notify, "leave", lambda ctx: None)
+    ctx = types.SimpleNamespace(tap=lambda *a, **k: None, is_home=lambda: False, save_debug=lambda *a: None,
+                                shot=lambda: None, ensure_city=lambda: None)
+    assert reddots._handle(ctx, "shop_gift", 526, 115) == 1
+    assert calls == [1]
