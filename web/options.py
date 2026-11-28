@@ -49,6 +49,7 @@ GROUPS = [
     ("Chiến dịch", [
         dict(key="campaign.max_fights", label="Số màn tối đa mỗi lượt", type="int", min=0, max=50, ready=True),
         dict(key="campaign.only_predicted_win", label="Chỉ đánh khi dự đoán \"Thắng toàn diện\"", type="bool", ready=True),
+        dict(key="campaign.hard_retry_losses", label="Màn \"Khó dành thắng lợi\" vẫn đánh; chỉ bỏ sau N lần thua liên tiếp (0 = tắt)", type="int", min=0, max=10, ready=True),
         dict(key="campaign.power_gain_pct", label="Không dự đoán thắng: mở lại khi lực chiến tăng (%)", type="int", min=1, max=100, ready=True),
         dict(key="campaign.idle_claim_h", label="… hoặc khi lợi ích treo máy tích đủ (giờ)", type="int", min=1, max=48, ready=True),
     ]),

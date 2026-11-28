@@ -2,7 +2,8 @@
 
 Luong (540x960): icon "Chien dich" ben trai thanh pho -> "Khieu chien" -> bang man (du doan ket qua)
 -> "Tan cong" -> doi hinh -> "Chien dau" -> tran tu danh (~35s) -> "Thang toan dien" -> "Dong".
-An toan: chi danh khi bang man du doan "Thang toan dien" (campaign.only_predicted_win), thua thi dung.
+An toan: chi danh khi bang man du doan "Thang toan dien" (campaign.only_predicted_win) - TRU khi chua thua lien tiep
+campaign.hard_retry_losses (3) lan: man "Kho danh thang loi" van danh (chu du an 2026-11-29).
 """
 import cv2
 import time, logging
@@ -84,7 +85,7 @@ def fight_one(ctx, only_win):
         ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8)
         return "skip"
     ctx.tap_tpl("campaign/btn_attack", wait=2.0, fresh=False)
-    return battle(ctx, pre_checked=only_win)
+    return battle(ctx, only_win=only_win, pre_checked=only_win)
 
 
 SKIP_ROI = (430, 720, 110, 180)     # nut thoat/bo qua tran (goc phai duoi, duoi nut x2) - anh chien_dich_nut_bo_qua.png
@@ -207,26 +208,48 @@ def run(ctx):
     if m:
         m.set_fact(idx, "campaign_idle_at", time.time())
     wins, r = 0, None
+    streak = int((m.fact(idx, "campaign_lose_streak") or 0) if m else 0)
+    hard = int(cc.get("hard_retry_losses", 3))
     for _ in range(cc.get("max_fights", 5)):
-        r = fight_one(ctx, cc.get("only_predicted_win", True))
+        # chu du an 2026-11-29 (anh "Chien dich 365 - Kho danh thang loi"): man kho VAN danh (lai quan + ML sua sai),
+        # chi chap nhan thua khi thua LIEN TIEP `hard_retry_losses` lan -> sau do moi quay ve luat du doan thang
+        only_win = only_win_now(cc, streak, hard)
+        if not only_win:
+            log.info("Chien dich: danh ca khi khong du doan thang (thua lien tiep %d/%d)", streak, hard)
+        r = fight_one(ctx, only_win)
         log.info("Chien dich: %s", r)
-        if r != "win":
-            break
-        wins += 1
+        if r == "win":
+            wins, streak = wins + 1, 0
+            continue
+        if r == "lose":
+            streak += 1
+        break
     if m:
-        note_power(m, idx, cc, wins, r)
+        m.set_fact(idx, "campaign_lose_streak", streak)
+        note_power(m, idx, cc, wins, r, streak, hard)
     ctx.back_out()
     ctx.ensure_city()
     return wins + claimed
 
 
-def note_power(m, idx, cc, wins, last):
+def only_win_now(cc, streak, hard):
+    """Ham thuan: chi danh khi du doan "Thang toan dien"? Chua thua lien tiep du `hard` lan -> danh ca man kho."""
+    if not cc.get("only_predicted_win", True):
+        return False
+    return hard <= 0 or streak >= hard
+
+
+def note_power(m, idx, cc, wins, last, streak=None, hard=0):
     """P1 (stepgate): man ke tiep khong du doan thang / thua -> nho luc chien can (+power_gain_pct %); lan sau chi mo
-    Chien dich khi luc chien tang du (hoac toi han nhan Loi ich treo may). Thang -> xoa."""
+    Chien dich khi luc chien tang du (hoac toi han nhan Loi ich treo may). Thang -> xoa.
+    29/11: thua khi CHUA du `hard` lan lien tiep -> khong cho luc chien (lan ghe sau danh lai)."""
     if wins:
         m.set_fact(idx, "campaign_need_power", None)
         return
     if last not in ("skip", "lose"):
+        return
+    if last == "lose" and streak is not None and hard > 0 and streak < hard:
+        log.info("Chien dich: thua %d/%d lan lien tiep - lan sau danh lai", streak, hard)
         return
     p = (m.fact(idx, "resources") or {}).get("power") if isinstance(m.fact(idx, "resources"), dict) else None
     if p:

@@ -94,6 +94,8 @@ def test_mainquest_and_campaign_wait_for_power():
     assert not stepgate.check(m, 0, "mainquest", CFG, NOON).run
     m.set_fact(0, "campaign_need_power", 1200)
     m.set_fact(0, "campaign_idle_at", NOON - 3600)
+    assert stepgate.check(m, 0, "campaign", CFG, NOON).run             # 29/11: chua thua lien tiep 3 lan -> van danh
+    m.set_fact(0, "campaign_lose_streak", 3)
     assert not stepgate.check(m, 0, "campaign", CFG, NOON).run
     m.set_fact(0, "campaign_idle_at", NOON - 9 * 3600)
     assert stepgate.check(m, 0, "campaign", CFG, NOON).must           # toi han nhan treo may

@@ -216,6 +216,8 @@ build:
   follow_quests: true  # xay/nang nha theo nut "Den" cua nhiem vu
   quick_s: 660         # xay xong trong <= N giay (thanh tien do tren thanh pho) -> cho xong roi xay tiep lien tuc; 0 = tat
   quick_total_s: 1800   # tong thoi gian cho xay nhanh moi luot ghe
+  item_speedup_under_s: 900   # chu du an 2026-11-29: thanh tien do con <= N giay -> dung vat pham tang toc DA CO (nut "Dung", khong Mua / kim cuong); 0 = tat
+  item_speedup_max_taps: 6    # toi da so lan bam "Dung" cho 1 thanh tien do
 quests: {daily: true, main: true, alliance: true, story: true, max_go_per_run: 6,
          follow: true,      # dong Chuong khong phai xay (tuong, don phe tich...) -> lam theo huong dan game (tutorial.decide)
          follow_steps: 40,  # so buoc toi da moi dong
@@ -399,6 +401,8 @@ campaign:
   skip_battle: true       # P13-10: tran 'Luot n/25' -> bam nut thoat/bo qua goc phai duoi (khong xem du 25 luot)
   skip_wait_s: 5          # cho nut hien toi da N giay
   max_fights: 5            # so man toi da moi luot
+  hard_retry_losses: 3     # chu du an 2026-11-29: man "Kho danh thang loi" van danh (lai quan + ML); chi bo (cho luc chien
+                           # tang power_gain_pct %) khi thua LIEN TIEP N lan. 0 = luat cu (chi danh khi du doan Thang toan dien)
   only_predicted_win: true # chi danh khi bang man ghi 'Thang toan dien'
   power_gain_pct: 5        # P1: khong du doan thang -> chi mo lai Chien dich khi luc chien tang N %
   idle_claim_h: 8          # ... hoac khi Loi ich treo may da tich N gio (mo de nhan)

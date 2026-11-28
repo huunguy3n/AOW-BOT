@@ -96,6 +96,10 @@ def precheck(mem, idx, step, cfg, now=None, done=None):
         return Gate(True)
     if step == "campaign":
         need, p = _num(mem.fact(idx, "campaign_need_power")), power(mem, idx)
+        hard = int(((cfg or {}).get("campaign") or {}).get("hard_retry_losses", 3))
+        if need and hard > 0 and (_num(mem.fact(idx, "campaign_lose_streak")) or 0) < hard:
+            # chu du an 2026-11-29: man kho van danh toi khi thua lien tiep `hard` lan -> cho luc chien cu khong chan
+            return Gate(True, f"man kho: chua thua lien tiep {hard} lan")
         if need and p and p < need:
             claim = _num(mem.fact(idx, "campaign_idle_at")) or 0
             idle_h = ((cfg or {}).get("campaign") or {}).get("idle_claim_h", 8)
