@@ -107,9 +107,12 @@ def find_rebel(img, blocked=None):
     con quan, 'rebel') | None. Than = tren tam o BODY_UP lan be ngang o (tam o la ban chan / dat; o xanh lam la linh
     minh - khong bao gio thanh muc tieu)."""
     for cx, cy, w in enemy_tiles(img):
+        beam = colour_mask(img, RED_H) | colour_mask(img, ORANGE_H)
+        bx = beam_x(beam, cx, cy, w)    # tam o lech khi o xanh lam che mep (#2 27/11: lech 30 px, hut than quai)
+        x = cx if bx is None else bx
         y = cy - int(w * BODY_UP)
-        if _ok(cx, y, blocked):
-            return Guide(cx, y, "rebel")
+        if _ok(x, y, blocked):
+            return Guide(x, y, "rebel")
     return None
 
 
@@ -149,19 +152,34 @@ def find_tiles(mask, top=5):
     return out
 
 
-def beam_rows(mask, cx, cy, w):
-    """So hang co cot sang HEP (xanh o giua, hai ben khong xanh) ngay phia tren o (cx, cy). Cot bi tay / bong bong che
-    van cong don duoc cac doan lo ra."""
+def _beam_scores(mask, cx, cy, w):
+    """[(bx, so hang co cot sang HEP tai bx)] ngay phia tren o (cx, cy)."""
     y0, y1 = max(0, cy - 190), max(0, cy - int(w * 0.3))
     if y1 - y0 < 20:
-        return 0
-    best = 0
+        return []
+    out = []
     for bx in range(max(45, cx - 30), min(mask.shape[1] - 45, cx + 31), 2):
         mid = mask[y0:y1, bx - 7:bx + 8].sum(axis=1) >= 2
         left = mask[y0:y1, bx - 40:bx - 22].sum(axis=1) <= 2
         right = mask[y0:y1, bx + 22:bx + 41].sum(axis=1) <= 2
-        best = max(best, int((mid & left & right).sum()))
-    return best
+        out.append((bx, int((mid & left & right).sum())))
+    return out
+
+
+def beam_rows(mask, cx, cy, w):
+    """So hang co cot sang HEP (xanh o giua, hai ben khong xanh) ngay phia tren o (cx, cy). Cot bi tay / bong bong che
+    van cong don duoc cac doan lo ra."""
+    return max((n for _, n in _beam_scores(mask, cx, cy, w)), default=0)
+
+
+def beam_x(mask, cx, cy, w):
+    """Hoanh do cot sang (giua cac vi tri dat diem cao nhat) | None khi khong du cot."""
+    scores = _beam_scores(mask, cx, cy, w)
+    best = max((n for _, n in scores), default=0)
+    if best < BEAM_MIN:
+        return None
+    top = [bx for bx, n in scores if n >= best * 0.9]
+    return int(round((top[0] + top[-1]) / 2))
 
 
 def find_hand(v, img):

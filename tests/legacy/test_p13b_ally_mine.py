@@ -154,7 +154,14 @@ def _open(monkeypatch):
 
 @pytest.mark.parametrize("hq", [5, 11, None])
 def test_low_or_unknown_hq_never_sends(monkeypatch, hq):
+    # chu du an 2026-11-28: mac dinh bo gioi han; luat van dung khi dat lai alliance.mine_min_hq
     _open(monkeypatch)
+    _orig = FakeCtx.__init__
+
+    def _init(self, *a, **k):
+        _orig(self, *a, **k)
+        self.cfg.setdefault("alliance", {})["mine_min_hq"] = 12
+    monkeypatch.setattr(FakeCtx, "__init__", _init)
     monkeypatch.setattr(alliance, "_hq", lambda ctx: hq)
     c = FakeCtx(3)
     assert alliance.ally_mine(c) == 0 and c.sent == 0 and c.ally_mine is None
@@ -188,4 +195,4 @@ def test_min_hq_from_config(monkeypatch):
     assert alliance.ally_mine(c) == 1
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
-    assert cfg["alliance"]["mine_min_hq"] == 12
+    assert "mine_min_hq" not in cfg["alliance"]          # chu du an 2026-11-28: bo gioi han cap mo lien minh

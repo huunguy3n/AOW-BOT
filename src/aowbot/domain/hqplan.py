@@ -57,11 +57,14 @@ class HqPlan:
 def record(prev: HqPlan | None, result: str, now: float, level: int | None = None,
            busy_s: float | None = None) -> HqPlan:
     """Cap nhat ke hoach sau mot lan buoc 'upgrade'. result: ket qua cua build.upgrade_here / goto_hq
-    ('started' | 'busy' | 'no_builder' | 'blocked' | 'none' | 'hq_cap' | 'maxed' | 'no_hq')."""
+    ('started' | 'busy' | 'no_builder' | 'blocked' | 'expanded' | 'none' | 'hq_cap' | 'maxed' | 'no_hq')."""
     streak = prev.none_streak if prev else 0
     lv = level if level is not None else (prev.last_level if prev else None)
     if result in ("hq_cap", "maxed"):
         return HqPlan(Status.MAXED, now, last_level=lv, last_note=result)
+    if result == "expanded":
+        # vua danh phien quan mo rong lanh tho (dieu kien cua nha chinh): thu lai ngay, khong lui lich
+        return HqPlan(Status.CHAIN, now, wake_at=now, last_level=lv, last_note=result)
     if result == "started":
         # tho vua nhan viec: nhuong cho nha chinh khi tho ranh lai (khong biet gio -> grace tu bay gio)
         return HqPlan(Status.CHAIN, now, wake_at=now, reserve_until=now + CHAIN_GRACE_S,

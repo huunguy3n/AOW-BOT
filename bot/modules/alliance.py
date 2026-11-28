@@ -506,7 +506,9 @@ def _hq(ctx):
 def mine_hq_ok(ctx):
     """LUAT CUNG (chu du an t81u 2026-11-25): nha chinh < alliance.mine_min_hq (12) hoac CHUA BIET cap -> cam thu thap mo
     lien minh (ca gui som lan hoan cuoi luot). -> bool"""
-    need = int(ctx.cfg.get("alliance", {}).get("mine_min_hq", 12))
+    need = int(ctx.cfg.get("alliance", {}).get("mine_min_hq", 0) or 0)
+    if need <= 0:       # chu du an 2026-11-28: bo gioi han cap nha chinh - lam theo tien do game
+        return True
     hq = _hq(ctx)
     if hq is None:
         log.info("Mo lien minh: chua biet cap nha chinh - bo qua (can >= %d)", need)

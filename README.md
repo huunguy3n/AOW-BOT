@@ -37,6 +37,11 @@ Kien truc va lo trinh: `docs/strategy/MASTER-IMPLEMENTATION-PLAN.md`, `docs/arch
 
 ## Giao dien quan ly (web)
 `run.bat` (hoac `python main.py --web`) -> mo http://localhost:8080
+- **Mo trong mang LAN** (dien thoai / may khac cung mang): `run-lan.bat` (hoac `python main.py --web --lan`).
+  Cua so lenh in dia chi `http://<IP may nay>:8080`. Trinh duyet hoi dang nhap: ten bat ky, mat khau trong
+  `data/web_password.txt` (tu sinh lan dau; sua file roi khoi dong lai de doi). Ngay tren may chay bot thi
+  khong can mat khau. Tuong lua Windows hoi thi chi cho phep mang **Private**. HTTP khong ma hoa: chi dung
+  trong mang tin cay, **khong** mo cong ra Internet.
 - Moi may: bat/tat auto, "Chay ngay" (auto dang tat thi chi chay rieng may do), bat/tat tung buoc.
 - Tai nguyen (kim loai, thuc pham, the luc, vang, kim cuong) + hanh quan: dang di / thu thap xong luc / ve luc.
   Doc bang Tesseract o buoc `observe` cuoi moi luot (ra ban do the gioi).

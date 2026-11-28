@@ -45,7 +45,10 @@ def vip_dots(ctx, max_taps=5):
     n, seen = 0, set()
     for _ in range(max_taps):
         img = ctx.shot()
-        dots = [d for d in red_dots(img, (0, 60, 540, 900)) if (d[0] // 30, d[1] // 30) not in seen]
+        # 28/11 (chu du an: VIP bi bo qua): cham do tren RUONG VIP goc phai the (~498,170) do-cam sam H 8 / V 181 ->
+        # red_dots mac dinh (H <= 6, V >= 190) chi thay cham nut "+" -> ruong khong bao gio duoc mo. Noi nguong.
+        dots = [d for d in red_dots(img, (0, 60, 540, 900), min_v=150, hue=10)
+                if (d[0] // 30, d[1] // 30) not in seen]
         dots = g.keep("vip", dots)          # P12-2: cham do VIP 2 lan nhan 0 (live4 @414,175) -> bo trong lan ghe
         if not dots:
             break

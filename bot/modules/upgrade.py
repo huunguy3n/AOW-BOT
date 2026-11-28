@@ -423,6 +423,8 @@ def hq_chain(ctx):
             build.probe_plot_lock(ctx)   # nut Nhay dan toi lo dat khoa? mo hop thoai o khoa de ghi chi phi (chua xac nhan)
         ctx.back_out()
         ctx.ensure_city()
+        if res == "expanded":            # vua mo rong lanh tho -> thu lai nha chinh ngay
+            continue
         if res != "started":
             break
         built += 1

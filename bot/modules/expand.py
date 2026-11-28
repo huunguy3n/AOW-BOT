@@ -26,6 +26,7 @@ REBEL_WHY = "o do duoi chan muc tieu: phien quan (mo rong lanh tho)"      # ly d
 CITY_MARKS = (guide_tile.CITY, "build/icon_hammer")        # nut ban do / icon bua: dang o thanh pho
 ATTACK_BUTTONS = ("tutorial/btn_attack_red", "campaign/btn_attack", "intel/btn_attack")
 FIGHT_LOOKS = 7                                            # so khung cho bang / man doi hinh sau khi cham
+REBEL_LOOKS = 3                                            # so khung tim phien quan sau "Nhay"
 UNLOCK_TPL = "build/plot_unlock"
 ROI = (30, 130, 480, 760)               # vung thanh pho khong bi HUD che
 ACT_RX = r"\b(den|nhay|mo rong|xay dung)\b"
@@ -123,6 +124,41 @@ def try_city_rebel(ctx):
     return fight_rebel(ctx, hit) if hit else None
 
 
+def clear_after_jump(ctx):
+    """Chu du an 27/11: "Nhay" cua nha chinh dan toi phien quan tren o do -> lam nhiem vu mo rong ngay: danh roi nhat
+    vat pham. -> True (da danh) | False (co quai nhung khong danh duoc) | None (khong co phien quan)."""
+    r = None
+    for look in range(REBEL_LOOKS):             # o / cot sang nhap nhay, camera con truot
+        r = try_city_rebel(ctx)
+        if r is not None:
+            break
+        if look + 1 < REBEL_LOOKS:
+            time.sleep(0.8)
+    if r is None:
+        return None
+    if r not in ("win", "sent", "opened"):
+        return False
+    after = collect_drops(ctx)
+    return not (r == "opened" and after in ("weak", "lose"))
+
+
+def collect_drops(ctx):
+    """Sau khi danh: nhat vat pham theo huong dan cua game (o sang xanh, hom tiep te, o khoa mo, bang thuong) bang
+    tutorial.follow. Luu anh logs/inv/ de doi chieu vi chua co khung hinh that cua man sau tran. -> ket qua follow."""
+    from bot.modules import tutorial
+    if getattr(ctx, "_collecting", False):      # follow -> nang cap -> "Nhay" -> quai tiep: khong long follow vao follow
+        return "idle"
+    build.inv_capture(ctx, "expand_after_fight")
+    ctx._collecting = True
+    try:
+        r = tutorial.follow(ctx, scfg(ctx.cfg).get("collect_steps", 20))
+    finally:
+        ctx._collecting = False
+    log.info("Mo rong lanh tho: nhat vat pham theo huong dan -> %s", r)
+    build.inv_capture(ctx, "expand_after_collect")
+    return r
+
+
 def sweep(ctx, ring=True):
     """Xem man hien tai, roi luot camera quanh thanh pho (vong 8 huong) toi khi thay phien quan tren o do (-> Guide
     'rebel') hoac icon o khoa mo (-> (x, y)). Khong thay -> None."""
@@ -187,6 +223,8 @@ def run(ctx):
         if r == "opened":
             from bot.modules import tutorial
             tutorial.follow(ctx, 20)
+        if r in ("win", "sent"):
+            collect_drops(ctx)
         n = 1 if r in ("win", "sent", "opened") else 0
     else:
         log.info("Mo rong thanh pho: thay icon o khoa mo @%d,%d", p[0], p[1])

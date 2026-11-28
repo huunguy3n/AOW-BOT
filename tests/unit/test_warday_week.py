@@ -89,7 +89,9 @@ def test_plan_late_bot_uses_instant_shield_not_peace():
     # bot ghe luc 23:30 thu 6: khong du 1h chuan bi Hiep uoc -> khong dung Hiep uoc; hen 23:40, luc do khien tuc thi
     p = W.shield_plan(SAT - 30 * 60, [SAT], None)
     assert p.action is None and p.at == SAT - 20 * 60
-    assert W.shield_plan(SAT - 20 * 60, [SAT], None).action == "shield"
+    # 28/11 (chu du an): gio G -> Hiep uoc mien phi + khien 1h che chuan bi; Hiep uoc dang hoi -> khien tuc thi
+    assert W.shield_plan(SAT - 20 * 60, [SAT], None).action == "peace_bridge"
+    assert W.shield_plan(SAT - 20 * 60, [SAT], None, peace_at=SAT - 10 * 3600).action == "shield"   # dang hoi 14h
 
 
 def test_plan_never_unshielded_through_the_day():
@@ -102,6 +104,9 @@ def test_plan_never_unshielded_through_the_day():
         if p.action == "peace":
             peace_at = now
             until = W.peace_cover(c, peace_at, SAT)
+        elif p.action == "peace_bridge":         # 28/11: Hiep uoc + khien 1h che chuan bi
+            peace_at = now
+            until = now + (c["peace_prep_min"] * 60) + c["peace_hours"] * 3600
         elif p.action == "shield":
             hours = W.shield_options(p.need_s, True)[0][0]
             until = now + hours * 3600
@@ -119,7 +124,7 @@ def test_shield_options_items_first_then_buy():
     assert W.shield_options(20 * 3600, False) == [(24, False), (72, False), (12, False), (1, False)]
     assert all(h != 24 for h, b in W.shield_options(20 * 3600, True) if b)   # 24h chi vat pham, khong mua
     o = W.shield_options(3 * 3600, True)
-    assert o[-2:] == [(1, True), (12, True)]                          # 3 x 500 < 4800
+    assert o[-2:] == [(12, True), (1, True)]                          # 28/11: sau Hiep uoc + 1h la khien 12h
     assert W.shield_options(20 * 3600, True)[-2:] == [(12, True), (1, True)]
     assert all(h != 72 for h, b in W.shield_options(80 * 3600, True) if b)   # khong mua 3 ngay
 

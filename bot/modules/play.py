@@ -127,13 +127,44 @@ def has_crystal(ctx, img):
     return crystal_item(img)
 
 
+REFRESH_MAX = 50           # chu du an 2026-11-27: moi luot ghe lam moi toi khi cuop duoc 1 xe hoac 50 lan
+REFRESH_WAIT_S = 10        # cho so dem nguoc giua nut lam moi mat toi da N giay
+
+
+def refresh_cooling(img, p):
+    """Giua nut lam moi dang hien SO (dem nguoc, anh chu du an 27/11) -> chua bam duoc. Ham thuan: o 13x13 giua nut
+    (hai mui ten khong di qua tam) co diem trang / xam sang."""
+    if not hasattr(img, "shape"):
+        return False
+    x, y = int(p[0]), int(p[1])
+    sub = img[max(0, y - 6):y + 7, max(0, x - 6):x + 7]
+    if sub.size == 0:
+        return False
+    hsv = cv2.cvtColor(sub, cv2.COLOR_BGR2HSV)
+    return int(((hsv[..., 2] > 150) & (hsv[..., 1] < 80)).sum()) >= 8
+
+
+def _wait_refresh(ctx, wait_s):
+    if getattr(ctx, "shot", None) is None:       # ctx rut gon (kiem offline): khong co khung de xem
+        return
+    t0 = time.time()
+    while True:
+        img = ctx.shot()
+        p = ctx.v.find(img, "play/btn_refresh", th=0.85)
+        if not (p and refresh_cooling(img, p)) or time.time() - t0 >= wait_s:
+            return
+        time.sleep(0.7)
+
+
 def refresh_trucks(ctx, lc):
-    """P7-6: nut lam moi (mui ten tron, play/btn_refresh) de tim xe SR/SSR. Toi da loot.refresh_max lan / luot.
-    Sau khi bam: bang khac hien (hop thoai ton phi / xac nhan) -> dong, KHONG xac nhan, dung lam moi."""
+    """P7-6: nut lam moi (mui ten tron, play/btn_refresh) de tim xe SR/SSR. Toi da loot.refresh_max lan / luot ghe;
+    nut dang dem nguoc thi cho. Sau khi bam: bang khac hien (hop thoai ton phi / xac nhan) -> dong, KHONG xac nhan,
+    dung lam moi."""
     from bot import tplneed
-    cap = lc.get("refresh_max", 3)
+    cap = lc.get("refresh_max", REFRESH_MAX)
     if not tplneed.has(ctx.v, "play/btn_refresh", "nut lam moi xe khai thac") or getattr(ctx, "_loot_refresh", 0) >= cap:
         return False
+    _wait_refresh(ctx, lc.get("refresh_wait_s", REFRESH_WAIT_S))
     if not ctx.tap_tpl("play/btn_refresh", wait=2.0, th=0.85):
         return False
     ctx._loot_refresh = getattr(ctx, "_loot_refresh", 0) + 1
@@ -408,17 +439,25 @@ def _reopen_mine(ctx):
     return bool(ctx.wait_for("play/mine_title", timeout=3))
 
 
+def _note_left(ctx, left):
+    """Nho so luot cuop con lai: lich (scheduler.loot_pending) cho 'play' vao MOI luot ghe khi con luot."""
+    m = getattr(ctx, "mem", None)
+    if m and left is not None:
+        m.set_fact(ctx.dev.idx, "loot_left", {"left": max(0, int(left)), "at": time.time()})
+
+
 def loot(ctx):
     """Dang o man Mo khoang san. -> so lan cuop da danh (0/1).
     P7-6 (chu du an 2026-11-24): doc "So lan cuop boc con lai X/4" (0 -> bo); KHONG BAO GIO danh xe dang chay; chi xe
-    SR/SSR cho vat pham PHA LE XANH (loot.crystal_only); chua co -> nut lam moi (toi da loot.refresh_max).
+    SR/SSR cho vat pham PHA LE XANH (loot.crystal_only); chua co -> nut lam moi (toi da loot.refresh_max = 50 lan /
+    luot ghe, toi khi cuop duoc 1 xe - chu du an 2026-11-27).
     P8-2: so luc chien ho ve (popup) voi luc chien ta (man doi hinh, sau "Doi hinh de xuat"); ho ve >= ta -> KHONG bam
     "Chien dau", thoat, danh dau xe da bo, thu xe khac (toi da loot.max_attempts lan mo man doi hinh).
     Luong: popup xe "Toi cuop boc" -> ban do "Cuop boc" -> doi hinh "Chien dau" -> "Thang loi"/"That bai" -> "Dong"."""
     lc = ctx.cfg.get("loot", {})
     if not lc.get("enabled", True):
         return 0
-    tries = max(1, lc.get("max_attempts", 2))
+    tries = max(1, lc.get("max_attempts", 10))
     for k in range(tries):
         r = _loot_once(ctx, lc)
         if r != "retry":
@@ -440,6 +479,7 @@ def _loot_once(ctx, lc):
         ctx.save_debug("loot_tab")
         return 0
     left = loot_left(img)
+    _note_left(ctx, left)
     log.info("Cuop boc: con %s/4 luot, %d xe cam/tim tren duong", left, len(loot_trucks(img)))
     if left == 0:
         log.info("Cuop boc: het luot hom nay (reset %dh UTC)", lc.get("reset_utc", 4))
@@ -454,7 +494,7 @@ def _loot_once(ctx, lc):
     rar = tuple(lc.get("rarity", ["SSR", "SR"]))
     crystal_only = lc.get("crystal_only", True)
     cands = []                                          # doc tung xe cam/tim -> chon doi thu YEU NHAT dat nguong
-    for _round in range(1 + lc.get("refresh_max", 3)):
+    for _round in range(1 + lc.get("refresh_max", REFRESH_MAX)):
         for col, x, y in loot_trucks(img)[:8]:
             if is_burning(img, x, y):                   # P7-6: xe dang chay (da bi cuop) -> KHONG BAO GIO danh
                 log.info("Cuop boc: xe %s @%d,%d co lua/khoi hoac dau X (da bi cuop) - bo, khong mo popup", col, x, y)
@@ -490,10 +530,10 @@ def _loot_once(ctx, lc):
     pw, x, y, name = min(cands)
     if is_burning(ctx.shot(), x, y):                    # xe vua bi nguoi khac cuop trong luc doc
         log.info("Cuop boc: xe '%s' vua bi cuop (dang chay) - bo", name)
-        return 0
+        return "retry"
     ctx.tap(x, y, wait=1.2)
     if not ctx.tap_tpl("play/btn_go_loot", wait=3.0, th=0.8):
-        return 0
+        return "retry"
     # P9-5: XAC NHAN dung popup cuop (SR/SSR + nut "Cuop boc"); popup doi server / xe N chi co "Xem" -> dong, bo xe
     kind, btn = world_popup(ctx, rar)
     if kind != "loot":
@@ -548,6 +588,8 @@ def _loot_once(ctx, lc):
         if ratio:
             lm["ratio_ok"] = max(lm.get("ratio_ok") or 0, ratio)
     _loot_save(ctx, lm)
+    if r in ("win", "lose") and left is not None:
+        _note_left(ctx, left - 1)
     log.info("Cuop boc '%s' luc chien %s (quan doan %s) -> %s", name, pw, legion, r)
     ctx.ensure_city()
     return 1
@@ -672,6 +714,42 @@ def arena_refresh(ctx, ac):
     return True
 
 
+ARENA_FORMATION_BTN = (220, 668)              # nut "Doi hinh" (icon) hang duoi bang Dau truong (anh chu du an 28/11)
+ARENA_V_ROI = (120, 520, 220, 200)            # chu V huong dan chi vao nut "Doi hinh"
+ARENA_TIP_ROI = (150, 240, 310, 100)          # loi nhac "Vui long bo tri doi hinh Dau truong truoc."
+
+
+def arena_formation(ctx):
+    """Chu du an 2026-11-28 (anh Dau truong): lan dau vao Dau truong game nhac "Vui long bo tri doi hinh Dau truong
+    truoc" + chu V chi nut "Doi hinh" -> bot khong lam theo nen khong khieu chien duoc. Thay V / loi nhac -> "Doi hinh"
+    -> "Doi hinh de xuat" -> "Luu" -> ve bang Dau truong. -> True neu da bo tri."""
+    from aowbot.domain.blockers import normalize
+    from bot import buttons, build
+    img = ctx.shot()
+    pv = ctx.v.find(img, "tutorial/marker_v", th=0.68, roi=ARENA_V_ROI)
+    tip = "bo tri doi hinh" in normalize(ocr.text(img, ARENA_TIP_ROI) or "")
+    if not (pv or tip):
+        return False
+    log.info("Dau truong: chua bo tri doi hinh (%s) -> bam 'Doi hinh'", "chu V" if pv else "loi nhac")
+    ctx.tap(*ARENA_FORMATION_BTN, wait=2.0)
+    build.inv_capture(ctx, "arena_formation")
+    if not ctx.tap_tpl("play/btn_arena_recommend", wait=1.5, th=0.85):
+        for b in buttons.with_text(ctx.shot(), r"de xuat"):
+            ctx.tap(b.x, b.y, wait=1.5)
+            break
+    saved = False
+    for b in buttons.with_text(ctx.shot(), r"\bluu\b"):
+        ctx.tap(b.x, b.y, wait=1.5)
+        saved = True
+        break
+    log.info("Dau truong: bo tri doi hinh %s", "xong (Luu)" if saved else "- khong thay nut 'Luu' (luu anh logs/inv)")
+    for _ in range(3):
+        if ctx.find("play/arena_title"):
+            break
+        ctx.back_out(1)
+    return saved
+
+
 def arena(ctx):
     ac = ctx.cfg.get("arena", {})
     if not ac.get("enabled", True) or not ctx.tap_tpl("play/card_arena", wait=2.5, th=0.85):
@@ -679,6 +757,7 @@ def arena(ctx):
     if not ctx.wait_for("play/arena_title", timeout=3):
         ctx.back_out(1)
         return 0
+    arena_formation(ctx)                        # 28/11: huong dan "bo tri doi hinh Dau truong" lan dau
     done, skip = 0, set()
     lost = _lost(ctx)
     st = ctx.store.inst(ctx.dev.idx) if getattr(ctx, "store", None) else {}

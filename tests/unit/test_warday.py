@@ -46,8 +46,10 @@ def test_shield_plan_timeline():
     # Hiep uoc sap het -> khien tuc thi, phai che toi het cua so
     p = W.shield_plan(SAT + 7 * 3600 - 600, days, SAT + 7 * 3600, peace_at=fri22)
     assert p.action == "shield" and p.need_s == SAT + 86400 + 30 * 60 - p.at
-    # sap het khien 12h, chua qua ngay -> khien tiep
-    assert W.shield_plan(SAT + 18 * 3600 - 600, days, SAT + 18 * 3600).action == "shield"
+    # sap het khien 12h, chua qua ngay: Hiep uoc da hoi xong (14h) -> Hiep uoc + khien 1h (chu du an 28/11);
+    # Hiep uoc con dang hoi -> khien tuc thi
+    assert W.shield_plan(SAT + 18 * 3600 - 600, days, SAT + 18 * 3600, peace_at=fri22).action == "peace_bridge"
+    assert W.shield_plan(SAT + 18 * 3600 - 600, days, SAT + 18 * 3600, peace_at=SAT + 7 * 3600).action == "shield"
     # qua cua so (het ngay + 30 phut) -> khong bat nua
     assert W.shield_plan(SAT + 86400 + 31 * 60, days, None).action is None
 

@@ -7,6 +7,7 @@
   python main.py --check              # liet ke anh mau con thieu
   python main.py --web                # giao dien quan ly: http://localhost:8080
   python main.py --web --auto-all     # nhu tren + tu chay auto cac may dang bat (run.bat)
+  python main.py --web --lan          # mo web cho may khac trong mang LAN, co mat khau (run-lan.bat)
 """
 import argparse, logging, os, sys, time
 import cv2, yaml
@@ -78,6 +79,8 @@ def build_parser():
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--web", action="store_true", help="mo giao dien quan ly http://localhost:8080")
     ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--lan", action="store_true",
+                    help="(chi voi --web) cho may khac trong mang LAN mo web; mat khau o data/web_password.txt")
     ap.add_argument("--auto-all", action="store_true", dest="auto_all",
                     help="(chi voi --web) tu chay vong auto cho cac may dang bat auto, khong cho bam Bat dau tren web")
     return ap
@@ -100,7 +103,7 @@ def check_import_paths(base=BASE, environ=None, module_file=None):
     return ok
 
 
-def launch_web(runner, store, ring, port, auto_all=False, serve_fn=None):
+def launch_web(runner, store, ring, port, auto_all=False, serve_fn=None, lan=False):
     """Mo web; auto_all -> runner.start() TRUOC serve() (serve chan luong) de vong auto chay ngay.
     Van tuan thu max_running/HARD_MAX_RUNNING (runner lo). Nut Bat dau/Dung tren web van dung binh thuong."""
     if serve_fn is None:
@@ -108,7 +111,11 @@ def launch_web(runner, store, ring, port, auto_all=False, serve_fn=None):
     if auto_all:
         log.info("--auto-all: tu bat runner cho cac may dang bat auto")
         runner.start()
-    serve_fn(runner, store, ring, port)
+    if lan:
+        from web.auth import load_password
+        serve_fn(runner, store, ring, port, "0.0.0.0", load_password())
+    else:
+        serve_fn(runner, store, ring, port)
 
 
 def main():
@@ -157,7 +164,7 @@ def main():
     from aowbot.app.agent import build_agent_hooks  # lazy: chi khi chay runner (khong can cho --check/--capture)
     runner = Runner(cfg, store, vision, agent=build_agent_hooks(lambda i: store.cfg_for(cfg, i), BASE))
     if a.web:
-        launch_web(runner, store, RING, a.port, a.auto_all)
+        launch_web(runner, store, RING, a.port, a.auto_all, lan=a.lan)
         return
     modules = set(a.modules.split(",")) if a.modules else None
     ids = [int(x) for x in a.only.split(",")] if a.only else cfg["instances"]

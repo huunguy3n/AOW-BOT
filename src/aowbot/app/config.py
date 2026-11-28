@@ -37,7 +37,7 @@ def load_agent_config(cfg: Mapping[str, Any]) -> AgentConfig:
     sched = cfg.get("schedule") or {}
     # cung gia tri voi lich cu (schedule.unknown_return_min / gather_retry_min) - mot cau hinh, hai noi dung
     world = WorldSettings(policy, float(sched.get("unknown_return_min", 60)) * 60)
-    plan = PlanSettings(int((cfg.get("gather") or {}).get("min_hq_level", 9)),
+    plan = PlanSettings(int((cfg.get("gather") or {}).get("min_hq_level", 0)),
                         int((cfg.get("build") or {}).get("max_builders", 1)))
     decide = DecideSettings(plan, Weights(**{str(k): float(v) for k, v in (agent.get("weights") or {}).items()}),
                             SafetyPolicy(min_state_confidence=float(agent.get("min_state_confidence", 0.5))),

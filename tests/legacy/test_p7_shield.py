@@ -27,6 +27,10 @@ def test_war_day_shield_continuous_24h():
         if p.action == "peace":
             peace_at = t
             events.append(("peace", t))
+        elif p.action == "peace_bridge":           # 28/11: Hiep uoc + khien 1h che 1h chuan bi
+            peace_at = t
+            shield_until = t + c["peace_prep_min"] * 60 + c["peace_hours"] * HOUR
+            events.append(("peace_bridge", t))
         elif p.action == "shield":
             hours, _ = next(o for o in W.shield_options(p.need_s, True) if o[1])   # het vat pham -> mua
             shield_until = max(cover, t) + hours * HOUR

@@ -85,6 +85,7 @@ def test_hero_detail_refills_exp_when_no_dot(monkeypatch):
     monkeypatch.setattr(notify, "hero_story", lambda ctx: 0)
     exp = iter([3, 0])
     monkeypatch.setattr(notify, "_hero_exp", lambda ctx: calls.append("exp") or next(exp))
+    monkeypatch.setattr(notify, "_hero_tabs", lambda ctx: 0)      # 28/11: tab Ky nang / Trang bi
     # vong 1: khong cham do -> dung EXP (3); vong 2: Tang cap (2); vong 3: het EXP thieu -> dung
     assert notify.hero_detail(types.SimpleNamespace()) == 5
     assert calls == ["lv", "exp", "lv", "lv", "exp"]

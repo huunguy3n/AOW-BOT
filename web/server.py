@@ -1,12 +1,14 @@
 """Giao dien quan ly: python main.py --web  ->  http://localhost:8080
 
-Chi nghe tren 127.0.0.1 (may nay). Muon xem tu dien thoai cung mang LAN: --host 0.0.0.0 (khong co mat khau!).
+Mac dinh chi nghe tren 127.0.0.1 (may nay). Xem tu dien thoai / may khac cung mang LAN: them --lan
+(co mat khau, xem web/auth.py).
 """
 import logging, os, time
 from flask import Flask, jsonify, redirect, request, send_from_directory
 
 from aowbot.domain import rollout
 from aowbot.domain import warday as warday_rules
+from web import auth
 from web.options import MODULES, GROUPS
 from bot.vnames import fix_name
 
@@ -69,8 +71,10 @@ def week_info(mem, idx, c, now=None):
     return "gather" if warday_rules.is_gather_day(warday_rules.wcfg(c.get("warday")), now) else None
 
 
-def create_app(runner, store, ring):
+def create_app(runner, store, ring, password=None):
     app = Flask(__name__)
+    if password:
+        auth.install(app, password)
     logging.getLogger("werkzeug").setLevel(logging.WARNING)
     base = runner.base_cfg
 
@@ -321,7 +325,12 @@ def create_app(runner, store, ring):
     return app
 
 
-def serve(runner, store, ring, port=8080, host="127.0.0.1"):
-    app = create_app(runner, store, ring)
+def serve(runner, store, ring, port=8080, host="127.0.0.1", password=None):
+    if host not in auth.LOCAL_HOSTS and not password:
+        raise ValueError("Mo web ra ngoai may nay bat buoc co mat khau")
+    app = create_app(runner, store, ring, password)
     print(f"Giao dien quan ly: http://localhost:{port}")
+    if password:
+        print(f"Trong mang LAN: http://{auth.lan_ip() or '<IP may nay>'}:{port}  "
+              f"(ten dang nhap bat ky, mat khau trong {auth.PW_FILE})")
     app.run(host=host, port=port, threaded=True, use_reloader=False)

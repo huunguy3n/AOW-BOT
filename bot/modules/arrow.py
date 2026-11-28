@@ -66,7 +66,7 @@ def _mech(ctx, img, title):
     from bot.modules import rebels
     rc = ctx.cfg.get("rebels", {})
     if not rebels.join_hq_ok(getattr(ctx, "mem", None), ctx.dev.idx, rc):
-        log.info("Mui ten xanh: Phan quan Co giap nhung nha chinh < %s -> bo tap ket", rc.get("min_hq_level", 15))
+        log.info("Mui ten xanh: Phan quan Co giap nhung nha chinh < %s -> bo tap ket", rc.get("min_hq_level", 0))
         _close(ctx)
         return "skip"
     if ctx.march_full():

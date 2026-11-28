@@ -349,7 +349,8 @@ def press_upgrade_again(ctx, lv):
 
 def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     """Dang o menu cong trinh (icon Tang cap) hoac man Tang cap. Tra ve: 'started' | 'hq_cap' |
-    'blocked' (thieu dieu kien/tai nguyen/het tho) | 'none' (khong phai man nang cap)."""
+    'blocked' (thieu dieu kien/tai nguyen/het tho) | 'expanded' (sau 'Nhay' da danh phien quan mo rong lanh tho) |
+    'none' (khong phai man nang cap)."""
     cap = ctx.cfg.get("build", {}).get("hq_max_level", 22)
     ctx.settle()   # S1: camera con truot sau 'Den'/'Nhay' -> doc man khi da dung yen (A-INV-1: nut hien ngay sau do)
     ic = ctx.find("build/btn_upgrade_icon", fresh=False)
@@ -381,6 +382,9 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
                 log.info("Man nang cap hien tre - doc lai")
                 return upgrade_here(ctx, depth, max_depth, late=True)
         if depth:      # da 'Nhay' sang cong trinh dieu kien ma khong toi man nang cap (A-INV-1)
+            from bot.modules import expand
+            if expand.clear_after_jump(ctx):     # 'Nhay' toi phien quan tren o do: danh + nhat vat pham
+                return "expanded"
             inv_capture(ctx, f"jump_none_d{depth}")
         return "none"
     lv = screen_level(img)

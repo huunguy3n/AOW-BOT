@@ -111,6 +111,28 @@ TOPBAR_MAIN = {
 }
 
 
+POWER_SCAN = (180, 30, 170, 24)   # vung chua icon toa nha + so luc chien (so can giua -> icon dich theo do dai so)
+POWER_ICON_W = range(14, 28)       # be ngang icon toa nha
+POWER_ICON_GAP = 6                 # khe icon -> chu so (do ~10 px; giua cac chu so <= 3 px)
+
+
+def power_digits_roi(img):
+    """Vung CHI chua chu so luc chien, bo icon toa nha -> (x, y, w, h) | None (khong thay icon). Ham thuan.
+    Loi 27/11 #2: o co dinh dinh mep icon -> 976494 doc thanh 1976494 / 7909604; nguong "danh lai khi luc chien >=
+    8,3 trieu" khong bao gio dat -> bot ngung danh han."""
+    import numpy as np
+    x, y, w, h = POWER_SCAN
+    hsv = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
+    cols = np.where((hsv[..., 2] > 160).sum(0) >= 2)[0]
+    if not len(cols):
+        return None
+    parts = np.split(cols, np.where(np.diff(cols) > POWER_ICON_GAP)[0] + 1)
+    if len(parts) < 2 or int(parts[0][-1] - parts[0][0]) + 1 not in POWER_ICON_W:
+        return None
+    x0, x1 = x + int(parts[1][0]) - 3, x + int(parts[-1][-1]) + 4
+    return (x0, 28, x1 - x0, 26)
+
+
 def topbar(img):
     out = {}
     six = amount(text(img, TOPBAR_MAIN["oil"], "0123456789.,KMB")) is not None
@@ -120,6 +142,11 @@ def topbar(img):
         wide = amount(text(img, TOPBAR_MAIN["power"], "0123456789.,KMB"))
         if wide and out["power"] is None:          # o rong doc nham icon thanh '1' o farm -> chi khi o hep hong
             out["power"] = wide
+    roi = power_digits_roi(img)
+    if roi:       # cat sat chu so (bo icon) -> tin hon 2 o co dinh
+        exact = amount(text(img, roi, "0123456789.,KMB", pad=8))
+        if exact is not None and exact >= 1000:
+            out["power"] = exact
     return out
 
 

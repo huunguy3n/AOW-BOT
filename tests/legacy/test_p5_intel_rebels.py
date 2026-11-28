@@ -114,7 +114,7 @@ class Ctx:
 @pytest.fixture(autouse=True)
 def _no_sleep(monkeypatch):
     monkeypatch.setattr(notify.time, "sleep", lambda s: None)
-    monkeypatch.setattr(notify, "special_pins", lambda img: [])
+    monkeypatch.setattr(notify, "special_pins", lambda img, **kw: [])
     monkeypatch.setattr("bot.build.inv_capture", lambda ctx, tag: ctx.caps.append(tag))
 
 
@@ -201,7 +201,7 @@ def test_config_keeps_join_off():
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     assert cfg["rebels"]["join_mech_rally"] is False
-    assert cfg["rebels"]["intel_rally_min_hq"] == 15   # P13l (chu du an): nha chinh < 15 bo tap ket Co giap
+    assert "intel_rally_min_hq" not in cfg["rebels"]   # chu du an 2026-11-28: bo cam tap ket duoi cap 15
 
 
 # ---------- phat lai offline tren anh that (chi local, anh khong co trong git) ----------

@@ -33,6 +33,9 @@ def _power(ctx):
         return None
 
 
+BOGUS_NEED = 2      # nguong >= 2 lan muc co the co = luc ghi da doc sai so (#2 27/11: 8304643 khi that ~938000)
+
+
 def _battle_blocked(ctx):
     """Tran theo nhiem vu chuong da thua -> khong danh lai toi khi luc chien tang power_gain_pct% (nhu mainquest)."""
     st = getattr(ctx, "store", None)
@@ -40,6 +43,11 @@ def _battle_blocked(ctx):
     if not need:
         return False
     p = _power(ctx)
+    pct = ctx.cfg.get("mainquest", {}).get("power_gain_pct", 5)
+    if p and need > p * (1 + pct / 100) * BOGUS_NEED:
+        st.update(ctx.dev.idx, quests_need_power=None)
+        log.warning("Nhiem vu chuong: nguong luc chien %d vo ly so voi %d (doc sai so) - bo nguong", need, p)
+        return False
     if p and p >= need:
         st.update(ctx.dev.idx, quests_need_power=None)
         log.info("Luc chien %d >= %d - nhiem vu chuong danh lai", p, need)

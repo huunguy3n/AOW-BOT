@@ -12,5 +12,8 @@ Flask một tiến trình chung với Runner (runner chạy luồng nền), mộ
 
 ## Hệ quả
 - Tốt: không cần build frontend; thêm tùy chọn chỉ cần khai báo.
-- Xấu: **không có xác thực** — mở `--host 0.0.0.0` cho LAN là ai cũng điều khiển được. Không mở ra Internet.
+- Xấu: ở chế độ mặc định (`127.0.0.1`) **không có xác thực**. Không mở ra Internet.
 - Web và runner chung tiến trình: tắt web là dừng bot.
+
+## Sửa đổi 2026-11-28: mở trong mạng LAN
+Chủ dự án cần mở web từ máy khác trong LAN. Cờ `--lan` (`run-lan.bat`) nghe `0.0.0.0` và **bắt buộc mật khẩu** (HTTP Basic, `data/web_password.txt`, tự sinh nếu chưa có; `serve()` từ chối nghe ra ngoài khi không có mật khẩu). Trình duyệt trên chính máy chạy bot (Host `localhost`) được miễn; POST có `Origin` khác địa chỉ web bị chặn ([web/auth.py](../../web/auth.py)). Không có `--lan` thì như cũ. HTTP không mã hóa: chỉ dùng trong mạng tin cậy.

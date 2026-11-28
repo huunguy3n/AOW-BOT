@@ -74,7 +74,7 @@ class _Ctx:
 
 
 def test_vip_dot_claim0_twice_then_skipped(monkeypatch):
-    monkeypatch.setattr(rewards, "red_dots", lambda img, roi=None: img)
+    monkeypatch.setattr(rewards, "red_dots", lambda img, roi=None, **kw: img)
     ctx = _Ctx([(414, 175)])
     rewards.vip_dots(ctx)                                    # buoc reddots: 1 lan (seen trong ham)
     rewards.vip_dots(ctx)                                    # buoc rewards: lan 2 -> den

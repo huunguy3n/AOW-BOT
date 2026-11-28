@@ -14,11 +14,13 @@ P5-3 (PM 2026-11-23): 21-22/11 heal chay 45 lan, ca 45 tra 0 (moi lan mo benh vi
 (42 anh heal_no_target KHONG phai cua buoc nay: la su kien "chua thuong" trong notify.heal_event.)
 """
 import logging
+import re
+from dataclasses import replace
 
 import cv2
 import numpy as np
 
-from bot import build, buttons, tplneed
+from bot import build, buttons, ocr, tplneed
 from bot.stepgate import FIGHT_STEPS
 from aowbot.domain import drain
 from aowbot.domain.blockers import normalize
@@ -26,6 +28,24 @@ from aowbot.domain.blockers import normalize
 log = logging.getLogger("aow")
 RING_HEAL = (80, -15)            # icon "Hoi phuc" so voi icon "Tang cap" tren vong menu (anh chu du an)
 HEAL_TXT = r"\bh\w{0,2}i ph\w{0,2}c\b"
+TITLE_H = 0.52                   # nut 2 dong: chu "Hoi phuc" o tren, dong ho / gia kim cuong o duoi
+
+
+def heal_buttons(img):
+    """Nut "Hoi phuc" (tai nguyen) -> [Button]. Nut co 2 dong (chu + dong ho) nen doc ca nut ra rong (chu du an
+    27/11: bam nut nay; log: bong bong mo dung bang ma bot khong thay nut) -> doc rieng DONG TREN cua nut xanh ngoc.
+    "Hoi phuc ngay" (xanh duong, kim cuong) khong bao gio lot."""
+    out = []
+    for b in buttons.find(img):
+        if b.kind != buttons.CLAIM:
+            continue
+        roi = (b.x - b.w // 2 + 4, b.y - b.h // 2 + 2, b.w - 8, int(b.h * TITLE_H))
+        for bright in (170, 200):
+            t = buttons._norm(ocr.text(img, roi, scale=3, psm=7, bright=bright))
+            if re.search(HEAL_TXT, t) and not buttons.is_danger(t):
+                out.append(replace(b, text=t))
+                break
+    return out or buttons.with_text(img, HEAL_TXT)       # nut 1 dong kieu cu
 
 
 def crosses(img, roi=(0, 110, 540, 700)):
@@ -72,7 +92,7 @@ def run(ctx):
         log.info("Benh vien: thay bong bong chua tri @%d,%d - cham", bub[0], bub[1])
         ctx.tap(bub[0], bub[1], wait=1.8)
         img = ctx.settle()
-        btns = buttons.with_text(img, HEAL_TXT)
+        btns = heal_buttons(img)
         if btns:
             return press_heal(ctx, btns[-1])
         log.info("Benh vien: cham bong bong khong mo bang chua tri - thu cach cu")
@@ -106,7 +126,7 @@ def run(ctx):
         return 0
     ctx.tap(up[0] + RING_HEAL[0], up[1] + RING_HEAL[1], wait=1.5)
     img = ctx.settle()
-    btns = buttons.with_text(img, HEAL_TXT)           # 'Hoi phuc ngay' / gia kim cuong bi loai trong buttons
+    btns = heal_buttons(img)                          # 'Hoi phuc ngay' / gia kim cuong khong lot
     if not btns:
         log.info("Benh vien: khong co thuong binh (hoac chua nhan ra bang chua tri)")
         build.inv_capture(ctx, "heal_panel")

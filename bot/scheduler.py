@@ -102,7 +102,7 @@ def plan_gather(mem, idx, sc, now, cfg=None):
     if not world_ready(mem, idx, cfg, now):
         return Plan(False, None, "ban do the gioi chua mo")
     hq = mem.fact(idx, "hq_level")
-    if g.get("load_ge_mine", True) and hq is not None and hq < g.get("min_hq_level", 9):
+    if g.get("load_ge_mine", True) and hq is not None and hq < g.get("min_hq_level", 0):
         return Plan(False, None, f"nha chinh {hq} < {g.get('min_hq_level', 9)}: chua thu thap")
     total = mem.fact(idx, "march_total")
     timers = mem.timers(idx, "march:")
@@ -262,14 +262,10 @@ def rebels_done_today(mem, idx, now=None, reset_utc=0):
             n += int(float(ret or 0))
         except (TypeError, ValueError):
             pass
-    # chu du an 2026-11-21: "Gui Qua Thuong: 7/21" (bang Qua tang lien minh) = da tan cong 21-7 = 14 luot
-    # (danh tay hoac bot) -> so doc tu game, lay lon hon so bot tu dem
-    g = mem.query("SELECT value, seen_at FROM facts WHERE inst=? AND key='rebels_attacks_game'", (idx,))
-    if g and g[0][0] and (g[0][1] or 0) >= last_reset(now, reset_utc):
-        try:
-            n = max(n, int(float(g[0][0])))
-        except (TypeError, ValueError):
-            pass
+    # Chu du an 2026-11-28: muc tieu 5 luot/ngay la TAP KET PHAN QUAN CO GIAP. So "Gui Qua Thuong x/y" (bang Qua tang
+    # lien minh) dem MOI lan danh phan quan (ca phan quan thuong qua Tinh bao) -> #1 27/11 "da du 18/5" ma khong danh Co
+    # giap lan nao. Khong dung so do nua; chi dem tap ket Co giap buoc rebels da mo (fact rebels_attacks_game van ghi
+    # de hien tren web).
     return n
 
 
@@ -278,8 +274,8 @@ def rebels_ready(mem, idx, cfg=None, now=None):
     -> (True|False, ly do). Chua biet cap nha chinh -> cho thu (module tu kiem tra man hinh)."""
     rc = (cfg or {}).get("rebels", {})
     hq = mem.fact(idx, "hq_level")
-    if hq is not None and hq < rc.get("min_hq_level", 15):
-        return False, f"nha chinh {hq} < {rc.get('min_hq_level', 15)}"
+    if hq is not None and hq < rc.get("min_hq_level", 0):
+        return False, f"nha chinh {hq} < {rc.get('min_hq_level', 0)}"
     done = rebels_done_today(mem, idx, now, sched_cfg(cfg or {})["daily_reset_utc"])
     if done >= rc.get("daily_target", 5):
         return False, f"da du {done}/{rc.get('daily_target', 5)} luot hom nay"
@@ -441,6 +437,20 @@ def with_intel_step(mem, idx, steps, names, order, cfg, now):
     return sorted({*steps, "intel"}, key=lambda n: pos.get(n, 99))
 
 
+def loot_pending(mem, idx, step, cfg, now):
+    """Chu du an 2026-11-27: moi luot ghe deu di cuop (lam moi toi khi cuop duoc 1 xe) khi con luot -> 'play' vao moi
+    luot. Chua tung doc so luot (may chua mo Loi choi) -> theo chu ky thuong."""
+    lc = (cfg or {}).get("loot") or {}
+    if step != "play" or not lc.get("enabled", True) or not lc.get("every_visit", True):
+        return False
+    f = mem.fact(idx, "loot_left")
+    if not isinstance(f, dict):
+        return False
+    if f.get("at", 0) < last_reset(now, lc.get("reset_utc", 4)):
+        return True                                     # qua gio reset -> co luot moi
+    return f.get("left", 0) > 0
+
+
 def extra_due(mem, idx, step, sc, now):
     """Buoc chay kem: chi chay neu lan chay cuoi da qua extra_every_min, hoac (buoc theo ngay) chua chay tu luc reset."""
     t, _, _ = _last(mem, idx, step)
@@ -523,7 +533,8 @@ def decide_one(mem, idx, order, enabled, cfg, now):
                 continue
             p = plans[n]
             if p is None:
-                if n in ALWAYS or extra_due(mem, idx, n, sc, now) or (n in STAMINA_STEPS and stamina_due(mem, idx, cfg, now)):
+                if (n in ALWAYS or loot_pending(mem, idx, n, cfg, now) or extra_due(mem, idx, n, sc, now)
+                        or (n in STAMINA_STEPS and stamina_due(mem, idx, cfg, now))):
                     steps.append(n)  # buoc chay kem (theo chu ky rieng / sau reset ngay / moc the luc)
             elif p.ready or (p.at is not None and p.at <= ready_at) or not p.confident:
                 steps.append(n)  # trigger toi han / uoc luong theo chu ky (ghe thi kiem tra luon)
@@ -547,7 +558,8 @@ def piggyback_steps(mem, idx, order, enabled, cfg, now):
             continue
         p = plan_step(mem, idx, n, sc, now, enabled, cfg)
         if p is None:
-            if n in ALWAYS or extra_due(mem, idx, n, sc, now) or (n in STAMINA_STEPS and stamina_due(mem, idx, cfg, now)):
+            if (n in ALWAYS or loot_pending(mem, idx, n, cfg, now) or extra_due(mem, idx, n, sc, now)
+                    or (n in STAMINA_STEPS and stamina_due(mem, idx, cfg, now))):
                 out.append(n)
         elif p.ready or (p.at is not None and p.at <= soon) or not p.confident:
             out.append(n)

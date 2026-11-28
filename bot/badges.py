@@ -2,15 +2,16 @@
 import cv2, numpy as np
 
 
-def red_dots(img, roi=None, min_r=4, max_r=14, min_v=190):
+def red_dots(img, roi=None, min_r=4, max_r=14, min_v=190, hue=6):
     """Tra ve [(x, y)] tam cac cham do trong vung roi (x, y, w, h).
-    min_v: do sang toi thieu; man bi phu toi (lop huong dan tan thu) cham do chi V ~75 -> goi voi min_v=60."""
+    min_v: do sang toi thieu; man bi phu toi (lop huong dan tan thu) cham do chi V ~75 -> goi voi min_v=60.
+    hue: H toi da phia do-cam (mac dinh 6). Cham do tren ruong VIP do-cam sam H ~8, V ~181 (2026-11-28)."""
     ox, oy = 0, 0
     if roi:
         x, y, w, h = roi
         img, ox, oy = img[y:y + h, x:x + w], x, y
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    m = (((hsv[..., 0] <= 6) | (hsv[..., 0] >= 172)) & (hsv[..., 1] >= 170) & (hsv[..., 2] >= min_v)).astype(np.uint8)
+    m = (((hsv[..., 0] <= hue) | (hsv[..., 0] >= 172)) & (hsv[..., 1] >= 170) & (hsv[..., 2] >= min_v)).astype(np.uint8)
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))  # lap lo so trang ben trong
     n, _, stats, cent = cv2.connectedComponentsWithStats(m)
     out = []

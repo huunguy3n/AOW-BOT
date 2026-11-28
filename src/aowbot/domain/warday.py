@@ -17,7 +17,6 @@ Khong doc game, khong doc dong ho: moi ham nhan `now` (epoch giay) -> test offli
 from __future__ import annotations
 
 import calendar
-import math
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -403,6 +402,11 @@ def shield_plan(now: float, days: list[float], shield_until: float | None, c: Ma
             return ShieldPlan("peace", now, "truoc gio chien tranh: dung Hiep uoc hoa binh (mien phi)")
         if now < w.day - margin:
             return ShieldPlan(None, w.day - margin, "cho sat gio chien tranh moi bat khien tuc thi")
+    # chu du an 2026-11-28: thu tu khien ngay chien tranh = khien MIEN PHI truoc (Hiep uoc 8h, chuan bi 1h) + khien 1h
+    # che dung 1h chuan bi; Hiep uoc dang hoi (14h) -> khien 12h (vat pham, het thi MUA bang kim cuong)
+    if peace_available(c, peace_at, now):
+        return ShieldPlan("peace_bridge", now, "ngay chien tranh: Hiep uoc (mien phi) + khien 1h che luc chuan bi",
+                          w.end - now)
     return ShieldPlan("shield", now, "ngay chien tranh: bat khien tuc thi", w.end - now)
 
 
@@ -414,9 +418,8 @@ def shield_options(need_s: float, buy: bool) -> list[tuple[int, bool]]:
     fit = [h for h in rows if h >= need_h]
     small = [h for h in reversed(rows) if h < need_h]
     out = [(h, False) for h in fit + small]
-    if buy:
-        first = 1 if math.ceil(need_h) * PRICE[1] < PRICE[12] else 12
-        out += [(first, True), (13 - first, True)]
+    if buy:     # chu du an 2026-11-28: sau Hiep uoc + 1h la khien 12h -> mua 12h truoc, 1h sau
+        out += [(12, True), (1, True)]
     return out
 
 

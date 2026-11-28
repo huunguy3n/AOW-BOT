@@ -3,7 +3,7 @@
 MODULES = [  # cung thu tu chay (bot/runner.py ORDER)
     ("warday", "Ngày chiến tranh + mốc thể lực"), ("tutorial", "Tân thủ"), ("shield", "Khiên sớm (ngày thường)"),
     ("alliance", "Liên minh"), ("reddots", "Quét hết chấm đỏ"), ("notify", "Chấm đỏ"), ("rewards", "Nhận quà"), ("mission", "Sự kiện Sứ mệnh (NV hằng ngày + quà miễn phí)"),
-    ("collect_city", "Nhặt tài nguyên"), ("play", "Lối chơi (mỏ, đấu trường)"), ("intel", "Tình báo"),
+    ("collect_city", "Nhặt tài nguyên"), ("teams", "Tạo đội (tướng theo bậc + máy bay)"), ("play", "Lối chơi (mỏ, đấu trường)"), ("intel", "Tình báo"),
     ("rebels", "Phản quân tập kích"), ("heal", "Chữa thương binh"), ("train", "Huấn luyện"),
     ("upgrade", "Xây theo nhà chính"), ("expand", "Mở rộng thành phố (viền sáng, ổ khóa mở)"), ("mainquest", "NV chính"), ("construct", "Xây công trình mới"),
     ("quests", "Xây theo NV"), ("research", "Nghiên cứu"),
@@ -17,7 +17,6 @@ GROUPS = [
         dict(key="gather.max_level", label="Cấp mỏ cao nhất", type="int", min=1, max=8, ready=True),
         dict(key="gather.only_full", label="Chỉ tìm mỏ đầy", type="bool", ready=True),
         dict(key="gather.load_ge_mine", label="Chỉ đi mỏ mà tải trọng đội ≥ trữ lượng mỏ", type="bool", ready=True),
-        dict(key="gather.min_hq_level", label="Bắt đầu thu thập từ nhà chính cấp", type="int", min=1, max=30, ready=True),
         dict(key="gather.contested_skip_min", label="Mỏ có đội khác đang tới: tạm bỏ (phút)", type="int", min=5, max=240, ready=True),
         dict(key="gather.occupied_skip_min", label="Mỏ đang bị chiếm: tạm bỏ (phút)", type="int", min=5, max=240, ready=True),
     ]),
@@ -81,9 +80,7 @@ GROUPS = [
     ("Phản quân", [
         dict(key="rebels.join_mech_rally", label="Tham gia tập kết Phản quân Cơ giáp của liên minh (mặc định tắt, chờ chủ dự án quyết; cần ảnh mẫu)", type="bool", ready=True),
         dict(key="rebels.search_tries", label="Số cấp Phản quân thử mỗi lượt (hạ dần khi dự đoán thua)", type="int", min=1, max=6, ready=True),
-        dict(key="rebels.intel_rally_min_hq", label="Ghim tình báo Phản quân: chỉ mở tập kết từ nhà chính cấp (0 = mọi cấp)", type="int", min=0, max=40, ready=True),
         dict(key="rebels.min_stamina", label="Thể lực tối thiểu giữ lại", type="int", min=0, max=1000, ready=True),
-        dict(key="rebels.min_hq_level", label="Đánh Phản quân tập kích từ nhà chính cấp", type="int", min=1, max=40, ready=True),
         dict(key="rebels.daily_target", label="Số lượt mỗi ngày (đủ thì thôi, tính lại từ 0h UTC)", type="int", min=0, max=50, ready=True),
         dict(key="rebels.every_min", label="Chưa đủ lượt: mở máy lại tối đa mỗi (phút)", type="int", min=10, max=600, ready=True),
     ]),

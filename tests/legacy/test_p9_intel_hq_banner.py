@@ -145,8 +145,9 @@ def test_goto_hq_falls_back_to_position_and_label(monkeypatch):
 
 def test_hq_below_15_never_joins_mech_rally_regardless_of_skin():
     mem = types.SimpleNamespace(fact=lambda idx, k: 14)
+    # chu du an 2026-11-28: bo gioi han cap nha chinh mac dinh (lam theo tien do); dat lai min_hq_level van chan
     assert not rebels.join_hq_ok(mem, 1, {"min_hq_level": 15})
-    assert not rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: None), 1, {})
+    assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: None), 1, {})
     assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: 30), 1, {})
 
 

@@ -389,9 +389,15 @@ def try_dispatch(ctx, rtype, level, max_level):
         cap = None                 # P13g: khong chac cap -> khong dung dung tich theo cap
     # P3: biet dung tich mo day -> chi doc 1 lan (OCR hong thi dung dung tich), khong biet -> doc lai toi 3 lan nhu cu
     seen = []
-    read = read_amount(ctx, g, tries=1 if (cap and only_full) else 3, known_cap=cap,
-                       bounds=cap_bounds(ctx, rtype, level), seen=seen)
-    amount, src = gather_rules.choose_amount(read, cap, only_full)
+    if cap and only_full and gather_rules.table_cap(g.get("mine_caps"), rtype, level):
+        # chu du an 2026-11-28: mo day co tru luong CO DINH theo bang -> dung bang (OCR sai lam chon sai cap). Van doc 1 lan
+        # CHI de bat truong hop game tra mo cap CAO HON cap da tim (bigger_mine, log 26/11 doc 560000 khi tim cap 2)
+        read = read_amount(ctx, g, tries=1, known_cap=cap, bounds=cap_bounds(ctx, rtype, level), seen=seen)
+        amount, src = cap, "bang"
+    else:
+        read = read_amount(ctx, g, tries=1 if (cap and only_full) else 3, known_cap=cap,
+                           bounds=cap_bounds(ctx, rtype, level), seen=seen)
+        amount, src = gather_rules.choose_amount(read, cap, only_full)
     big = gather_rules.bigger_mine(seen, g.get("mine_caps"), rtype, level)
     if big:
         log.warning("  doc %d duoi mo = dung tich cap cao hon cap %d -> tinh theo %d", big, level, big)
@@ -429,7 +435,7 @@ def try_dispatch(ctx, rtype, level, max_level):
     if m:  # nho: dung tich mo day theo (loai, cap) + tai trong doi -> lan sau bo qua cap qua suc cho ma khong mo ban do
         if load:
             m.set_fact(ctx.dev.idx, "march_load", load)
-        if amount and only_full and level_ok and not big:
+        if amount and only_full and level_ok and not big and src != "bang":   # 28/11: chi hoc khi bang khong co cap nay
             m.set_fact(ctx.dev.idx, f"mine_cap:{rtype}:{level}", max(amount, int(known or 0)))
     # Chu du an 2026-11-19: LUON dam bao tai trong doi >= tru luong mo (doi cho het mo).
     # Khong doc duoc 1 trong 2 so -> khong gui (khong dam bao duoc). Phong thu so tan tat kiem tra nay.
@@ -601,7 +607,7 @@ LOAD_WINDOW_S = 3 * 86400     # tai trong lon nhat cua cac quan doan duoc nho to
 
 
 def note_load(ctx, load):
-    """Nho tai trong LON NHAT trong cac quan doan da thay. Moi doi gui di dung 1 quan doan (Odin/Thor/Loki/Hawk/Hulk) co tai
+    """Nho tai trong LON NHAT trong cac quan doan da thay. Moi doi gui di dung 1 quan doan (1..5) co tai
     trong rieng: #1 2026-11-22 doc 44767 / 72383 / 75495 / 289534 / 517590 trong cung 1 gio. Cai da dung 'tai trong lan truoc'
     lam bo qua cap cao khi quan doan nho vua di."""
     m = _mem(ctx)
@@ -630,7 +636,9 @@ def too_big_known(ctx, rtype, lv, min_lv):
     m = _mem(ctx)
     if not m or lv <= min_lv:
         return False
-    cap = m.fact(ctx.dev.idx, f"mine_cap:{rtype}:{lv}")
+    caps = ((getattr(ctx, "cfg", None) or {}).get("gather") or {}).get("mine_caps")
+    # 28/11: bang co dinh truoc, tri nho OCR cu chi du phong
+    cap = gather_rules.table_cap(caps, rtype, lv) or m.fact(ctx.dev.idx, f"mine_cap:{rtype}:{lv}")
     load = max_load(ctx)
     return bool(cap and load and load < cap)
 
@@ -647,7 +655,7 @@ def run(ctx, limit=None):
     max_lv, min_lv = g["max_level"], g["min_level"]
     # Chu du an 2026-11-19: tai trong doi phai >= mo; truoc nha chinh cap 9 (du 3 nha linh) doi khong cho het
     # noi mo cap 1 -> khong di thu thap, de thoi gian cho nhiem vu trong can cu.
-    hq, min_hq = hq_level(ctx), g.get("min_hq_level", 9)
+    hq, min_hq = hq_level(ctx), g.get("min_hq_level", 0)
     if g.get("load_ge_mine", True) and hq is not None and hq < min_hq:
         log.info("Nha chinh cap %d < %d: tai trong doi chua du cho mo nao - bo qua thu thap", hq, min_hq)
         return 0
@@ -678,7 +686,15 @@ def run(ctx, limit=None):
         for rtype in g["priority"]:
             if mem and mem.fact(idx, f"gather_locked:{rtype}"):
                 continue                      # tri nho: loai nay chua du cap nha chinh de thu thap
-            for lv in range(max_lv, min_lv - 1, -1):     # P13g: moi loai do tu cap cao nhat ha dan
+            top = max_lv
+            if g.get("load_ge_mine", True):
+                # chu du an 2026-11-28: tru luong co dinh theo bang -> bat dau NGAY tu cap cao nhat ma quan doan tai trong
+                # lon nhat da ghi nhan cho het (khong mo ban do thu cap 8, 7... vo ich)
+                top = gather_rules.best_level(g.get("mine_caps"), rtype, max_load(ctx), max_lv, min_lv)
+                if top is None:
+                    log.info("  %s: tai trong %s khong cho het cap thap nhat - bo loai nay", rtype, max_load(ctx))
+                    continue
+            for lv in range(top, min_lv - 1, -1):         # tu cap vua tai trong ha dan
                 if (rtype, lv) in exhausted:
                     continue
                 if g.get("load_ge_mine", True) and too_big_known(ctx, rtype, lv, min_lv):

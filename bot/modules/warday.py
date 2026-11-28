@@ -156,7 +156,12 @@ def ensure(ctx, c, days, now, why=""):
             return 1
         log.warning("Khong dung duoc Hiep uoc hoa binh -> se bat khien tuc thi sat gio chien tranh")
         return 0
-    if plan.action != "shield":
+    if plan.action == "peace_bridge":
+        r = peace_bridge(ctx, c, now)
+        if r:
+            return r
+        log.warning("Ngay chien tranh: khong dung duoc Hiep uoc + khien 1h -> khien tuc thi (12h)")
+    elif plan.action != "shield":
         return 0
     hours = defense.war_shield(ctx, plan.need_s, bool(c["buy_gems"]), c["gem_cap"])
     if not hours:
@@ -164,6 +169,32 @@ def ensure(ctx, c, days, now, why=""):
         return 0
     if mem:
         mem.set_fact(idx, "war_shield_until", max(now, time.time()) + hours * 3600)
+        mem.set_fact(idx, "war_shield_at", now)
+    return 1
+
+
+def peace_bridge(ctx, c, now):
+    """Chu du an 2026-11-28: Hiep uoc hoa binh (mien phi, chuan bi 1h roi bao ho 8h) + NGAY SAU DO khien 1h (vat pham,
+    het thi mua kim cuong - cho phep ngay chien tranh) che dung 1h chuan bi. -> 1 neu da bat duoc ca hai, 0 neu Hiep uoc
+    khong dung duoc (nguoi goi chuyen sang khien 12h). Hiep uoc da bat ma khien 1h hong -> van tra 1 nhung ghi han
+    khien = now de luot sau bat khien tuc thi ngay (khong de ho 1h chuan bi)."""
+    from bot.modules import defense
+    mem, idx = getattr(ctx, "mem", None), ctx.dev.idx
+    if defense.peace(ctx) != "peace":
+        return 0
+    if mem:
+        mem.set_fact(idx, "peace_at", now)
+    bridged = defense.shield(ctx, hours=1, allow_buy=bool(c["buy_gems"]), extend=True, cap=c["gem_cap"],
+                             src=defense.WAR_SRC) == "shielded"
+    prep, hours = float(c["peace_prep_min"]) * 60, float(c["peace_hours"]) * 3600
+    until = now + prep + hours if bridged else now
+    if not bridged:
+        log.error("NGAY CHIEN TRANH: da dung Hiep uoc nhung KHONG bat duoc khien 1h che luc chuan bi - ho %d phut",
+                  int(prep // 60))
+    else:
+        log.info("Ngay chien tranh: Hiep uoc + khien 1h -> bao ho toi %s", time.strftime("%H:%M", time.localtime(until)))
+    if mem:
+        mem.set_fact(idx, "war_shield_until", until)
         mem.set_fact(idx, "war_shield_at", now)
     return 1
 

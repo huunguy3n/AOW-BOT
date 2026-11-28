@@ -45,7 +45,7 @@ def _shadow(cmd: cli.Command, source: LegacyMemoryReader, now: float) -> str:
         r = replay(acc, source, window, settings)
         rows = source.decisions(acc, window.since, window.until)
         hq = source.fact(acc, "hq_level")
-        rules = RiskRules(min_hq_gather=int((mcfg.get("gather") or {}).get("min_hq_level", 9)))
+        rules = RiskRules(min_hq_gather=int((mcfg.get("gather") or {}).get("min_hq_level", 0)))
         out.append(cli.render_shadow(r, live_summary(rows),
                                      shadow_risks(r, rows, hq.value if hq and isinstance(hq.value, int) else None,
                                                   rules)))

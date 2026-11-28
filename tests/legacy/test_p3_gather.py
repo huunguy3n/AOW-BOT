@@ -23,7 +23,7 @@ def test_table_cap_defaults_and_unknown():
     assert gr.table_cap(None, "metal", 7) == 1040000
     assert gr.table_cap(None, "alloy", 8) == 82500
     assert gr.table_cap(None, "alloy", 1) is None             # hop kim thap nhat cap 3
-    assert gr.table_cap(None, "oil", 5) is None               # chua do
+    assert gr.table_cap(None, "oil", 5) == 140000             # chu du an 2026-11-28 (bang co dinh)
     assert gr.table_cap({"metal": [1, 2]}, "metal", 2) == 2   # config de len mac dinh
     assert gr.table_cap(None, "gems", 1) is None
 

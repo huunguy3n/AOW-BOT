@@ -14,7 +14,7 @@ import pytest
 
 from bot import guide_tile, tapguard
 from bot import intel_rules as IR
-from bot.modules import intel, notify, reddots, tutorial
+from bot.modules import notify, reddots, tutorial
 from bot.vision import Vision
 
 TANK = "tests/fixtures/p13j/intel_miss_1_tank.png"
@@ -282,18 +282,25 @@ class Visit:
         pass
 
 
-def test_no_march_stops_intel_for_whole_visit(monkeypatch):
-    ctx, results = Visit(), iter(["marched", "no_march", "win", "win"])
+def test_no_march_only_drops_rebel_pins(monkeypatch):
+    # chu du an 2026-11-28: phan quan can quan doan; tiep te (toi da 2) va chien dich thi khong -> het quan doan chi bo
+    # ghim phan quan, KHONG dung ca buoc Tinh bao (truoc day: dung toi het luot ghe)
+    ctx = Visit()
+    ctx.v.find_all = lambda *a, **k: [(100, 300, 0.9), (300, 500, 0.9), (200, 700, 0.9)]
+    dy = notify.intel_pins.BASE_DY
+    heads = [notify.intel_pins.Pin(100, 300 - dy, "skull", "purple", 0.9),
+             notify.intel_pins.Pin(300, 500 - dy, "skull", "gold", 0.9),
+             notify.intel_pins.Pin(200, 700 - dy, "crate", "green", 0.9)]
+    monkeypatch.setattr(notify.intel_pins, "find_pins", lambda img, v: heads)
+    results = iter(["no_march", "skipped"])
     monkeypatch.setattr(notify, "done_ticks", lambda img: [])
     monkeypatch.setattr(notify, "energy", lambda c: 99)
     monkeypatch.setattr(notify, "intel_mission", lambda c: next(results))
     monkeypatch.setattr(notify.time, "sleep", lambda s: None)
-    assert notify.intel(ctx, 6) == 1
-    assert len(ctx.pins) == 2 and ctx.intel_stop == "no_march"       # khong chon ghim sau no_march, khong quet lai
-    ctx.touched.clear()
-    assert notify.intel(ctx, 6) == 0 and intel.run(ctx) == 0
-    assert ctx.touched == [] and len(ctx.pins) == 2                  # khong chup, khong cham, khong ve thanh pho
-    assert notify.intel_stopped(Visit()) is None                     # luot ghe sau (ctx moi) lam binh thuong
+    notify.intel(ctx, 6)
+    assert ctx.pins == [(100, 265), (200, 665)]          # phan quan 1 -> no_march; phan quan 2 bo; hop tiep te van lam
+    assert notify.intel_no_legion(ctx) and notify.intel_stopped(ctx) is None
+    assert not notify.intel_no_legion(Visit())           # luot ghe sau (ctx moi) lam binh thuong
 
 
 @pytest.mark.parametrize("result", ["lose", "skipped", "unknown_target"])

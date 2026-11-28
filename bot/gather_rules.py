@@ -14,14 +14,26 @@ import re
 
 from aowbot.domain.blockers import normalize
 
-# dung tich mo day mac dinh, index = cap - 1 (None = chua biet -> phai doc so). Nguon: memory.db #1 (mine_cap:*),
-# log 19-22/11, chu du an 2026-11-22 (hop kim 7/8 = 62500 / 82500, kim loai 7 = 1040000).
+# tru luong mo theo (loai, cap), index = cap - 1, None = cap do KHONG CO. Chu du an 2026-11-28: "so luong tai nguyen la
+# khong doi, chi can ghi nhan tai trong quan doan" -> bang nay la nguon DUY NHAT (khong doc / hoc so tren ban do).
 DEFAULT_CAPS = {
     "metal": [40000, 80000, 160000, 320000, 560000, 800000, 1040000, 1320000],
     "food": [40000, 80000, 160000, 320000, 560000, 800000, 1040000, 1320000],
-    "alloy": [None, None, 10000, 20000, 35000, 50000, 62500, 82500],
-    "oil": [None, 20000, 40000, 80000, None, 200000, 260000, 330000],
+    "alloy": [None, None, 10000, 20000, 35000, 50000, 65000, 82500],
+    "oil": [None, 20000, 40000, 80000, 140000, 200000, 260000, 330000],
 }
+
+
+def best_level(caps, rtype, load, max_lv, min_lv):
+    """Chu du an 2026-11-28: cap mo cao nhat (<= max_lv) ma quan doan tai trong `load` cho HET (tru luong bang <= load).
+    load None -> max_lv (chua biet, do tu tren). Khong cap nao vua -> None (bo loai nay). Cap khong co trong bang -> bo."""
+    if not load:
+        return max_lv
+    for lv in range(max_lv, min_lv - 1, -1):
+        cap = table_cap(caps, rtype, lv)
+        if cap and cap <= load:
+            return lv
+    return None
 
 
 def table_cap(caps, rtype, level):

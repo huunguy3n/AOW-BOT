@@ -232,6 +232,11 @@ def run(ctx):
         if not ok:
             ctx.back_out(1)
             break                                        # khong xuat phat duoc -> khong lap (cung xe se hien lai)
+        # 28/11 (#1: 2 xe trong ma chi dua 1): doc NGAY sau "Xuat phat" con o man xe / ban do -> "None/4, 0 xe trong"
+        # -> vong sau dung. Ve lai man Mo khoang san + tab "Xe khai thac cua toi" roi moi doc.
+        time.sleep(1.5)
+        back_to_mine(ctx)
+        ctx.tap(*TAB_MINE, wait=1.5)
         after = parse_left(ocr.text(ctx.shot(), LEFT_ROI))
         if left is not None and after is not None and after >= left:
             log.info("Xe khai thac: so luot khong giam (%s -> %s) - dung", left, after)

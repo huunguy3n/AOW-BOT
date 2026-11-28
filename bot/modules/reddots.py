@@ -325,7 +325,10 @@ def _shop_page(ctx):
     seen = set()
     for _ in range(4):
         img = ctx.shot()
-        dots = [d for d in red_dots(img, (0, 125, 540, 700)) if (d[0] // 30, d[1] // 30) not in seen]
+        # 28/11 (chu du an: ruong "Mien phi" tab "Phai mua moi ngay" bi bo): cham do tren ruong do-cam sam (giong ruong
+        # VIP, H ~8 / V ~181) -> red_dots mac dinh khong bat -> noi nguong
+        dots = [d for d in red_dots(img, (0, 125, 540, 700), min_v=150, hue=10)
+                if (d[0] // 30, d[1] // 30) not in seen]
         if not dots:
             break
         seen.add((dots[0][0] // 30, dots[0][1] // 30))
@@ -340,16 +343,28 @@ def _shop_gift(ctx):
     """Bang Qua (goc tren-phai): duyet cac tab con cham do, nhan qua co nut Nhan / chu Mien phi; goi co gia tien KHONG bam
     (chu du an 2026-11-22: "co chu mien phi, hoac khong ghi so tien thi nhan")."""
     n = _shop_page(ctx)
-    seen = set()
-    for _ in range(8):
-        tabs = [d for d in red_dots(ctx.shot(), (90, 30, 450, 90)) if (d[0] // 30, d[1] // 30) not in seen]
+    seen, swipes = set(), 0
+    for _ in range(10):
+        tabs = [d for d in red_dots(ctx.shot(), SHOP_TABS) if (d[0] // 30, d[1] // 30) not in seen]
         if not tabs:
-            break
+            # 28/11: hang tab cuon NGANG - tab co cham do (vd "Phai mua moi ngay") co the nam ngoai man -> keo sang
+            if swipes >= SHOP_TAB_SWIPES:
+                break
+            swipes += 1
+            ctx.dev.swipe(480, SHOP_TAB_Y, 120, SHOP_TAB_Y, 600)
+            time.sleep(0.8)
+            seen.clear()                        # toa do tab doi sau khi keo
+            continue
         d = tabs[0]
         seen.add((d[0] // 30, d[1] // 30))
-        ctx.tap(d[0] - 45, d[1] + 28, wait=1.5)
+        ctx.tap(max(15, d[0] - 45), d[1] + 28, wait=1.5)     # tab bi cat o mep trai: khong cham ra ngoai man
         n += _shop_page(ctx)
     return n
+
+
+SHOP_TABS = (0, 30, 540, 90)      # hang tab bang Qua (ca 2 mep: tab bi cat mot nua van co cham do)
+SHOP_TAB_Y = 95                   # y hang tab de keo ngang
+SHOP_TAB_SWIPES = 3
 
 
 def _open_dot(ctx, x, y):

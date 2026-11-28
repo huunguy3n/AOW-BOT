@@ -57,5 +57,6 @@ def test_wait_is_not_success():
 
 def test_hq_below_15_never_joins_mech_rally():
     mem = types.SimpleNamespace(fact=lambda i, k: 14)
+    # chu du an 2026-11-28: bo gioi han cap nha chinh mac dinh (lam theo tien do); dat lai min_hq_level van chan
     assert not rebels.join_hq_ok(mem, 3, {"min_hq_level": 15})
-    assert not rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: None), 3, {})
+    assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: None), 3, {})

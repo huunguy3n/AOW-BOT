@@ -30,7 +30,7 @@ def join(ctx):
             and tplneed.has(ctx.v, "rebels/btn_join", "nut tham gia tren dong tap ket")):
         return 0
     if not join_hq_ok(getattr(ctx, "mem", None), ctx.dev.idx, rc):   # P7-10: farm < 15 khong bao gio tham gia
-        log.info("Tap ket Co giap: nha chinh < %s -> khong tham gia (farm)", rc.get("min_hq_level", 15))
+        log.info("Tap ket Co giap: nha chinh < %s -> khong tham gia (farm)", rc.get("min_hq_level", 0))
         return 0
     ctx.ensure_city()
     res = ocr.topbar(ctx.shot())
@@ -72,7 +72,16 @@ def join(ctx):
 # -> "Thoi gian tap ket" (3 phut, mac dinh) -> "Xac nhan" -> "Cai dat Quan doan": chon quan doan -> du doan
 # "Thang toan dien" (chu xanh) -> "Xuat chinh". Tri nho: cap cao nhat da xuat chinh voi du doan thang -> lan sau
 # thu cap +1; du doan KHONG thang -> nho cap do (khong thu lai trong fail_h gio), lui ve cap da thang.
-LEGION_TABS = {"Odin": 125, "Thor": 215, "Loki": 305, "Hawk": 395, "Hulk": 485}   # y 424 (anh #1)
+# Tab quan doan 1..5 tren man "Cai dat Quan doan" (x, y 424). Game KHONG co ten quan doan (chu du an 2026-11-28: "#3 lam
+# gi co ten Odin") - Odin/Thor/Loki/Hawk/Hulk chi la ten cu bot dat theo log #1, van nhan de khong hong tri nho cu.
+LEGION_TABS = {"1": 125, "2": 215, "3": 305, "4": 395, "5": 485}
+LEGION_ALIAS = {"Odin": "1", "Thor": "2", "Loki": "3", "Hawk": "4", "Hulk": "5"}
+
+
+def legion_no(name):
+    """Ten / so quan doan -> '1'..'5' (khong biet -> '1')."""
+    k = LEGION_ALIAS.get(str(name), str(name))
+    return k if k in LEGION_TABS else "1"
 
 
 def pred_win(img):
@@ -188,13 +197,21 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         ctx.save_debug("rebels_no_legion")
         ctx.back_out(3)
         return 0
-    legion = rec.get("legion") or rc.get("legion", "Odin")
     tab = ctx.find("rebels/tab_odin", th=0.75)                 # hang tab quan doan (y theo anh mau)
     ty = tab[1] if tab else 424
-    ctx.tap(LEGION_TABS.get(legion, 125), ty, wait=1.5)
-    recommend(ctx)                                             # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
-    img = ctx.shot()
-    if not pred_win(img):
+    won = False
+    for cand in legions_for(rc, lv):
+        legion = legion_no(cand or rec.get("legion") or rc.get("legion", 1))
+        ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
+        if rc.get("recommend", True):                          # #1 (TK chinh): GIU doi hinh chu du an da xep
+            recommend(ctx)                                     # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
+        img = ctx.shot()
+        if pred_win(img):
+            won = True
+            break
+        log.info("Phan quan Lv.%d: quan doan %s khong du doan thang%s", lv, legion,
+                 " -> thu quan doan khac" if cand else "")
+    if not won:
         rec.setdefault("fail", {})[str(lv)] = time.time()
         _save(ctx, rec)
         log.info("Phan quan Lv.%d: quan doan %s KHONG du doan thang -> bo, nho cap nay", lv, legion)
@@ -276,8 +293,42 @@ def rally_ticks(ctx):
 def join_hq_ok(mem, idx, rc):
     """P7-10: nha chinh < rebels.min_hq_level (15) -> KHONG BAO GIO tham gia tap ket Phan quan Co giap (ke ca khi bat
     join_mech_rally). Khong biet cap nha chinh -> khong."""
+    need = int(rc.get("min_hq_level", 0) or 0)
+    if need <= 0:       # chu du an 2026-11-28: bo cam tap ket duoi cap 15 - lam theo tien do game
+        return True
     hq = mem.fact(idx, "hq_level") if mem is not None else None
-    return isinstance(hq, (int, float)) and hq >= int(rc.get("min_hq_level", 15))
+    return isinstance(hq, (int, float)) and hq >= need
+
+
+LADDER = (35, 30, 25, 20, 15, 10, 5, 1)    # chu du an 2026-11-28: danh tu rb35 -> 30 -> 25 ... -> 1
+
+
+def ladder_levels(rc, rec, fail_h=12, tries=4, now=None):
+    """Chu du an 2026-11-28: cap Co giap thu lan luot = thang `rebels.levels` (mac dinh 35 30 25 ... 1) TU CAO XUONG,
+    bo cap vua du doan thua trong fail_h gio. Co bang quan doan -> cap (`legion_levels`, vd #1: quan doan 1 -> 30, 2-5 -> 25) ->
+    khong thu cap cao hon quan doan manh nhat. -> [cap...] (<= tries phan tu)."""
+    ladder = [int(x) for x in (rc.get("levels") or LADDER)]
+    ll = rc.get("legion_levels") or {}
+    top = max((int(v) for v in ll.values()), default=None)
+    out = []
+    for lv in sorted(set(ladder), reverse=True):
+        if top is not None and lv > top:
+            continue
+        if target_ok({"fail": rec.get("fail", {})}, lv, fail_h, now):
+            out.append(lv)
+        if len(out) >= max(1, tries):
+            break
+    return out
+
+
+def legions_for(rc, lv):
+    """Quan doan dung cho cap lv: bang `legion_levels` (ten -> cap cao nhat da thang) -> quan doan YEU NHAT van du, roi
+    manh dan; khong co bang -> [quan doan da nho / mac dinh] (None = dung quan doan nho trong rec)."""
+    ll = rc.get("legion_levels") or {}
+    if not ll:
+        return [None]
+    ok = [(int(v), int(legion_no(k)), legion_no(k)) for k, v in ll.items() if int(v) >= lv]
+    return [k for _, _, k in sorted(ok)]
 
 
 def search_levels(rec, start=10, fail_h=12, tries=3, now=None):
@@ -321,7 +372,10 @@ def attack(ctx):
         r = try_target(ctx, rc, rec, (lx, ly - 40))           # than co giap nam tren nhan ten
         if r >= 0:
             return r
-    levels = search_levels(rec, rc.get("start_level", 10), rc.get("fail_h", 12), rc.get("search_tries", 3))
+    if rc.get("levels") or rc.get("legion_levels"):     # 28/11: thang cap co dinh tu cao xuong
+        levels = ladder_levels(rc, rec, rc.get("fail_h", 12), rc.get("search_tries", 4))
+    else:
+        levels = search_levels(rec, rc.get("start_level", 10), rc.get("fail_h", 12), rc.get("search_tries", 3))
     step = rec.get("step") or 1
     if step > 1 and not getattr(ctx, "level_step", None):
         ctx.level_step = step

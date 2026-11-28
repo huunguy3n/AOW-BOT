@@ -12,7 +12,7 @@ Bo qua: chat, co lien minh (chi R4). Thu/chien dich/lien minh do cac buoc rieng 
 import time, logging
 import cv2
 import numpy as np
-from bot import guide_tile, intel_pins, intel_rules as IR, map_menu, ocr, screens, world_target
+from bot import buttons, guide_tile, intel_pins, intel_rules as IR, map_menu, ocr, screens, world_target
 from bot.badges import red_dots, glow_tiles, nhan_tiles, tile_locked
 from bot.modules import campaign
 
@@ -423,6 +423,9 @@ def pin_gold(img, x, y):
     return 8 <= h <= 35 or 125 <= h <= 155
 
 
+PIN_CENTER_ROI = (110, 150, 320, 560)   # (x, y, w, h) ghim muc tieu sau "Di" (giua man, tranh cot icon 2 ben)
+
+
 def special_pins(img, roi=(0, 90, 540, 760)):
     """Dau ghim VANG / TIM (giot nuoc co icon trang) theo mau - khong can vong pin_base (bi linh/xe che, anh #1
     2026-11-21 ghim tim dau lau). Ghim ~43-67 x 55-70 px. Ruong lua mi vang (khong icon trang) bi loai. -> [(x, y)]"""
@@ -469,8 +472,18 @@ def open_intel(ctx, allow_city=True):
 
 
 def intel_stopped(ctx):
-    """P13j: Tinh bao da bi dung trong luot ghe nay (het quan doan ranh)? -> ly do | None."""
+    """Tinh bao da bi dung HAN trong luot ghe nay? -> ly do | None.
+    Chu du an 2026-11-28: het quan doan ranh KHONG con dung ca Tinh bao - chi ghim phan quan can quan doan; tiep te
+    (toi da 2) va chien dich khong ton quan doan -> xem intel_no_legion() / LEGION_ICONS."""
     return getattr(ctx, "intel_stop", None)
+
+
+LEGION_ICONS = ("skull", "badge")   # ghim phan quan (dau lau / huy hieu vang) - can quan doan ranh
+
+
+def intel_no_legion(ctx):
+    """Het quan doan ranh trong luot ghe nay -> bo ghim phan quan, van lam tiep te / chien dich."""
+    return bool(getattr(ctx, "intel_no_legion", False))
 
 
 def _dead_pins(ctx):
@@ -598,6 +611,13 @@ def intel(ctx, max_n):
                     pins.append((sx, sy + 35, 1.0))     # quy uoc ghim = vong, cham tai y - 35 = dau ghim
         heads = intel_pins.find_pins(img, ctx.v) if pins else []     # P13l: lop = bieu tuong + mau
         lost = blocked_classes(ctx) if pins else {}
+        if intel_no_legion(ctx):     # 28/11: het quan doan -> chi bo ghim phan quan
+            keep = [p for p in pins if (intel_pins.class_at(heads, p[0], p[1]) or "").split("-")[0] not in LEGION_ICONS]
+            if len(keep) < len(pins) and "no_legion" not in said:
+                said.add("no_legion")
+                log.info("Tinh bao: het quan doan ranh -> bo %d ghim phan quan, lam tiep te / chien dich",
+                         len(pins) - len(keep))
+            pins = keep
         if lost:
             for p in pins:
                 cls = intel_pins.class_at(heads, p[0], p[1])
@@ -637,8 +657,14 @@ def intel(ctx, max_n):
             if r != "marched":          # quan doan dang di -> ghim con tren ban do toi khi xong
                 done_keys.add((x // 20, y // 20))
         if r == IR.NO_MARCH:
-            ctx.intel_stop = r
-            log.info("Tinh bao: het quan doan ranh -> DUNG buoc Tinh bao toi het luot ghe may")
+            # chu du an 2026-11-28: phan quan can quan doan; tiep te (toi da 2 cung luc) va chien dich thi khong ->
+            # chi bo ghim phan quan tu day toi het luot ghe, KHONG dung ca buoc Tinh bao
+            ctx.intel_no_legion = True
+            dead.append((x, y))
+            log.info("Tinh bao: het quan doan ranh -> bo ghim phan quan, tiep tuc tiep te / chien dich")
+            if not ctx.find("intel/title"):
+                ctx.close_popups()
+            continue
         if r in IR.STOP:
             break
         if r in IR.SKIP:
@@ -820,6 +846,23 @@ def pickup(ctx):
 FORMATION = ("campaign/btn_fight", "gather/btn_march", "rebels/btn_march_out")   # man doi hinh / hanh quan
 
 
+ATTACK_RX = r"(?<!ket )tan cong"      # nut "Tan cong" don - KHONG khop "Tap ket tan cong"
+
+
+def _attack_by_text(ctx):
+    """Chu du an 2026-11-28 (anh ghim dau lau xanh tren con cho): bang phien quan co CA "Tan cong" va "Tap ket" nhung
+    anh mau intel/btn_attack khong khop -> bot chi thay "Tap ket" -> nha chinh < 15 -> bo ghim. Tim nut "Tan cong" theo
+    CHU (buttons.with_text da bo nut tra phi) truoc khi roi vao duong tap ket. -> True neu da bam."""
+    img = ctx.shot()
+    if not isinstance(img, np.ndarray) or img.ndim != 3:
+        return False
+    for b in buttons.with_text(img, ATTACK_RX):
+        log.info("Tinh bao: bam '%s' theo chu @%d,%d (anh mau nut Tan cong khong khop)", b.text, b.x, b.y)
+        ctx.tap(b.x, b.y, wait=2.5)
+        return True
+    return False
+
+
 def intel_mission(ctx):
     """Dang mo bang nhiem vu tinh bao -> 'win'|'lose'|'marched'|'picked'|'no_march'|'no_energy'|'skipped'|'skip'
     |'lose_pred'|'locked'|'guided'|'unknown_*'."""
@@ -851,7 +894,10 @@ def intel_mission(ctx):
             img = ctx.shot()
             m = ctx.v.find(img, "intel/marker_fight", th=IR.MARKER_TH, roi=IR.MARKER_ROI)
             # ghim tim/vang dau lau tren ban do (#1 2026-11-21) -> muc tieu ngay duoi ghim; lay ghim gan giua man nhat
-            sp = sorted(special_pins(img), key=lambda p: abs(p[0] - 270) + abs(p[1] - 400))[:1]
+            # 28/11: chi tim GIUA MAN (camera da dua muc tieu vao giua) - ca man thi icon cot trai (Chien dich @97,760,
+            # Tinh bao @18,701) bi nhan nham la ghim -> cham nham (logs/inv/intel_unknown_target 28/11)
+            sp = sorted(special_pins(img, roi=PIN_CENTER_ROI),
+                        key=lambda p: abs(p[0] - 270) + abs(p[1] - 400))[:1]
             anchored = ([(m[0] + 5, m[1] + 45), (m[0], m[1])] if m else []) + [(x, y + 45) for x, y in sp]
             spots = anchored + [(268, 405), (268, 438), (265, 365)]
             npc = False
@@ -883,7 +929,7 @@ def intel_mission(ctx):
         return "picked"
     # P13j: cham vat theo huong dan mo thang man doi hinh -> khong con nut "Tan cong" de bam
     direct = guided == "panel" and any(ctx.find(n, fresh=False) for n in FORMATION)
-    if not direct and not ctx.tap_tpl("intel/btn_attack", wait=2.5):
+    if not direct and not ctx.tap_tpl("intel/btn_attack", wait=2.5) and not _attack_by_text(ctx):
         if ctx.find("rebels/btn_rally", fresh=False):   # ghim Phan quan Co giap: chi co "Tap ket tan cong" (chu du an 2026-11-22)
             return rebels_pin(ctx)
         if guided == "changed":
@@ -1085,6 +1131,8 @@ def hero_detail(ctx, max_rounds=6):
         got = _hero_levelup(ctx) + _hero_star(ctx) + hero_story(ctx)
         if not got:
             got = _hero_exp(ctx)          # P9-8: Tang cap het cham do vi THIEU EXP -> dung EXP roi tang cap tiep
+        if not got:
+            got = _hero_tabs(ctx)         # 28/11: tab Ky nang / Trang bi co cham do
         n += got
         if not got:
             break
@@ -1136,6 +1184,60 @@ def _hero_star(ctx):
         n += 1
         ctx.tap(270, 900, wait=1.5)                   # dong man "Tang sao thanh cong"
         ctx.tap_first(["common/btn_back"], wait=1.2)  # man tang sao -> chi tiet tuong
+    return n
+
+
+HERO_TABS_ROI = (190, 880, 350, 80)   # tab "Ky nang" / "Trang bi" (anh chu du an 28/11: cham do ~352,917 / ~525,917)
+HERO_TAB_ATTR = (103, 938)            # tab "Thuoc tinh" (ve lai de nut Tang cap / sao hien)
+HERO_TAB_RX = r"nang cap|tang cap|trang bi|mac|hoc|kich hoat|thang cap|tien hoa"
+HERO_ITEMS_ROI = (0, 100, 540, 770)
+
+
+def _hero_action(ctx, img, need_dot):
+    """Nut hanh dong (chu khop HERO_TAB_RX, buttons.with_text da bo nut tra phi / '... ngay') -> bam 1 nut.
+    need_dot: chi nut co cham do goc tren-phai (dang o tab, chua mo bang)."""
+    for b in buttons.with_text(img, HERO_TAB_RX, roi=HERO_ITEMS_ROI if need_dot else None):
+        if need_dot and not _dot_near(img, (b.x, b.y), dx=b.w // 2, dy=-b.h // 2, tol=(30, 25)):
+            continue
+        log.info("Tuong: bam '%s' @%d,%d", b.text, b.x, b.y)
+        ctx.tap(b.x, b.y, wait=1.5)
+        ctx.dismiss_reward()
+        return True
+    return False
+
+
+def _hero_tabs(ctx, max_items=4):
+    """Chu du an 2026-11-28 (anh Gatling Gun): man chi tiet tuong co CHAM DO tren tab "Ky nang" / "Trang bi" ma bot
+    chi lam tab Thuoc tinh -> bo di. Tab co cham do -> mo tab -> nut nang cap / trang bi co cham do; khong co thi cham
+    muc co cham do (o ky nang / o trang bi) roi bam nut hanh dong trong bang hien ra. Toi da max_items lan / tab.
+    CHUA co anh that 2 tab -> luu anh lan dau moi ngay (logs/inv/hero_tab/) de bo sung. -> so lan bam."""
+    from bot import build
+    tabs = red_dots(ctx.shot(), HERO_TABS_ROI)
+    if not tabs:
+        return 0
+    n = 0
+    for tx, ty in sorted(tabs):
+        ctx.tap(tx - 76, ty + 23, wait=1.5)              # tam tab nam trai-duoi cham do
+        build.inv_capture(ctx, "hero_tab")
+        seen = set()
+        for _ in range(max_items):
+            img = ctx.shot()
+            if _hero_action(ctx, img, need_dot=True):
+                n += 1
+                continue
+            items = [d for d in red_dots(img, HERO_ITEMS_ROI) if (d[0] // 40, d[1] // 40) not in seen]
+            if not items:
+                break
+            ix, iy = items[0]
+            seen.add((ix // 40, iy // 40))
+            ctx.tap(max(5, ix - 25), iy + 22, wait=1.5)       # than muc nam trai-duoi cham do
+            pop = ctx.shot()
+            build.inv_capture(ctx, "hero_tab_item")
+            if _hero_action(ctx, pop, need_dot=False):
+                n += 1
+            ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0)   # dong bang muc (neu co)
+        log.info("Tuong: tab @%d,%d -> %d lan bam", tx, ty, n)
+    ctx.tap(*HERO_TAB_ATTR, wait=1.0)
     return n
 
 

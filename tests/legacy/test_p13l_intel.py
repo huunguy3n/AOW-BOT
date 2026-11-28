@@ -284,7 +284,8 @@ def test_promote_keeps_build_first_when_builder_idle():
     assert drain.promote(order, "gather", True) == order
 
 
-@pytest.mark.parametrize("hq,want", [(8, False), (20, True)])
+# chu du an 2026-11-28: bo cam tap ket duoi cap 15 -> moi cap deu duoc (lam theo tien do game)
+@pytest.mark.parametrize("hq,want", [(8, True), (20, True)])
 def test_intel_mech_rally_only_from_hq_15(hq, want):
     with open("config.yaml", encoding="utf-8") as f:
         rc = yaml.safe_load(f)["rebels"]

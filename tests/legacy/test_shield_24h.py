@@ -18,3 +18,24 @@ def test_row24_y_between_12h_and_3d_needs_ocr_24():
     assert defense.row24_y(395, None, lambda y: "Bao Ho Chien Tranh 24 tieng" if y == 500 else "") == 500
     assert defense.row24_y(395, 605, lambda y: "Bao Ho Chien Tranh 3 ngay") is None   # OCR khong ra 24 -> khong bam
     assert defense.row24_y(None, 605, lambda y: "24") is None
+
+
+def test_war_order_peace_plus_1h_then_12h(monkeypatch):
+    """Chu du an 2026-11-28: khien mien phi (Hiep uoc) + khien 1h che 1h chuan bi; het Hiep uoc -> 12h (mua duoc)."""
+    import types
+
+    from bot.modules import warday
+    calls = []
+    monkeypatch.setattr(defense, "peace", lambda ctx: calls.append("peace") or "peace")
+    monkeypatch.setattr(defense, "shield", lambda ctx, **kw: calls.append((kw["hours"], kw["allow_buy"])) or "shielded")
+    facts = {}
+    mem = types.SimpleNamespace(set_fact=lambda i, k, v: facts.__setitem__(k, v))
+    ctx = types.SimpleNamespace(mem=mem, dev=types.SimpleNamespace(idx=1))
+    c = W.wcfg(None)
+    assert warday.peace_bridge(ctx, c, 1000.0) == 1
+    assert calls == ["peace", (1, bool(c["buy_gems"]))]
+    assert facts["war_shield_until"] == 1000.0 + 3600 + 8 * 3600
+    monkeypatch.setattr(defense, "shield", lambda ctx, **kw: "no_item")      # khien 1h hong -> luot sau bat ngay
+    assert warday.peace_bridge(ctx, c, 2000.0) == 1 and facts["war_shield_until"] == 2000.0
+    monkeypatch.setattr(defense, "peace", lambda ctx: "cooldown")
+    assert warday.peace_bridge(ctx, c, 3000.0) == 0
