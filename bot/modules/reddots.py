@@ -10,7 +10,7 @@ lai lam hien cham do moi. Buoc nay chay ngay truoc 'observe':
   - lap lai nhieu vong toi khi het cham do; vong nao khong nhan them duoc gi thi dung (tranh vong vo han voi
     cham do khong xu ly an toan duoc) -> luu anh logs/shots/*reddots_left.png de bo sung xu ly.
 """
-import logging, os, time
+import logging, os, re, time
 import cv2
 from bot.badges import red_dots
 from aowbot.domain import drain
@@ -312,11 +312,14 @@ def final_claims(ctx):
     return sum(v for v in got.values() if isinstance(v, int))
 
 
+FREE_RX = re.compile(r"\bmi\w{0,2}n\s*p\w{0,3}")    # "Mien phi" sau OCR 'eng': mien phi / mien piti / mien pht
+
+
 def _free_chest(ctx, img, d):
     """Cham do canh ruong nho co nhan "Mien phi" ben duoi (tab Qua) -> bam ruong. Khong co chu Mien phi -> khong bam."""
     from bot import buttons, ocr
     t = buttons._norm(ocr.text(img, (max(0, d[0] - 80), d[1] + 25, 130, 55), scale=3, psm=7, bright=170))
-    if "phi" not in t or "mi" not in t:
+    if not FREE_RX.search(t):       # 29/11 #0: "Mien phi" doc ra 'mien piti' -> truoc day khong bao gio bam ruong
         return 0
     ctx.tap(d[0] - 30, d[1] + 25, wait=1.5)
     ctx.dismiss_reward()

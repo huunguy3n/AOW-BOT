@@ -46,3 +46,38 @@ def test_khong_thay_cham_do_luc_mo_bang_van_keo_tab(monkeypatch):
                                 shot=lambda: None, ensure_city=lambda: None)
     assert reddots._handle(ctx, "shop_gift", 526, 115) == 1
     assert calls == [1]
+
+
+SHOP_FX = "tests/fixtures/shop_daily_free_i0.png"
+
+
+def test_free_text_ocr_variants():
+    """29/11 #0: OCR "Mien phi" -> 'mien piti' -> ruong khong bao gio duoc bam."""
+    for t in ("mien piti", "mien phi", "mien pht"):
+        assert reddots.FREE_RX.search(t), t
+    for t in ("gia goc", "toan bo mua", "d125000", ""):
+        assert not reddots.FREE_RX.search(t), t
+
+
+def test_real_daily_tab_only_free_chest(monkeypatch):
+    import os
+
+    import pytest
+
+    from bot import ocr
+    if not os.path.exists(SHOP_FX) or not ocr.init("C:/Program Files/Tesseract-OCR/tesseract.exe"):
+        pytest.skip("thieu anh fixture / Tesseract")
+    img = cv2.imread(SHOP_FX)
+    assert red_dots(img, reddots.SHOP_TABS) == [(145, 67)]               # tab "Phai mua moi ngay"
+    taps = []
+    ctx = types.SimpleNamespace(tap=lambda x, y, **k: taps.append((x, y)), dismiss_reward=lambda: None)
+    dots = red_dots(img, (0, 125, 540, 700), min_v=150, hue=10)
+    assert sum(reddots._free_chest(ctx, img, d) for d in dots) == 1    # chi ruong Mien phi, khong goi tra phi
+    (x, y), = taps
+    assert 40 < x < 120 and 240 < y < 310
+
+
+def test_shop_tab_tap_never_ml_blocked():
+    import yaml
+    cfg = yaml.safe_load(open("config.yaml", encoding="utf-8"))
+    assert "reddots._shop_gift" in cfg["learn"]["skip_exempt"]
