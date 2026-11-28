@@ -363,9 +363,70 @@ def is_battle(v, img):
                 or _f(v, img, "tutorial/battle_flag"))
 
 
+ARROW_GEM_TH = 0.8      # icon kim cuong tren nut (common/res_gem) quanh cho mui ten chi
+
+
+def find_arrow(v, img):
+    """Mui ten V VANG cua game (chi xuong / nam ngang) -> (x, y, ly do) = diem VAT no chi vao, hoac None.
+    Dem vien 40 px: chu V chi icon nhiem vu sat mep trai bi cat 1 phan (2026-11-18 #49-#51).
+    V ngang (vd chi nut "Xay dung" o man nang cap): xoay mau, cham lech V_DY theo huong mui ten. Khop nham tren ban
+    ghi: phai <=0.65, trai <=0.60 -> nguong 0.72 (huong len khop nham 0.84 -> khong dung)."""
+    pad = cv2.copyMakeBorder(img, 0, 0, PAD, PAD, cv2.BORDER_REPLICATE)
+    p = v.find(pad, "tutorial/marker_v", th=TH["tutorial/marker_v"])
+    if p:
+        return max(12, min(528, p[0] - PAD)), min(950, p[1] + V_DY), "mui ten V"
+    for name, dx in (("tutorial/marker_v_right", V_DY), ("tutorial/marker_v_left", -V_DY)):
+        p = v.find(pad, name, th=0.72)
+        if p:
+            return max(12, min(528, p[0] - PAD + dx)), p[1], "mui ten V ngang"
+    return None
+
+
+def arrow_forbidden(v, img, x, y, text=None):
+    """Luat an toan THANG mui ten vang: (x, y) la nut cam -> ly do, hoac None (duoc cham).
+      - nut kim cuong cua popup "Thieu tai nguyen" / man bo sung (P13l, resources.forbidden);
+      - nut "Den" cua popup "Mo khoa Binh chung nay" (P13k);
+      - chu quanh nut: Mua / Nap / gia tien / "... ngay" (TRU "Mien phi", "Nhan ngay", "hang ngay") (ADR-0008,
+        imitate.is_danger); icon kim cuong tren nut ma khong ghi "Mien phi".
+    text: chu OCR quanh (x, y) (test truyen vao); None -> OCR that."""
+    from bot import imitate, resources
+    try:
+        if resources.forbidden(img, v, x, y):
+            return "nut kim cuong (thieu tai nguyen)"
+    except Exception:
+        pass
+    if unlock_popup.in_go_zone(x, y) and unlock_popup.find(img, v):
+        return "nut Den popup mo khoa binh chung"
+    if text is None:
+        try:
+            text = imitate.text_near(img, int(x), int(y))
+        except Exception:
+            text = ""
+    if imitate.is_danger(text):
+        return f"chu tra phi '{imitate.norm(text)[:40]}'"
+    x0, y0 = max(0, int(x) - 110), max(0, int(y) - 40)
+    if v.find(img, "common/res_gem", th=ARROW_GEM_TH, roi=(x0, y0, min(540 - x0, 220), min(960 - y0, 80))) \
+            and not imitate.FREE.search(imitate.norm(text)):
+        return "icon kim cuong tren nut"
+    return None
+
+
+def _arrow_defer(v, img):
+    """Mui ten vang co, nhung thao tac game can KHONG phai cham: tran chay duong (lai quan) / che do xay con dau chan
+    do hoac the cong trinh phai KEO (cham nut tick khi dau chan con do khong an). -> True = de luat rieng lam."""
+    if is_battle(v, img):
+        return True
+    if v.find(img, "common/btn_close", th=0.9, roi=(440, 820, 100, 110)):
+        card, _ = build_targets(img)
+        return bool(card or find_footprint_red(img))
+    return False
+
+
 def decide(v, img, idle=0, state=None):
-    """-> (action, x, y, reason). action: tap | steer | wait | target | mapmenu | ...
-    state: dict giu giua cac vong (vd da bam tu xep doi hinh chua)."""
+    """-> (action, x, y, reason). action: tap | steer | wait | target | mapmenu | drag | ...
+    state: dict giu giua cac vong (vd da bam tu xep doi hinh chua).
+    Chu du an 2026-11-29: "cu thay dau mui ten vang thi lam theo, dung quan tam no la man gi" -> sau cac luat an toan
+    (thoat game, menu can cu, popup mo khoa, chieu mo o follow) mui ten V vang dung TRUOC moi luat nhan dien man."""
     state = {} if state is None else state
     # 0. hop thoai "Roi tro choi?" (do phim Back) -> LUON bam Huy, khong bao gio Xac nhan
     p = v.find(img, "common/btn_cancel_exit", th=0.9)
@@ -393,6 +454,19 @@ def decide(v, img, idle=0, state=None):
                 state["recruit_taps"] = 1
                 return ("tap", tx, ty, "V chi Chieu mo 10 lan co cham do (dung phieu)")
         return ("back", 0, 0, "man chieu mo -> khong lam, quay ra")
+    # 0c. MUI TEN VANG cua game (chu du an 2026-11-29): o BAT KY man nao (ke ca man la, man thua, lop phu che nut
+    #     "Mien phi"...) -> cham vat no chi vao TRUOC tien, khong nhan dien man. Chi nhuong: tran chay duong, che do xay
+    #     can keo (_arrow_defer). Chi vao nut cam (kim cuong / "... ngay" / mua / nap / Den mo khoa) -> bo qua + log.
+    a = find_arrow(v, img)
+    if a and not _arrow_defer(v, img):
+        ax, ay, awhy = a
+        bad = arrow_forbidden(v, img, ax, ay)
+        if not bad:
+            return ("tap", ax, ay, awhy)
+        seen = state.setdefault("arrow_forbidden", set())
+        if (ax // 30, ay // 30) not in seen:
+            seen.add((ax // 30, ay // 30))
+            log.warning("Mui ten vang chi vao nut cam @%d,%d (%s) -> khong bam", ax, ay, bad)
     # 0b. can cu bi danh khi offline: "Do ben Xuong kien truc giam xuong 0" -> nut duy nhat "Xay dung lai" (mien phi)
     p = v.find(img, "common/btn_rebuild", th=0.9)
     if p:
@@ -449,9 +523,6 @@ def decide(v, img, idle=0, state=None):
     #     bi khoa duoi lop phu, bam mai khong an (#4, #2 2026-11-19: 40 lan cham (157,914) -> dat gioi han buoc).
     p = v.find(img, "tutorial/label_free", th=0.9, roi=(40, 860, 260, 100))
     if p:
-        pv = v.find(img, "tutorial/marker_v", th=TH["tutorial/marker_v"], roi=(0, 700, 540, 260))
-        if pv and abs(pv[0] - p[0]) > 80:
-            return ("tap", pv[0], min(950, pv[1] + V_DY), "mui ten V (Mien phi bi khoa)")
         return ("tap", p[0], p[1] - 14, "xay/nang cap ngay (Mien phi)")
     # 5b3. CHE DO XAY (thanh duoi co nut X do): KHONG bam X.
     #   a) cong trinh da dat nhung DAU CHAN DO (sai cho) -> nhan giu dau chan, keo ve tam o xanh da nho
@@ -518,18 +589,7 @@ def decide(v, img, idle=0, state=None):
         return ("tap", fb[0][0], fb[0][1], "Free: hoan thanh xay mien phi")
     # 5. muc tieu do game chi. Dem vien 40 px: chu V chi vao icon nhiem vu sat mep trai bi cat mat 1 phan
     #    (lan chay 2026-11-18 #49-#51: khong khop -> dung yen)
-    pad = cv2.copyMakeBorder(img, 0, 0, PAD, PAD, cv2.BORDER_REPLICATE)
-    p = v.find(pad, "tutorial/marker_v", th=TH["tutorial/marker_v"])
-    if p:
-        x = max(12, min(528, p[0] - PAD))
-        return ("tap", x, min(950, p[1] + V_DY), "mui ten V")
-    # chu V nam NGANG (vd chi vao nut "Xay dung" o man nang cap): xoay mau, cham lech V_DY theo huong mui ten.
-    # Khop nham tren ban ghi: phai <=0.65, trai <=0.60 -> nguong 0.72. (Huong len khop nham 0.84 -> khong dung)
-    for name, dx in (("tutorial/marker_v_right", V_DY), ("tutorial/marker_v_left", -V_DY)):
-        p = v.find(pad, name, th=0.72)
-        if p:
-            x = max(12, min(528, p[0] - PAD + dx))
-            return ("tap", x, p[1], "mui ten V ngang")
+    #    -> da chuyen len dau decide() (buoc 0c, find_arrow); V bi cam / nhuong thi KHONG cham o day
     # P13j: trong thanh, ban tay TRANG chi xuong + bong bong tron o giua -> bam VAT duoi dau ngon (khong bam bong bong)
     g = guide_tile.find(v, img, state.get("guide_blocked")) if state.get("follow") else None
     if g and g.kind == "hand":
@@ -881,8 +941,9 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
             cv2.putText(dbg, f"#{step} {act} {why}", (4, 17), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
             cv2.imwrite(f"{trace}/{step:03d}.jpg", dbg, [cv2.IMWRITE_JPEG_QUALITY, 75])
         # follow sau khi da thua (quests 2026-11-20: #5 thua dong 3 roi lai danh dong 4) -> khong vao tran nua
+        # expand.REBEL_WHY KHONG nam trong danh sach: mo rong lanh tho co cong du doan thang rieng (fight_rebel)
         if follow and state.get("no_battle") and (act == "steer" or why in ("bat dau tro choi", "chien dau",
-                                                                             "tu xep doi hinh", expand.REBEL_WHY)):
+                                                                             "tu xep doi hinh")):
             log.info("Follow: dang cho tang luc chien - khong vao tran")
             act = "weak"
         if act == "exit":   # P4 follow: man biet chac, het viec cua follow -> ra thanh pho, ket qua 'idle'

@@ -147,7 +147,8 @@ def test_real_stuck_shots_mostly_have_exit():
         st = {"follow": True}
         for idle in range(3):
             act, _, _, why = tutorial.decide(v, img, idle, st)
-            if act == "exit" or (act == "tap" and not why.startswith(("man la", "dung yen"))):
+            # P13l: "mapmenu" = dong menu o dat / can cu bang Back -> cung la loi thoat
+            if act in ("exit", "mapmenu") or (act == "tap" and not why.startswith(("man la", "dung yen"))):
                 ok += 1
                 break
     assert ok / len(SHOTS) >= 0.9     # tieu chi P4: follow_stuck giam >= 70 %
