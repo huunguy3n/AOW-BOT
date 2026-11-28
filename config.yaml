@@ -135,6 +135,8 @@ research:
   pages_per_branch: 4     # so lan cuon xuong moi nhanh
   max_nodes_per_run: 3    # toi da so node bam thu ma khong bat dau duoc trong 1 luot
   node_skip_h: 6          # node bam vao khong lam duoc gi (khong nhan ra bang / chuoi qua dai) -> bo qua N gio
+  capped_skip_h: 12       # chu du an 2026-11-29: node cham moc So Cong Nghe (dieu kien do + nut "Nhay") -> bo N gio, lui ve
+                          # node cu (tren -> duoi), het node thi doi tab (branch_order); khong tinh vao max_nodes_per_run
   nores_backoff_min: 60   # thieu tai nguyen -> khong mo lai 60 phut, lap lai thi gap doi
   nores_cap_h: 6          # ... toi da 6 gio
   max_s: 150              # toi da N giay cho phan chon node moi luot
@@ -241,6 +243,7 @@ notify:
   intel_rescans: 3         # P7-4: lam xong nhiem vu co the sinh diem moi -> quet lai ban do toi da N lan
   intel_rescan_wait_s: 3   # P7-4: cho diem moi hien truoc khi quet lai
   intel_lose_power_pct: 5  # P13l: thua 1 lop ghim (bieu tuong + mau) -> bo qua lop do toi khi luc chien tang >= N %
+  intel_lose_streak: 3     # chu du an 2026-11-29: chi bo lop ghim khi thua LIEN TIEP N lan (thang -> dat lai); 1 = luat cu
   intel_lose_h: 24         # P13l: luc thua khong bao gio doc duoc luc chien -> quen lop do sau N gio
   recruit: true
   hero: true
@@ -347,6 +350,8 @@ learn:                     # giai doan E+F (docs/bot/05-ke-hoach-hoc-may-mini.md
     - tutorial/btn_auto_formation
     - play/btn_arena_recommend
     - notify                # moi cham do / nhan qua / tuong / tinh bao trong notify.*
+    - reddots._shop_gift    # 29/11 #0: cham tab bang Qua ($) bi chan (an 0/9) vi OCR "Mien phi" -> "mien piti" lam ruong
+                            # khong bao gio nhan -> tab trong nhu vo ich. Cham tab la dieu huong, khong do duoc an/truot
     - rewards               # nhan qua, VIP
   skip_noop: true          # M1-1/2 (lo trinh ML, chu du an duyet 2026-11-27): doan cham vo ich theo anh vung cham
                            # (dHash 96x96) / diem khop, giong cac lan truot truoc -> khong gui cham, coi nhu da cham
