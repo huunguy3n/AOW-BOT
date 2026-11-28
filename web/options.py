@@ -45,6 +45,7 @@ GROUPS = [
         dict(key="quests.read_rows", label="Đọc tên dòng NV, bỏ dòng là việc của bước khác (không bấm Đến)", type="bool", ready=True),
         dict(key="battle.steer", label="Lái đội quân trong trận (nhặt buff, né nerf/tấn công)", type="bool", ready=True),
         dict(key="battle.async_drag", label="Lái: kéo ngón tay ở luồng riêng (S0, tắt = kéo đồng bộ như cũ)", type="bool", ready=True),
+        dict(key="steer_ml.bandit", label="Lái: tự học bộ trọng số né/nhặt theo kết quả trận (S3, tắt = luôn bộ gốc)", type="bool", ready=True),
     ]),
     ("Chiến dịch", [
         dict(key="campaign.max_fights", label="Số màn tối đa mỗi lượt", type="int", min=0, max=50, ready=True),

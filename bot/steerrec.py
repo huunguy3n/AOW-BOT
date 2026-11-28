@@ -193,4 +193,4 @@ def summarize(meta, rows):
             "prog_end": prog[-1][1] if prog else None,
             "prog_rate": round((prog[-1][1] - prog[0][1]) / (prog[-1][0] - prog[0][0]), 4)
             if len(prog) >= 2 and prog[-1][0] > prog[0][0] else None,
-            "dropped": meta.get("dropped", 0), "async": meta.get("async_drag")}
+            "dropped": meta.get("dropped", 0), "async": meta.get("async_drag"), "arm": meta.get("arm")}

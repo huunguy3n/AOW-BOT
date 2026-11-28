@@ -254,6 +254,7 @@ def test_run_battle_loop_records_and_reports(tmp_path, monkeypatch, use_async):
     d = glob.glob(os.path.join(str(tmp_path), "*_i4"))[0]
     meta, rows = steerrec.load(d)
     assert meta["result"] == "win" and meta["step"] == "campaign" and meta["async_drag"] is use_async
+    assert meta["arm"] == "base" and meta["prog_end"] is not None   # S3: chua co tran -> bo goc truoc
     assert rows and all(set(("lat_ms", "finger", "target", "prog", "det")) <= set(x) for x in rows)
     assert rows[-1]["prog"] > rows[0]["prog"]
     assert any(c[0] == "drag" for c in fingers[0].calls)  # da keo ve phia buff

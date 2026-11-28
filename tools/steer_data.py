@@ -53,12 +53,12 @@ def summary(root, since=None, as_json=False):
         print(json.dumps(rows, ensure_ascii=False, indent=1))
         return rows
     print(f"== {len(rows)} tran trong {root}")
-    print("   id                 may buoc        kq     khung  giay  qd/s  tre p50/p90  tien do cuoi  /giay   bo")
+    print("   id                 may buoc        kq     khung  giay  qd/s  tre p50/p90  tien do cuoi  /giay   bo  bo trong so")
     for r in rows:
         print(f"   {r['id']:18s} {str(r['inst']):>3s} {str(r['step'])[:11]:11s} {str(r['result']):6s} {r['frames']:5d} "
               f"{r['dur_s']:5.0f} {r['dps'] if r['dps'] is not None else '-':>5} "
               f"{str(r['lat_p50']):>5s}/{str(r['lat_p90']):<5s} {str(r['prog_end']):>12s} "
-              f"{str(r['prog_rate']):>7s} {r['dropped']:4d}")
+              f"{str(r['prog_rate']):>7s} {r['dropped']:4d}  {r.get('arm') or '-'}")
     fought = [r for r in rows if r["result"] in ("win", "lose")]
     w = sum(r["result"] == "win" for r in fought)
     dps = [r["dps"] for r in rows if r["dps"]]

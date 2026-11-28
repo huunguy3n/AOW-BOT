@@ -173,7 +173,8 @@ def battle(ctx, only_win=True, pre_checked=False):
         r = steer.run_battle(ctx.dev.adb, ctx.dev.serial, ctx.v, debug_dir=bc.get("debug_dir"),
                              is_battle=steer.campaign_battle, enter_wait=bc.get("enter_wait_s", steer.ENTER_WAIT_S),
                              scale=getattr(ctx.dev, "scale", 1.0),
-                             opts=steer.battle_opts(bc, inst=ctx.dev.idx, step=getattr(ctx, "step", None)))
+                             opts=steer.battle_opts(bc, ml=ctx.cfg.get("steer_ml"), inst=ctx.dev.idx,
+                                                    step=getattr(ctx, "step", None)))
         if r in ("win", "lose"):
             if r == "lose":
                 ctx.save_debug("campaign_result")

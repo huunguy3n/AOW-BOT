@@ -426,11 +426,17 @@ def classify_gates(det, img, track, t, read=gate_value, max_ocr=GATE_OCR_MAX):
     return det
 
 
-def choose(det, cur_x):
+WEIGHTS = {"buff": 1.0, "attack": 1.0, "attack_with_buff": 0.25, "nerf": 1.6, "danger": 1.0, "block": 2.5,
+           "bolt": 4.0, "move": 0.002}   # S3: bo trong so goc (truoc 2026-11-28); bandit chon bien the (bot/steerml.py)
+
+
+def choose(det, cur_x, w=None):
     """Chon lan theo uu tien:
       1. co buff con KIP toi -> nhat buff
       2. khong co buff kip toi -> TAN CONG: vao lan co nhieu linh dich nhat (doi quan ban thang phia truoc)
-      luon tranh di XUYEN bang do -N; vung nem bom chi tru nhe (tan cong uu tien hon ne)."""
+      luon tranh di XUYEN bang do -N; vung nem bom chi tru nhe (tan cong uu tien hon ne).
+    w: trong so (S3), thieu khoa -> WEIGHTS."""
+    wt = WEIGHTS if not w else {**WEIGHTS, **w}
     def layer(objs, only_reachable=False):
         sc = np.zeros(len(LANES))
         for cx, cy, w in objs:
@@ -446,14 +452,14 @@ def choose(det, cur_x):
     enemy = layer(det.get("enemy", []) + det.get("target", []))
     if enemy.max() > 0:
         enemy = enemy / enemy.max()                  # chuan hoa: dam dong dich nhat = 1.0
-    attack_w = 0.25 if buff.max() > 0.05 else 1.0   # co buff kip -> buff truoc; khong -> tan cong
+    attack_w = wt["attack_with_buff"] if buff.max() > 0.05 else wt["attack"]   # co buff kip -> buff truoc
     near_nerf = [o for o in det["nerf"] if o[1] >= FAR_Y]            # bang do xa = muc tieu ban, gan = ne
     bolt = np.zeros(len(LANES))
     for h in det.get("bolt", []):                                     # tia boss: ne diem den du doan, uu tien cao nhat
         bolt = np.maximum(bolt, np.clip((SQUAD_HALF + 30 - np.abs(LANES - h)) / 30.0, 0.0, 1.0))
-    score = (buff + attack_w * enemy - 1.6 * layer(near_nerf) - 1.0 * layer(det["danger"])
-             - 2.5 * layer(det.get("block", [])) - 4.0 * bolt)        # hang rao gai: ne rat manh
-    score -= 0.002 * np.abs(LANES - cur_x)   # uu tien it di chuyen khi khong co gi
+    score = (wt["buff"] * buff + attack_w * enemy - wt["nerf"] * layer(near_nerf) - wt["danger"] * layer(det["danger"])
+             - wt["block"] * layer(det.get("block", [])) - wt["bolt"] * bolt)        # hang rao gai: ne rat manh
+    score -= wt["move"] * np.abs(LANES - cur_x)   # uu tien it di chuyen khi khong co gi
     return int(LANES[int(np.argmax(score))]), float(score.max())
 
 
@@ -648,10 +654,11 @@ class HudWatch:
         self._stop = True
 
 
-def battle_opts(bc, **meta):
-    """S0/S1: tuy chon lai tu config `battle` + meta tran (may, buoc) -> dict cho run_battle."""
+def battle_opts(bc, ml=None, **meta):
+    """S0/S1: tuy chon lai tu config `battle` + meta tran (may, buoc) -> dict cho run_battle.
+    ml: config `steer_ml` (S2 bo loc, S3 bandit trong so)."""
     bc = bc or {}
-    return {"async_drag": bool(bc.get("async_drag", True)), "drag_chunk_px": int(bc.get("drag_chunk_px", 90)),
+    return {"ml": ml or {}, "async_drag": bool(bc.get("async_drag", True)), "drag_chunk_px": int(bc.get("drag_chunk_px", 90)),
             "rec_dir": bc.get("rec_dir"), "rec_keep": int(bc.get("rec_keep", 400)),
             "rec_quality": int(bc.get("rec_quality", 85)), "meta": meta}
 
@@ -694,7 +701,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     """Da bam 'Chien dau'. Lai den khi hien man ket qua. -> 'win' | 'lose' | 'error'
     is_battle(vision, img) -> bool: bo nhan dien tran rieng (vd tran tan thu khong co battle_hud).
     opts (battle_opts): async_drag (S0: keo o luong rieng), rec_dir (S1: ghi khung tho + trace + meta)."""
-    from bot import steerrec
+    from bot import steerml, steerrec
     from bot.touch import DragWorker, SyncDrag
     opts = opts or {}
     in_battle_fn = is_battle or in_battle
@@ -711,7 +718,11 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     stalls, reissued = 0, 0
     t0, last, i = time.time(), 0, 0
     lat_all = []
+    prog_last = None
     result = "error"
+    mlc = {"steer_ml": opts.get("ml") or {}}
+    arm, wts = steerml.choose_weights(mlc, opts.get("rec_dir"), (opts.get("meta") or {}).get("step"))
+    ver = steerml.verifier(mlc)
     steerrec.clear_last()
     try:
         # cho vao tran that su (KHONG BAO GIO dat ngon tay khi chua chac dang trong tran)
@@ -732,7 +743,9 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
         hud = HudWatch(s, vision, in_battle_fn, is_battle is not None)
         if opts.get("rec_dir"):
             rec = steerrec.BattleRec(opts["rec_dir"], dict(opts.get("meta") or {}, serial=serial, t0=t0,
-                                                         async_drag=use_async, chunk=opts.get("drag_chunk_px")),
+                                                         async_drag=use_async, chunk=opts.get("drag_chunk_px"),
+                                                         arm=arm, weights=wts,
+                                                         verifier=sorted(ver.gated) if ver else None),
                                      keep=opts.get("rec_keep", 400), quality=opts.get("rec_quality", 85))
         tele = open(f"{debug_dir}/{int(t0)}_trace.csv", "w") if debug_dir else None
         if tele:
@@ -773,6 +786,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
                 merge_buffs(det, template_buffs(vision, img, tbuffs))
             if tblocks:
                 merge_blocks(det, template_blocks(vision, img, tblocks))
+            vs = ver.apply(img, det) if ver else None         # S2: loai ung vien lop da du tin (con lai: chi cham diem)
             if det["nerf"]:
                 classify_gates(det, img, gates, time.time() - t0)   # P7-8: cong do lat duoc -> lao vao
             sx = squad_x(img)
@@ -782,7 +796,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             pos.x = est
             est = pos.see(sx)
             cur = int(est)
-            tx, sc = choose(det, cur)
+            tx, sc = choose(det, cur, wts)                    # S3: bo trong so do bandit chon
             # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
             urgent = threatened(det["bolt"] + [cx for cx, cy, _ in det["block"] if cy >= FAR_Y], cur)
             limit = DODGE_STEP if urgent else MAX_SQUAD_STEP
@@ -809,12 +823,14 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             now = time.time()
             lat_ms = int(1000 * (now - t_new))
             lat_all.append(lat_ms)
+            prog = steerrec.progress(img) if rec else None
+            prog_last = prog if prog is not None else prog_last
             if rec:
                 rec.add(i, img, {"i": i, "t": round(t_new - t0, 3), "lat_ms": lat_ms,
                                  "loop_ms": int(1000 * (now - t_loop)), "finger": x, "sq_raw": sx, "sq_est": cur,
                                  "target": tx, "score": round(sc, 3), "fdx": round(d / GAIN, 1) if abs(d) >= 8 else 0,
                                  "moved": round(moved, 1), "urgent": bool(urgent), "recenter": recenter,
-                                 "prog": steerrec.progress(img), "det": steerrec.det_json(det)})
+                                 "prog": prog, "det": steerrec.det_json(det), "ver": vs})
             if tele:
                 tele.write(f"{i},{time.time() - t0:.2f},{x},{sx if sx is not None else ''},{cur},{tx},{sc:.2f},"
                            f"{len(det['buff'])},{sum(reachable(*b, cur) for b in det['buff'])},{len(det['nerf'])},"
@@ -838,10 +854,10 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     p90 = lat_all[int(0.9 * len(lat_all))] if lat_all else None
     if rec:
         rec.close(result=result, dur_s=round(dur, 1), decisions=i, stream_fps=round(s.fps(), 2),
-                  restarts=s.restarts, regrips=reissued, lat_p50=p50, lat_p90=p90,
+                  restarts=s.restarts, regrips=reissued, lat_p50=p50, lat_p90=p90, prog_end=prog_last,
                   drag_chunks=getattr(drag, "sent", None), drag_error=str(getattr(drag, "error", None) or "") or None)
     log.info("Tran lai: %s sau %.0fs (%d khung, %.1f khung/s luong anh, %d lan khoi dong lai luong, %d lan dat lai tay)"
-             " | %.2f quyet dinh/s, tre %s/%s ms (p50/p90), keo %s",
+             " | %.2f quyet dinh/s, tre %s/%s ms (p50/p90), keo %s, bo trong so %s",
              result, dur, i, s.fps(), s.restarts, reissued, i / dur if dur > 0 else 0, p50, p90,
-             "luong rieng" if use_async else "dong bo")
+             "luong rieng" if use_async else "dong bo", arm)
     return result
