@@ -201,6 +201,26 @@ NORES_FACT = "research_nores"          # {"until": epoch, "n": so lan lien tiep}
 SKIP_FACT = "research_skip"            # {khoa node: epoch}: node bam vao khong lam duoc gi -> bo qua toi moc
 
 
+def lab_capped(img, below_y, roi_x=(330, 540)):
+    """Ham thuan: dong dieu kien duoi nut "Nghien cuu" co nut DO dac "Nhay" (vd "So Cong Nghe Cap 8" chua dat, dau X do)
+    -> node da cham moc gioi han cua So Cong Nghe. Anh #? 2026-11-29: nut ~(428,548) 87x32, X do ~(381,557).
+    Khung do RONG (nguoi khoanh tren anh) bi loai nho do phu."""
+    if getattr(img, "ndim", 0) != 3:
+        return False
+    y0 = int(below_y) + 25
+    if y0 >= img.shape[0] - 30:
+        return False
+    sub = img[y0:min(img.shape[0], y0 + 260), roi_x[0]:roi_x[1]]
+    hsv = cv2.cvtColor(sub, cv2.COLOR_BGR2HSV)
+    m = (((hsv[..., 0] <= 10) | (hsv[..., 0] >= 170)) & (hsv[..., 1] >= 120) & (hsv[..., 2] >= 80)).astype("uint8")
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        if 55 <= w <= 130 and 20 <= h <= 48 and a >= 0.6 * w * h:
+            return True
+    return False
+
+
 def start_buttons(ctx, img):
     """Nut "Nghien cuu" tren bang node -> [(x, y, nhan)] (duoi cung truoc). Anh mau neu co, khong thi MAU + CHU
     (buttons.with_text tu chan '... ngay' / kim cuong)."""
@@ -253,7 +273,7 @@ def node(ctx, depth=0, max_depth=4):
     kim cuong); thieu nhanh phu -> nut "Den" o dong dieu kien -> sang node do, lam tiep (toi max_depth); "Den" dan toi
     man nang cap NHA CHINH -> ghi 'cho nha chinh' (khong thu lai toi khi HQ len cap).
     Nut nhan bang anh mau research/btn_research neu co, khong thi MAU + CHU (bot/buttons.py).
-    -> 'started' | 'no_res' | 'wait_hq' | 'chain_long' | 'unknown'."""
+    -> 'started' | 'no_res' | 'wait_hq' | 'chain_long' | 'capped' | 'unknown'."""
     from bot import buttons, tplneed
     img = ctx.settle()
     if tplneed.has(ctx.v, TPL_PANEL, "khong xac nhan duoc bang node bang anh") and not ctx.v.find(img, TPL_PANEL, th=PANEL_TH):
@@ -261,6 +281,11 @@ def node(ctx, depth=0, max_depth=4):
             build_inv(ctx)
             return "unknown"
     go = start_buttons(ctx, img)
+    if go and lab_capped(img, go[0][1]):
+        # chu du an 2026-11-29: node can So Cong Nghe cap cao hon (nut do "Nhay") -> KHONG bam "Nghien cuu" (truoc day
+        # bam roi nut van con -> coi la thieu tai nguyen -> nghi 1-6 h); lui ve node cu / doi tab
+        log.info("Nghien cuu: node cham moc So Cong Nghe (dieu kien do + 'Nhay') -> bo, lam node khac")
+        return "capped"
     if go:
         x, y, text = go[0]                           # nut hanh dong o day bang
         ctx.tap(x, y, wait=1.5, tpl="btn:nghien_cuu")
@@ -396,8 +421,10 @@ def pick_and_start(ctx, rc):
                             set_nores(ctx, rc)
                         return 0
                     # 'unknown' / 'chain_long': node nay khong lam duoc -> bo qua research.node_skip_h gio, thu node khac
-                    skips[node_key(tab, page, x, y)] = time.time() + rc.get("node_skip_h", 6) * 3600
-                    tries += 1
+                    # 'capped' (cham moc So Cong Nghe): bo lau hon (capped_skip_h), KHONG tinh vao so lan thu
+                    hold = rc.get("capped_skip_h", 12) if res == "capped" else rc.get("node_skip_h", 6)
+                    skips[node_key(tab, page, x, y)] = time.time() + hold * 3600
+                    tries += res != "capped"
                     ctx.back_out(1)
                     if tries >= rc.get("max_nodes_per_run", 3) or not on_tree(ctx):
                         return 0
@@ -454,7 +481,12 @@ def run(ctx):
         if rec == "no_res":
             set_nores(ctx, rc)
             return 0
-        if rec is not None and rec != "unknown":
+        if rec == "capped":
+            log.info("Nghien cuu: node Khuyen khich cham moc So Cong Nghe -> lui ve node cu (tren -> duoi), het thi doi tab")
+            for _ in range(rc.get("pages_per_branch", 4)):     # 'Den' da cuon cay xuong node de xuat -> ve dau cay
+                ctx.dev.swipe(270, 300, 270, 750, 400)
+                time.sleep(0.6)
+        elif rec is not None and rec != "unknown":
             return started
         return started + pick_and_start(ctx, rc)
     finally:
