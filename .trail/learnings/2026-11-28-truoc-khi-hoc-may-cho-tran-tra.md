@@ -3,7 +3,7 @@ title: "Truoc khi hoc may cho tran chay duong phai tang toc vong lai va luu khun
 author: Trần
 date: 2026-11-28
 branch: p7-live-fixes
-cost: { minutes: 31, tokens: 454687 }
+cost: { minutes: 40, tokens: 543557 }
 id: l-7ed7ba9f
 scope: repo
 status: active
@@ -27,11 +27,14 @@ Khi chay toan bo pytest (28/11/2026, luc lam S0+S1 tran chay duong) gap 2 loi KH
 Chu du an (28/11/2026) bao "lam luon" S2+S3 du S1 chua ghi tran nao (logs/steer_rec trong). Chon cach tu hoc dan:
 S3 bandit Thompson 4 bo trong so choose() theo nhom tran, thuong thang=1 / thua=0,8 x tien do quang duong (day dac hon thang/thua);
 S2 bo loc ung vien HSV bang kNN tu nhan chu du an, chi LOAI lop co >= 100 nhan va doan "nham" dung >= 95 % (bo-ra 5 phan).
+Chay that #0 29/11: sau S0 ngon tay cham mep 12 lan/30 s vi buoc toi da 100 px/quyet dinh giu nguyen khi quyet dinh day gap 3 -> buoc theo thoi gian (step_limit) + giu lan cu (LANE_KEEP 0,5).
 
 ## Tried and ruled out
 Huan luyen thang tren logs/steer/*.jpg: khong dung duoc, bot da VE vong chu thich (buff/nerf/danger, vach ngon tay) len khung.
 - cv2.ml.RTrees: ban OpenCV tren may khong co module cv2.ml -> dung kNN numpy (khong cai them).
 - Hoc tu khung logs/steer cu: da ve vong chu thich quanh chinh ung vien -> mo hinh hoc vong ve.
+- Tin squad_x (trong tam diem xanh dong phuc dai y 560-820): tuong quan voi do keo ~0 tren 60 tran cu va 4 tran moi -> khong dung lam thuoc do doi quan co theo tay khong.
+- Do dich ngang bang tuong quan khung-khung dai duoi / canh duong: 2 tran thua dich trung vi 0 px; camera khong di theo ngang.
 
 ## Watch out
 - So do 21-28/11: 311 tran lai, 26-28/11 thang 96 / thua 140 (~41 %). Luong anh 2,5-3,5 khung/s, vong lai trung vi 1-1,5 s/quyet dinh (24-27/11).
@@ -51,3 +54,8 @@ In the code: tests/legacy/test_p4_follow.py (SHOTS tu logs/shots), tests/legacy/
 - Chen khoi config moi giua muc battle tung lam enter_wait_s roi sang steer_ml (sua o commit sau).
 
 In the code: bot/steerml.py (ARMS, pick_arm, Verifier, KNN), tools/steer_label.py label|train|report, config steer_ml.*, data/steer_labels.jsonl, data/steer_verifier/model.npz
+- Chua biet tran Tinh bao (doi hinh tuong + xe) co cho lai ngang hay khong; can chu du an thu tay. Neu khong, lai trong cac tran nay chi ton keo, thang thua do luc chien.
+- Thua "That bai nang ne" o luc chien 1,5M la do luc chien, khong phai lai.
+- Bot dang chay giu code cu toi khi khoi dong lai.
+
+In the code: bot/steer.py step_limit, LANE_KEEP, choose(prev=), DragWatch(need=8); logs/steer_rec/*_i0 (29/11 00:24-00:29)
