@@ -1,16 +1,22 @@
 """Chu du an 2026-11-28 (anh Gatling Gun): tab "Ky nang" / "Trang bi" co cham do ma bot bo qua."""
+import os
+import re
 import types
 
+import cv2
 import numpy as np
+import pytest
 
-from bot import buttons
+from bot import buttons, ocr
 from bot.modules import notify
+from bot.vision import Vision
 
 
 class Ctx:
     def __init__(self):
         self.taps, self.closed = [], 0
         self._img = np.zeros((960, 540, 3), np.uint8)
+        self.v = types.SimpleNamespace(find=lambda *a, **k: None)
 
     def shot(self):
         return self._img
@@ -56,3 +62,43 @@ def test_no_tab_dot_does_nothing(monkeypatch):
 def test_paid_buttons_never_match():
     assert buttons.is_danger("nang cap ngay") or not __import__("re").search(notify.HERO_TAB_RX, "mua")
     assert types is not None
+
+
+def test_ocr_sai_chu_van_khop():
+    """Anh #6 2026-11-29: OCR nut 2 dong doc 'fang cap' / 'ken hoat' -> truoc day 0 lan bam."""
+    for t in ("fang cap", "tang cap", "nang cap", "ken hoat", "kich hoat"):
+        assert re.search(notify.HERO_TAB_RX, t), t
+
+
+def test_khong_bam_doi_toan_bo_trang_bi(monkeypatch):
+    """#0 2026-11-29 00:46 bam nham 'Doi toan bo trang bi'."""
+    ctx = Ctx()
+    monkeypatch.setattr(notify.buttons, "with_text", lambda img, rx, roi=None: [
+        buttons.Button(400, 792, 160, 44, "go", 100, "dsi toan bo trang bi"),
+        buttons.Button(135, 787, 160, 44, "go", 100, "thao tat ca")])
+    assert notify._hero_action(ctx, ctx._img, need_dot=False) is False and ctx.taps == []
+
+
+FX = "tests/fixtures/hero/"
+
+
+@pytest.mark.skipif(not os.path.exists(FX + "equip_activate_i6.png"), reason="thieu anh fixture (chi local)")
+def test_anh_that_i6_ky_nang_va_kich_hoat(monkeypatch):
+    if not ocr.init("C:/Program Files/Tesseract-OCR/tesseract.exe"):
+        pytest.skip("thieu Tesseract")
+    monkeypatch.setattr("bot.build.inv_capture", lambda c, t: None)
+    v = Vision("templates")
+    skill, equip, pop = (cv2.imread(FX + n) for n in ("skill_tab_i6.png", "equip_tab_i6.png", "equip_activate_i6.png"))
+
+    ctx = Ctx()
+    ctx.v = v
+    ctx.shot = lambda: skill
+    assert notify._hero_tabs(ctx, max_items=1) >= 1
+    assert (273, 820) in ctx.taps                              # "Tang cap" co cham do
+
+    ctx = Ctx()
+    ctx.v = v
+    ctx.shot = lambda: pop if any(t == (290, 524) for t in ctx.taps) and not ctx.closed else equip
+    assert notify._hero_tabs(ctx) >= 1
+    assert (290, 524) in ctx.taps and (281, 726) in ctx.taps   # o trang bi doc quyen -> "Kich hoat"
+    assert ctx.closed >= 1

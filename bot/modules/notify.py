@@ -9,7 +9,7 @@ Tim cham do bang mau (bot/badges.py) -> gan voi icon gan nhat -> xu ly:
   hero (Tuong)                 : tang cap tuong co mui ten xanh bang EXP khi nut con cham do.
 Bo qua: chat, co lien minh (chi R4). Thu/chien dich/lien minh do cac buoc rieng xu ly.
 """
-import time, logging
+import re, time, logging
 import cv2
 import numpy as np
 from bot import buttons, guide_tile, intel_pins, intel_rules as IR, map_menu, ocr, screens, world_target
@@ -1189,14 +1189,22 @@ def _hero_star(ctx):
 
 HERO_TABS_ROI = (190, 880, 350, 80)   # tab "Ky nang" / "Trang bi" (anh chu du an 28/11: cham do ~352,917 / ~525,917)
 HERO_TAB_ATTR = (103, 938)            # tab "Thuoc tinh" (ve lai de nut Tang cap / sao hien)
-HERO_TAB_RX = r"nang cap|tang cap|trang bi|mac|hoc|kich hoat|thang cap|tien hoa"
+# OCR 'eng' tren nut 2 dong (chu + o chi phi "55/10"): "Tang cap" -> 'fang cap', "Kich hoat" -> 'ken hoat' (anh #6
+# 2026-11-29; truoc do moi lan deu "0 lan bam")
+HERO_TAB_RX = r"\w?ang cap|thang cap|trang bi|mac|hoc|\bk\w{0,3} hoat\b|tien hoa"
+# KHONG bao gio: "Doi toan bo trang bi" / "Thao tat ca" (#0 2026-11-29 00:46 bam nham 'dsi toan bo trang bi')
+HERO_SKIP_RX = re.compile(r"toan bo|thao|tat ca")
 HERO_ITEMS_ROI = (0, 100, 540, 770)
+# Tab Trang bi: cham do tren o trang bi doc quyen (nen vang) toi hon (H ~8, V ~150) -> nguong rieng, vung o trang bi
+HERO_EQUIP_ROI = (0, 180, 540, 440)
 
 
 def _hero_action(ctx, img, need_dot):
     """Nut hanh dong (chu khop HERO_TAB_RX, buttons.with_text da bo nut tra phi / '... ngay') -> bam 1 nut.
-    need_dot: chi nut co cham do goc tren-phai (dang o tab, chua mo bang)."""
+    need_dot: chi nut co cham do goc tren-phai."""
     for b in buttons.with_text(img, HERO_TAB_RX, roi=HERO_ITEMS_ROI if need_dot else None):
+        if HERO_SKIP_RX.search(b.text):
+            continue
         if need_dot and not _dot_near(img, (b.x, b.y), dx=b.w // 2, dy=-b.h // 2, tol=(30, 25)):
             continue
         log.info("Tuong: bam '%s' @%d,%d", b.text, b.x, b.y)
@@ -1210,7 +1218,10 @@ def _hero_tabs(ctx, max_items=4):
     """Chu du an 2026-11-28 (anh Gatling Gun): man chi tiet tuong co CHAM DO tren tab "Ky nang" / "Trang bi" ma bot
     chi lam tab Thuoc tinh -> bo di. Tab co cham do -> mo tab -> nut nang cap / trang bi co cham do; khong co thi cham
     muc co cham do (o ky nang / o trang bi) roi bam nut hanh dong trong bang hien ra. Toi da max_items lan / tab.
-    CHUA co anh that 2 tab -> luu anh lan dau moi ngay (logs/inv/hero_tab/) de bo sung. -> so lan bam."""
+    Anh that #6 2026-11-29 (Tank Ao Anh): tab Ky nang = 4 o ky nang co cham do + nut "Tang cap" (sach "55/10") co cham
+    do; tab Trang bi = o trang bi DOC QUYEN (khoa, cham do toi) -> bang "Trang bi doc quyen" -> "Kich hoat" (manh 11/5).
+    Ky nang (khong co bang): chi bam nut CO cham do. Bang muc (co nut X): nut co cham do truoc, khong co thi nut hanh
+    dong dau tien. -> so lan bam."""
     from bot import build
     tabs = red_dots(ctx.shot(), HERO_TABS_ROI)
     if not tabs:
@@ -1219,13 +1230,18 @@ def _hero_tabs(ctx, max_items=4):
     for tx, ty in sorted(tabs):
         ctx.tap(tx - 76, ty + 23, wait=1.5)              # tam tab nam trai-duoi cham do
         build.inv_capture(ctx, "hero_tab")
+        equip = tx >= 430                                 # tab Trang bi (cot phai)
         seen = set()
         for _ in range(max_items):
             img = ctx.shot()
             if _hero_action(ctx, img, need_dot=True):
                 n += 1
                 continue
-            items = [d for d in red_dots(img, HERO_ITEMS_ROI) if (d[0] // 40, d[1] // 40) not in seen]
+            dots = red_dots(img, HERO_ITEMS_ROI)
+            if equip:
+                dots = dots + [d for d in red_dots(img, HERO_EQUIP_ROI, hue=8, min_v=150)
+                               if all(abs(d[0] - e[0]) > 12 or abs(d[1] - e[1]) > 12 for e in dots)]
+            items = [d for d in dots if (d[0] // 40, d[1] // 40) not in seen]
             if not items:
                 break
             ix, iy = items[0]
@@ -1233,9 +1249,11 @@ def _hero_tabs(ctx, max_items=4):
             ctx.tap(max(5, ix - 25), iy + 22, wait=1.5)       # than muc nam trai-duoi cham do
             pop = ctx.shot()
             build.inv_capture(ctx, "hero_tab_item")
-            if _hero_action(ctx, pop, need_dot=False):
+            popup = ctx.v.find(pop, "common/btn_x", th=0.85) or ctx.v.find(pop, "common/btn_close", th=0.85)
+            if _hero_action(ctx, pop, need_dot=True) or (popup and _hero_action(ctx, pop, need_dot=False)):
                 n += 1
-            ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0)   # dong bang muc (neu co)
+            if popup:
+                ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0)   # dong bang muc
         log.info("Tuong: tab @%d,%d -> %d lan bam", tx, ty, n)
     ctx.tap(*HERO_TAB_ATTR, wait=1.0)
     return n
