@@ -911,7 +911,8 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
         if act == "steer":
             r = steer.run_battle(ctx.dev.adb, ctx.dev.serial, ctx.v, is_battle=is_battle,
                                  debug_dir=ctx.cfg.get("battle", {}).get("debug_dir"),
-                                 scale=getattr(ctx.dev, "scale", 1.0))
+                                 scale=getattr(ctx.dev, "scale", 1.0),
+                                 opts=steer.battle_opts(ctx.cfg.get("battle", {}), inst=ctx.dev.idx, step="tutorial"))
             log.info("Tan thu - tran: %s", r)
             idle = 0
             continue

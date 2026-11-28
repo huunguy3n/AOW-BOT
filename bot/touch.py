@@ -6,6 +6,8 @@ P13g-2: may chay do phan giai khac (Device.scale != 1) -> nhan them scale (gia d
 giai - CHUA do tren may that).
 """
 import subprocess
+import threading
+import time
 
 DEV = "/dev/input/event2"
 SX, SY = 960 / 540, 540 / 960
@@ -46,19 +48,20 @@ class Finger:
         self._send(*evs)
         self.x, self.y = x, y
 
-    def drag_by(self, dx, step=12, dt=0.02, y=None):
+    def drag_by(self, dx, step=15, dt=0.01, y=None):
         """Keo ngang dx px THEO THOI GIAN (moi buoc <= step px, cach nhau dt giay) trong 1 lenh adb.
         Do tren tran tan thu 2026-11-18: game BO QUA cu nhay lon trong 1 khung (gui +200 px 1 lan -> linh dung yen);
         keo cham 15 px/80 ms -> linh di theo voi he so ~0.4. Gui het cac buoc 6 px trong 1 lan (nhu move()) cung bi bo qua."""
         if not self.down_ or dx == 0:
             return
+        keep_y = y is None or y == self.y     # Y giu nguyen tren thiet bi -> moi buoc 2 lenh thay vi 3
         y = self.y if y is None else y
-        n = max(1, int(abs(dx) / step))
+        n = max(1, -int(-abs(dx) // step))     # lam tron LEN: moi buoc <= step (game bo qua cu nhay lon)
         parts = []
         for i in range(1, n + 1):
             xi = self.x + dx * i / n
-            parts.append(f"sendevent {self.dev} 3 53 {int(xi * self.sx)}; sendevent {self.dev} 3 54 {int(y * self.sy)}; "
-                         f"sendevent {self.dev} 0 0 0")
+            mid = "" if keep_y else f"sendevent {self.dev} 3 54 {int(y * self.sy)}; "
+            parts.append(f"sendevent {self.dev} 3 53 {int(xi * self.sx)}; {mid}sendevent {self.dev} 0 0 0")
         cmd = f"; sleep {dt}; ".join(parts)
         subprocess.run([self.adb, "-s", self.serial, "shell", cmd],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
@@ -90,3 +93,154 @@ class Finger:
             self.up()
         except Exception:
             pass
+
+
+class SyncDrag:
+    """Keo NGAY trong luong goi (hanh vi cu truoc S0): set_target chay drag_by toi dich roi moi tra ve.
+    Cung giao dien voi DragWorker -> vong lai khong phan biet (cong tac battle.async_drag)."""
+
+    def __init__(self, finger, min_px=20):
+        self.fg, self.min_px = finger, min_px
+        self.moved = 0.0
+
+    def set_target(self, x):
+        if self.fg.down_ and abs(x - self.fg.x) >= self.min_px:
+            dx = x - self.fg.x
+            self.fg.drag_by(dx)
+            self.moved += dx
+
+    def snapshot(self):
+        """-> (x ngon tay hien tai, do keo DA GUI tu lan goi truoc). Xoa bo dem."""
+        m, self.moved = self.moved, 0.0
+        return self.fg.x, m
+
+    def busy(self):
+        return False
+
+    def down(self, x, y):
+        self.fg.down(x, y)
+
+    def up(self):
+        self.fg.up()
+
+    def regrip(self, x, y):
+        self.fg.up()
+        time.sleep(0.03)
+        self.fg.down(x, y)
+
+    def stop(self):
+        pass
+
+
+class DragWorker:
+    """S0 (lo trinh ML tran chay duong, chu du an duyet 2026-11-28): KEO O LUONG RIENG.
+
+    Do 21-28/11: moi lenh keo (drag_by, 1 lenh adb shell, ~17 buoc x 2 sendevent + sleep) chan vong lai 0,5-1 s ->
+    trung vi 1-1,5 s/quyet dinh du luong anh co 3 khung/s. Gio: vong lai chi DAT DICH (x ngon tay), luong nay keo
+    tung KHUC <= chunk px (van moi buoc <= step px, cach dt giay nhu cu - game bo qua cu nhay lon), giua 2 khuc doc
+    lai dich moi nhat -> doi huong ngay khi khung moi bao vat can.
+
+    Hai khoa: _io (moi lenh adb len ngon tay: keo / nhac / dat) va _st (dich, vi tri, do keo da gui). set_target chi
+    lay _st -> khong bao gio cho mot khuc keo dang chay."""
+
+    def __init__(self, finger, chunk=90, step=15, dt=0.01, min_px=20, start=True):
+        self.fg, self.chunk, self.step, self.dt, self.min_px = finger, chunk, step, dt, min_px
+        self._io = threading.Lock()
+        self._st = threading.Condition()
+        self.target = None
+        self.x = finger.x
+        self.moved = 0.0
+        self.sent = 0           # so khuc da gui (do toc do)
+        self.error = None
+        self._busy = False
+        self._stop = False
+        self.thread = None
+        if start:
+            self.thread = threading.Thread(target=self._loop, daemon=True)
+            self.thread.start()
+
+    # ---- goi tu vong lai
+    def set_target(self, x):
+        with self._st:
+            self.target = float(x)
+            self._st.notify()
+
+    def snapshot(self):
+        with self._st:
+            m, self.moved = self.moved, 0.0
+            return self.x, m
+
+    def busy(self):
+        with self._st:
+            return self._busy or (self.target is not None and self.x is not None
+                                  and abs(self.target - self.x) >= self.min_px)
+
+    def down(self, x, y):
+        with self._st:
+            self.target = None
+        with self._io:
+            self.fg.down(x, y)
+            with self._st:
+                self.x = self.fg.x
+
+    def up(self):
+        with self._st:
+            self.target = None
+        with self._io:
+            self.fg.up()
+
+    def regrip(self, x, y):
+        """Nhac tay roi dat lai tai x (het cho keo / keo khong hieu luc). Cho khuc keo dang chay xong (< ~0,3 s)."""
+        with self._st:
+            self.target = None
+        with self._io:
+            self.fg.up()
+            time.sleep(0.03)
+            self.fg.down(x, y)
+            with self._st:
+                self.x = self.fg.x
+
+    def stop(self):
+        with self._st:
+            self._stop = True
+            self.target = None
+            self._st.notify_all()
+        if self.thread:
+            self.thread.join(timeout=2.0)
+
+    # ---- luong keo
+    def _next_dx(self):
+        """Duoi khoa _st: do keo khuc ke tiep (0 = khong keo)."""
+        if self.target is None or self.x is None or not self.fg.down_:
+            return 0.0
+        d = self.target - self.x
+        if abs(d) < self.min_px:
+            return 0.0
+        return max(-self.chunk, min(self.chunk, d))
+
+    def _loop(self):
+        while True:
+            with self._st:
+                while not self._stop and not self._next_dx():
+                    self._st.wait(0.2)
+                if self._stop:
+                    return
+            with self._io:
+                with self._st:                 # doc lai sau khi lay _io: regrip vua xong thi x / dich da doi
+                    dx = self._next_dx()
+                    if not dx:
+                        continue
+                    self._busy = True
+                try:
+                    self.fg.drag_by(dx, step=self.step, dt=self.dt)
+                    ok = True
+                except Exception as e:         # noqa: BLE001 - adb loi: dung keo, vong lai van chay (bao qua error)
+                    self.error, ok = e, False
+                with self._st:
+                    self._busy = False
+                    if ok:
+                        self.x = self.fg.x
+                        self.moved += dx
+                        self.sent += 1
+                    else:
+                        self.target = None

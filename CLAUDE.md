@@ -56,7 +56,7 @@ Thứ tự bước (`ORDER` trong [bot/runner.py](bot/runner.py)), chủ dự á
 
 **Máy treo** (A-OPT-3): chụp màn hình timeout ngắn (`ldplayer.screencap.*`); không cứu được sau 1 lần dò lại địa chỉ ADB → `Device.dead` → runner bỏ lượt máy đó ngay, sang máy kế tiếp.
 
-**Lái quân trong trận chạy đường** ([steer.py](bot/steer.py), [touch.py](bot/touch.py), [stream.py](bot/stream.py)): giữ ngón tay bằng `sendevent /dev/input/event2` suốt trận, đọc khung hình liên tục, trượt ngang để nhặt buff xanh (cả cổng nhạt), bắn bảng đỏ có số khi còn xa và né khi đã gần, né hàng rào gai sắt (né mạnh nhất), vòng đỏ ném bom, vệt xe lao. P7-8: cổng đỏ "-X" (bảng đỏ có số, rộng ≥ 60 px) đọc số qua các khung → tốc độ tăng do bắn; dự đoán lật thành "+" kịp trước khi chạm đội quân (`steer.flip_ok`, an toàn 80 %) → lao vào như buff, không thì né.
+**Lái quân trong trận chạy đường** ([steer.py](bot/steer.py), [touch.py](bot/touch.py), [stream.py](bot/stream.py)): giữ ngón tay bằng `sendevent /dev/input/event2` suốt trận, đọc khung hình liên tục, trượt ngang để nhặt buff xanh (cả cổng nhạt), bắn bảng đỏ có số khi còn xa và né khi đã gần, né hàng rào gai sắt (né mạnh nhất), vòng đỏ ném bom, vệt xe lao. P7-8: cổng đỏ "-X" (bảng đỏ có số, rộng ≥ 60 px) đọc số qua các khung → tốc độ tăng do bắn; dự đoán lật thành "+" kịp trước khi chạm đội quân (`steer.flip_ok`, an toàn 80 %) → lao vào như buff, không thì né. Lộ trình ML trận chạy đường (chủ dự án duyệt S0 + S1 2026-11-28, [ml-roadmap.md](docs/strategy/ml-roadmap.md) §9): **S0** kéo ngón tay ở luồng riêng (`touch.DragWorker`, `battle.async_drag`, khúc `drag_chunk_px`) — trước đó mỗi lệnh kéo chặn vòng lái 0,5–1 s; **S1** mỗi trận ghi khung **thô** + `trace.jsonl` (nhận diện, hành động, độ trễ, tiến độ quãng đường thanh dọc phải `steerrec.progress`) + `meta.json` vào `battle.rec_dir` (`logs/steer_rec`, giữ `rec_keep` trận), id ghi vào `battle_ev.note` ("rec=…"); khung debug có vẽ (`debug_dir`, logs/steer) tắt mặc định. S2/S3 (nhận diện / trọng số học được) chưa duyệt.
 
 **Quân đoàn:** số quân đoàn tối đa = số việc ngoài thế giới cùng lúc (tình báo, phản quân, thu thập, mỏ liên minh, cướp xe). "Hành quân x/y" đầy thì dừng các việc này (`ctx.march_full()`). → [ADR-0007](docs/adr/0007-lai-quan-bang-sendevent.md)
 
@@ -104,7 +104,8 @@ bot/battles.py       M2-1/2 (chủ dự án 2026-11-28): ghi mọi trận / quy�
                      play.fight / power_check / _loot_result / run, notify.legion_march — hành vi không đổi; `ml.battle_log`
 bot/mlinsight.py     M2 chỉ-đọc: trận (M2-1/2), giá trị bước + thứ tự đề xuất (M2-3, `aowbot.domain.stepvalue`, runner KHÔNG
                      đổi ORDER), nhà chính đứng yên (M2-4, `aowbot.domain.hqstall` + `hq_plan`) → web, `report_ro --ml`
-bot/steer.py         Lái quân theo màu; touch.py = Finger (sendevent); stream.py = FrameStream (screencap liên tục)
+bot/steer.py         Lái quân theo màu; touch.py = Finger (sendevent) + DragWorker (S0: kéo ở luồng riêng); stream.py = FrameStream (screencap liên tục)
+bot/steerrec.py      S1: ghi dữ liệu trận lái (khung thô, trace.jsonl, meta.json) ở luồng riêng; progress() đọc thanh tiến độ
 bot/stepgate.py      P1: điều kiện trước khi chạy + giãn chu kỳ khi trả 0 (heal/campaign/warday/mainquest), hàm thuần trên trí nhớ
 bot/queues.py        Q0/P2: đọc hàng chờ "x/y" cột icon trái: ảnh chữ số templates/qdigits → OCR bỏ phiếu → chấm đỏ = rảnh
 bot/march_count.py   P3: đọc "Hành quân x/y" bằng ảnh chữ số templates/mdigits; khung "Hành quân" vắng trên bản đồ = 0 đội
@@ -178,6 +179,7 @@ python main.py --web                   # web quản lý (launch config: .claude/
 python tools/report_ro.py [--split "YYYY-mm-dd HH:MM"]   # số đo chỉ-đọc trước/sau (lần ghé vô ích, perf ADB/ảnh/OCR, follow kẹt, cấp nhà chính/ngày)
 python tools/report_ro.py --ml 7      # M0: số đo ML theo ngày (chạm ăn %, ML chặn, lượt ghé, máy-giờ, lỗi, cấp nhà chính) + khóa đang chặn
 python tools/report_ro.py --24h       # P6: tổng hợp 24 giờ — bước không lỗi ≥ 95 %, kim cương theo nguồn (bảng gem_ev, chỉ khiên), số máy cùng lúc ≤ 2, chỉ số P1-P5; hướng dẫn chạy thật: docs/strategy/p6-huong-dan-chay-that.md
+python tools/steer_data.py summary [--since "YYYY-mm-dd HH:MM"]   # S1: mỗi trận lái: kết quả, quyết định/giây, độ trễ, tiến độ; baseline = số đo trước S0 từ log; draw <id> = vẽ lại khung chú thích
 python tools/follow_stats.py [--replay] [--human] [--since YYYY-mm-dd]   # P4: follow kẹt theo loại màn, phát lại decide() trên ảnh kẹt, thao tác tay
 python -m aowbot world|plan|shadow <idx>                 # agent dry-run: trạng thái + độ tươi / quyết định + lý do / phát lại
 ```

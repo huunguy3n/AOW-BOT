@@ -44,6 +44,7 @@ GROUPS = [
         dict(key="mainquest.same_retry_h", label="Cùng NV chính thất bại 2 lần: chờ (giờ, gấp đôi mỗi lần)", type="int", min=0, max=24, ready=True),
         dict(key="quests.read_rows", label="Đọc tên dòng NV, bỏ dòng là việc của bước khác (không bấm Đến)", type="bool", ready=True),
         dict(key="battle.steer", label="Lái đội quân trong trận (nhặt buff, né nerf/tấn công)", type="bool", ready=True),
+        dict(key="battle.async_drag", label="Lái: kéo ngón tay ở luồng riêng (S0, tắt = kéo đồng bộ như cũ)", type="bool", ready=True),
     ]),
     ("Chiến dịch", [
         dict(key="campaign.max_fights", label="Số màn tối đa mỗi lượt", type="int", min=0, max=50, ready=True),

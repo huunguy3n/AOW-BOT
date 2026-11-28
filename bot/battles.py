@@ -78,11 +78,14 @@ def _kind_of(ctx, default):
 def _wrap_campaign_battle(orig):
     @functools.wraps(orig)
     def battle(ctx, only_win=True, pre_checked=False):
+        from bot import steerrec
+        steerrec.clear_last()
         r = orig(ctx, only_win=only_win, pre_checked=pre_checked)
         fought = r in ("win", "lose")
+        rec = steerrec.last_id()          # S1: ban ghi tran lai (logs/steer_rec/<id>) -> battle_ev.note
         record(ctx, _kind_of(ctx, "campaign"), "fight" if fought else str(r),
                pred=("win" if only_win else None) if fought else ("lose" if r == "skip" else None),
-               result=r if fought else None)
+               result=r if fought else None, note=f"rec={rec}" if rec else None)
         return r
     return battle
 

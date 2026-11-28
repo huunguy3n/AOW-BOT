@@ -162,3 +162,28 @@ Chủ dự án duyệt M2 khi M1 chưa nghiệm thu. Để không làm lệch s�
 | M2-4 nhà chính đứng yên | `aowbot.domain.hqstall` + trạng thái `hq_plan`: giờ chưa lên cấp, đứng yên (≥ 24 h, cấp < 30), kế hoạch hiện tại. Web "Nhà chính (M2-4)" | — (chỉ báo cáo) |
 
 Số liệu đầu tiên (28/11): #2–#6 đứng cấp 7 khoảng 40 giờ. Kế hoạch nhà chính: #3, #4, #6 **thiếu tài nguyên**, #2 chờ thợ, #5 **không tới được màn nâng cấp**, #0 (cấp 9) đang xây tiếp. Bảng `battle_ev` bắt đầu có dữ liệu sau khi khởi động lại bot.
+
+---
+
+## 9. ML trận chạy đường (chiến dịch, Tình báo, mở rộng lãnh thổ): S0 + S1 duyệt 28/11/2026
+
+Chủ dự án muốn ML nâng kỹ năng né và nhặt vật phẩm. Đo trước khi làm (log 21–28/11, 311 trận có lái):
+
+| Chỉ số | Số đo |
+|---|---|
+| Thắng / thua 7 ngày | 149 / 296 = **50 %** (26–28/11 riêng: ~41 %) |
+| Quyết định lái / giây | trung vị **0,76** (`tools/steer_data.py baseline`) — luồng ảnh có 2,5–3,5 khung/giây |
+| Nguyên nhân chậm | mỗi lệnh kéo (`Finger.drag_by`, 1 lệnh adb ~17 bước sendevent) **chặn** vòng lái 0,5–1 s |
+| Nhận diện (CPU) | màu HSV 37 ms, ảnh mẫu con lăn 72 ms, kiểm HUD 270 ms (luồng riêng) |
+| Dữ liệu cũ | 16.500 khung `logs/steer` **đã vẽ chú thích** → không học được; không có nhãn nhặt/né |
+
+Kết luận: chưa học được gì khi "mắt" chậm và dữ liệu bẩn. Chia giai đoạn:
+
+| Giai đoạn | Nội dung | Trạng thái |
+|---|---|---|
+| **S0** tăng tốc | `touch.DragWorker`: vòng lái chỉ đặt đích, luồng riêng kéo từng khúc ≤ `battle.drag_chunk_px` (90 px), đọc lại đích giữa các khúc. Ước lượng vị trí đội quân cộng độ kéo **đã gửi**. Công tắc `battle.async_drag` (web). Mục tiêu ≥ 2,5 quyết định/giây | Đã làm, **chưa chạy thật** |
+| **S1** dữ liệu sạch | `bot/steerrec.py`: mỗi trận `logs/steer_rec/<t0>_i<máy>/` khung thô + `trace.jsonl` (nhận diện, đích, ngón tay, độ kéo đã gửi, độ trễ, **tiến độ quãng đường** từ thanh dọc phải) + `meta.json` (máy, bước, kết quả). Ghi ở luồng riêng, đầy hàng đợi thì bỏ khung. Id vào `battle_ev.note`. Xem: `tools/steer_data.py summary` | Đã làm, **chưa chạy thật** |
+| S2 "mắt" học được | bộ nhận diện nhỏ thay ngưỡng HSV, nhãn tự sinh + chủ dự án sửa ~300 khung; cần cài onnxruntime/torch | Chờ duyệt, sau 3–5 ngày dữ liệu S1 |
+| S3 "tay" học được | học trọng số `choose()` (offline trên S1 + bandit giữa vài bộ trọng số); thước đo: tỉ lệ thắng ở trận game dự đoán thắng + tốc độ tiến độ | Chờ duyệt |
+
+Nghiệm thu S0 + S1 (1 lượt đầy đủ + 1 lượt kiểm lại, ≤ 2 máy): `python tools/steer_data.py summary` — quyết định/giây trung vị ≥ 2,5, `dropped` ≈ 0, cột tiến độ có số; log "Keo khong co hieu luc" không tăng so với trước. Đội quân không theo kịp / giật → tắt `battle.async_drag` trên web (quay về kéo đồng bộ).

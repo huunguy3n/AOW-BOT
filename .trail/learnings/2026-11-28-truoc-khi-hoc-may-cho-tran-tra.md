@@ -1,0 +1,43 @@
+---
+title: "Truoc khi hoc may cho tran chay duong phai tang toc vong lai va luu khung tho, khung debug hien tai da ve chu thich"
+author: Trần
+date: 2026-11-28
+branch: p7-live-fixes
+cost: { minutes: 21, tokens: 363432 }
+id: l-7ed7ba9f
+scope: repo
+status: active
+src: agent
+touches:
+  - bot/steer.py
+  - bot/stream.py
+  - docs/strategy/ml-roadmap.md
+  - bot/touch.py
+  - bot/steerrec.py
+  - bot/modules/campaign.py
+  - bot/modules/tutorial.py
+  - bot/battles.py
+  - config.yaml
+  - web/options.py
+---
+
+## Decided
+De xuat (chua duyet, 28/11/2026): ML cho tran chay duong chia S0 tang toc vong lai -> S1 thu khung tho + tin hieu thuong (che do bong) -> S2 bo nhan dien hoc duoc thay HSV -> S3 hoc trong so choose() (toi uu offline + bandit), khong RL thuan. Lam S0+S1 truoc vi chua biet thua do ne kem hay do luc chien.
+Khi chay toan bo pytest (28/11/2026, luc lam S0+S1 tran chay duong) gap 2 loi KHONG lien quan thay doi: coi la loi san co, khong sua theo.
+
+## Tried and ruled out
+Huan luyen thang tren logs/steer/*.jpg: khong dung duoc, bot da VE vong chu thich (buff/nerf/danger, vach ngon tay) len khung.
+
+## Watch out
+- So do 21-28/11: 311 tran lai, 26-28/11 thang 96 / thua 140 (~41 %). Luong anh 2,5-3,5 khung/s, vong lai trung vi 1-1,5 s/quyet dinh (24-27/11).
+- Thoi gian/khung CPU: detect 37 ms, template_blocks 72 ms, kiem HUD campaign_battle ~270 ms (luong rieng nhung tranh CPU khi 2 may chay).
+- Tran thua ngan hon tran thang (27 s vs 39 s); phan lon tran lai la Tinh bao / mo rong lanh tho -> luc chien quyet dinh nhieu.
+- Khung 1795882753_010/020: HSV khoanh bao cat ven duong thanh "danger", bo sot mui ten xanh "+1".
+- Khong co nhan nhat/ne thanh cong; tin hieu thuong co san tren man: thanh khoang cach "N M" ben phai, thanh mau doi ta.
+- May chua co torch/onnxruntime/sklearn; co GTX 1050 Ti 4 GB.
+
+In the code: bot/steer.py _run_battle (trace csv + jpg debug khi battle.debug_dir), detect, choose; bot/stream.py FrameStream (screencap lien tuc).
+- test_p4_follow::test_real_stuck_shots_mostly_have_exit doc anh ket THAT trong logs/shots (khong co trong git) va doi >= 90 % co loi thoat; logs/shots tang theo ngay chay -> ti le roi (28/11: 24/33) du code khong doi. Chay rieng van hong.
+- test_p13l_intel::test_intel_mech_rally_only_from_hq_15[8-False] hong khi chay ca bo (-x), chay rieng / lan chay ca bo sau thi qua -> phu thuoc thu tu / trang thai chung giua test.
+
+In the code: tests/legacy/test_p4_follow.py (SHOTS tu logs/shots), tests/legacy/test_p13l_intel.py; kiem: python -m pytest tests/legacy/test_p4_follow.py -k real_stuck

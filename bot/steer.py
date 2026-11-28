@@ -8,6 +8,8 @@ Nhan dien theo mau tren khung 540x960 (khong can anh mau):
   nguy: vong do RONG (hinh elip lon, ruot rong) = vung nem bom
 """
 import time, logging, threading, os, re
+from typing import NamedTuple
+
 import cv2, numpy as np
 
 from bot.stream import FrameStream
@@ -21,7 +23,9 @@ X_MIN, X_MAX = 90, 450    # pham vi duoc di chuyen
 LANES = np.arange(X_MIN, X_MAX + 1, 15)
 MAX_STEP = 110            # (cu, dung cho che do khac)
 GAIN = 0.4                # linh di = 0.4 x do keo ngon tay (do 2026-11-18: keo -165 -> -66, +305 -> +136)
-MAX_SQUAD_STEP = 70       # px linh toi da moi nhip
+MAX_SQUAD_STEP = 100      # px linh toi da moi nhip (chu du an 2026-11-27: tang toc ne trai phai; truoc 70)
+DODGE_STEP = 150          # ... khi dang nam tren duong tia dan / vat can
+RESYNC_N = 3              # N khung lien do lech xa uoc luong -> tin anh (truoc: uoc luong troi 200 px ca tran)
 FINGER_MIN, FINGER_MAX = 40, 500
 
 
@@ -194,6 +198,147 @@ class DragWatch:
         return stuck
 
 
+# ---------- tia dan cua boss cuoi (chu du an 2026-11-27: "do goc toi va du doan diem den de ne") ----------
+# Vien sang xanh dam (H ~114, S ~200, V ~245) boc loi trang, thuon dai, bay XIEN tu boss xuong doi quan
+# (do tren logs/steer/1795784752_032/034/041/043: dai 35-95 px, goc 27-85 do so voi phuong ngang).
+BOLT_Y = (380, 940)        # dai y xet: duoi than boss toi qua doi quan
+BOLT_LEN = (34, 150)       # chieu dai VIEN dan; dai hon chi nhan khi XIEN (tia quet cua boss robot)
+BEAM_MIN_ANGLE = 18        # do lech phuong thang dung: laser cua doi quan gan thang (<= ~10 do)
+BEAM_ABOVE = (30, 150)     # tia gan thang ma con loi trang noi tiep phia tren = mot khuc laser cua doi quan
+LASER_SKEW = 35            # khuc laser bi lua / dan che co the do lech toi muc nay -> nhin them thang len tren
+BOLT_SIDE = 55             # hai ben tia (vuong goc) khong duoc dac xanh (loc bang "+N")
+BOLT_WIDTH_MAX = 62       # ca quang: loi trang ~25 px + 2 vien xanh ~10-15 px
+BOLT_MIN_ASPECT = 1.6
+BOLT_CORE_MIN = 0.15       # ti le diem loi trang trong than tia (loc dong phuc / khoi xanh)
+BOLT_MIN_STEEP = 0.25      # |vy| toi thieu (don vi): tia gan nam ngang khong du doan diem den
+BOLT_HOLD_S = 0.7          # nho diem den sau lan thay cuoi: khong quay lai ngay duong dan
+SQUAD_HALF = 70            # nua be ngang vung doi quan can tranh quanh diem den
+BOLT_FIRE_MAX = 0.05       # laser cua doi quan di kem vung lua cam (do: >= 0,08; quanh tia boss <= 0,03)
+
+
+class Bolt(NamedTuple):
+    cx: int
+    cy: int
+    hit: int               # x du doan tai hang doi quan (SQUAD_Y)
+    angle: float           # do lech so voi phuong thang dung (do, + = bay sang phai)
+
+
+def predict_hit(cx, cy, vx, vy, y=SQUAD_Y):
+    """Tia tai (cx, cy) huong (vx, vy) -> x khi toi hang y. Huong lay chieu DI XUONG. Ham thuan."""
+    if vy < 0:
+        vx, vy = -vx, -vy
+    return cx + vx / vy * (y - cy)
+
+
+def find_bolts(img):
+    """-> [Bolt] cac tia dan dang bay trong khung (ham thuan)."""
+    y0, y1 = BOLT_Y
+    hsv = cv2.cvtColor(img[y0:y1], cv2.COLOR_BGR2HSV)
+    H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    glow = ((H >= 108) & (H <= 122) & (S >= 170) & (V >= 215)).astype(np.uint8)
+    if int(glow.sum()) < 80:
+        return []
+    near = cv2.dilate(glow, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0
+    core = (S < 60) & (V >= 245) & near                       # loi trang sat vien xanh
+    body = cv2.morphologyEx(glow | core.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(body)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, a = st[i]
+        if a < 250:
+            continue
+        part = lab[y:y + h, x:x + w] == i
+        ys, xs = np.nonzero(part)
+        mx, my = float(xs.mean()), float(ys.mean())
+        vals, vecs = np.linalg.eigh(np.cov(np.vstack([xs - mx, ys - my])))
+        vx, vy = float(vecs[0, 1]), float(vecs[1, 1])           # truc dai
+        along = (xs - mx) * vx + (ys - my) * vy
+        across = (ys - my) * vx - (xs - mx) * vy
+        length, width = float(np.ptp(along)), float(np.ptp(across))
+        if not (BOLT_LEN[0] <= length and width <= BOLT_WIDTH_MAX
+                and length >= BOLT_MIN_ASPECT * max(width, 1.0) and abs(vy) >= BOLT_MIN_STEEP):
+            continue
+        if float(core[y:y + h, x:x + w][part].mean()) < BOLT_CORE_MIN:
+            continue
+        if vy < 0:
+            vx, vy = -vx, -vy
+        cx, cy = int(round(x + mx)), int(round(y0 + y + my))
+        angle = float(np.degrees(np.arctan2(vx, vy)))
+        if abs(angle) < BEAM_MIN_ANGLE and (length > BOLT_LEN[1]
+                                            or _beam_above(img, cx, cy, vx, vy, length)):
+            continue                                        # laser cua doi quan
+        if abs(angle) < LASER_SKEW and _beam_above(img, cx, cy, 0.0, 1.0, length, (60, BEAM_ABOVE[1])):
+            continue
+        if _solid_sides(img, cx, cy, vx, vy):
+            continue                                        # bang "+N" / hieu ung xanh dac
+        if _fire_above(img, cx, cy) > BOLT_FIRE_MAX:
+            continue                                        # khuc laser cua doi quan xuyen qua lua
+        out.append(Bolt(cx, cy, int(round(predict_hit(cx, cy, vx, vy))), angle))
+    return out
+
+
+def _hsv_at(img, pts):
+    """HSV tai cac diem (x, y) nam trong khung -> mang (n, 3)."""
+    px = [img[int(y), int(x)] for x, y in pts if 0 <= x < img.shape[1] and 0 <= y < img.shape[0]]
+    if not px:
+        return np.zeros((0, 3), np.uint8)
+    return cv2.cvtColor(np.array([px], np.uint8), cv2.COLOR_BGR2HSV)[0]
+
+
+def _beam_above(img, cx, cy, vx, vy, length, span=BEAM_ABOVE):
+    """Loi trang con noi tiep phia TREN dau tren cua khuc tia (di nguoc huong bay)?"""
+    a, b = span
+    pts = [(cx - vx * (length / 2 + d) + off, cy - vy * (length / 2 + d))
+           for d in range(a, b, 6) for off in (-9, 0, 9)]
+    p = _hsv_at(img, pts)
+    if len(p) < 15:
+        return False
+    white = ((p[:, 1] < 60) & (p[:, 2] >= 245)).reshape(-1)
+    return float(white.mean()) >= 0.25
+
+
+def _solid_sides(img, cx, cy, vx, vy):
+    """Hai ben tia (vuong goc, cach BOLT_SIDE px) van dac mau xanh -> khong phai tia dan."""
+    pts = [(cx + side * vy * r + vx * d, cy - side * vx * r + vy * d)
+           for side in (-1, 1) for r in (BOLT_SIDE - 15, BOLT_SIDE) for d in range(-20, 21, 5)]
+    p = _hsv_at(img, pts)
+    if not len(p):
+        return False
+    blue = (p[:, 0] >= 95) & (p[:, 0] <= 125) & (p[:, 1] >= 130) & (p[:, 2] >= 150)
+    return float(blue.mean()) >= 0.3
+
+
+def _fire_above(img, cx, cy):
+    """Ti le diem lua cam trong vung phia tren tia."""
+    r = img[max(0, cy - 220):cy + 20, max(0, cx - 60):cx + 60]
+    h = cv2.cvtColor(r, cv2.COLOR_BGR2HSV)
+    return float(((h[..., 0] >= 3) & (h[..., 0] <= 28) & (h[..., 1] >= 130) & (h[..., 2] >= 220)).mean())
+
+
+def off_gates(bolts, buffs):
+    """Bo "tia" nam tren bang buff xanh da nhan ra (chu so trang tren nen xanh). Ham thuan."""
+    return [b for b in bolts
+            if not any(abs(b.cx - cx) <= w / 2 + 15 and abs(b.cy - cy) <= 60 for cx, cy, w in buffs)]
+
+
+class BoltTrack:
+    """Nho diem den cua cac tia vua thay BOLT_HOLD_S giay. Tia da qua doi quan thi bo. Ham thuan (thoi gian truyen vao)."""
+
+    def __init__(self, hold_s=BOLT_HOLD_S):
+        self.hold_s, self.seen = hold_s, []
+
+    def update(self, bolts, t):
+        """-> [x diem den con nguy hiem]."""
+        self.seen = [(tt, x) for tt, x in self.seen if t - tt <= self.hold_s]
+        self.seen += [(t, b.hit) for b in bolts
+                      if b.cy <= SQUAD_Y + 60 and X_MIN - SQUAD_HALF <= b.hit <= X_MAX + SQUAD_HALF]
+        return [x for _, x in self.seen]
+
+
+def threatened(hits, x):
+    return any(abs(h - x) < SQUAD_HALF for h in hits)
+
+
 def reachable(cx, cy, w, cur_x):
     """Buff con kip toi khong: khoang cach ngang <= quang duong doi quan di duoc truoc khi vat toi."""
     t = max(0.3, (SQUAD_Y - cy) / VY_S)
@@ -303,8 +448,11 @@ def choose(det, cur_x):
         enemy = enemy / enemy.max()                  # chuan hoa: dam dong dich nhat = 1.0
     attack_w = 0.25 if buff.max() > 0.05 else 1.0   # co buff kip -> buff truoc; khong -> tan cong
     near_nerf = [o for o in det["nerf"] if o[1] >= FAR_Y]            # bang do xa = muc tieu ban, gan = ne
+    bolt = np.zeros(len(LANES))
+    for h in det.get("bolt", []):                                     # tia boss: ne diem den du doan, uu tien cao nhat
+        bolt = np.maximum(bolt, np.clip((SQUAD_HALF + 30 - np.abs(LANES - h)) / 30.0, 0.0, 1.0))
     score = (buff + attack_w * enemy - 1.6 * layer(near_nerf) - 1.0 * layer(det["danger"])
-             - 2.5 * layer(det.get("block", [])))                     # hang rao gai: ne manh nhat
+             - 2.5 * layer(det.get("block", [])) - 4.0 * bolt)        # hang rao gai: ne rat manh
     score -= 0.002 * np.abs(LANES - cur_x)   # uu tien it di chuyen khi khong co gi
     return int(LANES[int(np.argmax(score))]), float(score.max())
 
@@ -430,7 +578,85 @@ def result_of(vision, img):
     return "win" if d and d[2] >= 0.82 and (not dl or d[2] > dl[2]) else "lose"
 
 
-def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None, enter_wait=10, scale=1.0):
+def restart_x(fdx):
+    """Cho dat lai ngon tay khi het cho keo: mep nguoc huong keo (keo phai -> dat ben trai). Ham thuan."""
+    if abs(fdx) <= min(270 - FINGER_MIN, FINGER_MAX - 270):
+        return 270
+    return FINGER_MIN if fdx > 0 else FINGER_MAX
+
+
+class SquadEstimate:
+    """x doi quan: cong don theo lenh keo, hieu chinh bang anh. Do anh gan -> tron; xa 1-2 khung = nhieu (cong / thung
+    xanh) -> bo; xa RESYNC_N khung lien va cac lan do khop nhau -> uoc luong da troi, tin anh. Ham thuan."""
+
+    def __init__(self, x):
+        self.x, self.far = float(x), []
+
+    def see(self, sx):
+        if sx is None:
+            return self.x
+        if abs(sx - self.x) < 70:
+            self.x, self.far = 0.6 * self.x + 0.4 * sx, []
+            return self.x
+        self.far = (self.far + [sx])[-RESYNC_N:]
+        if len(self.far) == RESYNC_N and max(self.far) - min(self.far) <= 90:
+            self.x, self.far = sum(self.far) / RESYNC_N, []
+        return self.x
+
+
+HUD_PAUSE_S = 0.15
+
+
+class HudWatch:
+    """Luong rieng: xem khung moi nhat co man ket qua / con trong tran khong (so anh mau toan man ~0,2-0,4 s/khung).
+    result: 'win' | 'lose' | None; left: da roi tran (4 lan lien khong con dau hieu tran - banner CANH BAO che 1-2
+    khung); off: (tran thuong) khung vua xem khong phai tran -> nhac tay."""
+
+    def __init__(self, stream, vision, in_battle_fn, custom, start=True):
+        self.stream, self.v, self.fn, self.custom = stream, vision, in_battle_fn, custom
+        self.result, self.left, self.off, self.miss, self.seen = None, False, False, 0, 0
+        self._stop = False
+        if start:
+            self.thread = threading.Thread(target=self._loop, daemon=True)
+            self.thread.start()
+
+    def check(self, img):
+        if any(self.v.find(img, n) for n in RESULT_TPLS):
+            self.result = result_of(self.v, img)
+        elif self.custom:
+            ib = self.fn(self.v, img)
+            self.miss = 0 if ib else (99 if ib is None else self.miss + 1)      # None = chac chan da roi tran
+            self.left = self.miss >= 4
+        else:
+            self.off = not self.fn(self.v, img) and not self.v.find(img, "campaign/battle_hud", th=0.7)
+
+    def _loop(self):
+        while not self._stop and self.result is None and not self.left:
+            img, t = self.stream.latest(self.seen, timeout=0.5)
+            if img is None or t <= self.seen:
+                time.sleep(0.05)
+                continue
+            self.seen = t
+            try:
+                self.check(img)
+            except Exception as e:                       # noqa: BLE001 - khong de luong xem chet lang le
+                log.warning("Xem man tran: loi %s", e)
+                time.sleep(0.5)
+            time.sleep(HUD_PAUSE_S)                      # nhuong CPU cho vong lai (2 may chay song song)
+
+    def stop(self):
+        self._stop = True
+
+
+def battle_opts(bc, **meta):
+    """S0/S1: tuy chon lai tu config `battle` + meta tran (may, buoc) -> dict cho run_battle."""
+    bc = bc or {}
+    return {"async_drag": bool(bc.get("async_drag", True)), "drag_chunk_px": int(bc.get("drag_chunk_px", 90)),
+            "rec_dir": bc.get("rec_dir"), "rec_keep": int(bc.get("rec_keep", 400)),
+            "rec_quality": int(bc.get("rec_quality", 85)), "meta": meta}
+
+
+def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None, enter_wait=10, scale=1.0, opts=None):
     global _battle_owner
     with _battle_cv:
         while _battle_owner not in (None, threading.get_ident()):
@@ -440,7 +666,7 @@ def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None,
         if debug_dir:
             os.makedirs(debug_dir, exist_ok=True)
         active_serials.add(serial)
-        return _run_battle(adb, serial, vision, timeout, debug_dir, is_battle, enter_wait, scale)
+        return _run_battle(adb, serial, vision, timeout, debug_dir, is_battle, enter_wait, scale, opts or {})
     finally:
         active_serials.discard(serial)
         with _battle_cv:
@@ -448,19 +674,45 @@ def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None,
             _battle_cv.notify_all()
 
 
-def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None, enter_wait=10, scale=1.0):
+def _draw_debug(img, det, x, cur, tx):
+    """Khung debug co chu thich (logs/steer) - chi de nguoi xem, KHONG dung de hoc (S1 ghi khung tho rieng)."""
+    dbg = img.copy()
+    for k, col in (("buff", (255, 200, 0)), ("nerf", (0, 0, 255)), ("danger", (0, 0, 180))):
+        for cx, cy, w in det[k]:
+            cv2.circle(dbg, (cx, cy), max(12, w // 2), col, 3)
+    cv2.line(dbg, (x, 640), (x, 760), (0, 255, 0), 4)          # xanh la: ngon tay
+    cv2.line(dbg, (cur, 770), (cur, 830), (0, 255, 255), 4)    # vang: uoc luong vi tri doi quan
+    for cx, cy, w in det.get("enemy", []):
+        cv2.circle(dbg, (cx, cy), 6, (0, 140, 255), 2)        # cam: linh dich
+    cv2.line(dbg, (tx, 640), (tx, 700), (255, 0, 255), 2)       # tim: dich
+    for h in det["bolt"]:
+        cv2.drawMarker(dbg, (h, SQUAD_Y), (0, 255, 0), cv2.MARKER_TILTED_CROSS, 24, 3)  # diem den tia
+    return dbg
+
+
+def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None, enter_wait=10, scale=1.0, opts=None):
     """Da bam 'Chien dau'. Lai den khi hien man ket qua. -> 'win' | 'lose' | 'error'
-    is_battle(vision, img) -> bool: bo nhan dien tran rieng (vd tran tan thu khong co battle_hud)."""
+    is_battle(vision, img) -> bool: bo nhan dien tran rieng (vd tran tan thu khong co battle_hud).
+    opts (battle_opts): async_drag (S0: keo o luong rieng), rec_dir (S1: ghi khung tho + trace + meta)."""
+    from bot import steerrec
+    from bot.touch import DragWorker, SyncDrag
+    opts = opts or {}
     in_battle_fn = is_battle or in_battle
     s = FrameStream(adb, serial)
     fg = Finger(adb, serial, scale=scale)
-    x = 270
-    miss = 0
+    use_async = opts.get("async_drag", True)
+    drag = None
+    rec = None
     gates = GateTrack()
+    bolts = BoltTrack()
     watch = DragWatch()
+    pos = SquadEstimate(270.0)
+    hud = None
     stalls, reissued = 0, 0
     t0, last, i = time.time(), 0, 0
+    lat_all = []
     result = "error"
+    steerrec.clear_last()
     try:
         # cho vao tran that su (KHONG BAO GIO dat ngon tay khi chua chac dang trong tran)
         img = None
@@ -475,10 +727,16 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
         tblocks = vision.list("steer/block_")     # P9-10: con lan gai theo anh mau
         time.sleep(0.8)          # cho het hieu ung vao tran / dem nguoc: cham dat xuong luc nay game bo qua
         fg.down(270, SQUAD_Y)
-        est = 270.0              # uoc luong x cua doi quan (cong don theo do keo, hieu chinh bang anh khi hop ly)
+        drag = DragWorker(fg, chunk=opts.get("drag_chunk_px", 90)) if use_async else SyncDrag(fg)
+        est = pos.x              # uoc luong x cua doi quan (cong don theo do keo, hieu chinh bang anh)
+        hud = HudWatch(s, vision, in_battle_fn, is_battle is not None)
+        if opts.get("rec_dir"):
+            rec = steerrec.BattleRec(opts["rec_dir"], dict(opts.get("meta") or {}, serial=serial, t0=t0,
+                                                         async_drag=use_async, chunk=opts.get("drag_chunk_px")),
+                                     keep=opts.get("rec_keep", 400), quality=opts.get("rec_quality", 85))
         tele = open(f"{debug_dir}/{int(t0)}_trace.csv", "w") if debug_dir else None
         if tele:
-            tele.write("i,t,finger,squad_raw,squad_est,target,score,buff,buff_reach,nerf,enemy,danger,recenter\n")
+            tele.write("i,t,finger,squad_raw,squad_est,target,score,buff,buff_reach,nerf,enemy,danger,recenter,bolt\n")
         while time.time() - t0 < timeout:
             img, t_new = s.latest(last)
             if t_new <= last:      # P13d-2: khong co khung moi trong timeout -> luong anh dung hinh
@@ -486,7 +744,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
                 if stalls >= 2 and time.time() - last > STALL_S:
                     if s.restarts >= MAX_STREAM_RESTARTS:
                         log.warning("Luong anh dung hinh %d lan - bo lai", s.restarts)
-                        fg.up()
+                        drag.up()
                         result = "error"
                         break
                     log.warning("Luong anh dung hinh %.1fs - khoi dong lai luong (lan %d)", time.time() - last,
@@ -498,19 +756,19 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             else:
                 stalls = 0
             last = t_new
-            if any(vision.find(img, n) for n in RESULT_TPLS):
-                result = result_of(vision, img)
+            t_loop = time.time()
+            # so anh mau man ket qua / HUD (~0,4 s) chay o luong rieng -> vong lai khong phai cho
+            if hud.result:
+                result = hud.result
                 break
-            if is_battle:
-                ib = in_battle_fn(vision, img)
-                miss = 0 if ib else (99 if ib is None else miss + 1)   # None = chac chan da roi tran
-                if miss >= 4:      # 4 khung lien tiep khong con dau hieu tran (banner CANH BAO co the che 1-2 khung)
-                    fg.up()
-                    result = "left"
-                    break
-            elif not in_battle_fn(vision, img) and not vision.find(img, "campaign/battle_hud", th=0.7):
-                fg.up()  # roi khoi tran (man khac) -> nhac tay ngay
+            if hud.left:
+                drag.up()
+                result = "left"
+                break
+            if hud.off:
+                drag.up()  # roi khoi tran (man khac) -> nhac tay ngay
             det = detect(img)
+            det["bolt"] = bolts.update(off_gates(find_bolts(img), det["buff"]), t_new)
             if tbuffs:
                 merge_buffs(det, template_buffs(vision, img, tbuffs))
             if tblocks:
@@ -518,51 +776,72 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             if det["nerf"]:
                 classify_gates(det, img, gates, time.time() - t0)   # P7-8: cong do lat duoc -> lao vao
             sx = squad_x(img)
-            if sx is not None and abs(sx - est) < 70:   # bo do anh nhieu (bat nham cong/thung xanh) -> chi tin khi gan
-                est = 0.6 * est + 0.4 * sx
+            # S0: cong vao uoc luong do keo DA GUI tu khung truoc (luong keo); truoc S0 cong ngay luc ra lenh
+            fx, moved = drag.snapshot()
+            est = max(40.0, min(500.0, est + moved * GAIN))
+            pos.x = est
+            est = pos.see(sx)
             cur = int(est)
             tx, sc = choose(det, cur)
             # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
-            d = max(-MAX_SQUAD_STEP, min(MAX_SQUAD_STEP, tx - est))
+            urgent = threatened(det["bolt"] + [cx for cx, cy, _ in det["block"] if cy >= FAR_Y], cur)
+            limit = DODGE_STEP if urgent else MAX_SQUAD_STEP
+            d = max(-limit, min(limit, tx - est))
             recenter = 0
-            if fg.down_ and watch.update(sx, d / GAIN if abs(d) >= 8 else 0.0):
+            if fg.down_ and watch.update(sx, moved if use_async else (d / GAIN if abs(d) >= 8 else 0.0)):
                 log.warning("Keo khong co hieu luc (doi quan dung yen x=%s) - dat lai ngon tay (lan %d)", sx, reissued + 1)
-                fg.up()
-                time.sleep(0.05)
-                fg.down(270, SQUAD_Y)
+                drag.regrip(270, SQUAD_Y)
+                fx = fg.x
                 reissued += 1
                 recenter = 2
-            if fg.down_ and abs(d) >= 8:
-                fdx = d / GAIN
-                if not (FINGER_MIN <= fg.x + fdx <= FINGER_MAX):   # het cho keo -> nhac tay, dat lai giua (nhu touchpad)
-                    fg.up()
-                    time.sleep(0.03)
-                    fg.down(270, SQUAD_Y)
-                    recenter = 1
-                fg.drag_by(fdx)
-                est = max(40.0, min(500.0, est + d))
+            if fg.down_ and fx is not None:
+                if abs(d) >= 8:
+                    fdx = d / GAIN
+                    if not (FINGER_MIN <= fx + fdx <= FINGER_MAX):   # het cho keo -> nhac tay, dat lai (nhu touchpad)
+                        drag.regrip(restart_x(fdx), SQUAD_Y)         # mep nguoc huong keo -> du cho cho ca cu keo
+                        fx = fg.x
+                        fdx = max(FINGER_MIN - fx, min(FINGER_MAX - fx, fdx))
+                        recenter = 1
+                    drag.set_target(fx + fdx)   # async: tra ve ngay, luong keo lam; dong bo: keo xong moi tra ve
+                else:
+                    drag.set_target(fx)         # da toi dich -> huy phan keo con treo
             x = int(fg.x) if fg.x is not None else 270
+            now = time.time()
+            lat_ms = int(1000 * (now - t_new))
+            lat_all.append(lat_ms)
+            if rec:
+                rec.add(i, img, {"i": i, "t": round(t_new - t0, 3), "lat_ms": lat_ms,
+                                 "loop_ms": int(1000 * (now - t_loop)), "finger": x, "sq_raw": sx, "sq_est": cur,
+                                 "target": tx, "score": round(sc, 3), "fdx": round(d / GAIN, 1) if abs(d) >= 8 else 0,
+                                 "moved": round(moved, 1), "urgent": bool(urgent), "recenter": recenter,
+                                 "prog": steerrec.progress(img), "det": steerrec.det_json(det)})
             if tele:
                 tele.write(f"{i},{time.time() - t0:.2f},{x},{sx if sx is not None else ''},{cur},{tx},{sc:.2f},"
                            f"{len(det['buff'])},{sum(reachable(*b, cur) for b in det['buff'])},{len(det['nerf'])},"
-                           f"{len(det.get('enemy', []))},{len(det['danger'])},{recenter}\n")
+                           f"{len(det.get('enemy', []))},{len(det['danger'])},{recenter},{len(det['bolt'])}\n")
             if debug_dir:
-                dbg = img.copy()
-                for k, col in (("buff", (255, 200, 0)), ("nerf", (0, 0, 255)), ("danger", (0, 0, 180))):
-                    for cx, cy, w in det[k]:
-                        cv2.circle(dbg, (cx, cy), max(12, w // 2), col, 3)
-                cv2.line(dbg, (x, 640), (x, 760), (0, 255, 0), 4)          # xanh la: ngon tay
-                cv2.line(dbg, (cur, 770), (cur, 830), (0, 255, 255), 4)    # vang: uoc luong vi tri doi quan
-                for cx, cy, w in det.get("enemy", []):
-                    cv2.circle(dbg, (cx, cy), 6, (0, 140, 255), 2)        # cam: linh dich
-                cv2.line(dbg, (tx, 640), (tx, 700), (255, 0, 255), 2)       # tim: dich
-                cv2.imwrite(f"{debug_dir}/{int(t0)}_{i:03d}.jpg", dbg, [cv2.IMWRITE_JPEG_QUALITY, 70])
+                cv2.imwrite(f"{debug_dir}/{int(t0)}_{i:03d}.jpg", _draw_debug(img, det, x, cur, tx),
+                            [cv2.IMWRITE_JPEG_QUALITY, 70])
             i += 1
     finally:
+        if hud:
+            hud.stop()
+        if drag:
+            drag.stop()
         fg.close()
         s.close()
         if debug_dir and "tele" in locals() and tele:
             tele.close()
-    log.info("Tran lai: %s sau %.0fs (%d khung, %.1f khung/s luong anh, %d lan khoi dong lai luong, %d lan dat lai tay)",
-             result, time.time() - t0, i, s.fps(), s.restarts, reissued)
+    dur = time.time() - t0
+    lat_all.sort()
+    p50 = lat_all[len(lat_all) // 2] if lat_all else None
+    p90 = lat_all[int(0.9 * len(lat_all))] if lat_all else None
+    if rec:
+        rec.close(result=result, dur_s=round(dur, 1), decisions=i, stream_fps=round(s.fps(), 2),
+                  restarts=s.restarts, regrips=reissued, lat_p50=p50, lat_p90=p90,
+                  drag_chunks=getattr(drag, "sent", None), drag_error=str(getattr(drag, "error", None) or "") or None)
+    log.info("Tran lai: %s sau %.0fs (%d khung, %.1f khung/s luong anh, %d lan khoi dong lai luong, %d lan dat lai tay)"
+             " | %.2f quyet dinh/s, tre %s/%s ms (p50/p90), keo %s",
+             result, dur, i, s.fps(), s.restarts, reissued, i / dur if dur > 0 else 0, p50, p90,
+             "luong rieng" if use_async else "dong bo")
     return result
