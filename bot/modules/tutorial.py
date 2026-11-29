@@ -90,6 +90,9 @@ def _beam_tile(tile, x0, y0, cx, tol=45):
     return None
 
 
+UI_RED_MASK = ((0, 540, 160, 800), (0, 795, 540, 960))   # (x0, y0, x1, y1): cot icon trai + thanh nhiem vu / duoi
+
+
 def find_beam(img):
     """Muc tieu 'linh tren o do + kiem cheo hong': COT SANG CAM thang dung chieu xuong muc tieu.
     Kiem cheo nhap nhay (tach/chum) va giong mau toc/da nhan vat -> khong dung duoc; cot sang on dinh khi ban do cuon.
@@ -101,11 +104,17 @@ def find_beam(img):
     n, _, st, _ = cv2.connectedComponentsWithStats(m)
     full = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     red = (((full[..., 0] <= 8) | (full[..., 0] >= 170)) & (full[..., 1] >= 150) & (full[..., 2] >= 200))
+    # do cua GIAO DIEN khong phai o do tren ban do: toc do tuong + chu cham do icon cot trai (Tinh bao / Chien dich /
+    # Chieu mo), thanh nhiem vu + thanh dieu huong duoi (#6 29/11: toc vang bang thong bao tro giup = "cot sang",
+    # toc do tuong = "o do" -> (93,594); #5 27/11 (126,789)). Cot sang that sat mep trai (#5 x~45, y~100) van giu.
+    for x0_, y0_, x1_, y1_ in UI_RED_MASK:
+        red[y0_:y1_, x0_:x1_] = False
     best = None
     for k in range(1, n):
         x, y, w, h, a = st[k]
         # cot co the bi che / ngan (khi dot: 43 px, xe tang + dau lau: 30 px) -> chap nhan >= 25 px, bat buoc co o do ben duoi
-        if h >= 25 and w <= 24 and h / w >= 3 and a / float(w * h) > 0.35:
+        # a >= 90: tia sang vang nha chinh dang nang cap (rong 1-5 px, a < 90) khong phai cot sang (that >= 142)
+        if h >= 25 and w <= 24 and h / w >= 3 and a >= 90 and a / float(w * h) > 0.35:
             cx, bot = int(x + w // 2), int(y + h + 100)
             if cx > 430:          # cot icon giao dien ben phai (ban ghi #83 bat nham o x=477)
                 continue
@@ -675,8 +684,11 @@ def decide(v, img, idle=0, state=None):
         return ("tap", g.x, g.y, guide_tile.WHY + " (cot sang) -> vat trong o")
     # 5d. linh tren o do (kiem cheo hong phia tren) -> cot sang cam chieu xuong -> cham chan cot
     #     P13m: TRONG THANH, co linh minh o o xanh lam ben canh -> bam THAN dich tren o do; run() danh qua cong du doan
+    #     Cot sang cam + o do la huong dan TRONG THANH. Tren ban do the gioi (nut "ve thanh") quai/xe do, o lanh tho
+    #     do khop nham (#6 29/11: cham (446,322) truoc khi thay mui ten xanh chi phien quan) -> bo; viec cua 6c.
     foe = expand.find_rebel(v, img, state.get("rebel_blocked"))
-    p = (foe.x, foe.y) if foe else find_beam(img)
+    on_world = not foe and v.find(img, quest_rules.WORLD)
+    p = (foe.x, foe.y) if foe else (None if on_world else find_beam(img))
     if p:
         # cung 1 o do cham hoai khong an (muc tieu dau lau, #0 2026-11-20: 30 lan (276,386) -> het 40 buoc) -> bo qua o nay
         bt = state.setdefault("beam_taps", {})

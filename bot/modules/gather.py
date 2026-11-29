@@ -320,6 +320,21 @@ def read_amount(ctx, g, tries=3, known_cap=None, bounds=None, seen=None):
     return None
 
 
+def nudge_map(ctx, px=None, back=True):
+    """Chu du an 2026-11-29: Tim kiem mo / Co giap doi khi nhay toi dung cho nhung ban do CHUA TAI vat (o trong) ->
+    keo nhe ban do qua roi ve (giu muc tieu o giua man) de game tai lai. Keo o hang y=600, tranh nut / khung giua man."""
+    px = px or ctx.cfg.get("gather", {}).get("nudge_px", 40)
+    x, y = ctx.W // 2, 600
+    x0, x1 = (x, x + px) if px > 0 else (x - px, x)       # px < 0: keo nguoc chieu
+    if back:
+        log.info("  ban do co the chua tai vat tai diem tim kiem -> keo nhe ban do %d px qua lai", abs(px))
+    ctx.dev.swipe(x0, y, x1, y, 400) if px > 0 else ctx.dev.swipe(x1, y, x0, y, 400)
+    time.sleep(0.6)
+    if back:                                             # back=False: giu ban do lech (doi nen sau khung Hanh quan)
+        ctx.dev.swipe(x1, y, x0, y, 400) if px > 0 else ctx.dev.swipe(x0, y, x1, y, 400)
+        time.sleep(1.2)
+
+
 def try_dispatch(ctx, rtype, level, max_level):
     if not ctx.tap_tpl("gather/btn_search", wait=1.5):
         ctx.ensure_world()
@@ -356,7 +371,14 @@ def try_dispatch(ctx, rtype, level, max_level):
     # mui ten nhun len xuong nen lech ~25px -> cham trung o dat trong (menu Chuyen thanh/Chiem linh).
     cx, cy = ctx.cfg["gather"].get("node_xy", [ctx.W // 2, 452])
     occupied = False
-    for dx, dy in ((0, 0), (0, 12), (0, -12)):
+    taps = ((0, 0), (0, 12), (0, -12))
+    if ctx.cfg["gather"].get("nudge_map", True):
+        taps += (None, (0, 0), (0, 12))      # None = keo nhe ban do roi cham lai (ban do chua tai vat)
+    for t in taps:
+        if t is None:
+            nudge_map(ctx)
+            continue
+        dx, dy = t
         before = ctx.shot()
         menus = getattr(ctx, "_menu_closed", 0)
         ctx.tap(cx + dx, cy + dy, wait=1.2)

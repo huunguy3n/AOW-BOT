@@ -56,8 +56,11 @@ def test_no_renew_with_2h(monkeypatch):
 
 
 def test_war_day_untouched(monkeypatch):
+    # 2026-11-29: ngay chien tranh, khien con 60 s -> buoc shield goi warday.ensure ngay (khong nhuong lich warday)
     ctx, calls = _ctx(monkeypatch, "on", 60, {}, war=object())
-    assert shield.run(ctx) == 0 and calls == []
+    ens = []
+    monkeypatch.setattr(warday, "ensure", lambda *a, **k: ens.append(1) or 1)
+    assert shield.run(ctx) == 1 and ens == [1] and calls == []
 
 
 def test_daily_cap_2000_in_decision():

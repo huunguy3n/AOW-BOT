@@ -202,6 +202,7 @@ def run(ctx):
                           used_total[1] if used_total else None, reserve, getattr(ctx, "_march_src", None))
     used = used_total[0] if used_total else 0
     rows = ocr.marches(img, used) if used else []
+    rows = reread_hidden_rows(ctx, rows, used)
     st = ctx.store.inst(ctx.dev.idx) if getattr(ctx, "store", None) else {}
     travel = (getattr(ctx, "last_dispatch", None) or {}).get("travel") or st.get("last_travel")
     marches = []
@@ -305,6 +306,85 @@ def bar_time(img, bx, by):
                     v = d * 86400 + h * 3600 + mi * 60 + se
                     votes[v] = votes.get(v, 0) + 1
     return max(votes, key=votes.get) if votes else None
+
+
+def merge_march_rows(old, new):
+    """(ham thuan) Gop 2 lan doc khung Hanh quan: dong nao lan dau khong doc duoc gio (None) ma lan sau doc duoc -> lay
+    lan sau. Cung so dong; khac so dong -> giu lan dau."""
+    if len(old) != len(new):
+        return old
+    return [n if o.get("remaining") is None and n.get("remaining") is not None else o for o, n in zip(old, new)]
+
+
+# icon giao dien hay nam de len dong 4-5 khung Hanh quan (anh #1 / #3 29/11): (ten, cho cu, cho moi). Game cho NHAN GIU
+# roi keo icon di (chu du an 2026-11-29, 2 anh truoc/sau): keo XUONG vung ban do giua-trai, duoi khung Hanh quan:
+# chat (42,355) -> (200,555), Tro ly lien minh (40,420) -> (165,635). Thu that #1 29/11: nhan giu chat o (35,345)
+# trung mep tren icon (sat dong 4) -> keo ban do; o tam icon (42,355) moi keo duoc. Tro ly (40,420) keo duoc ngay.
+MARCH_OVERLAYS = (("chat", (42, 355), (200, 555)), ("tro_ly", (40, 420), (165, 635)))
+MARCH_ROWS_Y = (175, 220, 265, 308, 352)     # tam dong 1..5 (ocr.MARCH_ROW_H)
+
+
+def overlays_to_move(miss_rows, overlays=MARCH_OVERLAYS, done=(), band=40):
+    """(ham thuan) Co dong khong doc duoc (so thu tu 1..5) -> moi icon chua tung keo di (chu du an keo ca chat lan
+    tro ly ra khoi vung khung Hanh quan; tro ly sat duoi dong 5, khung mo rong / lech cung bi che)."""
+    if not any(1 <= i <= len(MARCH_ROWS_Y) for i in miss_rows):
+        return []
+    return [o for o in overlays if o[0] not in done]
+
+
+def move_overlays(ctx, miss_rows):
+    """Nhan giu ~1 s icon de len khung Hanh quan roi keo sang cot phai (sendevent, giu ngon tay). Moi icon / may 1 lan
+    (game nho vi tri; fact march_overlay_moved). -> so icon da keo."""
+    oc = ctx.cfg.get("observe", {})
+    if not oc.get("march_move_overlays", True):
+        return 0
+    m, idx = getattr(ctx, "mem", None), ctx.dev.idx
+    done = list((m.fact(idx, "march_overlay_moved") or []) if m else [])
+    todo = overlays_to_move(miss_rows, tuple((n, tuple(a), tuple(b)) for n, a, b in
+                                             (oc.get("march_overlays") or MARCH_OVERLAYS)), done)
+    if not todo:
+        return 0
+    from bot.touch import Finger
+    fg = Finger(ctx.dev.adb, ctx.dev.serial, scale=getattr(ctx.dev, "scale", 1.0))
+    n = 0
+    for name, src, dst in todo:
+        log.info("Hanh quan: icon %s @%d,%d de len dong %s -> nhan giu, keo sang %d,%d", name, *src, miss_rows, *dst)
+        try:
+            fg.down(*src)
+            time.sleep(oc.get("march_hold_s", 1.2))
+            fg.drag_to(*dst, step=12, dt=0.02)
+            time.sleep(0.3)
+        finally:
+            fg.up()
+        time.sleep(0.8)
+        done.append(name)
+        n += 1
+    if m:
+        m.set_fact(idx, "march_overlay_moved", done)
+    return n
+
+
+def reread_hidden_rows(ctx, rows, used, tries=2):
+    """Chu du an 2026-11-29 (#1, 5/5 dang thu thap): khung Hanh quan trong suot, dong 4-5 bi chu / icon ban do phia sau
+    che -> gio doc ra None. Keo nhe ban do (doi nen phia sau khung) roi doc lai, gop cac dong con thieu."""
+    if not rows or not ctx.cfg.get("observe", {}).get("march_reread", True):
+        return rows
+    from bot.modules import gather
+    miss = [i + 1 for i, r in enumerate(rows) if r.get("remaining") is None]
+    if miss:
+        try:
+            if move_overlays(ctx, miss):
+                rows = merge_march_rows(rows, ocr.marches(ctx.shot(), used))
+        except Exception as e:      # noqa: BLE001 - keo icon hong khong duoc lam hong buoc observe
+            log.warning("Hanh quan: keo icon de len khung loi %s", e)
+    for k in range(tries):
+        if all(r.get("remaining") is not None for r in rows):
+            break
+        miss = [i + 1 for i, r in enumerate(rows) if r.get("remaining") is None]
+        log.info("Hanh quan: dong %s khong doc duoc gio (bi che) -> keo ban do, doc lai (lan %d)", miss, k + 1)
+        gather.nudge_map(ctx, 120 if k == 0 else -240, back=False)   # lan 2 keo qua phia ben kia
+        rows = merge_march_rows(rows, ocr.marches(ctx.shot(), used))
+    return rows
 
 
 def progress_bars(img, roi=(0, 150, 540, 650)):

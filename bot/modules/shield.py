@@ -70,6 +70,51 @@ def options(renew, left, preparing, prep_min, buy_gems):
     return opts
 
 
+def war_needs_shield(state, left, renew_s):
+    """Ham thuan: ngay chien tranh, man hinh -> co phai bat / gia han khien NGAY khong. 'off' -> co; 'on' con < renew_s
+    -> co; khong doc duoc -> khong (buoc warday dung han da ghi)."""
+    if state == "off":
+        return True
+    return state == "on" and left is not None and left < renew_s
+
+
+def war_keep(ctx, state, now, why=" (buoc shield)"):
+    """Chu du an 2026-11-29 (#3 'Chua bao ho' giua ngay chien tranh, lan ghe khong co buoc warday nen buoc shield
+    'nhuong warday' -> khong ai bat): ngay chien tranh khien la uu tien so 1. Man hinh khong khien / sap het ->
+    goi ngay warday.ensure (Hiep uoc / vat pham / kim cuong khong gioi han), khong cho lich ghe buoc warday."""
+    from bot.modules import warday
+    c = warday.wcfg(ctx.cfg)
+    _, left = warday.screen_shield(ctx)
+    if not war_needs_shield(state, left, c.get("renew_before_min", 20) * 60):
+        log.info("Khien som: ngay chien tranh, man hinh %s - buoc warday giu khien", state or "khong doc duoc")
+        return 0
+    log.warning("NGAY CHIEN TRANH: man hinh %s -> bat khien NGAY%s",
+                "CHUA BAO HO" if state == "off" else f"khien con {_hm(left)}", why)
+    days = warday.days_for(getattr(ctx, "mem", None), ctx.dev.idx, ctx.cfg, now)
+    return warday.ensure(ctx, c, days, now, why=why)
+
+
+_LAST_GUARD = {}
+
+
+def war_guard(ctx, every_s=120):
+    """Runner goi TRUOC MOI BUOC: ngay chien tranh, dang o thanh pho ma man hinh 'Chua bao ho' -> bat khien ngay
+    (khien co the mat giua luot). Chi doc dong ho khien (1 anh); toi da 1 lan / every_s giay / may."""
+    from bot.modules import warday
+    idx, now = ctx.dev.idx, time.time()
+    if now - _LAST_GUARD.get(idx, 0) < every_s:
+        return 0
+    _LAST_GUARD[idx] = now
+    if warday.window(getattr(ctx, "mem", None), idx, ctx.cfg, now) is None:
+        return 0
+    state, _ = warday.screen_shield(ctx)
+    if state != "off":
+        return 0
+    ctx.ensure_city()
+    state, _ = warday.screen_shield(ctx)
+    return war_keep(ctx, state, now, why=" (kiem truoc buoc)") if state == "off" else 0
+
+
 def run(ctx):
     """P13-4 (chu du an t59u/t60u, ghi de P10/P12): ngay thuong CHI bat khien bang Hiep uoc hoa binh 8h MIEN PHI san dung.
     KHONG dung vat pham khien, KHONG kim cuong, KHONG bat moi lan dang nhap: khien dang bat / Hiep uoc dang chuan bi /
@@ -80,6 +125,8 @@ def run(ctx):
     ctx.ensure_city()
     win = warday.window(mem, idx, ctx.cfg, now)
     state, left = warday.screen_shield(ctx)
+    if win is not None:
+        return war_keep(ctx, state, now)
     peace_at = warday._num(mem.fact(idx, "peace_at")) if mem else None
     go, why = plan(state, win is not None, peace_at, now, c["peace_prep_min"], left, c["renew_below_min"])
     if not go:

@@ -89,10 +89,14 @@ class RallyCtx:
         return True
 
     def wait_for(self, name, **k):
-        return True
+        # 2026-11-29: sau "Xuat chinh" man quan doan dong (rebels.march_out kiem de biet da xuat chinh that)
+        return not (name == "rebels/legion_title" and "rebels/btn_march_out" in self.seq)
+
+    def save_debug(self, *a):
+        pass
 
     def find(self, name, **k):
-        return None
+        return (270, 900) if name == "common/btn_to_city" else None    # ve ban do sau Xuat chinh
 
     def tap(self, x, y, **k):
         self.seq.append(("tap", x, y))

@@ -432,16 +432,23 @@ def special_pins(img, roi=(0, 90, 540, 760)):
     x0, y0, w0, h0 = roi
     hsv = cv2.cvtColor(img[y0:y0 + h0, x0:x0 + w0], cv2.COLOR_BGR2HSV)
     H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    m = ((((H >= 10) & (H <= 30)) | ((H >= 125) & (H <= 155))) & (S >= 120) & (V >= 110)).astype(np.uint8)
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    yellow = (((H >= 10) & (H <= 30)) & (S >= 120) & (V >= 110)).astype(np.uint8)
+    purple = (((H >= 125) & (H <= 155)) & (S >= 120) & (V >= 110)).astype(np.uint8)   # tach rieng: dinh nen dat vang
+    # 29/11 (#2 intel_unknown_target): ghim TIEP TE xanh luc dam (H 73-82, S ~190, V 90-180, icon thung trang) - truoc
+    # day khong bat -> cham mu 3 diem co dinh, ca 3 bi bo vi gan can cu nguoi choi -> unknown_target moi lan ghe.
+    # Mask RIENG: gop chung voi mau vang thi dinh vao nen dat / vien lanh tho thanh 1 khoi lon -> bi loai.
+    green = (((H >= 70) & (H <= 90)) & (S >= 150) & (V >= 60)).astype(np.uint8)
+    blue = (((H >= 96) & (H <= 112)) & (S >= 170) & (V >= 100)).astype(np.uint8)   # ghim dau lau xanh duong (#5 29/11)
     white = (S < 70) & (V > 200)
-    n, _, st, _ = cv2.connectedComponentsWithStats(m)
     out = []
-    for i in range(1, n):
-        x, y, w, h, a = st[i]
-        if (32 <= w <= 80 and 32 <= h <= 95 and 0.6 <= w / h <= 1.3 and a >= 0.35 * w * h
-                and white[y:y + h, x:x + w].sum() >= 100):
-            out.append((int(x + w // 2) + x0, int(y + h // 2) + y0))
+    for m in (yellow, purple, green, blue):
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+        n, _, st, _ = cv2.connectedComponentsWithStats(m)
+        for i in range(1, n):
+            x, y, w, h, a = st[i]
+            if (32 <= w <= 80 and 32 <= h <= 95 and 0.6 <= w / h <= 1.3 and a >= 0.35 * w * h
+                    and white[y:y + h, x:x + w].sum() >= 100):
+                out.append((int(x + w // 2) + x0, int(y + h // 2) + y0))
     return out
 
 
@@ -571,6 +578,43 @@ def note_fight(ctx, r, cls):
         log.info("Tinh bao: thua ghim %s lan %d/%s lien tiep -> van danh lop nay", cls, n, need)
 
 
+def wait_legion(ctx, max_s=300, every=10):
+    """Cho quan doan ranh ("Hanh quan x/y" x < y) toi da max_s giay; giu watchdog (dang cho co chu dich). -> True neu ranh."""
+    if not hasattr(ctx, "read_marches") or max_s <= 0:
+        return False
+    # thu #2 29/11: man Tinh bao che khung "Hanh quan x/y" -> cho 600 s van doc 1/1 trong khi quan da ve (0/1). Dong
+    # bang Tinh bao, ra ban do the gioi de doc; vong intel() tu mo lai Tinh bao khi tiep tuc.
+    if hasattr(ctx, "ensure_world"):
+        try:
+            ctx.back_out(2)
+            ctx.ensure_world()
+        except Exception as e:      # noqa: BLE001
+            log.debug("ra ban do truoc khi cho quan doan: %s", e)
+    try:                        # doi dang THU THAP lau hon max_s (gio con lai tren khung Hanh quan) -> khong cho vo ich
+        from bot import ocr as _ocr
+        v0 = ctx.read_marches()
+        rows = _ocr.marches(ctx.shot(), v0[0]) if v0 and v0[0] else []
+        left = [r["remaining"] for r in rows if r.get("state") == "gathering" and r.get("remaining")]
+        if rows and len(left) == len(rows) and min(left) > max_s:
+            log.info("Tinh bao: quan doan dang thu thap con %d s > %d s - khong cho, de lan ghe sau", min(left), max_s)
+            return False
+    except Exception as e:      # noqa: BLE001 - doc khung hanh quan loi -> van cho nhu cu
+        log.debug("doc hang quan truoc khi cho: %s", e)
+    t0 = time.time()
+    log.info("Tinh bao: con ghim phan quan - cho quan doan ve (toi da %d s)", max_s)
+    while time.time() - t0 < max_s:
+        v = ctx.read_marches()
+        log.debug("Tinh bao: cho quan doan, doc %s", v)
+        if v and v[0] < v[1]:
+            log.info("Tinh bao: quan doan da ve (%d/%d) sau %d s -> lam ghim phan quan", v[0], v[1], time.time() - t0)
+            return True
+        if hasattr(ctx, "wd_reset"):
+            ctx.wd_reset(getattr(ctx, "step_limit", None))
+        time.sleep(every)
+    log.info("Tinh bao: quan doan chua ve sau %d s - de lan ghe sau", max_s)
+    return False
+
+
 def intel(ctx, max_n):
     if intel_stopped(ctx):      # moi duong goi (buoc intel, cham do, notify, agent) deu qua day
         log.info("Tinh bao: da het quan doan ranh trong luot ghe nay -> bo qua (khong quet, khong chon ghim)")
@@ -585,6 +629,7 @@ def intel(ctx, max_n):
     dead = _dead_pins(ctx)      # P13l: ghim bam hut / bi khoa trong luot ghe -> khong chon lai
     said = set()                # P13l: lop ghim da log "bo qua" trong lan goi nay
     retried = {}                # 29/11: ghim da thu lai sau khi uong thuoc (toi da 1 lan)
+    legion_left, nm_pins, waits = 0, [], 0   # 29/11: ghim phan quan bo vi het quan doan -> cho quan ve roi lam
     for _ in range(max_n):
         if not ctx.find("intel/title"):
             if not ctx.find("campaign/btn_open"):
@@ -623,6 +668,7 @@ def intel(ctx, max_n):
         lost = blocked_classes(ctx) if pins else {}
         if intel_no_legion(ctx):     # 28/11: het quan doan -> chi bo ghim phan quan
             keep = [p for p in pins if (intel_pins.class_at(heads, p[0], p[1]) or "").split("-")[0] not in LEGION_ICONS]
+            legion_left = max(legion_left, len(pins) - len(keep))
             if len(keep) < len(pins) and "no_legion" not in said:
                 said.add("no_legion")
                 log.info("Tinh bao: het quan doan ranh -> bo %d ghim phan quan, lam tiep te / chien dich",
@@ -644,6 +690,19 @@ def intel(ctx, max_n):
                 done_keys.clear()
                 log.info("Tinh bao: quet lai ban do lan %d (vua lam xong nhiem vu, co the co diem moi)", rescans)
                 time.sleep(nc.get("intel_rescan_wait_s", 3))
+                continue
+            # chu du an 2026-11-29 ("lam het mot lan", #2 hanh quan 1/1): con ghim phan quan bi bo vi quan doan dang di
+            # -> cho quan doan ve (toi da intel_wait_march_s) roi lam not, thay vi de toi lan ghe sau
+            if intel_no_legion(ctx) and legion_left and waits < nc.get("intel_wait_march_rounds", 3)                     and wait_legion(ctx, nc.get("intel_wait_march_s", 600)):
+                waits += 1
+                ctx.intel_no_legion = False
+                for q in nm_pins:
+                    if q in dead:
+                        dead.remove(q)
+                    tried.discard((q[0] // 20, q[1] // 20))
+                nm_pins.clear()
+                legion_left = 0
+                said.discard("no_legion")
                 continue
             break
         e = energy(ctx)
@@ -672,6 +731,8 @@ def intel(ctx, max_n):
             # chi bo ghim phan quan tu day toi het luot ghe, KHONG dung ca buoc Tinh bao
             ctx.intel_no_legion = True
             dead.append((x, y))
+            nm_pins.append((x, y))
+            legion_left = max(legion_left, 1)
             log.info("Tinh bao: het quan doan ranh -> bo ghim phan quan, tiep tuc tiep te / chien dich")
             if not ctx.find("intel/title"):
                 ctx.close_popups()
@@ -802,6 +863,17 @@ def _marches(ctx):
         return None
 
 
+def march_limit_toast(ctx):
+    """Thong bao "Doi ngu xuat chinh da dat gioi han ..." vua hien sau khi bam xuat phat."""
+    from bot import ocr as _ocr
+    from bot.buttons import _norm
+    try:
+        return IR.march_limit_text(_norm(_ocr.text(ctx.shot(), IR.MARCH_LIMIT_ROI, psm=6) or ""))
+    except Exception as e:      # noqa: BLE001
+        log.debug("doc thong bao gioi han hanh quan: %s", e)
+        return False
+
+
 def confirm_departure(ctx, btn, tries=2, ok="marched"):
     """P7-4 (live #1: quan doan khong di chuyen): bam nut xuat phat roi KIEM quan doan that su di - nut da bien mat
     va (neu doc duoc) 'Hanh quan x/y' tang. Khong di -> bam lai 1 lan; van khong -> log loi + anh, 'not_departed'."""
@@ -818,6 +890,10 @@ def confirm_departure(ctx, btn, tries=2, ok="marched"):
             drank = True
             continue
         gone = not ctx.find(btn)
+        if gone and march_limit_toast(ctx):
+            log.info("Tinh bao: game bao doi ngu xuat chinh da dat gioi han (quan doan dang di / tro ve) -> het quan doan")
+            ctx.march_full_seen = True
+            return IR.NO_MARCH
         if IR.departed(before, _marches(ctx) if gone else None, gone):
             if ok == "marched":
                 ctx.march_sent()

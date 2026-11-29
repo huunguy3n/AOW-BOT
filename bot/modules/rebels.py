@@ -116,12 +116,17 @@ def _mem(ctx):
 def _save(ctx, rec):
     m = getattr(ctx, "mem", None)
     if m:
-        m.set_fact(ctx.dev.idx, "rebels_levels", rec)
+        m.set_fact(ctx.dev.idx, "rebels_levels", {k: v for k, v in rec.items() if k != "lvmax"})
 
 
 def target_ok(rec, lv, fail_h=12, now=None):
-    """Co nen danh cap lv: <= best + 1 va khong vua du doan thua o cap nay (fail_h gio)."""
+    """Co nen danh cap lv: <= best + 1 va khong vua du doan thua o cap nay (fail_h gio).
+    Chu du an 2026-11-29: may co bang legion_levels (rec['lvmax'] = cap cao nhat quan doan manh nhat) -> TRI NHO quyet
+    dinh: moi cap <= lvmax deu danh, bo qua 'du doan thua' cu va luat leo best + 1 (#1 ca ngay chi danh Lv.20 vi Lv.25 /
+    Lv.30 bi ghi 'thua' luc 01:52 bang luat cho chu du doan - man tap ket khong co chu du doan)."""
     now = now or time.time()
+    if rec.get("lvmax"):
+        return lv is not None and lv <= rec["lvmax"]
     best = rec.get("best") or 0
     f = rec.get("fail", {}).get(str(lv))
     if f and now - f < fail_h * 3600:
@@ -137,6 +142,10 @@ def target_why(rec, lv, fail_h=12, want=None, now=None):
     parts = []
     if want is not None and lv != want:
         parts.append(f"muon cap {want} nhung popup Lv.{lv} - o Cap khong doi")
+    if rec.get("lvmax"):
+        if lv > rec["lvmax"]:
+            parts.append(f"cao hon cap quan doan manh nhat {rec['lvmax']} (legion_levels)")
+        return "; ".join(parts) or "khong dat dieu kien"
     f = rec.get("fail", {}).get(str(lv))
     if f and now - f < fail_h * 3600:
         parts.append(f"Lv.{lv} vua du doan thua (cho {fail_h} gio)")
@@ -214,17 +223,62 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
     legion = legion_no(rc.get("legion", 1))
     if cands and cands[0] is not None:
         # chu du an 2026-11-29: man tap ket KHONG co chu du doan "Thang toan dien" -> dung TRI NHO legion_levels (#1:
-        # quan doan 1 -> 30, 2-5 -> 25). Quan doan 1 la mac dinh khi mo man -> khong bam tab. Truoc day bot cho chu
-        # du doan -> 5/5 quan doan "thua" Lv.25 (log #1 01:52).
-        legion = cands[0]
-        if legion != "1":
-            ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
-        if rc.get("recommend", True):
-            recommend(ctx)
-        won = True
-        lvmax = {legion_no(k): v for k, v in (rc.get("legion_levels") or {}).items()}.get(legion)
-        log.info("Phan quan Lv.%d: quan doan %s theo tri nho (legion_levels: danh duoc toi cap %s)%s", lv, legion,
-                 lvmax, "" if legion != "1" else " - mac dinh, khong bam tab")
+        # quan doan 1 -> 30, 2-5 -> 25). Quan doan 1 la mac dinh khi mo man. Thu that #1 10:44: quan doan 2 (Thor)
+        # DANG DI THU THAP -> tab trong "Khong co quan doi nao duoc chon de xuat chinh", nut Xuat chinh khong lam gi ma
+        # bot van bao da xuat chinh. -> bam Xuat chinh roi KIEM man quan doan con khong; con = quan doan ban, thu quan
+        # doan ke tiep (yeu -> manh) du cap.
+        lvmap = {legion_no(k): v for k, v in (rc.get("legion_levels") or {}).items()}
+        weak = False
+        for legion in cands:
+            if not (legion == "1" and legion == cands[0]):   # quan doan 1 la tab mac dinh khi mo man
+                ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
+            # thu that #1 29/11: bam "Doi hinh de xuat" tren tab quan doan DANG DI (trong) -> game xep lai doi, rut linh
+            # khoi quan doan 1 (con 60M, 0 linh) -> doc luc chien tab TRUOC, trong thi bo qua, khong bam de xuat
+            p0 = legion_power(ctx.shot())
+            if p0 is not None and p0 < rc.get("legion_min_power", 1_000_000):
+                log.info("Phan quan Lv.%d: quan doan %s trong / dang di (luc chien %s) - bo qua", lv, legion, p0)
+                continue
+            if rc.get("recommend", True):
+                recommend(ctx)
+            want = int(rec_pw) if str(rec_pw).isdigit() else None
+            p1 = legion_power(ctx.shot())
+            if want and p1 and p1 < want:
+                log.info("Phan quan Lv.%d: quan doan %s luc chien %s < de xuat %s - thu quan doan khac", lv, legion,
+                         p1, want)
+                weak = True
+                continue
+            log.info("Phan quan Lv.%d: quan doan %s theo tri nho (legion_levels: danh duoc toi cap %s)", lv, legion,
+                     lvmap.get(legion))
+            r = march_out(ctx, rc, lv)
+            if r == "stamina":
+                ctx.back_out(3)
+                ctx.ensure_world()
+                return 0
+            if r == "none":
+                ctx.save_debug("rebels_no_march")
+                ctx.back_out(3)
+                return 0
+            if r == "sent":
+                break                                          # ve ban do = da xuat chinh
+            if r == "weak":
+                weak = True
+                continue                                       # quan doan nay yeu (linh dang di) -> thu quan doan khac
+            if r == "unknown":
+                log.info("Phan quan Lv.%d: sau Xuat chinh khong ve ban do, khong ro man - khong tinh la da tap ket", lv)
+                ctx.save_debug("rebels_after_march")
+                ctx.back_out(3)
+                ctx.ensure_world()
+                return 0
+            log.info("Phan quan Lv.%d: quan doan %s khong xuat chinh duoc (dang ban / trong) -> thu quan doan khac",
+                     lv, legion)
+        else:
+            log.info("Phan quan Lv.%d: moi quan doan du cap (%s) %s - khong mo tap ket cap nay", lv, ",".join(cands),
+                     "luc chien khong du (linh dang di thu thap?) -> thu cap thap hon" if weak else "dang ban")
+            ctx.save_debug("rebels_legions_busy")
+            ctx.back_out(3)
+            ctx.ensure_world()
+            return -1 if weak else 0
+        return _rally_sent(ctx, rec, lv, legion, rec_pw, record)
     elif cands:
         legion = legion_no(rec.get("legion") or rc.get("legion", 1))
         ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
@@ -251,6 +305,81 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         ctx.save_debug("rebels_no_march")
         ctx.back_out(3)
         return 0
+    return _rally_sent(ctx, rec, lv, legion, rec_pw, record)
+
+
+def stamina_refill(ctx, rc):
+    """Bang "Thuoc The Luc" dang mo (het the luc tap ket: 30 / lan). Dung binh 10 diem DA CO (nut "Dung", KHONG BAO GIO
+    "Mua" - notify.use_potion10) toi da rebels.max_potions binh roi dong bang. -> so binh da dung."""
+    from bot.modules import notify
+    nc = ctx.cfg.get("notify", {})
+    n = 0
+    if rc.get("use_potions", nc.get("intel_use_potions", True)):
+        while n < rc.get("max_potions", 3) and notify.use_potion10(ctx):
+            n += 1
+            ctx.dismiss_reward()
+            if not ctx.find("intel/potion_title"):
+                break
+    if ctx.find("intel/potion_title"):
+        ctx.tap_first(ctx.POPUP_CLOSERS, wait=1.0)
+    return n
+
+
+def march_out(ctx, rc, lv, tries=3):
+    """Man quan doan: bam Xuat chinh -> 'sent' (roi man quan doan) | 'busy' (van o man: quan doan dang di / trong) |
+    'stamina' (het the luc, khong con binh) | 'none' (khong thay nut). Thu that #1 29/11: the luc 11/200 < 30 -> game mo
+    bang Thuoc The Luc che man quan doan -> truoc day bot tuong da xuat chinh."""
+    for _ in range(tries):
+        if not ctx.tap_tpl("rebels/btn_march_out", wait=2.0):
+            return "none"
+        if ctx.find("intel/potion_title"):
+            used = stamina_refill(ctx, rc)
+            log.info("Phan quan Lv.%d: het the luc tap ket -> %s", lv,
+                     f"dung {used} binh the luc, bam Xuat chinh lai" if used else "khong con binh (khong Mua) - bo")
+            if not used:
+                return "stamina"
+            continue
+        img = ctx.shot()
+        if weak_dialog(img):
+            # thu that #1 29/11: "Luc chien khong du ... Muon mien cuong khieu chien khong?" (quan linh dang di thu thap,
+            # quan doan chi con luc chien tuong) -> KHONG BAO GIO danh mien cuong: bam "Huy" (nut trai)
+            log.info("Phan quan Lv.%d: game bao luc chien khong du (de nghi danh mien cuong) -> Huy", lv)
+            ctx.tap(*WEAK_CANCEL, wait=1.0)
+            return "weak"
+        if ctx.wait_for("rebels/legion_title", timeout=1.5):
+            return "busy"
+        return "sent" if ctx.find("common/btn_to_city") else "unknown"
+    return "stamina"
+
+
+LEGION_POWER_ROI = (60, 355, 230, 28)   # so luc chien quan doan canh dau X tren man "Cai dat Quan doan"
+
+
+def legion_power(img):
+    """Luc chien quan doan dang chon (OCR so). -> int | None. Anh thu #1: Odin 220474238, tab dang di thu thap '9'."""
+    t = re.sub(r"\D", "", ocr.text(img, LEGION_POWER_ROI, "0123456789", scale=3, psm=7) or "")
+    return int(t) if t else None
+
+
+WEAK_ROI = (40, 415, 460, 90)         # chu hop thoai "Luc chien khong du..." (anh thu #1 29/11)
+WEAK_CANCEL = (155, 622)              # nut "Huy" ben trai hop thoai (nut phai = danh mien cuong - cam)
+
+
+def weak_dialog_text(text):
+    """(ham thuan) Chu OCR cua hop thoai luc chien khong du / danh mien cuong."""
+    from bot.buttons import _norm
+    t = _norm(text)
+    # OCR eng meo dau: "Luc" -> "lyc", "khong" -> "kheng", "cuong" -> "cueng" -> can 2/3 dau hieu
+    marks = (r"kh\w{1,3}ng du", r"mi\w{1,2}n cu\w{0,3}ng", r"khi\w{1,2}u chi\w{1,2}n")
+    return sum(bool(re.search(m, t)) for m in marks) >= 2
+
+
+def weak_dialog(img):
+    return weak_dialog_text(ocr.text(img, WEAK_ROI, psm=6) or "")
+
+
+def _rally_sent(ctx, rec, lv, legion, rec_pw="", record=True):
+    """Da bam Xuat chinh va roi man quan doan -> ghi nhan tap ket. -> 1."""
     ctx.march_sent()
     ctx.ensure_world()
     if not rally_started(ctx):
@@ -260,7 +389,8 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         rec["legion"] = legion
         _save(ctx, rec)
     log.info("Phan quan Lv.%d (de xuat %s): tap ket 3 phut, quan doan %s xuat chinh (du doan thang)%s",
-             lv, rec_pw or "?", legion, f" -> lan sau thu Lv.{lv + 1}" if record else " [tinh bao]")
+             lv, rec_pw or "?", legion,
+             (" [tinh bao]" if not record else "" if rec.get("lvmax") else f" -> lan sau thu Lv.{lv + 1}"))
     ctx.ensure_world()
     return 1
 
@@ -343,8 +473,8 @@ def ladder_levels(rc, rec, fail_h=12, tries=4, now=None):
     for lv in sorted(set(ladder), reverse=True):
         if top is not None and lv > top:
             continue
-        if target_ok({"fail": rec.get("fail", {})}, lv, fail_h, now):
-            out.append(lv)
+        if top is not None or target_ok({"fail": rec.get("fail", {})}, lv, fail_h, now):
+            out.append(lv)          # co legion_levels: tri nho quyet dinh, khong loc 'du doan thua' cu
         if len(out) >= max(1, tries):
             break
     return out
@@ -392,6 +522,9 @@ def attack(ctx):
         log.info("Phan quan: het quan doan ranh - khong mo tap ket")
         return 0
     m, rec = _mem(ctx)
+    ll = rc.get("legion_levels") or {}
+    if ll:
+        rec["lvmax"] = max(int(v) for v in ll.values())
     ctx.ensure_world()
     time.sleep(1.0)
     img = ctx.shot()
@@ -426,7 +559,14 @@ def attack(ctx):
             log.info("Phan quan: tim kiem cap %d khong ra muc tieu", lv)
             continue
         log.info("Phan quan: tim kiem cap %d -> toi muc tieu", lv)
-        for tap in (p, (p[0], p[1] + 12), (p[0], p[1] - 12)):
+        from bot.modules import gather
+        taps = [p, (p[0], p[1] + 12), (p[0], p[1] - 12)]
+        if ctx.cfg.get("gather", {}).get("nudge_map", True):
+            taps += [None, p, (p[0], p[1] + 12)]     # None: ban do chua tai Co giap -> keo nhe roi cham lai
+        for tap in taps:
+            if tap is None:
+                gather.nudge_map(ctx)
+                continue
             r = try_target(ctx, rc, rec, tap, want=lv)
             if r >= 0:
                 return r

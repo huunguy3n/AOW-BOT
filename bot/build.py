@@ -233,16 +233,89 @@ def free_speedup_button(img, roi=None):
     return None
 
 
+ITEM_USE_RX = r"\bdu\w?ng\b"     # nut "Dung" vat pham (khong khop "Dong" = dong bang); "Mua & Dung" bi is_danger
+ITEM_DUR_RX = re.compile(r"(\d{1,3})\s*(phut|ph|p|m|gio|g|h|ngay|d)\b")
+ITEM_DUR_UNIT = {"phut": 60, "ph": 60, "p": 60, "m": 60, "gio": 3600, "g": 3600, "h": 3600, "ngay": 86400, "d": 86400}
+
+
+def item_duration(text):
+    """(ham thuan) Chu dong vat pham tang toc ("Tang toc 5 phut", "5m", "1 gio") -> giay | None (khong doc duoc)."""
+    from bot.buttons import _norm
+    m = ITEM_DUR_RX.search(_norm(text))
+    if not m:
+        return None
+    return int(m.group(1)) * ITEM_DUR_UNIT[m.group(2)] or None
+
+
+def pick_speedup_item(items, remain_s, cap_s):
+    """(ham thuan) items = [(x, y, giay)] vat pham DA CO (nut "Dung"). Chu du an 2026-11-29: con <= cap_s (15 phut) moi
+    dung. Uu tien vat pham LON NHAT khong vuot thoi gian con lai (khong phi); khong co thi vat pham NHO NHAT <= cap_s
+    (phi it nhat, vd con 3 phut dung goi 5 phut). Khong doc duoc thoi luong -> khong dung. -> (x, y, giay) | None."""
+    if remain_s is None or remain_s <= 0 or remain_s > cap_s:
+        return None
+    ok = [it for it in items if it[2]]
+    fit = [it for it in ok if it[2] <= remain_s]
+    if fit:
+        return max(fit, key=lambda it: it[2])
+    small = [it for it in ok if it[2] <= cap_s]
+    return min(small, key=lambda it: it[2]) if small else None
+
+
+def speedup_items(img):
+    """Bang Tang toc: cac nut "Dung" (xanh, khong chu Mua / so kim cuong / "Tang toc ngay") + thoi luong doc o dong
+    ben trai nut. -> [(x, y, giay | None)]"""
+    from bot import buttons
+    out = []
+    for b in buttons.with_text(img, ITEM_USE_RX):
+        if any(ch.isdigit() for ch in b.text):
+            continue
+        left = max(0, b.x - b.w // 2 - 10)
+        row = ocr.text(img, (10, max(0, b.y - 45), max(40, left - 10), 90), psm=6) or ""
+        out.append((b.x, b.y, item_duration(row)))
+    return out
+
+
+def use_speedup_items(ctx, remain_s):
+    """Bang Tang toc dang mo, thanh tien do con remain_s giay. Chi bam "Dung" vat pham da co (khong bao gio Mua / kim
+    cuong / "Tang toc ngay"). -> so lan dung."""
+    bc = (getattr(ctx, "cfg", None) or {}).get("build", {})
+    cap_s, max_taps = bc.get("item_speedup_under_s", 900), bc.get("item_speedup_max_taps", 6)
+    if not cap_s or remain_s is None or remain_s > cap_s:
+        return 0
+    n = 0
+    for _ in range(max_taps):
+        img = ctx.shot()
+        fb = free_speedup_button(img)       # con <= 5 phut game cho mien phi -> bam mien phi, khong ton vat pham
+        if fb:
+            ctx.tap(fb[0], fb[1], wait=2.0)
+            log.info("Tang toc: con %d s -> bam MIEN PHI", remain_s)
+            return n + 1
+        it = pick_speedup_item(speedup_items(img), remain_s, cap_s)
+        if not it:
+            if n == 0:
+                log.info("Tang toc: con %d s <= %d s nhung khong co vat pham phu hop (hoac khong doc duoc)", remain_s, cap_s)
+            break
+        ctx.tap(it[0], it[1], wait=1.5)
+        ctx.skip_dialogs()
+        n += 1
+        remain_s -= it[2]
+        log.info("Tang toc: dung vat pham %d s @%d,%d (con ~%d s)", it[2], it[0], it[1], max(0, remain_s))
+        if remain_s <= 0:
+            break
+    return n
+
+
 def free_speedup(ctx):
     """Cong trinh dang xay co the co moc 'Tang toc - Mien phi': cham thanh tien do tren thanh pho, neu bang Tang toc co nut
-    'Mien phi' thi bam. Khong co -> dong. KHONG bam nut kim cuong / 'Dung' vat pham. -> so lan bam."""
+    'Mien phi' thi bam. Chu du an 2026-11-29: con <= build.item_speedup_under_s (15 phut) -> dung vat pham tang toc DA CO
+    (use_speedup_items). KHONG bao gio bam nut kim cuong / Mua. -> so lan bam."""
     from bot.modules.observe import progress_bars
     ctx.ensure_city()
     bars = progress_bars(ctx.shot())
     if not bars:
         return 0
     n = 0
-    for bx, by, _t in bars[:2]:
+    for bx, by, t in bars[:2]:
         ctx.tap(bx + 10, by - 12, wait=1.5)
         btn = free_speedup_button(ctx.shot())
         if btn:
@@ -250,6 +323,8 @@ def free_speedup(ctx):
             ctx.skip_dialogs()
             n += 1
             log.info("Tang toc xay: bam nut MIEN PHI (0 kim cuong)")
+        else:
+            n += use_speedup_items(ctx, t)
         ctx.back_out(2)
         ctx.ensure_city()
     return n

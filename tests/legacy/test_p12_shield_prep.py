@@ -66,8 +66,11 @@ def test_options_order():
 
 
 def test_warday_untouched(monkeypatch):
-    ctx, calls = _ctx(monkeypatch, [("off", None)], {}, war=object())
-    assert shield.run(ctx) == 0 and calls == []
+    # 2026-11-29: ngay chien tranh + 'Chua bao ho' -> warday.ensure ngay, khong di duong khien ngay thuong
+    ctx, calls = _ctx(monkeypatch, [("off", None), ("off", None)], {}, war=object())
+    ens = []
+    monkeypatch.setattr(warday, "ensure", lambda *a, **k: ens.append(1) or 1)
+    assert shield.run(ctx) == 1 and ens == [1] and calls == []
 
 
 def _nobuy(calls):

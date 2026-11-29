@@ -116,8 +116,10 @@ def test_run_cooldown_no_item_no_gem(monkeypatch):
 
 
 def test_run_skips_on_war_day_and_when_shield_on(monkeypatch):
-    ctx, calls = _ctx(monkeypatch, war=object())
-    assert shield.run(ctx) == 0 and calls == []
+    ctx, calls = _ctx(monkeypatch, war=object())       # 2026-11-29: ngay chien tranh + khien tat -> warday.ensure
+    ens = []
+    monkeypatch.setattr(warday, "ensure", lambda *a, **k: ens.append(1) or 1)
+    assert shield.run(ctx) == 1 and ens == [1] and calls == []
     ctx, calls = _ctx(monkeypatch, state="on")
     assert shield.run(ctx) == 0 and calls == []
 

@@ -258,3 +258,15 @@ def pick_use_button(uses, potion_row, buys=(), tol=22):
         return min(ok, key=lambda u: u[1])
     best = min(ok, key=lambda u: abs(u[1] - potion_row[1]))
     return best if abs(best[1] - potion_row[1]) <= 45 else None
+
+
+MARCH_LIMIT_ROI = (0, 290, 540, 90)      # thong bao giua man sau "Xuat chinh" (anh #2 29/11)
+
+
+def march_limit_text(text):
+    """(ham thuan) Thong bao "Doi ngu xuat chinh da dat gioi han, xuat chinh that bai, vui long thu lai" (OCR eng mat
+    dau: 'gidi han', 'that-ba'). #2 29/11: quan doan duy nhat 'Dang tro ve' -> Xuat chinh that bai ma nut bien mat ->
+    bot tuong da di ('marched') roi cho 5 phut."""
+    import re
+    t = (text or "").lower()
+    return bool(re.search(r"g\w{1,2}i h\w{1,2}n", t)) and ("xuat chinh" in t or "thu lai" in t)

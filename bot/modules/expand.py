@@ -37,6 +37,14 @@ def scfg(cfg):
     return {"enabled": True, "min_interval_min": 240, "ring": True, **((cfg or {}).get("expand") or {})}
 
 
+def hq_done(hq, cap):
+    """Ham thuan: chu du an 2026-11-29 (#1 nha chinh 30): cap toi da khong con buoc mo rong lanh tho / phien quan o do."""
+    try:
+        return hq is not None and cap is not None and int(hq) >= int(cap)
+    except (TypeError, ValueError):
+        return False
+
+
 def due(last_at, pending_at, now, interval_min):
     """Ham thuan: co chay buoc mo rong thanh pho khong. -> (bool, ly do)."""
     if pending_at and (not last_at or pending_at > last_at):
@@ -202,6 +210,11 @@ def run(ctx):
     if not c["enabled"]:
         return 0
     m, idx, now = getattr(ctx, "mem", None), ctx.dev.idx, time.time()
+    from bot.modules.gather import hq_level
+    hq, cap = hq_level(ctx), ctx.cfg.get("build", {}).get("hq_max_level", 30)
+    if hq_done(hq, cap):
+        log.info("Mo rong thanh pho: nha chinh cap %s = toi da %s - game khong con mo rong lanh tho, bo qua", hq, cap)
+        return 0
     last = m.fact(idx, "expand_last") if m else None
     pend = m.fact(idx, "expand_pending") if m else None
     go, why = due(last, pend, now, c["min_interval_min"])

@@ -192,7 +192,7 @@ def peace_bridge(ctx, c, now):
         log.error("NGAY CHIEN TRANH: da dung Hiep uoc nhung KHONG bat duoc khien 1h che luc chuan bi - ho %d phut",
                   int(prep // 60))
     else:
-        log.info("Ngay chien tranh: Hiep uoc + khien 1h -> bao ho toi %s", time.strftime("%H:%M", time.localtime(until)))
+        log.info("Ngay chien tranh: Hiep uoc + khien 1h -> bao ho toi %s UTC", time.strftime("%H:%M", time.gmtime(until)))
     if mem:
         mem.set_fact(idx, "war_shield_until", until)
         mem.set_fact(idx, "war_shield_at", now)

@@ -21,6 +21,17 @@ SQUAD_Y = 700             # cho dat ngon tay (tren doi quan)
 SQUAD_BAND = (560, 820)   # dai y tim doi quan (dong phuc xanh)
 X_MIN, X_MAX = 90, 450    # pham vi duoc di chuyen
 LANES = np.arange(X_MIN, X_MAX + 1, 15)
+# Chu du an cho thu #2 (2026-11-29, tools/drag_probe.py): TAM doi hinh chi di duoc ~213-356 (keo them van dung o bien);
+# du lieu tran that p5-p95 = 200-304. Truoc day bot chon dich 90-450 -> 43 % dich ngoai vung di duoc -> quan ket o
+# bien, bot keo mai ("Keo khong co hieu luc") roi nhac tay dat lai. Vat o xa hon van duoc tinh diem (doi hinh rong
+# +-SQUAD_HALF), chi DICH cua tam doi hinh bi gioi han. battle.reach trong config de chinh.
+REACH = (205, 360)
+
+
+def lanes_for(reach=REACH, step=15):
+    """(ham thuan) Cac lan tam doi hinh co the toi (gioi han reach)."""
+    lo, hi = int(reach[0]), int(reach[1])
+    return np.arange(lo, hi + 1, step) if hi > lo else LANES
 MAX_STEP = 110            # (cu, dung cho che do khac)
 GAIN = 0.4                # linh di = 0.4 x do keo ngon tay (do 2026-11-18: keo -165 -> -66, +305 -> +136)
 MAX_SQUAD_STEP = 100      # px linh toi da moi nhip (chu du an 2026-11-27: tang toc ne trai phai; truoc 70)
@@ -444,13 +455,14 @@ LANE_KEEP = 0.5           # S0 sua: lan cu chi kem lan tot nhat <= muc nay -> gi
                           # lan >= 150 px 6,3 -> ~3,5 lan/30 s, dat lai tay 8,4 -> ~2,5. Dang ne gap (tia / con lan) -> khong giu
 
 
-def choose(det, cur_x, w=None, prev=None, keep=LANE_KEEP):
+def choose(det, cur_x, w=None, prev=None, keep=LANE_KEEP, lanes=None):
     """Chon lan theo uu tien:
       1. co buff con KIP toi -> nhat buff
       2. khong co buff kip toi -> TAN CONG: vao lan co nhieu linh dich nhat (doi quan ban thang phia truoc)
       luon tranh di XUYEN bang do -N; vung nem bom chi tru nhe (tan cong uu tien hon ne).
     w: trong so (S3), thieu khoa -> WEIGHTS. prev: lan vua chon - giu neu diem chi kem toi da `keep`."""
     wt = WEIGHTS if not w else {**WEIGHTS, **w}
+    LANES = lanes if lanes is not None else globals()["LANES"]   # noqa: N806 - ten cu, gioi han theo battle.reach
     def layer(objs, only_reachable=False):
         sc = np.zeros(len(LANES))
         for cx, cy, w in objs:
@@ -678,7 +690,7 @@ def battle_opts(bc, ml=None, **meta):
     bc = bc or {}
     return {"ml": ml or {}, "async_drag": bool(bc.get("async_drag", True)), "drag_chunk_px": int(bc.get("drag_chunk_px", 90)),
             "rec_dir": bc.get("rec_dir"), "rec_keep": int(bc.get("rec_keep", 400)),
-            "rec_quality": int(bc.get("rec_quality", 85)), "meta": meta}
+            "rec_quality": int(bc.get("rec_quality", 85)), "reach": tuple(bc.get("reach") or REACH), "meta": meta}
 
 
 def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None, enter_wait=10, scale=1.0, opts=None):
@@ -726,6 +738,8 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     s = FrameStream(adb, serial)
     fg = Finger(adb, serial, scale=scale)
     use_async = opts.get("async_drag", True)
+    reach = tuple(opts.get("reach") or REACH)
+    lanes = lanes_for(reach)
     drag = None
     rec = None
     gates = GateTrack()
@@ -812,12 +826,13 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             sx = squad_x(img)
             # S0: cong vao uoc luong do keo DA GUI tu khung truoc (luong keo); truoc S0 cong ngay luc ra lenh
             fx, moved = drag.snapshot()
-            est = max(40.0, min(500.0, est + moved * GAIN))
+            est = max(reach[0] - 20.0, min(reach[1] + 20.0, est + moved * GAIN))
             pos.x = est
             est = pos.see(sx)
             cur = int(est)
             urgent = threatened(det["bolt"] + [cx for cx, cy, _ in det["block"] if cy >= FAR_Y], cur)
-            tx, sc = choose(det, cur, wts, prev=prev_tx if use_async and not urgent else None)   # S3: trong so bandit
+            tx, sc = choose(det, cur, wts, prev=prev_tx if use_async and not urgent else None,
+                            lanes=lanes)                 # S3: trong so bandit; lanes: vung tam doi hinh toi duoc
             prev_tx = tx
             # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
             if use_async:

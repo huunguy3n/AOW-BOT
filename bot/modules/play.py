@@ -290,9 +290,14 @@ def _loot_result(ctx, timeout=120):
             if not ctx.tap_tpl("play/btn_result_close", wait=2.0, th=0.8, fresh=False):
                 ctx.tap(270, 799, wait=2.0)
             return "win"
+        done = ctx.v.find(img, "campaign/btn_done")
         if (ctx.v.find(img, "campaign/res_win") or ctx.v.find(img, "common/msg_reward", th=0.75)
-                or (ctx.v.find(img, "campaign/btn_done") and result_of(ctx.v, img) == "win")):
+                or (done and result_of(ctx.v, img) == "win")):
             ctx.save_debug("loot_win")
+            # 29/11 #1: bang "Thang loi / Nhan thuong" chi dong bang nut "Dong" (= campaign/btn_done, ~270,708);
+            # dismiss_reward / close_popups khong bam nut nay -> bang con nguyen, goto(city) that bai, chu du an bam tay
+            if done:
+                ctx.tap(done[0], done[1], wait=2.0)
             ctx.dismiss_reward()
             ctx.close_popups(2)
             return "win"

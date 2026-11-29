@@ -97,6 +97,8 @@ gather:
   march_counter_roi: [150, 136, 50, 24]
   level_box: [292, 798, 30, 20]   # o so trong "Cap:" cua bang tim kiem
   node_xy: [270, 452]             # vi tri mo sau khi Tim kiem (ban do can giua mo vao day)
+  nudge_map: true                 # chu du an 2026-11-29: tim kiem mo / Co giap nhay toi ma cham khong ra vat (ban do chua tai) -> keo nhe ban do qua lai roi cham lai
+  nudge_px: 40                    # do dai keo (px)
   only_full: true                 # tick "Chi tim kiem tai nguyen o diem tai nguyen day"
   load_ge_mine: true              # LUON: tai trong doi >= tru luong mo (doi cho het mo); khong thi bo qua, thu cap thap hon (chu du an 2026-11-19)
   min_mine_amount: 10000          # mo day doc ra < N hoac khong tron nghin = OCR sai -> doc lai / khong gui (2026-11-19 doc '606' cho mo ~800000)
@@ -123,6 +125,9 @@ gather:
   own_tile_block_min: 480   # o (toa do X/Y) vua gui quan toi: "Tim" ra lai o do trong N phut thi bo
   same_mine_type_limit: 2   # 1 loai mo ra lai mo cua minh N lan trong luot -> chuyen loai uu tien ke tiep
 observe:
+  march_reread: true       # chu du an 2026-11-29: dong khung Hanh quan bi che (gio None) -> keo ban do, doc lai, gop
+  march_move_overlays: true  # chu du an 2026-11-29: icon chat / tro ly lien minh de len dong 4-5 khung Hanh quan -> nhan giu keo sang cot phai (1 lan / may)
+  march_hold_s: 1.2          # giu ngon tay truoc khi keo icon (giay)
   read_hq: true            # doc cap nha chinh (cham avatar) khi gia tri da cu hon 6 gio
 
 research:
@@ -241,6 +246,8 @@ notify:
   intel_pickup_s: 90       # P7-4: uoc luong giay nhat 1 hop (tick xanh som hon -> giai phong cho som)
   intel_pickup_wait_max_s: 120  # P7-4: day 2 hop -> cho toi da N giay, lau hon thi bo ghim hop nay (lan sau)
   intel_rescans: 3         # P7-4: lam xong nhiem vu co the sinh diem moi -> quet lai ban do toi da N lan
+  intel_wait_march_s: 600  # chu du an 2026-11-29 (lam het 1 lan; thu #2: 1 chuyen phan quan di-danh-ve > 5 phut): con ghim phan quan ma quan doan dang di -> cho quan ve toi da N giay roi lam
+  intel_wait_march_rounds: 3 # ... toi da N lan cho / buoc
   intel_rescan_wait_s: 3   # P7-4: cho diem moi hien truoc khi quet lai
   intel_lose_power_pct: 5  # P13l: thua 1 lop ghim (bieu tuong + mau) -> bo qua lop do toi khi luc chien tang >= N %
   intel_lose_streak: 3     # chu du an 2026-11-29: chi bo lop ghim khi thua LIEN TIEP N lan (thang -> dat lai); 1 = luat cu
@@ -393,6 +400,7 @@ battle:
   async_drag: true    # S0 (lo trinh ML tran chay duong, chu du an duyet 2026-11-28): keo ngon tay o luong rieng, vong lai
                       # khong cho lenh adb (truoc: moi lan keo chan 0,5-1 s -> 1 quyet dinh / 1-1,5 s). false = keo dong bo nhu cu
   drag_chunk_px: 90   # S0: moi lenh adb keo toi da N px ngon tay (6 buoc x 15 px) roi doc lai dich moi -> doi huong nhanh
+  reach: [205, 360]   # chu du an cho thu #2 2026-11-29 (tools/drag_probe.py): tam doi hinh chi di duoc ~213-356 -> bot chi chon dich trong vung nay (truoc 90-450: 43 % dich khong toi duoc, quan ket bien)
   rec_dir: 'logs/steer_rec'  # S1: moi tran 1 thu muc: khung THO + trace.jsonl (nhan dien, hanh dong, tre, tien do) + meta.json;
                       # '' = tat. Xem: python tools/steer_data.py summary
   rec_keep: 400       # S1: giu N tran moi nhat (~2 MB / tran)
@@ -477,6 +485,9 @@ rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (t
   legion: 1               # quan doan mac dinh 1..5 (tab tren man Cai dat Quan doan; game khong dat ten); bot nho quan doan da thang
   fail_h: 12              # cap du doan khong thang -> khong thu lai cap do trong N gio (lui ve cap da thang)
   search_tries: 4         # P5-2: so cap thu trong 1 luot (cap ke tiep roi ha dan khi du doan thua / khong tim thay)
+  use_potions: true         # chu du an 2026-11-29 (thu #1: the luc 11/200 < 30 / tap ket): het the luc -> dung binh the luc 10 diem DA CO (khong bao gio Mua)
+  max_potions: 3            # toi da N binh / lan tap ket
+  legion_min_power: 1000000 # tab quan doan luc chien < N (trong / dang di thu thap) -> bo qua, KHONG bam Doi hinh de xuat (rut linh quan doan khac)
   levels: [35, 30, 25, 20, 15, 10, 5, 1]   # chu du an 2026-11-28: thang cap Co giap, thu tu cao xuong; cap vua du doan
                           # thua bo fail_h gio. Muc tieu 5 luot TAP KET CO GIAP / ngay (daily_target)
   # legion_levels: {"1": 30, "2": 25}   # (rieng may, data/settings.json) quan doan -> cap cao nhat da thang: chon quan

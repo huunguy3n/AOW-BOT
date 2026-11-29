@@ -982,6 +982,10 @@ class Runner:
                         defense.run(ctx)
                         done["defense"] = 1   # P5-3: lan ghe co bi danh -> heal bat buoc (stepgate.FIGHT_STEPS)
                         st.update(idx, step=name)
+                    if enabled.get("shield", True) and name != "shield":
+                        # 2026-11-29: ngay chien tranh khien la uu tien so 1 - khien mat giua luot (#3) -> bat ngay
+                        with span("war_shield_guard"):
+                            self._final_try(ctx, "Khien ngay chien tranh", lambda: shield.war_guard(ctx))
                     ctx.visit_pending = {n for n, _ in queue[qi:]}   # P10-5: reddots de cham do cho buoc con cho
                     final, claimed_end = name == "observe" and not short and not forced and not final_done, None
                     if final and enabled.get("shield"):
