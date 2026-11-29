@@ -107,6 +107,11 @@ class Memory:
                 c.execute("ALTER TABLE exp ADD COLUMN react REAL")   # H1: thoi gian game phan ung (s); them sau, VERSION van la 4
             except sqlite3.OperationalError:
                 pass
+            for col in ("verdict TEXT", "taps INTEGER", "goal TEXT"):   # C1: ket qua buoc theo muc tieu (stepgoal)
+                try:
+                    c.execute(f"ALTER TABLE runs ADD COLUMN {col}")
+                except sqlite3.OperationalError:
+                    pass
             c.execute(f"PRAGMA user_version={VERSION}")
             self._local.c = c
         return c
@@ -143,9 +148,12 @@ class Memory:
                        "result=? WHERE id=?", (vid, result, vid))
         return len(r or [])
 
-    def log_run(self, visit, inst, step, started, dur, result, note=None, ret=None, why=None):
-        self._exec("INSERT INTO runs(visit, inst, step, started, dur, result, note, ret, why) VALUES (?,?,?,?,?,?,?,?,?)",
-                   (visit, inst, step, started, round(dur, 2), result, note, _js(ret), why))
+    def log_run(self, visit, inst, step, started, dur, result, note=None, ret=None, why=None, verdict=None, taps=None,
+                goal=None):
+        self._exec("INSERT INTO runs(visit, inst, step, started, dur, result, note, ret, why, verdict, taps, goal) "
+                   "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   (visit, inst, step, started, round(dur, 2), result, note, _js(ret), why, verdict, taps,
+                    _js(goal) if goal else None))
 
     def log_observation(self, visit, inst, info):
         self._exec("INSERT INTO observations(visit, inst, at, march_used, march_total, marches, resources) VALUES (?,?,?,?,?,?,?)",

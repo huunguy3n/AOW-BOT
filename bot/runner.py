@@ -696,6 +696,21 @@ class Runner:
         except Exception as e:
             log.warning("Lam theo huong dan loi: %s", e)
 
+    @staticmethod
+    def _verdict(ctx, name, res, ret, b0):
+        """C1 (docs/strategy/ml-chinh-xac.md): cham lan chay buoc theo muc tieu -> cot verdict / taps / goal cua runs.
+        Loi -> {} (khong bao gio lam hong luot)."""
+        try:
+            from aowbot.domain import stepgoal
+            goals, taps = ctx.goal_take()
+            built = getattr(ctx, "builds_started", 0) - b0
+            if built > 0:
+                goals["build"] = goals.get("build", 0) + built
+            return {"verdict": stepgoal.judge(name, res, ret, taps, goals), "taps": taps, "goal": goals}
+        except Exception as e:
+            log.debug("verdict %s: %s", name, e)
+            return {}
+
     def run_account(self, idx, modules=None, why=None, mode="fixed", agent_event=None):
         from bot import demo
         cfg = self.store.cfg_for(self.base_cfg, idx)
@@ -957,6 +972,8 @@ class Runner:
                 ctx.wd_reset(self._step_limit(cfg, name))
                 n0, t0, m0 = len(ctx.debug_shots), time.time(), self.vision.miss_hits
                 res, shot, note, ret, seq0 = "ok", None, None, None, None
+                getattr(ctx, "goal_take", dict)()           # C1: bo cham / muc tieu giua 2 buoc
+                b0 = getattr(ctx, "builds_started", 0)
                 try:
                     with span("defense_check"):
                         attacked = defense.under_attack(ctx)
@@ -1001,6 +1018,8 @@ class Runner:
                     seq0 = getattr(ctx.dev, "act_seq", None)
                     if name in builders_dom.FILL_STEPS and not (name == "quests" and ctx.quests_claim_only):
                         fill_state.attempt(getattr(ctx, "builds_started", 0))
+                    getattr(ctx, "goal_take", dict)()       # C1: chi tinh cham / muc tieu CUA buoc (bo khien, phong thu)
+                    b0 = getattr(ctx, "builds_started", 0)
                     ret = mod.run(ctx)
                     done[name] = ret
                     if len(ctx.debug_shots) > n0:  # module tu luu anh = co cho khong on (ket, khong thay...)
@@ -1014,7 +1033,8 @@ class Runner:
                     st.update(idx, last_error=f"{name}: {e} (anh {shot})")
                     restarts += 1
                     st.step_result(idx, name, res, time.time() - t0, shot, note)
-                    self.mem.log_run(visit, idx, name, t0, time.time() - t0, res, note)
+                    self.mem.log_run(visit, idx, name, t0, time.time() - t0, res, note,
+                                     **self._verdict(ctx, name, res, None, b0))
                     self._backoff(cfg, idx, name, res, note)
                     if pf:
                         self.mem.log_perf(visit, idx, name, pf.drain())
@@ -1037,7 +1057,8 @@ class Runner:
                 else:
                     blind = 0
                 st.step_result(idx, name, res, time.time() - t0, shot, note)
-                self.mem.log_run(visit, idx, name, t0, time.time() - t0, res, note, ret if name != "observe" else None)
+                self.mem.log_run(visit, idx, name, t0, time.time() - t0, res, note, ret if name != "observe" else None,
+                                 **self._verdict(ctx, name, res, ret if name != "observe" else None, b0))
                 if getattr(ctx.dev, "dead", False) or blind >= 2:
                     # A-OPT-3: ADB/screencap khong cuu duoc (da do lai dia chi). P9-1: thu khoi dong lai MAY + game
                     # (ldconsole list2 -> launch/reboot; KHONG pm clear) roi chay tiep buoc KE TIEP; het luot cuu -> bo may

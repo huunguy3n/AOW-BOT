@@ -37,7 +37,17 @@ Các lần ML chặn nhiều nhất, phần lớn là chặn sai:
 - `learn.block_taps: false`: J1 / M1 **không bao giờ bỏ cú chạm**, chỉ ghi debug "lẽ ra đã chặn" để đo.
 - Vẫn giữ: ghi kinh nghiệm, biến thể ảnh mẫu tự học, thời gian chờ tự thích nghi (H1), `goto` dùng phím Back thay nút đóng popup khi nút đó không đóng được (sửa thao tác, không bỏ việc).
 
-### C1 — Đo đúng: thành công của BƯỚC, không phải của cú chạm
+### C1 — Đo đúng: thành công của BƯỚC, không phải của cú chạm (chủ dự án duyệt 2026-11-29, đã làm)
+Đã làm:
+- [src/aowbot/domain/stepgoal.py](../../src/aowbot/domain/stepgoal.py) (hàm thuần): mỗi lần chạy bước được chấm **ok** (giá trị trả về > 0 hoặc có sự kiện mục tiêu), **idle** (không chạm gì ngoài điều hướng / đóng popup, hoặc bước chỉ kiểm tra: observe, shield, teams, warday), **fail** (đã chạm thử làm nhưng không đạt mục tiêu nào), **err** (lỗi / kẹt). Tỉ lệ thành công = ok ÷ (ok + fail).
+- Sự kiện mục tiêu (`ctx.goal`): quà nhận được và chấm đỏ mất sau cú chạm (tự lấy từ kết quả chạm), công trình bắt đầu (`builds_started`), khiên kiểm lại được (`defense.shield`). Bảng `runs` có thêm cột `verdict`, `taps`, `goal`.
+- Nhãn màn cho mọi cú chạm: `screens.identify` trên ảnh trước cú chạm, chạy ở **luồng nền** (`learn.label_screens`, tối đa `label_per_min` 30 lần/phút, nhường CPU khi đang lái quân), phím Back giữ nhãn của `goto` (H2).
+- Lần chạy cũ chưa có cột `verdict` được chấm lại từ giá trị trả về + cú chạm trong bảng `exp` → có số liệu ngay.
+- Web "Học & Agent" → bảng "Thành công theo bước (24 giờ)", kèm cú chạm nhiều nhất trong các lần thất bại; `python tools/report_ro.py --ml 1` mục C1.
+
+Số đo đầu tiên (24 h tới 29/11, chấm lại từ dữ liệu cũ): Nhiệm vụ (`quests`) 48 %, Phản quân 53 %, Lối chơi 55 %, Daily 67 %, Nâng cấp 68 %, Nghiên cứu 83 %; cú chạm có nhãn màn mới 8,7 %.
+
+Kế hoạch ban đầu:
 - Mỗi bước khai báo **mục tiêu** đo được: quà nhận được (`reward`), nghiên cứu bắt đầu, quân đoàn xuất chinh ("Hành quân x/y" tăng), công trình bắt đầu nâng, chấm đỏ mất, khiên có thời gian hiệu lực…
 - Mỗi chuỗi chạm trong một lần chạy bước (`visit` + `step`) được gắn nhãn **thành công / thất bại** theo mục tiêu đó.
 - Gắn nhãn màn hình (`screens.classify`) cho **mọi** lần chạm (hiện ~90 % trống).

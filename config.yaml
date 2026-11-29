@@ -339,6 +339,9 @@ learn:                     # giai doan E+F (docs/bot/05-ke-hoach-hoc-may-mini.md
   dead_rate: 0.1           # ... ma ti le an < 10% -> 'cho chet', goto dung Back thay vi cham
   block_taps: false        # chu du an 2026-11-29: "ML la de thao tac chinh xac va dung hon, chu khong phai chan" ->
                            # J1 / M1 KHONG bao gio bo cham (chi ghi debug "le ra da chan"). true = bat lai luat chan cu
+  label_screens: true      # C1 (chu du an duyet 2026-11-29): nhan man (screens.identify) cho MOI lan cham, o luong nen
+  label_per_min: 30        # ... tran so lan nhan / phut (ca tien trinh; identify ~0,3-0,8 s); vuot -> scr trong
+  label_wait_s: 3          # ... truoc khi ghi exp cho nhan man dang lam toi da N giay
   skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
                            # (ti le < dead_rate VA truot lien tiep >= dead_min) -> KHONG cham; nut dong/quay lai common/* khong chan
   probe_min: 60            # J1: van cham thu lai cho chet sau N phut, gap doi moi lan thu truot ...

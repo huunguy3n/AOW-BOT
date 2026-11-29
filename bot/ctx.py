@@ -39,6 +39,8 @@ class Ctx:
         self.step = None
         # giai doan E: kinh nghiem cham (bot/learn.py). _pend = lan cham dang cho ket qua (do o lan chup ke tiep)
         self._pend, self._exp, self._img_t, self._probe = None, [], 0.0, None
+        # C1 (docs/strategy/ml-chinh-xac.md): su kien muc tieu + so lan cham THAT trong lan chay buoc hien tai
+        self._goals, self.step_taps = {}, 0
         # watchdog: mac dinh TAT (cong cu tools/* dung Ctx truc tiep); runner bat theo config 'watchdog'
         self.wd_enabled = False
         wd = cfg.get("watchdog", {})
@@ -329,6 +331,21 @@ class Ctx:
             return None
         return f"{os.path.splitext(os.path.basename(f.f_code.co_filename))[0]}.{f.f_code.co_name}"
 
+    # ---------- C1: muc tieu buoc ----------
+    def goal(self, kind, n=1):
+        """Module bao 1 su kien muc tieu cua buoc (aowbot.domain.stepgoal.GOAL_NAMES). Khong bao gio nem loi."""
+        try:
+            if n:
+                self._goals[kind] = self._goals.get(kind, 0) + int(n)
+        except Exception:
+            pass
+
+    def goal_take(self):
+        """Runner: lay + xoa su kien muc tieu va so cham cua lan chay buoc vua xong -> (goals, taps)."""
+        g, n = dict(self._goals), self.step_taps
+        self._goals, self.step_taps = {}, 0
+        return g, n
+
     def _exp_begin(self, kind, x, y, tpl=None, score=None):
         """Ghi nhan 1 lan cham; ket qua do o lan shot() ke tiep. Loi -> bo qua (khong lam hong luot)."""
         try:
@@ -343,6 +360,11 @@ class Ctx:
                           "score": None if score is None else round(float(score), 3),
                           "scr": getattr(self, "_scr_now", None), "_before": self._img if fresh else None}
             self._scr_now = None
+            from aowbot.domain import stepgoal
+            if kind != "human" and not stepgoal.is_nav(tpl or self._pend["why"]):
+                self.step_taps += 1                    # C1: cham "thu lam viec" (khong tinh dieu huong / dong popup)
+            if self._pend["scr"] is None and self._pend["_before"] is not None and kind != "human":
+                self.learner.label_later(self._pend, self._pend["_before"], self.v)   # C1: nhan man o luong nen
         except Exception as e:
             log.debug("exp_begin: %s", e)
             self._pend = None
@@ -355,6 +377,8 @@ class Ctx:
             if before is not None and after is not None:
                 from bot import learn
                 p.update(learn.outcome(before, after, p["x"], p["y"], self.v))
+                if p.get("kind") != "human" and p.get("outcome") in ("reward", "dot_gone"):
+                    self.goal("reward" if p["outcome"] == "reward" else "dot")   # C1: muc tieu tu ket qua cham
                 if p["x"] is not None:
                     p["crop"] = learn.Learner.save_crop(before, p["x"], p["y"])
             self._exp.append(p)
@@ -378,6 +402,7 @@ class Ctx:
             rows, self._exp = rows + self._exp, []
         L = self.learner
         if L and rows:
+            L.label_wait(rows)          # C1: cho nhan man o luong nen (co tran thoi gian) roi moi ghi
             L.record(rows)
         return len(rows)
 

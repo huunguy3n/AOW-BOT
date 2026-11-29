@@ -446,7 +446,8 @@ def show_ml(mem, days, as_json=False):
     rows = learn.scoreboard(mem, days)
     noop = learn.noop_status(learn.Learner(mem, {}))
     if as_json:
-        print(json.dumps({"days": rows, "noop": noop}, ensure_ascii=False, indent=1))
+        print(json.dumps({"days": rows, "noop": noop, "step_success": learn.step_success(mem, 1)}, ensure_ascii=False,
+                         indent=1))
         return
     print(f"== So do ML {days} ngay (tran may-gio 48/ngay)")
     print("   ngay   cham    an%   chan(chet/anh/diem)  ghe  phut/ghe  may-gio  loi buoc/ghe  nha chinh")
@@ -456,6 +457,13 @@ def show_ml(mem, days, as_json=False):
               f"{r['skips']:5d} ({r['skip_dead']}/{r['skip_crop']}/{r['skip_score']}){'':4s} {r['visits']:4d}  "
               f"{r['visit_min'] if r['visit_min'] is not None else '-':>7}  {r['machine_h']:7}  "
               f"{r['step_err']:4d}/{r['visit_err']:<4d}  {hq}")
+    ss = learn.step_success(mem, 1)
+    print(f"\n== C1 Thanh cong theo buoc 24 h (dat muc tieu / lan co thu lam; cham co nhan man {ss['labeled_pct']} %)")
+    print("   buoc          chay   ok  idle  fail  loi   tc%   cham nhieu nhat khi that bai")
+    for r in ss["steps"]:
+        fb = ", ".join(f"{f['who']} x{f['n']}" for f in r["fail_by"])
+        print(f"   {r['step']:<13}{r['runs']:5d}{r['ok']:5d}{r['idle']:6d}{r['fail']:6d}{r['err']:5d}  "
+              f"{r['success_pct'] if r['success_pct'] is not None else '-':>5}   {fb}")
     from bot import mlinsight
     m2 = mlinsight.all(mem)
     b = m2.get("battles") or {}

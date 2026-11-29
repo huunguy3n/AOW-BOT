@@ -294,6 +294,8 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
         _add_spent(ctx, gems_before - gems_after, src)
     log.info("Da bat khien %dh (%s; kim cuong %s -> %s)", hours,
              "vat pham" if act == "use" else "mua", gems_before, gems_after)
+    if hasattr(ctx, "goal"):
+        ctx.goal("shield")             # C1: muc tieu buoc khien / warday / phong thu
     return "shielded"
 
 

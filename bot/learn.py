@@ -155,6 +155,50 @@ class Learner:
             self.streak[k] = self.streak.get(k, 0) + 1
 
     # ----- E: ghi kinh nghiem -----
+    # ----- C1: nhan man cho MOI lan cham (o luong nen, khong cham vong lai) -----
+    def label_later(self, row, img, v):
+        """Hen nhan man `screens.identify` cho anh TRUOC cu cham -> row['scr']. identify ~0,3-0,8 s nen chay o luong
+        nen, tran `learn.label_per_min` lan/phut (ca tien trinh), hang cho toi da 8; vuot -> bo (scr trong).
+        Phim Back (kind 'back') khong nhan: H2 dung scr cua goto."""
+        import queue
+        if not self.cfg.get("label_screens", True) or row.get("kind") == "back":
+            return
+        now = time.time()
+        with self.lock:
+            if getattr(self, "_labq", None) is None:
+                self._labq, self._lab_t = queue.Queue(maxsize=8), []
+                threading.Thread(target=self._label_loop, name="learn-label", daemon=True).start()
+            self._lab_t = [t for t in self._lab_t if now - t < 60]
+            if len(self._lab_t) >= int(self.cfg.get("label_per_min", 30)):
+                return
+            ev = threading.Event()
+            try:
+                self._labq.put_nowait((row, img, v, ev))
+            except queue.Full:
+                return
+            self._lab_t.append(now)
+            row["_lab"] = ev
+
+    def _label_loop(self):
+        from bot import screens, steer
+        while True:
+            row, img, v, ev = self._labq.get()
+            try:
+                steer.wait_battle(60)          # may nao dang lai quan -> nhuong CPU
+                row["scr"] = screens.identify(img, v)[0]
+            except Exception as e:
+                log.debug("label: %s", e)
+            finally:
+                ev.set()
+
+    def label_wait(self, rows, timeout=None):
+        """Truoc khi ghi: cho cac nhan man dang lam (tong toi da `learn.label_wait_s` giay); qua han -> scr trong."""
+        end = time.time() + (self.cfg.get("label_wait_s", 3) if timeout is None else timeout)
+        for r in rows:
+            ev = r.pop("_lab", None)
+            if ev is not None:
+                ev.wait(max(0.0, end - time.time()))
+
     def record(self, rows):
         with self.lock:
             for r in rows:
@@ -560,6 +604,7 @@ def summary(mem, days=3):
         "SELECT COALESCE(tpl, why), step, outcome, COUNT(*) FROM exp WHERE at>? AND kind='ml_skip' "
         "GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 15", (since,))]
     out["scoreboard"] = scoreboard(mem)
+    out["step_success"] = step_success(mem)        # C1: thanh cong theo buoc 24 h
     out["noop"] = noop_status(L)
     from bot import mlinsight                       # M2: tran (bong), gia tri buoc, nha chinh dung yen - chi doc
     out["m2"] = mlinsight.all(mem)
@@ -583,6 +628,49 @@ def summary(mem, days=3):
                 cands.append({"tpl": os.path.basename(d).replace("__", "/"), "hash": h, "ok": m["ok"], "fail": m["fail"]})
     out["candidates"] = cands
     return out
+
+
+def step_success(mem, days=1, now=None, top=3):
+    """C1 (docs/strategy/ml-chinh-xac.md): ti le THANH CONG CUA BUOC theo muc tieu (aowbot.domain.stepgoal).
+    Lan chay co cot verdict (tu 29/11) dung luon; lan chay cu -> cham lai tu ret + cham / qua / cham do mat trong bang
+    exp cung may, trong khoang thoi gian buoc. Moi buoc kem `fail_by`: ai cham nhieu nhat trong cac lan THAT BAI
+    (dau moi cho C2 tim cho re that bai). -> {"since", "steps": [...], "labeled_pct"}."""
+    import bisect
+    from aowbot.domain import stepgoal
+    now = time.time() if now is None else now
+    since = now - days * 86400
+    taps = {}
+    for inst, at, kind, who, out, scr in mem.query(
+            "SELECT inst, at, kind, COALESCE(tpl, why), outcome, scr FROM exp WHERE at>=? ORDER BY at", (since,)) or []:
+        if kind in ("human", "ml_skip"):
+            continue
+        taps.setdefault(inst, ([], []))
+        taps[inst][0].append(at)
+        taps[inst][1].append((who, out, scr))
+    rows, fails, lab = [], {}, [0, 0]
+    cols = {r[1] for r in mem.query("PRAGMA table_info(runs)") or []}
+    vcol = "verdict" if "verdict" in cols else "NULL"      # tri nho chua nang cap (chi doc) -> cham lai het
+    for inst, step, t0, dur, res, ret, verdict in mem.query(
+            f"SELECT inst, step, started, dur, result, ret, {vcol} FROM runs WHERE started>=?", (since,)) or []:
+        ts, info = taps.get(inst, ([], []))
+        i, j = bisect.bisect_left(ts, t0), bisect.bisect_right(ts, t0 + float(dur or 0))
+        mine = info[i:j]
+        lab[0] += sum(1 for m in mine if m[2])
+        lab[1] += len(mine)
+        work = [m for m in mine if not stepgoal.is_nav(m[0])]
+        if verdict not in stepgoal.VERDICTS:
+            goals = {"reward": sum(1 for m in mine if m[1] in ("reward", "dot_gone"))}
+            verdict = stepgoal.judge(step, res, ret, len(work), goals)
+        rows.append((step, verdict))
+        if verdict == stepgoal.FAIL:
+            f = fails.setdefault(step, {})
+            for m in work:
+                f[m[0]] = f.get(m[0], 0) + 1
+    out = stepgoal.summarize(rows)
+    for r in out:
+        f = fails.get(r["step"], {})
+        r["fail_by"] = [{"who": w, "n": n} for w, n in sorted(f.items(), key=lambda kv: -kv[1])[:top] if w]
+    return {"since": since, "steps": out, "labeled_pct": round(100.0 * lab[0] / lab[1], 1) if lab[1] else None}
 
 
 def scoreboard(mem, days=7, now=None):
