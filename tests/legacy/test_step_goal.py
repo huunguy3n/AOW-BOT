@@ -55,23 +55,28 @@ def test_summarize_success_pct_lowest_first():
 def test_step_success_from_db(tmp_path):
     m = Memory(str(tmp_path / "m.db"))
     t = time.time() - 600
-    # buoc cu (khong co verdict): daily mo bang roi dong -> fail; heal chi ve thanh pho -> idle; rewards co qua -> ok
+    # buoc cu (khong co verdict): daily mo bang, cham ruong khong nhan duoc -> fail; daily chi mo bang -> idle (C2);
+    # heal chi ve thanh pho -> idle; rewards co qua -> ok
     m.log_run(1, 0, "daily", t, 10, "ok", ret=0)
+    m.log_run(1, 0, "daily", t + 100, 10, "ok", ret=0, verdict="fail", taps=1)
     m.log_run(1, 0, "heal", t + 20, 10, "ok", ret=0)
     m.log_run(1, 0, "rewards", t + 40, 10, "ok", ret=0)
     m.log_run(1, 0, "upgrade", t + 60, 10, "ok", ret=0, verdict="ok", taps=2, goal={"build": 1})
     m.log_exp([{"inst": 0, "at": t + 1, "kind": "tap", "tpl": "daily/open_1", "changed": 1, "outcome": "changed"},
-               {"inst": 0, "at": t + 2, "kind": "tap", "tpl": "common/btn_close", "changed": 1, "outcome": "changed"},
+               {"inst": 0, "at": t + 2, "kind": "tap", "why": "daily.<lambda>", "changed": 1, "outcome": "changed"},
+               {"inst": 0, "at": t + 3, "kind": "tap", "tpl": "common/btn_close", "changed": 1, "outcome": "changed"},
+               {"inst": 0, "at": t + 101, "kind": "tap", "tpl": "daily/open_1", "changed": 1},
                {"inst": 0, "at": t + 21, "kind": "tap", "tpl": "common/btn_to_city", "changed": 1},
                {"inst": 0, "at": t + 41, "kind": "tap", "tpl": "rewards/x", "changed": 1, "outcome": "reward",
                 "scr": "panel"}])
     r = learn.step_success(m)
     by = {x["step"]: x for x in r["steps"]}
-    assert by["daily"]["fail"] == 1 and by["daily"]["fail_by"] == [{"who": "daily/open_1", "n": 1}]
+    assert by["daily"]["fail"] == 1 and by["daily"]["fail_by"] == [{"who": "daily.<lambda>", "n": 1}]
+    assert by["daily"]["idle"] == 1           # luu 'fail' theo luat cu nhung chi mo bang -> cham lai idle
     assert by["heal"]["idle"] == 1
     assert by["rewards"]["ok"] == 1
     assert by["upgrade"]["ok"] == 1
-    assert r["labeled_pct"] == 25.0
+    assert r["labeled_pct"] == round(100 / 6, 1)
 
 
 class _Mem:

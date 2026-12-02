@@ -94,6 +94,9 @@ bot/learn.py         Học máy mini (giai đoạn E+F): nhật ký kinh nghiệ
                      **C1 (duyệt 29/11): mỗi lần chạy bước chấm ok / idle / fail / err theo mục tiêu (`aowbot.domain.stepgoal`,
                      `ctx.goal`, cột `runs.verdict/taps/goal`); nhãn màn mọi cú chạm ở luồng nền (`learn.label_screens`);
                      web "Thành công theo bước", `report_ro --ml` mục C1**
+                     **C2 (duyệt 02/12): `python tools/step_paths.py` → đường thành công / thất bại, chỗ rẽ, ảnh `logs/c2/`;
+                     chạm mở / xem (`stepgoal.is_probe`) không tính là thử làm việc; luật R1–R6 chờ duyệt:
+                     docs/strategy/c2-ban-do-logic.md**
                      J1 (chủ dự án 2026-11-27): chỗ chết (tỉ lệ ăn < `learn.dead_rate` VÀ trượt liên tiếp ≥ `dead_min`)
                      chặn ở MỌI lần chạm qua Ctx (tap/tap_tpl/tap_first, `Ctx.ml_skip`), không chỉ goto; nút common/*
                      không chặn; chạm thử lại sau `probe_min` phút gấp đôi (≤ `probe_cap_h`), thử ăn → hết chết.

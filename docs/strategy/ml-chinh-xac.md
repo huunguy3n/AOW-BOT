@@ -53,7 +53,10 @@ Kế hoạch ban đầu:
 - Gắn nhãn màn hình (`screens.classify`) cho **mọi** lần chạm (hiện ~90 % trống).
 - Đầu ra: web "Học & Agent" hiện tỉ lệ thành công theo bước; `report_ro --ml` thêm cột này.
 
-### C2 — Bản đồ logic từng bước (nghiên cứu "tư duy logic")
+### C2 — Bản đồ logic từng bước (nghiên cứu "tư duy logic") — duyệt 02/12, đã làm cho 4 bước
+Kết quả và 6 luật đề xuất (R1–R6, chờ duyệt): [c2-ban-do-logic.md](c2-ban-do-logic.md). Công cụ `python tools/step_paths.py`; hàm thuần `aowbot.domain.steppath`; cú chạm mở / xem không còn tính là "thử làm việc" (`stepgoal.is_probe`).
+
+Kế hoạch ban đầu:
 - Từ dữ liệu C1, dựng đồ thị **màn → thao tác → màn** cho từng bước. Ví dụ Nghiên cứu: cây công nghệ → node → bảng chi tiết → ("Nghiên cứu" | "Nháy" | "Đến") → kết quả.
 - Tìm **đường thành công phổ biến** và **chỗ rẽ thất bại** (thao tác nào hay dẫn tới thất bại cả bước).
 - Ra báo cáo cho chủ dự án duyệt luật: mỗi chỗ rẽ thất bại là một luật cần sửa trong module. Ví dụ tìm được hôm nay:

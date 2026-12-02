@@ -657,7 +657,9 @@ def step_success(mem, days=1, now=None, top=3):
         mine = info[i:j]
         lab[0] += sum(1 for m in mine if m[2])
         lab[1] += len(mine)
-        work = [m for m in mine if not stepgoal.is_nav(m[0])]
+        work = [m for m in mine if stepgoal.is_work(m[0])]
+        if verdict == stepgoal.FAIL and not work:
+            verdict = stepgoal.IDLE          # C2: lan chay cham luc luat cu (chi mo / xem cung tinh la thu) -> cham lai
         if verdict not in stepgoal.VERDICTS:
             goals = {"reward": sum(1 for m in mine if m[1] in ("reward", "dot_gone"))}
             verdict = stepgoal.judge(step, res, ret, len(work), goals)
@@ -671,6 +673,43 @@ def step_success(mem, days=1, now=None, top=3):
         f = fails.get(r["step"], {})
         r["fail_by"] = [{"who": w, "n": n} for w, n in sorted(f.items(), key=lambda kv: -kv[1])[:top] if w]
     return {"since": since, "steps": out, "labeled_pct": round(100.0 * lab[0] / lab[1], 1) if lab[1] else None}
+
+
+def step_runs(mem, steps=None, days=3, now=None):
+    """C2: moi lan chay buoc kem chuoi cham -> list dict step / inst / at / verdict / seq [(ai cham, crop, scr)].
+    Nhan C1 cham lai nhu step_success (lan 'fail' khong co cham thu lam viec -> idle)."""
+    import bisect
+    from aowbot.domain import stepgoal
+    now = time.time() if now is None else now
+    since = now - days * 86400
+    taps = {}
+    for inst, at, kind, who, out, scr, crop in mem.query(
+            "SELECT inst, at, kind, COALESCE(tpl, why), outcome, scr, crop FROM exp WHERE at>=? ORDER BY at",
+            (since,)) or []:
+        if kind in ("human", "ml_skip"):
+            continue
+        t = taps.setdefault(inst, ([], []))
+        t[0].append(at)
+        t[1].append((who, out, scr, crop))
+    cols = {r[1] for r in mem.query("PRAGMA table_info(runs)") or []}
+    vcol = "verdict" if "verdict" in cols else "NULL"
+    out = []
+    for inst, step, t0, dur, res, ret, verdict in mem.query(
+            f"SELECT inst, step, started, dur, result, ret, {vcol} FROM runs WHERE started>=? ORDER BY started",
+            (since,)) or []:
+        if steps and step not in steps:
+            continue
+        ts, info = taps.get(inst, ([], []))
+        mine = info[bisect.bisect_left(ts, t0):bisect.bisect_right(ts, t0 + float(dur or 0))]
+        work = [m for m in mine if stepgoal.is_work(m[0])]
+        if verdict == stepgoal.FAIL and not work:
+            verdict = stepgoal.IDLE
+        if verdict not in stepgoal.VERDICTS:
+            goals = {"reward": sum(1 for m in mine if m[1] in ("reward", "dot_gone"))}
+            verdict = stepgoal.judge(step, res, ret, len(work), goals)
+        out.append({"step": step, "inst": inst, "at": t0, "verdict": verdict,
+                    "seq": [(m[0], m[3], m[2]) for m in mine]})
+    return out
 
 
 def scoreboard(mem, days=7, now=None):

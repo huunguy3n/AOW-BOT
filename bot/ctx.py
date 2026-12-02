@@ -361,8 +361,8 @@ class Ctx:
                           "scr": getattr(self, "_scr_now", None), "_before": self._img if fresh else None}
             self._scr_now = None
             from aowbot.domain import stepgoal
-            if kind != "human" and not stepgoal.is_nav(tpl or self._pend["why"]):
-                self.step_taps += 1                    # C1: cham "thu lam viec" (khong tinh dieu huong / dong popup)
+            if kind != "human" and stepgoal.is_work(tpl or self._pend["why"]):
+                self.step_taps += 1                    # C1: cham "thu lam viec" (khong dieu huong / dong popup / mo, xem)
             if self._pend["scr"] is None and self._pend["_before"] is not None and kind != "human":
                 self.learner.label_later(self._pend, self._pend["_before"], self.v)   # C1: nhan man o luong nen
         except Exception as e:
