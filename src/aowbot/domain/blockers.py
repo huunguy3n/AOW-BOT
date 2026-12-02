@@ -18,6 +18,8 @@ class BlockReason(StrEnum):
     PLOT_LOCKED = "plot_locked"      # lo dat chua mo: can mo dat (viec khac) - lau moi doi
     PREREQ = "prereq"                # "<cong trinh> mo khoa cap N": thieu cong trinh/cap dieu kien
     NO_EFFECT = "no_effect"          # 'Den' khong dan toi man nang cap, khong co thong bao doc duoc
+    NO_RES = "no_res"                # R2 (C2): 'Tang cap' khong bat dau vi thieu tai nguyen (goi trong tui khong du)
+    HERO = "hero"                    # R1 (C2): 'Den' mo danh sach Tuong, khong nang duoc tuong nao
 
 
 # thu tu quan trong: thong bao lo dat co ca chu "mo khoa" -> xet truoc PREREQ
@@ -30,6 +32,8 @@ DEFAULT_TTL_S: Mapping[BlockReason, float] = MappingProxyType({
     BlockReason.PLOT_LOCKED: 12 * 3600.0,
     BlockReason.PREREQ: 6 * 3600.0,
     BlockReason.NO_EFFECT: 2 * 3600.0,
+    BlockReason.NO_RES: 6 * 3600.0,  # het som khi tai nguyen tang (quests.res_gained)
+    BlockReason.HERO: 12 * 3600.0,   # khoa = dau van tay tieu de dong -> chu nhiem vu doi la het chan
 })
 
 

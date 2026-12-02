@@ -66,6 +66,7 @@ GOAL_NAMES = MappingProxyType({
     "research": "nghiên cứu bắt đầu",
     "train": "huấn luyện bắt đầu",
     "shield": "khiên kiểm lại được",
+    "hero": "tướng được nâng",
 })
 
 

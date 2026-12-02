@@ -827,10 +827,37 @@ def arena(ctx):
     return done
 
 
+def locked_skip(rec, hq, now=None, need=2, max_h=24):
+    """(ham thuan) R6 (C2, chu du an duyet 02/12): Loi choi khong mo duoc `need` lan lien tiep o cung cap nha chinh
+    -> bo qua toi khi cap nha chinh doi. An toan: van thu lai sau max_h gio (1 lan mo hut thoang qua o #1 cap 30 - cap
+    khong bao gio doi - khong duoc tat cuop xe / dau truong mai mai)."""
+    if not rec or int(rec.get("n") or 0) < need:
+        return False
+    now = time.time() if now is None else now
+    if now - float(rec.get("at") or 0) >= max_h * 3600:
+        return False
+    if hq is not None and rec.get("hq") is not None:
+        return int(hq) == int(rec["hq"])
+    return True
+
+
 def run(ctx):
-    if not open_menu(ctx):
-        log.info("Khong thay nut/bang Loi choi (chua mo khoa?) - bo qua")
+    from bot.modules import gather
+    m = getattr(ctx, "mem", None)
+    hq = gather.hq_level(ctx) if m else None
+    rec = m.fact(ctx.dev.idx, "play_locked") if m else None
+    if locked_skip(rec, hq):
+        log.info("Loi choi: chua mo khoa (nho tu nha chinh cap %s) - bo qua", rec.get("hq"))
         return 0
+    if not open_menu(ctx):
+        log.info("Khong thay nut/bang Loi choi (chua mo khoa?) - bo qua, nho toi khi nha chinh len cap")
+        if m:
+            same = rec and rec.get("hq") == hq
+            m.set_fact(ctx.dev.idx, "play_locked",
+                       {"hq": hq, "at": time.time(), "n": (int(rec.get("n") or 0) + 1) if same else 1})
+        return 0
+    if rec and m:
+        m.set_fact(ctx.dev.idx, "play_locked", None)
     n = 0
     try:
         n += mine(ctx)

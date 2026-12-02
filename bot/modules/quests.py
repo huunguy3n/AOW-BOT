@@ -112,9 +112,56 @@ def _save_blocks(ctx, blocks):
         st.update(ctx.dev.idx, quest_blocks=blockers.dump(blocks))
 
 
+def on_hero_list(ctx):
+    """R1: dang o danh sach Tuong (sau 'Den' cua dong nhiem vu tuong)."""
+    find = getattr(ctx.v, "find", None)
+    return bool(find and find(ctx.shot(), "hero/title"))
+
+
+RES_KEYS = ("metal", "food", "oil", "alloy", "gold")
+
+
+def res_gained(snap, cur, pct=20):
+    """(ham thuan) R2: tai nguyen hien tai tang >= pct % so voi luc chan o it nhat 1 loai -> True (thu lai dong)."""
+    for k in RES_KEYS:
+        a, b = (snap or {}).get(k), (cur or {}).get(k)
+        if a is not None and b is not None and b >= a * (1 + pct / 100.0) and b > a:
+            return True
+    return False
+
+
+def _res_now(ctx):
+    st = getattr(ctx, "store", None)
+    return dict((st.inst(ctx.dev.idx).get("resources") or {}) if st else {})
+
+
+def _nores(ctx):
+    st = getattr(ctx, "store", None)
+    return dict((st.inst(ctx.dev.idx).get("quest_nores") or {}) if st else {})
+
+
+def release_nores(ctx, blocks, pct):
+    """R2: dong bi chan vi thieu tai nguyen -> mo lai som khi tai nguyen tang du (observe). -> so dong mo lai."""
+    snaps, cur, n = _nores(ctx), _res_now(ctx), 0
+    for key, b in list(blocks.items()):
+        if b.reason is blockers.BlockReason.NO_RES and res_gained(snaps.get(key), cur, pct):
+            del blocks[key]
+            snaps.pop(key, None)
+            n += 1
+    if n:
+        log.info("Nhiem vu: %d dong thieu tai nguyen duoc thu lai (tai nguyen da tang >= %s%%)", n, pct)
+        _save_blocks(ctx, blocks)
+        st = getattr(ctx, "store", None)
+        if st:
+            st.update(ctx.dev.idx, quest_nores=snaps)
+    return n
+
+
 def _ttl(ctx):
     q = ctx.cfg.get("quests", {})
     ttl = dict(blockers.DEFAULT_TTL_S)
+    if "nores_retry_h" in q:
+        ttl[blockers.BlockReason.NO_RES] = float(q["nores_retry_h"]) * 3600
     if "none_retry_h" in q:
         ttl[blockers.BlockReason.NO_EFFECT] = float(q["none_retry_h"]) * 3600
     return ttl
@@ -186,6 +233,7 @@ def run(ctx):
     rush = _hq_rush(ctx)
     now = time.time()
     blocks = _blocks(ctx, now)
+    release_nores(ctx, blocks, ctx.cfg.get("quests", {}).get("nores_gain_pct", 20))
     for tab in tabs:
         tried = set()
         while tries < max_go:
@@ -253,6 +301,30 @@ def run(ctx):
                 if res in ("follow_lose", "follow_weak") and not no_battle:
                     no_battle = True             # cac dong sau van lam (tuong, phe tich...) nhung KHONG vao tran
                     _block_battle(ctx)
+            if res == "none" and tab is not None and on_hero_list(ctx):
+                # R1 (C2, chu du an duyet 02/12): dong nhiem vu TUONG - 'Den' mo danh sach Tuong (~50 lan/ngay 'none'
+                # roi chan 80 phut) -> nang tuong co cham do / mui ten (EXP tuong, khong kim cuong); khong nang duoc
+                # -> chan dong nay toi khi chu nhiem vu doi (khoa = dau van tay tieu de)
+                from bot.modules import notify
+                got = notify.heroes(ctx)
+                res = f"hero_{got}"
+                if got:
+                    claimed += got
+                    if hasattr(ctx, "goal"):
+                        ctx.goal("hero", got)
+                else:
+                    blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.HERO, now, _ttl(ctx))
+                    _save_blocks(ctx, blocks)
+                    log.info("Nhiem vu: dong tuong khong nang duoc tuong nao -> chan toi khi chu nhiem vu doi")
+            if res == "blocked":
+                # R2 (C2, chu du an duyet 02/12): bam 'Tang cap' nhung thieu tai nguyen (dong do X; goi trong tui da thu)
+                # -> 130 lan / 3 ngay bam lai moi luot. Chan dong toi khi tai nguyen tang (observe) hoac het nores_retry_h
+                blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.NO_RES, now, _ttl(ctx))
+                _save_blocks(ctx, blocks)
+                st = getattr(ctx, "store", None)
+                if st:
+                    st.update(ctx.dev.idx, quest_nores={**_nores(ctx), keys[k]: _res_now(ctx)})
+                log.info("Nhiem vu: dong thieu tai nguyen -> chan toi khi tai nguyen tang")
             log.info("Nhiem vu %s dong %d -> %s", (tab or "chuong").split("/")[-1], k + 1, res)
             if res == "none":   # A-INV-1: 'Den' khong dan toi man nang cap (391 lan 11-19..21) -> luu anh dieu tra
                 build.inv_capture(ctx, f"quests_{(tab or 'chuong').split('/')[-1]}_row{k + 1}")

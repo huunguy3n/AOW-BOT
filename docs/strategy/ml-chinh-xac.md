@@ -54,7 +54,7 @@ Kế hoạch ban đầu:
 - Đầu ra: web "Học & Agent" hiện tỉ lệ thành công theo bước; `report_ro --ml` thêm cột này.
 
 ### C2 — Bản đồ logic từng bước (nghiên cứu "tư duy logic") — duyệt 02/12, đã làm cho 4 bước
-Kết quả và 6 luật đề xuất (R1–R6, chờ duyệt): [c2-ban-do-logic.md](c2-ban-do-logic.md). Công cụ `python tools/step_paths.py`; hàm thuần `aowbot.domain.steppath`; cú chạm mở / xem không còn tính là "thử làm việc" (`stepgoal.is_probe`).
+Kết quả và 6 luật R1–R6 (duyệt + đã làm 02/12, R3 phương án a): [c2-ban-do-logic.md](c2-ban-do-logic.md). Công cụ `python tools/step_paths.py`; hàm thuần `aowbot.domain.steppath`; cú chạm mở / xem không còn tính là "thử làm việc" (`stepgoal.is_probe`).
 
 Kế hoạch ban đầu:
 - Từ dữ liệu C1, dựng đồ thị **màn → thao tác → màn** cho từng bước. Ví dụ Nghiên cứu: cây công nghệ → node → bảng chi tiết → ("Nghiên cứu" | "Nháy" | "Đến") → kết quả.

@@ -230,6 +230,8 @@ quests: {daily: true, main: true, alliance: true, story: true, max_go_per_run: 6
          follow_steps: 40,  # so buoc toi da moi dong
          read_rows: true,   # P4: OCR ten dong, dong la viec cua buoc khac (huan luyen, phan quan, dau truong...) -> khong bam Den
          none_retry_h: 2,   # S2: dong "Den" khong dan toi man nang cap, game khong bao ly do -> thu lai sau N gio
+         nores_retry_h: 6,  # R2 (C2, chu du an duyet 02/12): "Tang cap" khong bat dau (thieu tai nguyen) -> chan dong N gio ...
+         nores_gain_pct: 20,  # ... hoac toi khi 1 loai tai nguyen (observe) tang >= N % so voi luc chan
          claim_when_off: true}  # P7-5: tat buoc quests tren may (vd #1) -> van CHI nhan thuong o tab co cham do, khong bam Den
                             # (co thong bao: lo dat chua mo 12 h, thieu cong trinh dieu kien 6 h - aowbot/domain/blockers.py)
 notify:
@@ -487,6 +489,11 @@ rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (t
   search_tries: 4         # P5-2: so cap thu trong 1 luot (cap ke tiep roi ha dan khi du doan thua / khong tim thay)
   use_potions: true         # chu du an 2026-11-29 (thu #1: the luc 11/200 < 30 / tap ket): het the luc -> dung binh the luc 10 diem DA CO (khong bao gio Mua)
   max_potions: 3            # toi da N binh / lan tap ket
+  power_margin: 0.1        # R3 (C2, chu du an duyet 02/12): may khong co legion_levels -> xuat chinh khi luc chien doi
+                           # >= luc chien de xuat cua Phan quan x (1 + bien) (man tap ket khong co chu du doan); cap da biet
+                           # de xuat qua suc doi -> thang cap bo qua, khong ton luot tim
+  busy_ttl_min: 30         # R4 (C2): quan doan vua thay trong / dang di / luc chien khong du cho 1 cap -> trong N phut
+                           # thang cap bo cap ma MOI quan doan du cap deu nhu vay (truoc day #1 89 vong tim Lv.25 vo ich)
   legion_min_power: 1000000 # tab quan doan luc chien < N (trong / dang di thu thap) -> bo qua, KHONG bam Doi hinh de xuat (rut linh quan doan khac)
   levels: [35, 30, 25, 20, 15, 10, 5, 1]   # chu du an 2026-11-28: thang cap Co giap, thu tu cao xuong; cap vua du doan
                           # thua bo fail_h gio. Muc tieu 5 luot TAP KET CO GIAP / ngay (daily_target)

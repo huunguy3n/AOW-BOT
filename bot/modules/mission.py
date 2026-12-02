@@ -173,7 +173,8 @@ def daily_chests(ctx):
     """P9-4: ruong moc diem (10/30/50/80/120) trong tab Nhiem vu hang ngay: bam ruong sang khi diem >= moc, lap toi het.
     Moi lan cham qua vung cho phep 'daily'."""
     from bot.modules import daily
-    return daily.claim_chests(ctx, by_color=True, tap=lambda x, y: _tap(ctx, "daily", (x, y), wait=1.2))
+    return daily.claim_chests(ctx, by_color=True, tap=lambda x, y: _tap(ctx, "daily", (x, y), wait=1.2),
+                              mem_key="mission_chests")
 
 
 def run(ctx):

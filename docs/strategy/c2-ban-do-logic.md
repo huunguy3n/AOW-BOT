@@ -2,7 +2,7 @@
 
 Chủ dự án duyệt C2 ngày 02/12/2026 cho 4 bước: Nhiệm vụ (`quests`), Phản quân (`rebels`), Daily, Lối chơi (`play`). Kế hoạch chung: [ml-chinh-xac.md](ml-chinh-xac.md).
 
-**Báo cáo này chỉ đề xuất luật.** Bot chưa đổi hành vi. Mỗi luật R1–R6 bên dưới cần chủ dự án duyệt riêng rồi mới sửa module.
+**Chủ dự án duyệt cả 6 luật ngày 02/12/2026 (R3 chọn phương án a); đã làm** — xem mục "Đã làm" cuối trang. Test: [test_c2_rules.py](../../tests/legacy/test_c2_rules.py).
 
 ## Cách làm
 
@@ -82,3 +82,14 @@ Chủ dự án duyệt C2 ngày 02/12/2026 cho 4 bước: Nhiệm vụ (`quests`
 | R4 | khoảng 120 vòng tìm ở #1 | — |
 | R5 | khoảng 90 cú chạm rương / ngày | — |
 | R6 | 22 lượt mở menu | — |
+
+## Đã làm (02/12/2026, chưa chạy thật)
+
+| Luật | Ở đâu | Cách làm |
+|---|---|---|
+| R1 | `quests.run` | "Đến" mà ra màn "Tướng" (`hero/title`) → `notify.heroes` nâng tướng có chấm đỏ / mũi tên (EXP tướng). Không nâng được → chặn dòng lý do `hero` 12 giờ; khóa chặn là dấu vân tay tiêu đề dòng, nên chữ nhiệm vụ đổi là hết chặn. |
+| R2 | `quests.run` | Kết quả `blocked` (thiếu tài nguyên sau khi đã thử gói trong túi) → chặn dòng lý do `no_res` `quests.nores_retry_h` (6) giờ, kèm ảnh chụp tài nguyên lúc chặn. Mở lại sớm khi một loại tài nguyên (`observe`) tăng ≥ `quests.nores_gain_pct` (20) %. Không đọc số tài nguyên cần trên dòng đỏ (OCR số + biểu tượng chưa đủ tin cậy) nên dùng mốc tăng tài nguyên. |
+| R3 | `rebels.launch_rally` | Máy không có `legion_levels`: không thấy chữ dự đoán → đọc lực chiến đội trên màn tập kết, so với lực chiến đề xuất của popup Phản quân; ≥ đề xuất × (1 + `rebels.power_margin` 0,1) → Xuất chinh (qua `march_out`: hộp thoại "lực chiến không đủ" → Hủy, tính như thua cấp đó). Không đọc được số nào → không xuất chinh. Nhớ đề xuất từng cấp + lực chiến ta (`rebels_levels.pw` / `ours`) → thang cấp bỏ cấp biết chắc quá sức, không tốn lượt tìm. |
+| R4 | `rebels.ladder_levels` | Máy có `legion_levels`: quân đoàn trống / đang đi (`busy`) hoặc lực chiến không đủ cho cấp N (`weak`) được nhớ `rebels.busy_ttl_min` (30) phút; cấp mà **mọi** quân đoàn đủ cấp đều như vậy → bỏ khỏi thang cấp. Quân đoàn vừa xuất chinh cũng ghi là đang đi. |
+| R5 | `daily.claim_chests` | Nhớ mốc đã nhận / đã chạm không có nút Nhận trong ngày game (giờ reset `warday.reset_hour_utc`), fact `daily_chests` (Sứ mệnh: `mission_chests`). Mốc không có nút chỉ được nhớ khi đọc được điểm ≥ mốc (chắc là đã nhận, không phải chưa đủ). |
+| R6 | `play.run` | Không mở được Lối chơi 2 lần liên tiếp ở cùng cấp nhà chính → bỏ qua tới khi nhà chính đổi cấp; an toàn: vẫn thử lại sau 24 giờ (để #1 cấp 30 không mất cướp xe / đấu trường vì một lần mở hụt). |

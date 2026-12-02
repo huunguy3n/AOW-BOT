@@ -12,6 +12,8 @@ Anh mau templates/daily/:
   chapter_claim.png (tuy chon) nut nhan thuong chuong o dau bang
 """
 import logging
+import time
+
 import cv2
 import numpy as np
 
@@ -74,19 +76,50 @@ def milestone_targets(pts, score, img=None):
     return sorted(out, key=lambda p: (-(glow(p) >= 12), p[0]))
 
 
-def claim_chests(ctx, by_color=False, tap=None):
+def day_key(now=None, reset_hour_utc=0):
+    """(ham thuan) Ngay game theo gio reset (UTC) -> 'YYYY-mm-dd'."""
+    now = time.time() if now is None else now
+    return time.strftime("%Y-%m-%d", time.gmtime(now - reset_hour_utc * 3600))
+
+
+def done_today(rec, day):
+    """(ham thuan) R5: moc ruong da nhan / da cham khong co nut Nhan trong ngay `day` -> set moc."""
+    return set(rec.get("done") or []) if rec and rec.get("day") == day else set()
+
+
+def _chest_mem(ctx, key):
+    m = getattr(ctx, "mem", None)
+    reset = float(((getattr(ctx, "cfg", None) or {}).get("warday") or {}).get("reset_hour_utc") or 0)
+    day = day_key(reset_hour_utc=reset)
+    return m, day, done_today((m.fact(ctx.dev.idx, key) or {}) if m else {}, day)
+
+
+def claim_chests(ctx, by_color=False, tap=None, mem_key="daily_chests"):
     """Ruong moc diem: bam LAN LUOT moi ruong du diem toi khi het ruong sang (P9-4: truoc day ruong dau khong co nut
     nhan (da nhan) -> break, ruong 50 dang sang bi bo). tap(x, y): ham cham (Su menh truyen ham co vung cho phep)."""
     chests = ctx.v.list(P + "chest_")
     n, tried = 0, set()
+    # R5 (C2, chu du an duyet 02/12): ruong moc da nhan van mau tim -> truoc day bam lai moi luot (~90 lan / ngay).
+    # Nho moc da nhan / da cham khong co nut Nhan trong ngay game (reset warday.reset_hour_utc).
+    m, day, done = _chest_mem(ctx, mem_key) if mem_key else (None, None, set())
+
+    def _done(x, score=None, claimed=False):
+        # khong co nut Nhan: chi nho khi doc duoc diem >= moc (= da nhan); khong doc duoc diem -> co the CHUA DU -> khong nho
+        ms = milestone_of(x)
+        if not claimed and (score is None or ms is None or ms > score):
+            return
+        if m and ms is not None and ms not in done:
+            done.add(ms)
+            m.set_fact(ctx.dev.idx, mem_key, {"day": day, "done": sorted(done)})
     tap = tap or (lambda x, y: ctx.tap(x, y, wait=1.2) or True)
     for _ in range(8):  # moi lan nhan thi bang ve lai -> chup lai
         img = ctx.shot()
         pts = [p[:2] for c in chests for p in ctx.v.find_all(img, c)]
         if not pts and by_color:
             pts = ready_chests(img)
-        pts = [p for p in milestone_targets(pts, read_score(img) if by_color else None, img)
-               if (p[0] // 30) not in tried]
+        score = read_score(img) if by_color else None
+        pts = [p for p in milestone_targets(pts, score, img)
+               if (p[0] // 30) not in tried and milestone_of(p[0]) not in done]
         if not pts:
             break
         x, y = pts[0]
@@ -95,14 +128,17 @@ def claim_chests(ctx, by_color=False, tap=None):
             continue
         from bot import screens
         if isinstance(img, np.ndarray) and screens.same(img, ctx.shot()):
+            _done(x, score)
             continue                     # cham khong mo bang nao (ruong da nhan) -> KHONG bam nut dong (dong ca bang)
         # cham ruong -> hien bang chi tiet co nut "Nhan"
         if ctx.tap_tpl(P + "btn_chest_claim", wait=1.5) or ctx.claim_buttons(max_taps=1):
             ctx.dismiss_reward()
             n += 1
+            _done(x, claimed=True)
             log.info("Ruong moc %s diem: nhan", milestone_of(x))
             continue
         log.info("Ruong @%d,%d: khong co nut nhan (da nhan / chua du) - dong, thu ruong ke", x, y)
+        _done(x, score)
         ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8)
     return n
 
