@@ -109,6 +109,22 @@ def target_stable(tpl, crops, tol=6, min_score=0.6):
     return ok / n if n else 0.0
 
 
+def correct_plan(target, sx, sy, conf, x, y, cfg=None):
+    """(ham thuan) C4 (chu du an "Lam tiep C4" 03/12): cu cham vua HONG (man khong doi) -> cac phuong an thu tiep.
+    Chi khi nut co mau muc tieu DAT tu kiem C3 va diem goi y lech that (> 6 px, <= snap_radius, diem khop >= 0.8):
+    ['wait' (cho them roi kiem lai - game cham), 'snap' (cham diem goi y)]. Khong thi [] (khong doan mo).
+    Khong bao gio 'cham lai y het' - tranh bam 2 lan nut bat/tat."""
+    c = cfg or {}
+    if not target or sx is None or conf is None or x is None:
+        return []
+    if target.get("stable", 0) < c.get("snap_precision", 0.95) or conf < c.get("correct_min_conf", 0.8):
+        return []
+    d = max(abs(sx - x), abs(sy - y))
+    if d <= 6 or d > c.get("snap_radius", 40):
+        return []
+    return ["wait", "snap"]
+
+
 def snap_stats(rows, moved_px=6, min_conf=0.7):
     """(ham thuan) C3 bao cao: rows (ai cham, sx, sy, x, y, sconf, outcome) -> moi khoa: so lan co goi y, so lan goi y
     DOI diem (> moved_px, diem khop >= min_conf) va ti le cham hong khi doi / khi giu."""
@@ -764,6 +780,7 @@ def summary(mem, days=3):
     out["scoreboard"] = scoreboard(mem)
     out["step_success"] = step_success(mem)        # C1: thanh cong theo buoc 24 h
     out["snap"] = snap_report(mem, learner=L)      # C3: bam dung muc tieu (che do bong)
+    out["correct"] = correct_report(mem)           # C4: tu sua sai
     out["noop"] = noop_status(L)
     from bot import mlinsight                       # M2: tran (bong), gia tri buoc, nha chinh dung yen - chi doc
     out["m2"] = mlinsight.all(mem)
@@ -869,6 +886,15 @@ def step_runs(mem, steps=None, days=3, now=None):
         out.append({"step": step, "inst": inst, "at": t0, "verdict": verdict,
                     "seq": [(m[0], m[3], m[2]) for m in mine]})
     return out
+
+
+def correct_report(mem, days=3, now=None):
+    """C4: lan tu sua sai theo khoa: so lan thu (cham diem goi y) va so lan an."""
+    now = time.time() if now is None else now
+    rows = mem.query("SELECT tpl, COUNT(*), SUM(outcome IS NOT NULL AND outcome!='none') FROM exp WHERE at>=? "
+                     "AND kind='c4' GROUP BY tpl ORDER BY 2 DESC", (now - days * 86400,)) or []
+    waits = mem.query("SELECT COUNT(*) FROM exp WHERE at>=? AND kind='c4wait'", (now - days * 86400,)) or [(0,)]
+    return {"keys": [{"who": k, "n": n, "ok": ok or 0} for k, n, ok in rows], "wait_ok": waits[0][0] or 0}
 
 
 def snap_report(mem, days=3, now=None, learner=None):

@@ -473,6 +473,10 @@ def show_ml(mem, days, as_json=False):
     for r in sn["keys"]:
         print(f"   {r['who'][:32]:<32}{r['n']:6d}{r['moved']:10d}{str(r['moved_fail_pct']):>16}{str(r['stay_fail_pct']):>16}"
               f"{str(r['stable']):>9}")
+    cr = learn.correct_report(mem, 3)
+    print(f"\n== C4 Tu sua sai 3 ngay - cho them roi man doi: {cr['wait_ok']} lan")
+    for r in cr["keys"]:
+        print(f"   {r['who'][:40]:<40} cham diem goi y {r['n']:4d} lan, an {r['ok']}")
     from bot import mlinsight
     m2 = mlinsight.all(mem)
     b = m2.get("battles") or {}

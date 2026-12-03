@@ -101,6 +101,9 @@ bot/learn.py         Học máy mini (giai đoạn E+F): nhật ký kinh nghiệ
                      hoặc nhận diện sai; mỗi cú chạm ghi điểm gợi ý theo hình dạng mục tiêu học từ lần chạm ăn
                      (`exp.sx/sy/sconf`, `learn.snap_*`), KHÔNG đổi cú chạm; kho ảnh vùng chạm xoay vòng (trước đây đầy
                      20.000 ảnh là ngừng lưu); web "Bám đúng mục tiêu", `report_ro --ml` mục C3**
+                     **C4 (03/12): chạm không ăn ở nút có mẫu C3 đạt tự kiểm + điểm gợi ý lệch thật → chờ thêm 1 s rồi
+                     chạm điểm gợi ý (`Ctx._self_correct`, `learn.self_correct`/`correct_*`, tối đa 3 lần/bước, qua chốt
+                     an toàn, không chạm lại y hệt điểm cũ); web "Tự sửa sai", `report_ro --ml` mục C4**
                      J1 (chủ dự án 2026-11-27): chỗ chết (tỉ lệ ăn < `learn.dead_rate` VÀ trượt liên tiếp ≥ `dead_min`)
                      chặn ở MỌI lần chạm qua Ctx (tap/tap_tpl/tap_first, `Ctx.ml_skip`), không chỉ goto; nút common/*
                      không chặn; chạm thử lại sau `probe_min` phút gấp đôi (≤ `probe_cap_h`), thử ăn → hết chết.

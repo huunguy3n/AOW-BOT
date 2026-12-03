@@ -356,6 +356,12 @@ learn:                     # giai doan E+F (docs/bot/05-ke-hoach-hoc-may-mini.md
   snap_radius: 40          # ... ban kinh tim (px)
   snap_min_ok: 30          # ... so lan cham an toi thieu de dung mau muc tieu
   snap_precision: 0.95     # ... tu kiem: mau phai nam dung diem cham (<= 6 px) o >= 95 % lan cham an (nua giu lai)
+  self_correct: true       # C4 (chu du an "Lam tiep C4" 03/12): cham khong an (man khong doi) o nut co mau muc tieu C3 DAT
+                           # tu kiem va diem goi y lech that -> cho them correct_wait_s roi kiem lai, roi cham diem goi y
+                           # (qua chot an toan; khong nut nguy hiem / kim cuong; khong cham lai y het diem cu)
+  correct_max: 3           # ... toi da so lan sua / lan chay buoc
+  correct_wait_s: 1.0      # ... cho them truoc khi doi diem
+  correct_min_conf: 0.8    # ... diem khop toi thieu cua diem goi y
   skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
   skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
                            # (ti le < dead_rate VA truot lien tiep >= dead_min) -> KHONG cham; nut dong/quay lai common/* khong chan

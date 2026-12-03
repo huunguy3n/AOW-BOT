@@ -86,7 +86,15 @@ Kế hoạch ban đầu:
 - Tọa độ đang ước lượng (Tạo đội, hộp "Chú ý" xe khai thác, tab bảng Quà…) tự dịch về vị trí đã chứng minh đúng.
 - Chạy chế độ bóng trước: ghi "vị trí ML đề xuất" cạnh vị trí thật. Chỉ dùng khi tự kiểm đúng ≥ 95 %.
 
-### C4 — Tự sửa sai trong bước
+### C4 — Tự sửa sai trong bước (chủ dự án "Làm tiếp C4" 03/12; đã làm)
+- Sau mỗi cú chạm qua `Ctx` (tap / tap_tpl / tap_first): nếu nút có hình dạng mục tiêu C3 **đạt tự kiểm ≥ 95 %** và điểm gợi ý lệch thật (> 6 px, ≤ `learn.snap_radius`, điểm khớp ≥ `learn.correct_min_conf` 0,8), bot chụp lại màn. Màn **không đổi** (cú chạm không ăn) thì thử lần lượt:
+  1. chờ thêm `learn.correct_wait_s` (1 s) rồi kiểm lại (game chậm);
+  2. chạm **điểm gợi ý** (qua mọi chốt an toàn `blocked_tap`; không bao giờ với nút nguy hiểm / kim cương `buttons.is_danger`).
+- Tối đa `learn.correct_max` (3) lần sửa mỗi lần chạy bước. **Không bao giờ chạm lại y hệt điểm cũ** (tránh bấm 2 lần nút bật/tắt như ô tick). Tắt: `learn.self_correct: false`.
+- Ghi `exp` kind `c4` (chạm điểm gợi ý, kèm kết quả) và `c4wait` (chờ thêm thì màn đổi) → web "Tự sửa sai", `report_ro --ml` mục C4. Hàm thuần `learn.correct_plan`, test `tests/legacy/test_c4_correct.py`.
+- **Phạm vi thật sẽ nhỏ:** theo khảo sát C3, nút đạt tự kiểm (7 nút ảnh mẫu tĩnh) gần như luôn được chạm đúng chỗ, nên C4 hiếm khi chạy. Phần lớn cú chạm hỏng là do chạm nút không có tác dụng hoặc nhận diện sai; cách sửa đúng cho chúng là luật trong module (C2), không phải dời điểm chạm. "Nút thay thế" (thử nút khác) chưa làm vì chưa có dữ liệu cho thấy nút nào thay được nút nào.
+
+Kế hoạch ban đầu:
 - Cú chạm không đưa tới màn kỳ vọng (theo đồ thị C2): thử **phương án kế tiếp đã học** (vị trí lệch, nút thay thế, chờ lâu hơn), tối đa 3 lần, rồi mới bỏ bước. Vẫn giữ mọi luật an toàn: không kim cương, không "… ngay", không mua.
 - Giống tinh thần "chỉ chấp nhận thua khi thua liên tiếp 3 lần" (chiến dịch, Tình báo).
 

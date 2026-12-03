@@ -41,6 +41,7 @@ class Ctx:
         self._pend, self._exp, self._img_t, self._probe = None, [], 0.0, None
         # C1 (docs/strategy/ml-chinh-xac.md): su kien muc tieu + so lan cham THAT trong lan chay buoc hien tai
         self._goals, self.step_taps = {}, 0
+        self._c4_used = 0                # C4: so lan tu sua sai trong lan chay buoc hien tai
         # watchdog: mac dinh TAT (cong cu tools/* dung Ctx truc tiep); runner bat theo config 'watchdog'
         self.wd_enabled = False
         wd = cfg.get("watchdog", {})
@@ -128,6 +129,7 @@ class Ctx:
         self.dev.tap(p[0], p[1] + dy)
         self._tapped(p[0], p[1] + dy)
         self._after_tap(wait * self.wait_scale)
+        self._self_correct(wait)
         return True
 
     def tap_first(self, names, wait=1.2, img=None, **kw):
@@ -143,6 +145,7 @@ class Ctx:
                 self.dev.tap(p[0], p[1])
                 self._tapped(p[0], p[1])
                 self._after_tap(wait * self.wait_scale)
+                self._self_correct(wait)
                 return n
         return None
 
@@ -277,6 +280,7 @@ class Ctx:
         self.dev.tap(x, y)
         self._tapped(x, y)
         self._after_tap(wait * self.wait_scale)
+        self._self_correct(wait)
 
     def _after_tap(self, wait_s):
         """H1: cho sau khi cham. Da hoc thoi gian game phan ung cua thao tac nay -> cho p80 + 0,35 s (khong vuot
@@ -331,6 +335,59 @@ class Ctx:
             return None
         return f"{os.path.splitext(os.path.basename(f.f_code.co_filename))[0]}.{f.f_code.co_name}"
 
+    # ---------- C4: tu sua sai trong buoc ----------
+    def _self_correct(self, wait=1.0):
+        """C4 (chu du an "Lam tiep C4" 03/12): cu cham vua roi co mau muc tieu C3 DAT tu kiem va diem goi y lech that ->
+        chup lai; man KHONG doi -> (1) cho them learn.correct_wait_s roi kiem lai, (2) cham diem goi y (qua chot an toan
+        blocked_tap; nut nguy hiem / kim cuong khong bao gio). Toi da learn.correct_max lan sua / lan chay buoc.
+        Khong bao gio cham lai y het diem cu. Loi -> bo qua (khong lam hong buoc)."""
+        try:
+            p, L = self._pend, self.learner
+            lc = self.cfg.get("learn") or {}
+            if not p or not L or not lc.get("self_correct", True) or p.get("kind") in ("human", "back", "c4"):
+                return
+            key = p.get("tpl") or p.get("why")
+            from bot import buttons, learn
+            plan = learn.correct_plan(L.targets().get(key), p.get("sx"), p.get("sy"), p.get("sconf"), p.get("x"),
+                                      p.get("y"), lc)
+            cap = int(lc.get("correct_max", 3))
+            if not plan or getattr(self, "_c4_used", 0) >= cap or buttons.is_danger(str(key)):
+                return
+            before = p.get("_before")
+            img = self.shot()                              # dong lan cham -> p['outcome']
+            if before is None or p.get("outcome") != "none":
+                return
+            from bot import screens
+            for alt in plan:
+                if self._c4_used >= cap:
+                    return
+                self._c4_used += 1
+                if alt == "wait":
+                    time.sleep(float(lc.get("correct_wait_s", 1.0)))
+                    img = self.shot()
+                    if not screens.same(before, img):
+                        log.info("C4: %s - man doi sau khi cho them (game cham)", key)
+                        self._exp.append({"visit": getattr(self, "visit", None), "inst": self.dev.idx, "step": self.step,
+                                          "at": time.time(), "kind": "c4wait", "tpl": key, "outcome": "changed"})
+                        return
+                    continue
+                sx, sy = p["sx"], p["sy"]
+                if self.blocked_tap(sx, sy, img):
+                    return
+                log.info("C4: %s @%d,%d khong an -> cham diem goi y @%d,%d (diem khop %.2f)", key, p["x"], p["y"],
+                         sx, sy, p["sconf"])
+                self._exp_begin("c4", sx, sy, key)
+                self.dev.tap(sx, sy)
+                self._tapped(sx, sy)
+                self._after_tap(wait * self.wait_scale)
+                q = self._pend
+                self.shot()
+                if q is not None and q.get("outcome") not in (None, "none"):
+                    log.info("C4: %s - diem goi y AN", key)
+                    return
+        except Exception as e:
+            log.debug("self_correct: %s", e)
+
     # ---------- C1: muc tieu buoc ----------
     def goal(self, kind, n=1):
         """Module bao 1 su kien muc tieu cua buoc (aowbot.domain.stepgoal.GOAL_NAMES). Khong bao gio nem loi."""
@@ -343,7 +400,7 @@ class Ctx:
     def goal_take(self):
         """Runner: lay + xoa su kien muc tieu va so cham cua lan chay buoc vua xong -> (goals, taps)."""
         g, n = dict(self._goals), self.step_taps
-        self._goals, self.step_taps = {}, 0
+        self._goals, self.step_taps, self._c4_used = {}, 0, 0
         return g, n
 
     def _exp_begin(self, kind, x, y, tpl=None, score=None):
