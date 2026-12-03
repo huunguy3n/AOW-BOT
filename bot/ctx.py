@@ -363,6 +363,10 @@ class Ctx:
             from aowbot.domain import stepgoal
             if kind != "human" and stepgoal.is_work(tpl or self._pend["why"]):
                 self.step_taps += 1                    # C1: cham "thu lam viec" (khong dieu huong / dong popup / mo, xem)
+            if self._pend["_before"] is not None and kind not in ("human", "back") and x is not None:
+                sg = self.learner.snap_suggest(tpl or self._pend["why"], self._pend["_before"], x, y)
+                if sg:                                 # C3 che do bong: chi ghi diem ML goi y, cu cham giu nguyen
+                    self._pend["sx"], self._pend["sy"], self._pend["sconf"] = sg
             if self._pend["scr"] is None and self._pend["_before"] is not None and kind != "human":
                 self.learner.label_later(self._pend, self._pend["_before"], self.v)   # C1: nhan man o luong nen
         except Exception as e:

@@ -66,7 +66,22 @@ Kế hoạch ban đầu:
   - Phản quân: chờ chữ dự đoán không bao giờ có.
 - Không tự đổi hành vi; luật mới do chủ dự án duyệt.
 
-### C3 — Chạm chính xác hơn
+### C3 — Chạm chính xác hơn (chủ dự án "Làm C3" 03/12; đã làm ở chế độ bóng)
+**Khảo sát trước khi làm (7 ngày, 97 nghìn cú chạm có ảnh vùng chạm):** không tìm thấy nút nào bị chạm **lệch vị trí**. Với mỗi nút có ≥ 30 lần chạm ăn và ≥ 10 lần hỏng, mình dựng hình dạng mục tiêu từ các lần ăn rồi dò trong ảnh các lần hỏng:
+- Lần hỏng mà mục tiêu nằm đúng điểm chạm: chạm đúng chỗ nhưng nút không có tác dụng, ví dụ tab Liên minh đã chọn sẵn (2.005 lần), "Nhận" đã nhận, chữ "Đội hình đề xuất" không đổi màn. Đây là chuyện có nên chạm hay không, không phải chạm lệch.
+- Lần hỏng mà điểm chạm không có mục tiêu: nhận diện sai, ví dụ ô sáng của `notify.claim_glow_tiles` rơi vào dòng tài nguyên, thẻ tướng `notify.heroes`, bậc lính `train.pick_tier`. Phải sửa luật nhận diện trong module (giống C2), dời điểm chạm vài px không cứu được.
+- Thao tác tay của chủ dự án (1.531 cú chạm có ảnh) khớp với nút của bot quá ít (≤ 11 lần / nút) và lệch ngẫu nhiên trong lòng nút, không đủ làm căn cứ.
+- **Kho ảnh vùng chạm đã đầy 20.000 ảnh nên ngừng lưu** (dữ liệu học ngừng tăng), và mỗi cú chạm đều liệt kê 20.000 file. Đã sửa: đếm trong bộ nhớ, đầy thì xóa 10 % ảnh cũ nhất ở luồng nền.
+
+**Đã làm (chế độ bóng, không đổi cú chạm nào):**
+- `learn.build_target` / `match_shift` / `target_stable` (hàm thuần): hình dạng mục tiêu 48×48 của từng nút = trung vị ảnh vùng chạm các lần ăn. Tự kiểm trên nửa số ảnh không dùng để dựng: mục tiêu phải nằm đúng điểm chạm (lệch ≤ 6 px) ở ≥ 95 % lần ăn.
+- Mỗi cú chạm: tìm hình dạng mục tiêu quanh điểm chạm (± `learn.snap_radius` 40 px) trên khung trước khi chạm, ghi điểm gợi ý vào `exp.sx / sy / sconf`. Bot vẫn chạm điểm cũ.
+- Báo cáo: web "Bám đúng mục tiêu" và `report_ro --ml` mục C3 — mỗi nút: số lần gợi ý, số lần gợi ý dời điểm, tỉ lệ hỏng khi gợi ý dời so với khi giữ. Nếu "hỏng khi dời" cao hơn hẳn "hỏng khi giữ" ở một nút đạt tự kiểm, đó là bằng chứng dời điểm có ích.
+- Số đo đầu (dữ liệu tới 03/12): 26 nút có hình dạng mục tiêu, 7 nút đạt tự kiểm ≥ 95 % (đều là nút ảnh mẫu tĩnh: đóng, Hành quân, Thu thập, tab Hằng ngày, khiên, nhận treo máy, tăng cấp tướng). Nút có vị trí tính toán (thẻ tướng, ô sáng, bậc lính) không đạt vì hình dạng mỗi lần mỗi khác.
+
+**Chưa làm (cần chủ dự án duyệt sau khi có số đo bóng):** bật dời điểm chạm thật (`learn.snap_live`) cho nút đạt tự kiểm và có bằng chứng "hỏng khi dời" cao. Cách dùng hợp lý hơn: đưa vào C4 — chạm hỏng thì thử lại ở điểm gợi ý.
+
+Kế hoạch ban đầu:
 - Học **độ lệch vị trí** cho từng nút / vùng: từ các lần chạm làm bước thành công và từ thao tác tay của chủ dự án (`logs/human`).
 - Tọa độ đang ước lượng (Tạo đội, hộp "Chú ý" xe khai thác, tab bảng Quà…) tự dịch về vị trí đã chứng minh đúng.
 - Chạy chế độ bóng trước: ghi "vị trí ML đề xuất" cạnh vị trí thật. Chỉ dùng khi tự kiểm đúng ≥ 95 %.

@@ -69,6 +69,69 @@ def box(img, x, y, r):
     return img[y0:y1, x0:x1]
 
 
+# ---------------------------------------------------------------- C3: bam dung muc tieu (che do bong)
+GOOD_OUT = ("changed", "reward", "dot_gone", "local")
+SNAP_HALF = 24               # mau muc tieu = vung 48x48 giua anh vung cham 96x96 cua cac lan cham AN
+
+
+def build_target(crops, min_n=30, min_std=10.0):
+    """(ham thuan) C3: anh vung cham XAM 96x96 cua cac lan cham AN cung 1 nut -> mau muc tieu 48x48 (trung vi) | None
+    (it mau / mau phang khong co hinh dang)."""
+    cs = [c for c in crops if c is not None and getattr(c, "shape", None) == (96, 96)]
+    if len(cs) < min_n:
+        return None
+    t = np.median(np.stack([c[48 - SNAP_HALF:48 + SNAP_HALF, 48 - SNAP_HALF:48 + SNAP_HALF] for c in cs]),
+                  axis=0).astype(np.uint8)
+    return t if float(t.std()) >= min_std else None
+
+
+def match_shift(gray, tpl):
+    """(ham thuan) Vi tri mau `tpl` trong vung xam `gray` (tam vung = diem cham) -> (diem khop, dx, dy) | None."""
+    th, tw = tpl.shape[:2]
+    H, W = gray.shape[:2]
+    if H < th or W < tw:
+        return None
+    r = cv2.matchTemplate(gray, tpl, cv2.TM_CCOEFF_NORMED)
+    _, mv, _, ml = cv2.minMaxLoc(r)
+    return float(mv), int(ml[0] + tw // 2 - W // 2), int(ml[1] + th // 2 - H // 2)
+
+
+def target_stable(tpl, crops, tol=6, min_score=0.6):
+    """(ham thuan) Tu kiem C3: ti le lan cham AN ma mau muc tieu nam dung diem cham (lech <= tol px). Mau dung
+    (>= 95 %) moi dang tin de doi diem cham."""
+    ok = n = 0
+    for c in crops:
+        if c is None or getattr(c, "shape", None) != (96, 96):
+            continue
+        m = match_shift(c, tpl)
+        n += 1
+        ok += bool(m and m[0] >= min_score and abs(m[1]) <= tol and abs(m[2]) <= tol)
+    return ok / n if n else 0.0
+
+
+def snap_stats(rows, moved_px=6, min_conf=0.7):
+    """(ham thuan) C3 bao cao: rows (ai cham, sx, sy, x, y, sconf, outcome) -> moi khoa: so lan co goi y, so lan goi y
+    DOI diem (> moved_px, diem khop >= min_conf) va ti le cham hong khi doi / khi giu."""
+    acc = {}
+    for who, sx, sy, x, y, conf, out in rows:
+        if sx is None or x is None or conf is None:
+            continue
+        a = acc.setdefault(who, [0, 0, 0, 0, 0])      # n, moved, moved_fail, stay, stay_fail
+        a[0] += 1
+        fail = out == "none"
+        if conf >= min_conf and max(abs(sx - x), abs(sy - y)) > moved_px:
+            a[1] += 1
+            a[2] += fail
+        else:
+            a[3] += 1
+            a[4] += fail
+    out = []
+    for who, (n, mv, mf, st, sf) in acc.items():
+        out.append({"who": who, "n": n, "moved": mv, "moved_fail_pct": round(100 * mf / mv, 1) if mv else None,
+                    "stay_fail_pct": round(100 * sf / st, 1) if st else None})
+    return sorted(out, key=lambda r: -r["moved"])
+
+
 def outcome(before, after, x, y, v=None):
     """Ket qua 1 lan cham (ham thuan, test offline duoc). -> dict changed/diff/local/outcome."""
     from bot.badges import red_dots
@@ -90,6 +153,42 @@ def outcome(before, after, x, y, v=None):
         out = "local"
     return {"changed": int(out != "none"), "diff": round(diff, 2),
             "local": None if local is None else round(local, 1), "outcome": out}
+
+
+_crops = {"n": None, "busy": False}
+_crops_lock = threading.Lock()
+
+
+def _crop_added():
+    """C3: dem anh vung cham; vuot CROPS_MAX -> xoa 10 % anh CU NHAT o luong nen. Truoc day kho day 20000 anh la
+    NGUNG luu (du lieu hoc dung tu ~27/11) va moi cu cham deu listdir 20000 file."""
+    with _crops_lock:
+        if _crops["n"] is None:
+            _crops["n"] = len(os.listdir(CROPS))
+        _crops["n"] += 1
+        if _crops["n"] < CROPS_MAX or _crops["busy"]:
+            return
+        _crops["busy"] = True
+    threading.Thread(target=_rotate_crops, name="learn-crops", daemon=True).start()
+
+
+def _rotate_crops(keep=0.9):
+    try:
+        fs = sorted((e.stat().st_mtime, e.path) for e in os.scandir(CROPS) if e.name.endswith(".png"))
+        drop = fs[:max(0, len(fs) - int(CROPS_MAX * keep))]
+        for _, path in drop:
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+        log.info("Hoc: kho anh vung cham %d anh -> xoa %d anh cu nhat", len(fs), len(drop))
+        with _crops_lock:
+            _crops["n"] = len(fs) - len(drop)
+    except Exception as e:
+        log.debug("rotate crops: %s", e)
+    finally:
+        with _crops_lock:
+            _crops["busy"] = False
 
 
 # ---------------------------------------------------------------- bo hoc (1 / tien trinh)
@@ -155,6 +254,66 @@ class Learner:
             self.streak[k] = self.streak.get(k, 0) + 1
 
     # ----- E: ghi kinh nghiem -----
+    # ----- C3: mau muc tieu tung nut tu cac lan cham AN (che do bong) -----
+    def _load_targets(self):
+        """Nap o luong nen: moi khoa (anh mau / ham cham) co >= learn.snap_min_ok lan cham an co anh vung cham ->
+        mau muc tieu + tu kiem (target_stable)."""
+        try:
+            cfg = self.cfg
+            since = time.time() - cfg.get("stats_days", 14) * 86400
+            by = {}
+            for key, crop in self.mem.query(
+                    "SELECT COALESCE(tpl, why), crop FROM exp WHERE at>? AND crop IS NOT NULL AND kind NOT IN "
+                    f"('human', 'ml_skip', 'back') AND outcome IN {GOOD_OUT} ORDER BY at DESC", (since,)) or []:
+                lst = by.setdefault(key, [])
+                if len(lst) < 400 and crop not in lst:
+                    lst.append(crop)
+            out = {}
+            for key, hs in by.items():
+                if len(hs) < cfg.get("snap_min_ok", 30):
+                    continue
+                paths = [os.path.join(CROPS, h + ".png") for h in hs]
+                imgs = [cv2.imread(f, cv2.IMREAD_GRAYSCALE) for f in paths if os.path.exists(f)]   # kho da xoay vong
+                imgs = [i for i in imgs if i is not None]
+                fit, test = imgs[0::2], imgs[1::2]            # tu kiem tren nua KHONG dung de dung mau
+                t = build_target(fit, max(10, cfg.get("snap_min_ok", 30) // 2))
+                if t is None:
+                    continue
+                out[key] = {"tpl": t, "n": len(imgs), "stable": round(target_stable(t, test), 3)}
+            self._targets = out
+            log.info("Hoc C3: %d mau muc tieu (%d dat tu kiem >= %d %%)", len(out),
+                     sum(v["stable"] >= cfg.get("snap_precision", 0.95) for v in out.values()),
+                     round(cfg.get("snap_precision", 0.95) * 100))
+        except Exception as e:
+            log.debug("C3 load: %s", e)
+            self._targets = {}
+
+    def targets(self):
+        """-> {khoa: {tpl, n, stable}}; lan dau goi -> nap o luong nen, tra {} toi khi xong."""
+        t = getattr(self, "_targets", None)
+        if t is None and not getattr(self, "_targets_loading", False):
+            self._targets_loading = True
+            threading.Thread(target=self._load_targets, name="learn-targets", daemon=True).start()
+        return t or {}
+
+    def snap_suggest(self, key, img, x, y):
+        """C3 che do bong: tim mau muc tieu cua `key` quanh (x, y) (+- learn.snap_radius px) tren khung TRUOC cu cham ->
+        (sx, sy, diem khop) | None. KHONG doi cu cham (bat that can chu du an duyet - learn.snap_live)."""
+        if not self.cfg.get("snap_shadow", True) or key is None or img is None:
+            return None
+        t = self.targets().get(key)
+        if not t:
+            return None
+        r = int(self.cfg.get("snap_radius", 40)) + SNAP_HALF
+        H, W = img.shape[:2]
+        x0, y0, x1, y1 = max(0, int(x) - r), max(0, int(y) - r), min(W, int(x) + r), min(H, int(y) + r)
+        g = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+        m = match_shift(g, t["tpl"])
+        if not m:
+            return None
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2          # tam vung cat (lech so voi x, y khi sat mep man)
+        return int(cx + m[1]), int(cy + m[2]), round(m[0], 3)
+
     # ----- C1: nhan man cho MOI lan cham (o luong nen, khong cham vong lai) -----
     def label_later(self, row, img, v):
         """Hen nhan man `screens.identify` cho anh TRUOC cu cham -> row['scr']. identify ~0,3-0,8 s nen chay o luong
@@ -392,9 +551,8 @@ class Learner:
             os.makedirs(CROPS, exist_ok=True)
             p = os.path.join(CROPS, h + ".png")
             if not os.path.exists(p):
-                if len(os.listdir(CROPS)) >= CROPS_MAX:
-                    return h
                 cv2.imwrite(p, c)
+                _crop_added()
             return h
         except Exception:
             return None
@@ -605,6 +763,7 @@ def summary(mem, days=3):
         "GROUP BY 1, 2, 3 ORDER BY 4 DESC LIMIT 15", (since,))]
     out["scoreboard"] = scoreboard(mem)
     out["step_success"] = step_success(mem)        # C1: thanh cong theo buoc 24 h
+    out["snap"] = snap_report(mem, learner=L)      # C3: bam dung muc tieu (che do bong)
     out["noop"] = noop_status(L)
     from bot import mlinsight                       # M2: tran (bong), gia tri buoc, nha chinh dung yen - chi doc
     out["m2"] = mlinsight.all(mem)
@@ -710,6 +869,22 @@ def step_runs(mem, steps=None, days=3, now=None):
         out.append({"step": step, "inst": inst, "at": t0, "verdict": verdict,
                     "seq": [(m[0], m[3], m[2]) for m in mine]})
     return out
+
+
+def snap_report(mem, days=3, now=None, learner=None):
+    """C3: so do che do bong 'bam dung muc tieu' theo khoa + tu kiem mau muc tieu."""
+    now = time.time() if now is None else now
+    cols = {r[1] for r in mem.query("PRAGMA table_info(exp)") or []}
+    rows = (mem.query("SELECT COALESCE(tpl, why), sx, sy, x, y, sconf, outcome FROM exp WHERE at>=? AND sx IS NOT NULL "
+                      "AND kind NOT IN ('human', 'ml_skip')", (now - days * 86400,)) or []) if "sx" in cols else []
+    L = learner or (_inst if _inst is not None and _inst.mem is mem else None)
+    tg = L.targets() if L else {}
+    out = snap_stats(rows)
+    for r in out:
+        t = tg.get(r["who"])
+        r["stable"] = t["stable"] if t else None
+    return {"keys": out[:20], "targets": len(tg),
+            "qualified": sorted(k for k, v in tg.items() if v["stable"] >= 0.95)}
 
 
 def scoreboard(mem, days=7, now=None):

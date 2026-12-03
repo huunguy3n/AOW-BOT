@@ -107,6 +107,11 @@ class Memory:
                 c.execute("ALTER TABLE exp ADD COLUMN react REAL")   # H1: thoi gian game phan ung (s); them sau, VERSION van la 4
             except sqlite3.OperationalError:
                 pass
+            for col in ("sx INTEGER", "sy INTEGER", "sconf REAL"):   # C3: diem cham ML goi y (che do bong)
+                try:
+                    c.execute(f"ALTER TABLE exp ADD COLUMN {col}")
+                except sqlite3.OperationalError:
+                    pass
             for col in ("verdict TEXT", "taps INTEGER", "goal TEXT"):   # C1: ket qua buoc theo muc tieu (stepgoal)
                 try:
                     c.execute(f"ALTER TABLE runs ADD COLUMN {col}")
@@ -227,7 +232,7 @@ class Memory:
         if not rows:
             return
         cols = ("visit", "inst", "step", "at", "kind", "tpl", "why", "x", "y", "score", "scr", "changed", "diff",
-                "local", "outcome", "lat", "crop", "react")
+                "local", "outcome", "lat", "crop", "react", "sx", "sy", "sconf")
         try:
             self._conn().executemany(f"INSERT INTO exp({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
                                      [tuple(r.get(k) for k in cols) for r in rows])

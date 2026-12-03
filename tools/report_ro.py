@@ -464,6 +464,15 @@ def show_ml(mem, days, as_json=False):
         fb = ", ".join(f"{f['who']} x{f['n']}" for f in r["fail_by"])
         print(f"   {r['step']:<13}{r['runs']:5d}{r['ok']:5d}{r['idle']:6d}{r['fail']:6d}{r['err']:5d}  "
               f"{r['success_pct'] if r['success_pct'] is not None else '-':>5}   {fb}")
+    lrn = learn.Learner(mem, {})
+    lrn._load_targets()                              # dong bo (bao cao), khong doi luong nen
+    sn = learn.snap_report(mem, 3, learner=lrn)
+    print(f"\n== C3 Bam dung muc tieu 3 ngay (che do bong, KHONG doi cu cham) - {sn['targets']} mau muc tieu, "
+          f"dat tu kiem: {', '.join(sn.get('qualified') or []) or '-'}")
+    print("   ai cham                         goi y  doi diem  hong khi doi %  hong khi giu %  tu kiem")
+    for r in sn["keys"]:
+        print(f"   {r['who'][:32]:<32}{r['n']:6d}{r['moved']:10d}{str(r['moved_fail_pct']):>16}{str(r['stay_fail_pct']):>16}"
+              f"{str(r['stable']):>9}")
     from bot import mlinsight
     m2 = mlinsight.all(mem)
     b = m2.get("battles") or {}

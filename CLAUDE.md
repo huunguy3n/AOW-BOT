@@ -97,6 +97,10 @@ bot/learn.py         Học máy mini (giai đoạn E+F): nhật ký kinh nghiệ
                      **C2 (duyệt 02/12): `python tools/step_paths.py` → đường thành công / thất bại, chỗ rẽ, ảnh `logs/c2/`;
                      chạm mở / xem (`stepgoal.is_probe`) không tính là thử làm việc; luật R1–R6 duyệt + đã làm 02/12:
                      docs/strategy/c2-ban-do-logic.md**
+                     **C3 (03/12, chế độ bóng): không có nút nào chạm lệch vị trí — hỏng là do chạm nút không tác dụng
+                     hoặc nhận diện sai; mỗi cú chạm ghi điểm gợi ý theo hình dạng mục tiêu học từ lần chạm ăn
+                     (`exp.sx/sy/sconf`, `learn.snap_*`), KHÔNG đổi cú chạm; kho ảnh vùng chạm xoay vòng (trước đây đầy
+                     20.000 ảnh là ngừng lưu); web "Bám đúng mục tiêu", `report_ro --ml` mục C3**
                      J1 (chủ dự án 2026-11-27): chỗ chết (tỉ lệ ăn < `learn.dead_rate` VÀ trượt liên tiếp ≥ `dead_min`)
                      chặn ở MỌI lần chạm qua Ctx (tap/tap_tpl/tap_first, `Ctx.ml_skip`), không chỉ goto; nút common/*
                      không chặn; chạm thử lại sau `probe_min` phút gấp đôi (≤ `probe_cap_h`), thử ăn → hết chết.

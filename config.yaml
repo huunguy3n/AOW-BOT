@@ -351,6 +351,12 @@ learn:                     # giai doan E+F (docs/bot/05-ke-hoach-hoc-may-mini.md
   label_screens: true      # C1 (chu du an duyet 2026-11-29): nhan man (screens.identify) cho MOI lan cham, o luong nen
   label_per_min: 30        # ... tran so lan nhan / phut (ca tien trinh; identify ~0,3-0,8 s); vuot -> scr trong
   label_wait_s: 3          # ... truoc khi ghi exp cho nhan man dang lam toi da N giay
+  snap_shadow: true        # C3 (chu du an "Lam C3" 03/12): moi cu cham -> tim mau muc tieu hoc tu cac lan cham AN cua
+                           # cung nut quanh diem cham, GHI diem goi y (exp.sx/sy/sconf); KHONG doi cu cham
+  snap_radius: 40          # ... ban kinh tim (px)
+  snap_min_ok: 30          # ... so lan cham an toi thieu de dung mau muc tieu
+  snap_precision: 0.95     # ... tu kiem: mau phai nam dung diem cham (<= 6 px) o >= 95 % lan cham an (nua giu lai)
+  skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
   skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
                            # (ti le < dead_rate VA truot lien tiep >= dead_min) -> KHONG cham; nut dong/quay lai common/* khong chan
   probe_min: 60            # J1: van cham thu lai cho chet sau N phut, gap doi moi lan thu truot ...

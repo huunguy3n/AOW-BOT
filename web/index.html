@@ -491,6 +491,8 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
       <div class="panel"><div class="panel-h"><h2>Số đo ML theo ngày</h2><span class="spacer"></span><span class="hint-r">chạm ăn % · ML chặn · lượt ghé · máy-giờ (trần 48/ngày) · lỗi · cấp nhà chính</span></div><div class="tbl-wrap"><table class="dt" id="mlboard"></table></div></div>
       <!-- C1: thanh cong theo buoc (muc tieu), docs/strategy/ml-chinh-xac.md -->
       <div class="panel"><div class="panel-h"><h2>Thành công theo bước (24 giờ)</h2><span class="spacer"></span><span class="hint-r" id="mlstepsHint">thành công = đạt mục tiêu (quà, chấm đỏ mất, bắt đầu xây/nghiên cứu, xuất chinh, khiên…) ÷ số lần có thử làm</span></div><div class="tbl-wrap"><table class="dt" id="mlsteps"></table></div></div>
+      <!-- C3: bam dung muc tieu (che do bong) -->
+      <div class="panel"><div class="panel-h"><h2>Bám đúng mục tiêu (chế độ bóng, 3 ngày)</h2><span class="spacer"></span><span class="hint-r" id="mlsnapHint">ML gợi ý điểm chạm theo hình dạng mục tiêu học từ các lần chạm ăn — chưa đổi cú chạm nào</span></div><div class="tbl-wrap"><table class="dt" id="mlsnap"></table></div></div>
       <!-- M2: tran (bong), gia tri buoc, nha chinh dung yen - chi doc -->
       <div class="two">
         <div class="panel"><div class="panel-h"><h2>Nhà chính (M2-4)</h2><span class="spacer"></span><span class="hint-r">giờ chưa lên cấp · kế hoạch hiện tại · lần xây có việc</span></div><div class="tbl-wrap"><table class="dt" id="m2hq"></table></div></div>
@@ -1198,6 +1200,10 @@ function renderHoc(){
     $('#mlstepsHint').textContent = 'thành công = đạt mục tiêu ÷ số lần có thử làm · chạm có nhãn màn: ' + (SS.labeled_pct ?? '–') + ' %';
     put($('#mlsteps'), dtable([['Bước'],['Lần chạy',1],['Thành công',1],['Không có việc',1],['Thất bại',1],['Lỗi',1],['Thành công %',1],['Chạm nhiều nhất khi thất bại']],
       (SS.steps||[]).map(r => `<tr><td>${esc(lab(r.step))}</td><td class="n">${r.runs}</td><td class="n">${r.ok}</td><td class="n">${r.idle}</td><td class="n">${r.fail}</td><td class="n">${r.err}</td><td class="n">${r.success_pct ?? '–'}</td><td class="mono">${(r.fail_by||[]).map(f => esc(f.who)+' ×'+f.n).join(', ')}</td></tr>`), 'Chưa có số liệu.')); }
+  { const SN = H?.snap || {};
+    $('#mlsnapHint').textContent = 'ML gợi ý điểm chạm theo hình dạng mục tiêu học từ các lần chạm ăn — chưa đổi cú chạm nào · ' + (SN.targets ?? 0) + ' mẫu, đạt tự kiểm ≥ 95 %: ' + ((SN.qualified||[]).length);
+    put($('#mlsnap'), dtable([['Ai chạm'],['Lần gợi ý',1],['Gợi ý dời điểm',1],['Hỏng khi dời %',1],['Hỏng khi giữ %',1],['Tự kiểm',1]],
+      (SN.keys||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td class="n">${r.n}</td><td class="n">${r.moved}</td><td class="n">${r.moved_fail_pct ?? '–'}</td><td class="n">${r.stay_fail_pct ?? '–'}</td><td class="n">${r.stable!=null? Math.round(r.stable*100)+'%' : '–'}</td></tr>`), 'Chưa có gợi ý (cần khởi động lại bot).')); }
   put($('#mlnoop'), dtable([['Ai chạm'],['Mẫu',1],['Lần đoán',1],['Đúng',1],['Chặn']], (H?.noop||[]).map(r => `<tr><td class="mono">${esc(r.key)}</td><td class="n">${r.n}</td><td class="n">${r.pred}</td><td class="n">${r.precision!=null? Math.round(r.precision*1000)/10+'%' : '–'}</td><td>${r.on? 'bật' : 'tắt'}</td></tr>`), 'Chưa đủ dữ liệu.'));
   put($('#mlskips'), dtable([['Ai chạm'],['Bước'],['Vì sao'],['Số lần',1]], (H?.ml_skips||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td>${esc(lab(r.step))}</td><td>${({dead:'chỗ chết',crop:'ảnh vùng chạm',score:'điểm khớp'})[r.why]||esc(r.why)}</td><td class="n">${r.n}</td></tr>`), 'Chưa chặn lần nào.'));
   put($('#dead'), dtable([['Ai chạm'],['Vị trí',1],['Ăn / lần',1]], (H?.dead||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td class="n">${r.x}, ${r.y}</td><td class="n">${r.ok} / ${r.n}</td></tr>`), 'Không có chỗ chết nào.'));
