@@ -30,6 +30,7 @@ def test_frame_scale(w, h, scale):
 
 def _dev(monkeypatch, shape):
     d = Device("adb", 0)
+    d.tap_mode = "input"          # test do toa do 'input tap' (cham kieu ghi su kien: test_speed_taps.py)
     sent = []
     monkeypatch.setattr(d, "_raw_shot", lambda: np.zeros((*shape, 3), np.uint8))
     monkeypatch.setattr(d, "_cmd", lambda *a, **k: sent.append(a))

@@ -83,6 +83,9 @@ bot/runner.py        Runner (luồng nền), ORDER các bước, vòng lặp ins
 bot/ldconfig.py      P13h: đọc/kiểm file cấu hình máy LDPlayer, ghi đúng khóa adbDebug
 bot/ctx.py           Ctx mỗi tài khoản: shot/find/tap_tpl/wait_for, ensure_city, close_popups, save_debug
 bot/device.py        LDConsole (ldconsole.exe: launch/quit/runapp/list2) + Device (adb: tap/swipe/screencap)
+                     04/12 tăng tốc: chạm = ghi thẳng sự kiện vào /dev/input/event2 bằng 1 lệnh printf (~0,09 s thay
+                     'input tap' ~0,4 s; `ldplayer.tap_mode`), ghi lỗi / 6 cú chạm nút đầu không ăn → tự về 'input';
+                     Ctx.shot dùng lại khung vừa chụp khi chưa có thao tác (`speed.reuse_frame_s`)
 bot/vision.py        Template matching OpenCV; thiếu ảnh mẫu → cảnh báo 1 lần, coi như không thấy
 bot/ocr.py           Tesseract (chỉ gói 'eng' → tiếng Việt mất dấu, so khớp theo từ khóa gần đúng); ROI cố định
 bot/badges.py        Tìm chấm đỏ theo màu HSV

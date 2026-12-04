@@ -3,6 +3,9 @@ ldplayer:
   ldconsole: 'D:\LDPlayer\LDPlayer9\ldconsole.exe'
   adb: 'D:\LDPlayer\LDPlayer9\adb.exe'
   boot_timeout: 120        # giay cho instance khoi dong
+  tap_mode: event          # tang toc 04/12: cham = ghi thang su kien vao /dev/input/event2 (~0,09 s) thay 'input tap'
+                           # (~0,4 s, bat JVM moi lan). Loi ghi / 6 cu cham nut dau tien khong an -> tu quay ve 'input'
+  tap_hold_s: 0.04         # ... giu ngon giua cham xuong va nhac len
   game_package: 'com.ageofwarpath.globalwarzone.vn'  # vd 'com.xxx.ageofwarpath' - de trong thi bot tu do bang ldconsole/adb
   launch_wait: 45          # giay cho game vao thanh pho (toi da)
   launch_min_wait: 15      # cho toi thieu roi xem man hinh: thay thanh pho/popup la lam ngay
@@ -328,6 +331,7 @@ perf:                      # A-MEAS-1: dem so lan + thoi gian lenh adb / chup an
   enabled: true            # false = tat (khong anh huong thao tac)
 speed:
   wait_scale: 0.75         # nhan thoi gian cho sau moi lan cham (1.0 = nhu cu; giam neu may nhanh, tang neu hay lo man)
+  reuse_frame_s: 0.1       # tang toc 04/12: shot() dung lai khung vua chup (< N giay, chua co thao tac nao) thay vi chup lai 0,4 s
 demo:                      # che do HOC MAU (bot/demo.py): may co schedule.mode = demo (dat theo may tren web)
   idle_min: 3             # ban ngung thao tac N phut -> ket thuc lan hoc mau
   max_min: 60             # toi da N phut moi lan
@@ -394,6 +398,7 @@ learn:                     # giai doan E+F (docs/bot/05-ke-hoach-hoc-may-mini.md
                            # ton tien (bot/imitate.is_danger) + blocked_tap; moi mau 1 lan / lan ghe
   stats_days: 14           # thong ke ti le an theo N ngay gan nhat
   adaptive_wait: true      # H1: cho sau cham theo thoi gian game phan ung da hoc (p80 + 0,35 s, khong vuot thoi gian cu)
+  react_margin_s: 0.2      # tang toc 04/12: cho sau cham = p80 thoi gian game phan ung + N giay (truoc 0,35)
   knn_max: 6000            # so mau kNN man hinh toi da nap tu memory.db
   dup_sim: 0.985           # mau moi giong mau cu cung nhan hon muc nay -> khong luu (giu kNN gon)
   watch_human: true        # chu du an cham/keo tay tren may bot dang chay -> chup anh truoc/sau -> logs/human/ (buoc 'co anh loi')

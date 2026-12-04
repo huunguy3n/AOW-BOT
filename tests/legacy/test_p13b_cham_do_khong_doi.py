@@ -82,6 +82,7 @@ def test_clamp_xy():
 
 def test_device_tap_clamps():
     d = device.Device.__new__(device.Device)
+    d.tap_mode = "input"          # test kep toa do 'input tap' (cham kieu ghi su kien: test_speed_taps.py)
     sent = []
     d._cmd = lambda *a: sent.append(a)
     d._mine = lambda *a: None

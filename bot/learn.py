@@ -539,7 +539,7 @@ class Learner:
         if len(lst) < min_n:
             return None
         p80 = float(np.percentile(lst[:40], 80))
-        return max(0.3, min(wait_s, p80 + 0.35))
+        return max(0.3, min(wait_s, p80 + float(self.cfg.get("react_margin_s", 0.2))))   # 04/12: 0,35 -> 0,2 s
 
     # ----- H2: chon hanh dong bang Thompson sampling -----
     @staticmethod

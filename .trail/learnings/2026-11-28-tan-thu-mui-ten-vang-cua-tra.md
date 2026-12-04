@@ -3,7 +3,7 @@ title: "Tan thu: mui ten vang cua game thang moi luat nhan dien man, chi thua lu
 author: Trần
 date: 2026-11-28
 branch: p7-live-fixes
-cost: { minutes: 132, tokens: 1435179 }
+cost: { minutes: 179, tokens: 2629846 }
 id: l-acedce7a
 scope: repo
 status: active
@@ -34,6 +34,7 @@ Chu du an (02/12/2026) duyet 6 luat C2 rut tu ban do chuoi cham (tools/step_path
 - R2: "Tang cap" thieu tai nguyen -> chan dong toi khi tai nguyen observe tang >= 20 % hoac 6 gio.
 - R5: ruong moc da nhan van mau tim -> nho moc trong ngay game.
 - R6: Loi choi chua mo khoa -> nho toi khi nha chinh doi cap, sau 2 lan hut, toi da 24 gio.
+Chu du an 04/12/2026 muon rut do tre giua cac lan bam. Do 24 h: chup man 90 nghin lan x 0,43 s (9,2 may-gio) va 'input tap' 0,33-0,4 s moi lan (may ao LDPlayer bat JVM cho moi lenh input). Cham nay ghi thang struct input_event 64 bit vao /dev/input/event2 bang MOT lenh adb shell printf (\ooo bat phan) ~0,09 s, cung khe 0 / pressure 1 / doi toa do nhu touch.Finger dung cho lai quan.
 
 ## Tried and ruled out
 Giu cac nhanh "theo V" rieng o man thua / lop phu "Mien phi bi khoa": bo, vi se bam lai mui ten da bi luat an toan chan.
@@ -44,6 +45,8 @@ Nguyen nhan goc mua hong CHUA biet (khong co anh luong mua). Gia thuyet: hop xac
 - Doc so tai nguyen can tren dong do (R2): so + bieu tuong OCR chua tin cay, dung moc tai nguyen tang thay.
 - R6 nho ngay sau 1 lan hut va khong co han: #1 cap 30 khong bao gio doi cap -> mot lan mo hut se tat cuop xe / dau truong mai mai.
 - R5 nho ca ruong khong co nut khi khong doc duoc diem: co the la ruong CHUA DU diem, nho se bo lo ruong trong ngay.
+- sendevent: moi lan goi la 1 tien trinh (~25 ms), 13 su kien cho 1 cu cham = ~0,4 s, khong nhanh hon input tap.
+- adb exec-out sh / adb shell giu san nhan lenh qua stdin: tren Windows adb dem stdin, doc ve EOF ngay - khong dung duoc (touch.py cung ghi nhan dieu nay).
 
 ## Watch out
 Test anh that follow_stuck (logs/shots, chi local) hong 24/33 KHONG do luat mui ten (ket qua giong het truoc/sau): test cu khong tinh "mapmenu" (dong menu o dat bang Back, P13l) la loi thoat. Chua chay live.
@@ -61,3 +64,7 @@ In the code: bot/modules/defense.py active_left / verified / recheck_left / conf
 Chua chay that. De xuat luc chien OCR o popup (rec_pw) moi thay chay tren #1; may farm khong doc duoc so thi van khong xuat chinh (an toan, nhung farm van 0 tap ket) - xem log "luc chien ta ... / de xuat ...".
 
 In the code: bot/modules/rebels.py power_ok, too_strong, mark_busy, level_blocked; bot/modules/quests.py release_nores, R1 nhanh hero/title; bot/modules/daily.py claim_chests mem_key; bot/modules/play.py locked_skip; config rebels.power_margin, rebels.busy_ttl_min, quests.nores_retry_h, quests.nores_gain_pct; docs/strategy/c2-ban-do-logic.md.
+- Kiem ghi su kien bang getevent: su kien SYN rong hoac gia tri trung gia tri hien tai bi nhan bo loc, getevent khong thay gi. Phai ghi gia tri khac (vd ABS_MT_POSITION_X tren khe 9 khong co ngon) moi thay.
+- Chua chay that cu cham kieu moi tren game; luoi an toan: 6 cu cham nut dau tien khong lam man doi -> may do quay ve input tap.
+
+In the code: bot/device.py Device.tap / tap_script / event_bytes / release_script, ldplayer.tap_mode; bot/ctx.py _check_tap_mode, shot (speed.reuse_frame_s); learn.react_margin_s.

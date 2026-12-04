@@ -71,6 +71,13 @@ class Ctx:
     def shot(self):
         from bot import steer
         steer.wait_battle()   # may kia dang lai quan -> nhuong CPU
+        # Tang toc (04/12): 'if find(a) or find(b)' / tap_tpl ngay sau find chup lai 0,4 s du CHUA co thao tac nao ->
+        # khung vua chup (< speed.reuse_frame_s, cung act_seq, khong co cham dang cho ket qua) dung lai.
+        reuse = float((self.cfg.get("speed") or {}).get("reuse_frame_s", 0.1))
+        if (reuse > 0 and self._img is not None and not self._pend and time.time() - self._img_t < reuse
+                and getattr(self, "_img_seq", None) == getattr(self.dev, "act_seq", None)):
+            self.frames_reused = getattr(self, "frames_reused", 0) + 1
+            return self._img
         self._img = self.dev.screencap()
         self._img_t = time.time()
         self._img_seq = getattr(self.dev, "act_seq", None)
@@ -335,6 +342,19 @@ class Ctx:
             return None
         return f"{os.path.splitext(os.path.basename(f.f_code.co_filename))[0]}.{f.f_code.co_name}"
 
+    def _check_tap_mode(self, p):
+        """Luoi an toan cham kieu ghi su kien (device.tap_mode 'event'): 6 cu cham NUT (ảnh mau) dau tien deu khong lam
+        man doi -> game khong nhan -> quay ve 'input tap' cho may nay. 1 cu an la du tin."""
+        d = self.dev
+        if getattr(d, "tap_mode", None) != "event" or getattr(d, "tap_ok", False) or p.get("kind") not in ("tpl", "first"):
+            return
+        if p.get("outcome") != "none":
+            d.tap_ok = True
+            return
+        d.tap_miss = getattr(d, "tap_miss", 0) + 1
+        if d.tap_miss >= 6:
+            d.use_input_taps("6 cu cham nut dau tien deu khong an")
+
     # ---------- C4: tu sua sai trong buoc ----------
     def _self_correct(self, wait=1.0):
         """C4 (chu du an "Lam tiep C4" 03/12): cu cham vua roi co mau muc tieu C3 DAT tu kiem va diem goi y lech that ->
@@ -438,6 +458,7 @@ class Ctx:
             if before is not None and after is not None:
                 from bot import learn
                 p.update(learn.outcome(before, after, p["x"], p["y"], self.v))
+                self._check_tap_mode(p)
                 if p.get("kind") != "human" and p.get("outcome") in ("reward", "dot_gone"):
                     self.goal("reward" if p["outcome"] == "reward" else "dot")   # C1: muc tieu tu ket qua cham
                 if p["x"] is not None:

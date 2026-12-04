@@ -298,6 +298,8 @@ class Device:
         self.shot_budget = float(sc.get("budget_s", self.shot_budget))
         self.shot_max_timeouts = int(sc.get("max_timeouts", self.shot_max_timeouts))
         self.reconnect_wait = float(sc.get("reconnect_wait_s", self.reconnect_wait))
+        self.tap_mode = str((lc or {}).get("tap_mode", self.tap_mode))
+        self.tap_hold_s = float((lc or {}).get("tap_hold_s", self.tap_hold_s))
         return self
 
     def screencap(self, tries=None, _reconnect=True):
@@ -395,11 +397,63 @@ class Device:
                 return True
         return False
 
+    # Tang toc (chu du an 04/12: "con do tre giua cac luot bam"): 'input tap' bat JVM tren may moi lan ~0,3-0,4 s;
+    # ghi thang su kien cham vao /dev/input/event2 bang 1 lenh printf ~0,09 s (do tren #3 04/12). Cung thiet bi + cung
+    # cach doi toa do nhu touch.Finger (lai quan dung tu 18/11). Ghi loi -> quay ve 'input tap' cho may nay.
+    tap_mode = "event"          # ldplayer.tap_mode: event | input
+    tap_hold_s = 0.04           # ldplayer.tap_hold_s: giu ngon giua cham xuong va nhac len
+    EV_DEV = "/dev/input/event2"
+
+    @staticmethod
+    def event_bytes(events):
+        """(ham thuan) [(type, code, value)] -> struct input_event 64 bit (24 byte / su kien), thoi gian 0 (kernel tu ghi)."""
+        import struct
+        return b"".join(struct.pack("<qqHHi", 0, 0, t, c, v - (1 << 32) if v >= 1 << 31 else v) for t, c, v in events)
+
+    @classmethod
+    def tap_script(cls, tx, ty, hold=0.04):
+        """(ham thuan) Lenh shell 1 cu cham: khe 0, pressure 1, cham xuong (tx, ty) toa do cham -> giu hold s -> nhac."""
+        from bot import touch
+        down = [(3, 47, touch.Finger.SLOT), (3, 57, 900), (3, 58, touch.Finger.PRESSURE), (1, 330, 1), (1, 325, 1),
+                (3, 53, int(tx)), (3, 54, int(ty)), (0, 0, 0)]
+        up = [(3, 47, touch.Finger.SLOT), (3, 57, 4294967295), (1, 330, 0), (1, 325, 0), (0, 0, 0)]
+        esc = lambda b: "".join("\\%03o" % c for c in b)      # noqa: E731
+        return (f"printf '{esc(cls.event_bytes(down))}' > {cls.EV_DEV} && sleep {hold} && "
+                f"printf '{esc(cls.event_bytes(up))}' > {cls.EV_DEV} && echo OK")
+
+    @classmethod
+    def release_script(cls):
+        from bot import touch
+        up = [(3, 47, touch.Finger.SLOT), (3, 57, 4294967295), (1, 330, 0), (1, 325, 0), (0, 0, 0)]
+        return "printf '" + "".join("\\%03o" % c for c in cls.event_bytes(up)) + f"' > {cls.EV_DEV}"
+
+    def _event_tap(self, x, y):
+        from bot import touch
+        dx, dy = self._dev_xy(x, y)
+        out = self._cmd("shell", self.tap_script(dx * touch.SX, dy * touch.SY, self.tap_hold_s), timeout=10)
+        return "OK" in (out or "")
+
+    def use_input_taps(self, why):
+        if self.tap_mode != "input":
+            log.warning("Cham #%s: quay ve 'input tap' (%s)", getattr(self, "idx", "?"), why)
+        self.tap_mode = "input"
+
     # ghi TRUOC khi gui lenh: 'input tap' tren LDPlayer mat ~1 s moi tra ve, su kien cham da toi bot/human.py truoc do
     def tap(self, x, y):
         x, y = clamp_xy(x, y, "tap")
         self.act_seq = getattr(self, "act_seq", 0) + 1     # G3: ctx.ensure_city biet co thao tac nao tu lan kiem truoc
         self._mine(x, y, time.time())
+        if self.tap_mode == "event":
+            try:
+                if self._event_tap(x, y):
+                    return
+            except Exception as e:
+                log.debug("event tap: %s", e)
+            try:                                       # co the da cham xuong ma chua nhac -> nhac ngon truoc khi lui
+                self._cmd("shell", self.release_script(), timeout=10)
+            except Exception:
+                pass
+            self.use_input_taps("ghi su kien cham loi")
         self._cmd("shell", "input", "tap", *self._dev_xy(x, y))
 
     def swipe(self, x1, y1, x2, y2, ms=300):
