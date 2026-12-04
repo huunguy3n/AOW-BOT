@@ -234,7 +234,7 @@ def world_ocr(monkeypatch):
         def text(img, roi, *a, **k):
             if tuple(roi) in [r for r, _ in gather.XY_ROIS]:
                 return f"# 32X: {c.found[0]}Y: {c.found[1]}" if c.found else ""
-            if tuple(roi[:2]) == (300, 843):
+            if tuple(roi[:2]) == (90, 836):
                 return str(load)
             if tuple(roi[:2]) == (350, 905):
                 return str(travel(c.found) if travel else 400 + (c.found or (0, 0))[0])

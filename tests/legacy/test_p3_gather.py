@@ -198,7 +198,7 @@ def fake_ocr(monkeypatch):
     def text(img, roi, *a, **k):
         if tuple(roi[:2]) == (272, 797):                          # o "Cap" (khong thay nut '-' -> level_box mac dinh)
             return texts["level"]
-        if tuple(roi[:2]) == (300, 843):
+        if tuple(roi[:2]) == (90, 836):
             return texts["load"]
         if tuple(roi[:2]) == (350, 905):
             return texts["travel"]
@@ -300,3 +300,17 @@ def test_contested_dialog_ocr_real():
     if img is None or not real_ocr.init(r"C:\Program Files\Tesseract-OCR\tesseract.exe"):
         pytest.skip("thieu anh fixture hoac Tesseract")
     assert gr.classify_msg(real_ocr.text(img, gather.DLG_BAND, scale=2, psm=6)) == "contested"
+
+
+def test_big_load_on_low_mine_backs_out_once(fake_ocr):
+    """#1 29/11: tri nho tai trong sai (154397) -> mo metal cap 1; man doc 517590 cho het cap cao hon -> quay ra 1 lan."""
+    c = Ctx()
+    c._gather_under_done = set()
+    assert gather.try_dispatch(c, "metal", 1, 8) == gather.UNDER
+    assert "gather/btn_march" not in c.taps
+    assert gather.try_dispatch(c, "metal", 1, 8) == gather.OK      # lan 2 cung cap -> gui (khong lap vo han)
+
+
+def test_under_guard_off_without_loop_state(fake_ocr):
+    c = Ctx()
+    assert gather.try_dispatch(c, "metal", 1, 8) == gather.OK

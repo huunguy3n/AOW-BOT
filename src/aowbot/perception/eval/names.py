@@ -68,6 +68,7 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "common/btn_use_items": "Nút Dùng đạo cụ (thiếu tài nguyên)", "common/btn_x_res": "Nút X đỏ (thiếu tài nguyên)",
     "common/msg_insufficient": "Thông báo Thiếu tài nguyên", "common/res_gem": "Biểu tượng kim cương trên nút",
     "common/res_plus": "Nút + (bảng số lượng)", "common/res_title": "Tiêu đề Bổ sung tài nguyên",
+    "common/res_title2": "Tiêu đề Tài nguyên (màn dùng gói)",
     "map/label_rebel": "Nhãn Phiến quân trên bản đồ", "map/menu_scout": "Menu bản đồ: Trinh sát",
     "map/menu_rally": "Menu bản đồ: Tập kết", "map/menu_news": "Menu bản đồ: Tin tức",
     "map/menu_attack": "Menu bản đồ: Tấn công (cấm bấm)", "map/menu_relocate": "Menu bản đồ: Chuyển thành",
@@ -88,6 +89,7 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "defense/btn_shield_icon": "Biểu tượng Khiên", "defense/btn_use_gems": "Nút dùng Kim cương",
     "defense/row_8h": "Dòng Hiệp ước hòa bình (8 giờ, miễn phí)", "defense/row_12h": "Dòng Khiên 12 giờ", "defense/row_1h": "Dòng Khiên 1 giờ", "defense/row_3d": "Dòng Khiên 3 ngày",
     "defense/title": "Tiêu đề Khiên bảo hộ",
+    "defense/attack_jets_mask": "Icon bị tấn công (radar 3 máy bay đỏ, mặt nạ)",
     # --- Sự kiện
     "event/btn_popup_claim": "Nút Nhận (popup sự kiện)", "event/heal_btn": "Nút Hồi phục", "event/heal_cnt0": "Hồi phục: số lượng 0",
     "event/timed_login": "Quà đăng nhập theo giờ",
@@ -103,7 +105,7 @@ NAMES: Mapping[str, str] = MappingProxyType({
     # --- Tướng
     "hero/btn_exchange": "Nút Chiêu mộ tướng (đủ mảnh)", "hero/arrow_up": "Mũi tên Tăng cấp", "hero/btn_book": "Nút Sách kinh nghiệm", "hero/btn_levelup": "Nút Tăng cấp tướng",
     "hero/btn_star": "Nút Sao tướng", "hero/btn_star_up": "Nút Tăng sao", "hero/story_chest": "Rương cốt truyện",
-    "hero/title": "Tiêu đề Tướng",
+    "hero/title": "Tiêu đề Tướng", "hero/equip_up": "Áo giáp + mũi tên (cường hóa trang bị)",
     # --- Tình báo
     "intel/btn_attack": "Nút Tấn công (tình báo)", "intel/btn_energy_plus": "Nút + Năng lượng", "intel/btn_go": "Nút Đến (tình báo)",
     "intel/btn_pickup": "Nút Nhặt", "intel/btn_use_potion": "Nút Dùng thuốc", "intel/marker_done": "Dấu Hoàn thành",

@@ -245,11 +245,14 @@ table.stats{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .soon-tag{font-size:11px;color:var(--warn-ink);background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px;margin-left:6px}
 .opt input[type=number],.opt select{background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;min-height:32px}
 .opt input[type=number]{width:96px;font-family:var(--mono)}
+.sub-h.own-h{margin-top:14px}
+.opt.own{padding-left:0;padding-right:0}
 .opt select{max-width:220px}
 .opt input:focus,.opt select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .order{display:flex;gap:6px;flex-wrap:wrap}
 .order button{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);font-weight:500}
 .order button.off{border-color:var(--line2);background:var(--card);color:var(--faint);font-weight:400}
+.linkish{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 .hint{font-size:12px;color:var(--faint);flex-basis:100%}
 
 /* ---------- nhat ky ---------- */
@@ -427,10 +430,12 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 
   <section data-view="tuychon">
     <div class="opt-tools">
-      <label class="search"><span data-ico="search"></span><span class="sr">Tìm tuỳ chọn</span><input id="optq" type="search" placeholder="Tìm tuỳ chọn… (vd: khiên, mỏ, nghỉ)"></label>
+      <label class="search"><span data-ico="search"></span><span class="sr">Tìm tuỳ chọn</span><input id="optq" type="search" placeholder="Tìm tuỳ chọn… (vd: khiên, mỏ, phản quân)"></label>
       <span class="faint" style="font-size:12.5px">Áp dụng cho mọi máy · lưu ngay khi đổi · ô số lưu khi rời ô hoặc Enter</span>
     </div>
     <div class="ogrid" id="opts"></div>
+    <div id="optHidden"></div>
+    <p class="faint" style="font-size:12.5px">Cài đặt khác không hiện ở đây: sửa trong <span class="mono">config.yaml</span>. Tuỳ chọn riêng từng máy nằm ở tab Máy; công tắc chung Agent ở tab Học &amp; Agent.</p>
   </section>
 
   <section data-view="nhatky">
@@ -871,6 +876,9 @@ function detailHTML(i){
   if (i.mainquest_need_power) alerts.push(['','pause', `NV chính chờ lực chiến ≥ <b class="mono">${fmtN(i.mainquest_need_power)}</b> (hiện ${fmtN(r.power)} · ${esc(i.mainquest_block_reason||'')})`]);
   if (i.tutorial_wait_until && i.tutorial_wait_until > now()) alerts.push(['','pause', `Tân thủ chờ tới ${clock(i.tutorial_wait_until)}${i.tutorial_need_power? ' (cần lực chiến '+fmtN(i.tutorial_need_power)+')':''}`]);
   if (i.last_defense) alerts.push(['wait','shield', `Phòng thủ lúc ${clock(i.last_defense.t)}: ${esc(i.last_defense.shield)}`]);
+  const sp = i.siphon||{}, sl = i.siphon_last;
+  if (sp.farm && sp.until && sp.until > now()) alerts.push(['wait','shield', `Đang hút tài nguyên: căn cứ <b class="mono">${sp.base? 'X:'+sp.base[0]+' Y:'+sp.base[1] : '?'}</b> — không bật khiên tới ${clock(sp.until)}`]);
+  if (sp.farm && sl) alerts.push(['','truck', `Hút tài nguyên lần cuối ${clock(sl.t)}: ${esc(SIPHON_TXT[sl.result]||sl.result)} · ${sl.legions||0} quân đoàn cắm trại · ${sl.bag||0} lần dùng gói${sl.base? ' · căn cứ X:'+sl.base[0]+' Y:'+sl.base[1] : ''}`]);
   const gems = i.gems_spent ? (Object.values(i.gems_spent)[0]||0) : 0;
   const st = i.stats||{};
   const cur = run ? i.step : null;
@@ -895,7 +903,8 @@ function detailHTML(i){
         <select data-act="mode" aria-label="Chế độ máy #${i.idx}">
           ${[['', 'Theo lịch chung'], ['agent', i.agent==='blocked'? 'Agent (công tắc chung TẮT → đang chạy lịch chung)' : 'Agent'], ['demo', 'Học mẫu (bot đứng yên)'], ['follow', 'Làm theo mẫu']].map(([v,t]) => `<option value="${v}" ${(['demo','agent','follow'].includes(i.mode)? i.mode : '')===v?'selected':''}>${t}</option>`).join('')}
         </select></label>
-      <button class="btn warn" data-act="shield" title="Bật máy và bật khiên ngay (theo tuỳ chọn Phòng thủ)">${ico('shield')}Bật khiên</button>
+      ${(i.siphon||{}).farm? `<button class="btn" data-act="siphon" ${run?'disabled':''} title="Dùng hết gói tài nguyên trong túi, gửi mọi quân đoàn cắm trại cách căn cứ 10 ô, tạm không bật khiên để tài khoản chính đánh tay">${ico('truck')}Hút tài nguyên</button>` : ''}
+      <button class="btn warn" data-act="shield" title="Bật máy và bật khiên ngay (theo tuỳ chọn Khiên &amp; kim cương)">${ico('shield')}Bật khiên</button>
       ${i.mode==='demo'
         ? `<button class="btn primary" data-act="run" ${run?'disabled':''} title="Bật máy, mở game rồi đứng yên ghi lại thao tác của bạn">${ico('play')}Bắt đầu học mẫu</button>`
         : i.mode==='follow'
@@ -932,6 +941,7 @@ function detailHTML(i){
       <div class="sub-h"><span>Các bước theo thứ tự chạy</span>
         <button class="btn sm ghost" data-act="group" data-on="${autoOn===AUTO.length?1:0}" title="${AUTO.map(lab).join(', ')}">${autoOn===AUTO.length? 'Tắt' : 'Bật'} cả nhóm Auto (${autoOn}/${AUTO.length})</button></div>
       <div class="mods">${modRows}</div>
+      ${(i.options||[]).length? `<div class="sub-h own-h"><span>Tuỳ chọn riêng máy này</span></div>${i.options.map(ownOptHTML).join('')}` : ''}
     </div>
   </div>`;
 }
@@ -950,15 +960,27 @@ $('#legend').innerHTML = [['var(--accent)','ổn'],['var(--faint)','thiếu ản
   .map(([c,t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
 
 // ===== tuy chon =====
+// tuy chon rieng may (panel may): bat/tat hoac thu tu (gather.priority); own = may dang ghi de gia tri chung
+function orderBtns(o){
+  const val = o.value||[], all = [...val, ...o.choices.map(c=>c[0]).filter(c=>!val.includes(c))], L = Object.fromEntries(o.choices);
+  return all.map(c=>`<button data-c="${c}" class="${val.includes(c)?'':'off'}" aria-pressed="${val.includes(c)}">${val.includes(c)? (val.indexOf(c)+1)+'. ':''}${L[c]}</button>`).join('');
+}
+function ownOptHTML(o){
+  const id = 'own_'+o.key.replace(/\W/g,'_');
+  if (o.type==='order') return `<div class="opt own wide"><label>${esc(o.label)} <span class="faint">${o.own? '· riêng máy này' : '· chưa đặt riêng'}</span></label>
+    <div class="order" data-own="${o.key}">${orderBtns(o)}</div>
+    <span class="hint">Bấm: bật/tắt · Shift+bấm: đưa lên đầu${o.own? ` · <button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button>` : ''}</span></div>`;
+  return `<div class="opt own"><label for="${id}">${esc(o.label)}</label><label class="sw"><input id="${id}" type="checkbox" data-act="own" data-own="${o.key}" ${o.value?'checked':''}><span></span></label></div>`;
+}
 function optHTML(o){
-  const soon = o.ready ? '' : '<span class="soon-tag">sắp có</span>';
+  const soon = (o.ready ? '' : '<span class="soon-tag">sắp có</span>')
+    + (o.mixed ? '<span class="soon-tag" title="settings.json / config.yaml đang đặt hai khoá khác nhau; bật hoặc tắt sẽ ghi cả hai">đang bật một phần</span>' : '');
   const id = 'o_'+o.key.replace(/\W/g,'_');
   let input;
   if (o.type==='bool') input = `<label class="sw"><input id="${id}" type="checkbox" data-key="${o.key}" data-type="bool" ${o.value?'checked':''}><span></span></label>`;
   else if (o.type==='select') input = `<select id="${id}" data-key="${o.key}" data-type="select">${o.choices.map(([v,l])=>`<option value="${v}" ${String(v)===String(o.value)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   else if (o.type==='order') {
-    const val = o.value||[], all = [...val, ...o.choices.map(c=>c[0]).filter(c=>!val.includes(c))], L = Object.fromEntries(o.choices);
-    input = `<div class="order" data-key="${o.key}">${all.map(c=>`<button data-c="${c}" class="${val.includes(c)?'':'off'}" aria-pressed="${val.includes(c)}">${val.includes(c)? (val.indexOf(c)+1)+'. ':''}${L[c]}</button>`).join('')}</div>
+    input = `<div class="order" data-key="${o.key}">${orderBtns(o)}</div>
       <span class="hint">Bấm: bật/tắt · Shift+bấm: đưa lên đầu</span>`;
   }
   else input = `<input id="${id}" type="number" data-key="${o.key}" data-type="${o.type}" value="${o.value??''}" min="${o.min??''}" max="${o.max??''}" step="${o.step||1}">`;
@@ -969,6 +991,13 @@ function renderOpts(){
   if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName!=='BUTTON') return;
   put(box, S.options.map(g => `<div class="panel ogrp"><div class="panel-h"><h2>${esc(g.group)}</h2></div>${g.items.map(optHTML).join('')}</div>`).join(''));
   filterOpts();
+}
+// gia tri trong settings.json ma web khong cho sua: van co hieu luc nen phai thay duoc
+function renderHidden(){
+  const rows = S.hidden_saved||[];
+  const show = v => esc(v===null||v===undefined ? '–' : typeof v==='object' ? JSON.stringify(v) : String(v));
+  put($('#optHidden'), !rows.length ? '' : `<div class="panel"><div class="panel-h" style="flex-wrap:wrap"><h2>Đang đè từ data/settings.json</h2><span class="faint" style="font-size:12px">vẫn có hiệu lực · không chỉnh trên web</span></div>
+    <div class="tbl-wrap"><table class="stats"><thead><tr><th>Phạm vi</th><th>Khoá</th><th>Đang dùng</th><th>config.yaml</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.scope==='global'? 'Chung' : '#'+r.scope}</td><td class="mono">${esc(r.key)}</td><td class="mono">${show(r.value)}</td><td class="mono faint">${show(r.default)}</td></tr>`).join('')}</tbody></table></div></div>`);
 }
 function filterOpts(){
   const q = $('#optq').value.trim().toLowerCase();
@@ -1015,7 +1044,7 @@ function render(){
     put($('#detail'), detailHTML(S.instances.find(i=>i.idx===sel)));
   } else if (tab==='tientrinh') put($('#ovw'), ovwHTML());
   else if (tab==='thongke') put($('#stats'), statsHTML());
-  else if (tab==='tuychon') renderOpts();
+  else if (tab==='tuychon') { renderOpts(); renderHidden(); }
   else if (tab==='nhatky') renderLog();
   else if (tab==='hoc' && (H || A)) renderHoc();
   tick();
@@ -1041,13 +1070,18 @@ $('#ilist').addEventListener('change', e => {
   const idx = +b.closest('.irow').dataset.idx;
   act(() => post(`/api/instance/${idx}/enable`, {enabled: b.checked}), `Máy #${idx}: ${b.checked? 'đã đưa vào' : 'đã bỏ khỏi'} vòng auto`);
 });
+const SIPHON_TXT = {ok:'xong', not_farm:'máy không phải farm', warday:'ngày chiến tranh — giữ khiên', shielded:'căn cứ đang có khiên — không làm',
+  no_base:'không đọc được tọa độ căn cứ', no_tile:'không cắm trại được quân đoàn nào', error:'lỗi'};
 $('#detail').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const idx = sel;
   if (b.dataset.act==='run') act(() => post(`/api/instance/${idx}/run`), `Đã xếp máy #${idx} chạy ngay`, b);
   if (b.dataset.act==='shield' && await ask(`Bật khiên cho máy #${idx}?`,
-      'Bot sẽ bật máy và dùng vật phẩm khiên. Nếu hết vật phẩm, có thể <b>tiêu kim cương</b> (trong trần/ngày ở Tuỳ chọn → Phòng thủ).', 'Bật khiên'))
+      'Bot sẽ bật máy và dùng vật phẩm khiên. Nếu hết vật phẩm, có thể <b>tiêu kim cương</b> (trong trần/ngày ở Tuỳ chọn → Khiên &amp; kim cương).', 'Bật khiên'))
     act(() => post(`/api/instance/${idx}/shield`), `Đã gửi lệnh bật khiên cho #${idx}`, b);
+  if (b.dataset.act==='siphon' && await ask(`Hút tài nguyên máy #${idx}?`,
+      'Bot sẽ bật máy, <b>dùng hết gói tài nguyên</b> trong túi, gửi <b>mọi quân đoàn</b> đi cắm trại cách căn cứ 10 ô, rồi <b>không bật khiên</b> trong cửa sổ hút để bạn đánh căn cứ từ tài khoản chính. Không chạy nếu máy đang có khiên hoặc là ngày chiến tranh.', 'Hút tài nguyên'))
+    act(() => post(`/api/instance/${idx}/siphon`), `Đã gửi lệnh hút tài nguyên cho #${idx}`, b);
   if (b.dataset.act==='unbackoff') act(() => post(`/api/instance/${idx}/unbackoff`, {step: b.dataset.step}), 'Đã bỏ tạm dừng', b);
   if (b.dataset.act==='group') { const on = b.dataset.on!=='1';
     act(async () => { for (const k of AUTO) await post(`/api/instance/${idx}/module`, {name:k, on}); }, `${on?'Đã bật':'Đã tắt'} nhóm Auto cho #${idx}`, b); }
@@ -1064,8 +1098,21 @@ $('#detail').addEventListener('change', async e => {
       $('#detail')._h = null; return render(); }
     return act(() => post(`/api/instance/${idx}/mode`, {mode: m}), `#${idx}: chế độ ${m==='demo'? 'học mẫu' : m==='follow'? 'làm theo mẫu' : m==='agent'? 'agent' : 'theo lịch chung'}`, b);
   }
+  if (b.dataset.act==='own')
+    return act(() => post(`/api/instance/${sel}/option`, {key: b.dataset.own, value: b.checked}), `#${sel}: đã lưu tuỳ chọn riêng`);
   if (b.dataset.act!=='mod') return;
   act(() => post(`/api/instance/${sel}/module`, {name:b.dataset.mod, on:b.checked}), `#${sel}: ${b.checked?'bật':'tắt'} ${lab(b.dataset.mod)}`);
+});
+$('#detail').addEventListener('click', e => {
+  const r = e.target.closest('[data-act="own-reset"]');
+  if (r) return act(() => post(`/api/instance/${sel}/option`, {key: r.dataset.own, value: null}), `#${sel}: bỏ đặt riêng`);
+  const b = e.target.closest('.order[data-own] button'); if (!b) return;
+  const key = b.parentElement.dataset.own, i = S.instances.find(x=>x.idx===sel), o = (i?.options||[]).find(x=>x.key===key);
+  if (!o) return;
+  let val = [...(o.value||[])], c = b.dataset.c;
+  val = e.shiftKey ? [c, ...val.filter(x=>x!==c)] : val.includes(c) ? val.filter(x=>x!==c) : [...val, c];
+  if (!val.length) return toast('Phải giữ ít nhất 1 mục (muốn bỏ thì bấm "Bỏ đặt riêng")', true);
+  act(() => post(`/api/instance/${sel}/option`, {key, value: val}), `#${sel}: đã lưu ${o.label.split(':')[0]}`);
 });
 $('#opts').addEventListener('change', e => {
   const el = e.target; if (!el.dataset.key) return;

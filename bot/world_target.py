@@ -102,13 +102,20 @@ def has_tag(img, x, y):
     return False
 
 
+def after_tag(fx, fy, x, y):
+    """Diem (x, y) nam DUOI-PHAI co quoc gia (fx, fy) -> khong phai can cu cua co do. Co nam CUOI nhan "(LSS)MF004",
+    than can cu o TREN nhan (tren-trai co). #1 30/11 (intel_unknown_target): thung tiep te @270,440 sat co MF004
+    @245,408 -> 4 diem cham deu bi bo, ghim tiep te khong bao gio lam."""
+    return x - fx >= 10 and y - fy >= 20
+
+
 def city_near(img, x, y, wide=False, seen=None):
     """(x, y) la can cu nguoi choi? Hep: co quoc gia ngay tai diem cham / mai khien. wide=True (vat the khong co nhan
     "Phien quan"): them co o vung bien ten ben duoi va the lien minh "(XXX)"."""
     if not isinstance(img, np.ndarray):
         return False
     seen = flags(img) if seen is None else seen
-    if any(abs(fx - x) <= 45 and abs(fy - y) <= 30 for fx, fy in seen):
+    if any(abs(fx - x) <= 45 and abs(fy - y) <= 30 and not after_tag(fx, fy, x, y) for fx, fy in seen):
         return True
     if dome_share(img, x, y) >= 0.3:
         return True

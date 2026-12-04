@@ -96,6 +96,7 @@ phien quan), `daily/tab_2_main`/`tab_3_daily` + `common/btn_x_small` (bang nhiem
 | rebels/rally_mech.png | Lien minh -> tab "Su vu" -> "Tin van chien tranh": dong tap ket dang mo -> CHI icon/ten "Phan quan Co giap" tren dong (khong cat ten nguoi mo, cap, dong ho) | Dong minh dang mo tap ket Phan quan Co giap. Chi dung khi chu du an bat `rebels.join_mech_rally` |
 | rebels/btn_join.png | Cung dong do: nut tham gia (+ / "Tham gia") o mep phai dong | Nhu tren |
 | defense/alert_attack.png | Thanh pho hoac ban do khi CO QUAN DICH DANG HANH QUAN TOI: bieu tuong/bang canh bao (thuong o mep tren hoac canh nut ban do), cat phan khong doi (icon), khong cat dong ho dem nguoc | Can cu bi tan cong / bi trinh sat that. Thieu anh -> chi dua vao mep do nhay (`defense.red_flash`) |
+| defense/attack_jets_mask.png | MAT NA nhi phan (khong phai anh mau): diem do thuan cua 3 may bay tren icon radar bi tan cong, cat tu anh #1 02/12 (49x48) | `defense.attack_icon`: so mat na diem do (`red_mask`) TM_CCOEFF_NORMED >= 0,6; chi dung kem mep nhay do |
 | defense/row_8h.png | Thanh pho -> icon khien -> bang "Bao Ho Chien Tranh": dong khien 8 GIO - cat cung kieu/vung nhu `row_12h.png` (dai tieu de dong ~230x20 px, khong cat so luong / nut) | Mo bang khi co vat pham khien 8h (ngay chien tranh SVS dung 8h truoc 12h). Thieu -> warday/defense bao `missing_tpl`, KHONG mo bang |
 
 Khong phai anh mau (bot tu luu, 1 anh/ngay/may, de chu du an xem/cat tiep): `logs/inv/intel_unknown_attack/` (man sau

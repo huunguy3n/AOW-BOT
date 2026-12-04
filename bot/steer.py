@@ -770,6 +770,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
         tbuffs = vision.list("steer/buff_")       # P7-9: buff theo anh mau (neu chu du an da cat)
         tblocks = vision.list("steer/block_")     # P9-10: con lan gai theo anh mau
         time.sleep(0.8)          # cho het hieu ung vao tran / dem nguoc: cham dat xuong luc nay game bo qua
+        fg.release_all()         # #2 29/11: nhac moi ngon ket (khe khac) truoc - game bam ngon dau tien
         fg.down(270, SQUAD_Y)
         drag = DragWorker(fg, chunk=opts.get("drag_chunk_px", 90)) if use_async else SyncDrag(fg)
         est = pos.x              # uoc luong x cua doi quan (cong don theo do keo, hieu chinh bang anh)

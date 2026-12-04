@@ -8,6 +8,7 @@ Thoi gian tuyet doi (epoch) de web tu dem nguoc:
 import re, time, logging
 import cv2, numpy as np
 from bot import build, hqlevel, ocr, queues
+from bot.modules import heal
 from bot.hqlevel import judge_hq, note_hq  # noqa: F401 - P13i: luat o bot.hqlevel, giu ten cu
 from aowbot.domain import marches
 
@@ -131,7 +132,7 @@ def note_heal(ctx, cimg):
     if m is None or not ctx.v.has("build/heal_bubble"):
         return
     try:
-        m.set_fact(ctx.dev.idx, "heal_bubble", bool(ctx.v.find(cimg, "build/heal_bubble", th=0.8, roi=(0, 110, 540, 700))))
+        m.set_fact(ctx.dev.idx, "heal_bubble", bool(heal.find_bubble(ctx.v, cimg)))
     except Exception as e:
         log.debug("heal_bubble: %s", e)
 

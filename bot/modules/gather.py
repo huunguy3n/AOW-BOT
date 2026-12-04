@@ -24,6 +24,7 @@ TOO_BIG = "toobig"  # mo con nhieu hon tai trong doi quan (doi khong cho het) ->
 OWN = "own"              # doi cua minh dang di toi chinh mo nay (cung loai/cap, cung thoi gian di) -> khong Xuat chinh
 CONTESTED = "contested"  # hop thoai "Co Chi huy truong khac dang hanh quan den..." -> Huy (khong gay chien), doi mo khac
 OCCUPIED = "occupied"    # mo da co nguoi (anh mau gather/mine_occupied) -> doi mo khac, khong bam nut tren mo
+UNDER = "under"          # #1 29/11: tai trong that cho het mo cap CAO hon (tri nho tai trong cu sai) -> tim lai tu cap cao
 BADLEVEL = "badlevel"    # P13g: o "Cap" khong ra cap can tim -> khong bam Tim (se ra lai mo cap khac)
 GATHER_TYPES = ("alloy", "metal", "food", "oil")
 # P13g: vung doc toa do mo: thanh duoi ban do, duoi menu o (co / khong co dong tru luong), thanh duoi tren nen roi
@@ -444,7 +445,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         return {"march_full": FULL, "no_troops": NO_TROOPS, "locked": LOCKED, "occupied": OCCUPIED}.get(kind, ERROR)
     ctx.tap_tpl("gather/btn_recommended", wait=1.0)
     img = ctx.shot()
-    load = ocr.amount(ocr.text(img, tuple(g.get("load_roi", [300, 843, 50, 18])), "0123456789"))
+    load = read_load(img, g)
     travel = ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
     log.info("  mo %s cap %d: con %s (doc %s, %s), tai trong doi %s, di mat %ss", rtype, level, amount, read,
              src or "-", load, travel)
@@ -471,6 +472,15 @@ def try_dispatch(ctx, rtype, level, max_level):
             log.info("  tai trong %d < mo con %d - doi khong cho het, bo qua", load, amount)
             ctx.back_out()
             return TOO_BIG
+        up = gather_rules.best_level(g.get("mine_caps"), rtype, load, max_level, g.get("min_level", 1))
+        done = getattr(ctx, "_gather_under_done", None)
+        tried = getattr(ctx, "_gather_exhausted", None) or set()
+        if (up and up > level and isinstance(done, set) and (rtype, level) not in done
+                and any((rtype, x) not in tried for x in range(level + 1, up + 1))):   # con cap cao chua thu trong luot
+            done.add((rtype, level))
+            log.info("  tai trong %d cho het %s cap %d > cap %d dang mo - quay ra, tim cap cao hon", load, rtype, up, level)
+            ctx.back_out()
+            return UNDER
     now = time.time()
     if travel and gather_rules.own_target(_dispatches(ctx), rtype, level, now, travel=travel, xy=xy):
         # P3: cung loai/cap + cung thoi gian di voi doi minh vua gui ma chua toi = CUNG MO -> bam Xuat chinh se hien hop
@@ -625,6 +635,25 @@ def skip_reason(ctx, rtype, lv, now=None):
     return None
 
 
+LOAD_ROI = (90, 836, 300, 24)   # ca dong "Tai trong quan doi:N" (chu can giua -> so dai lan sang trai)
+
+
+def parse_load(s):
+    """'Tai trong quan d6i:3087951 Qap' -> 3087951. Lay so sau dau ':' cuoi; khong co ':' -> day so dai nhat
+    (>= 4 chu so). None neu khong doc duoc. #1 29/11: vung cu 50 px chi bat 5 chu so giua (3087951 -> 8795)."""
+    s = (s or "").replace(",", "").replace(".", "")
+    m = re.search(r":\s*(\d{3,})", s)
+    if m:
+        return int(m.group(1))
+    runs = re.findall(r"\d{4,}", s)
+    return int(max(runs, key=len)) if runs else None
+
+
+def read_load(img, g=None):
+    roi = tuple((g or {}).get("load_roi") or LOAD_ROI)
+    return parse_load(ocr.text(img, roi))
+
+
 LOAD_WINDOW_S = 3 * 86400     # tai trong lon nhat cua cac quan doan duoc nho toi da 3 ngay
 
 
@@ -686,6 +715,8 @@ def run(ctx, limit=None):
     mem, idx = _mem(ctx), ctx.dev.idx
     reserve = rebels_reserve(ctx)
     exhausted = set()
+    ctx._gather_exhausted = exhausted
+    ctx._gather_under_done = set()       # (loai, cap) da quay ra 1 lan vi doi cho duoc cap cao hon
     own_hits = collections.Counter()   # P13g: so lan "Tim" ra lai mo cua chinh minh, theo loai
     sent = attempts = 0
     unknown_reads = 0
@@ -737,6 +768,8 @@ def run(ctx, limit=None):
                 if result == OK:
                     sent += 1
                     break
+                if result == UNDER:      # max_load vua cap nhat -> vong ngoai tinh lai cap bat dau
+                    break
                 if result in (FULL, NO_TROOPS, NO_SEARCH):
                     break
                 if result == LOCKED:  # ca loai mo bi khoa theo cap -> bo moi cap cua loai nay (nho toi khi nha chinh len cap)
@@ -761,8 +794,10 @@ def run(ctx, limit=None):
                                  own_hits[rtype])
                         exhausted.update((rtype, x) for x in range(min_lv, max_lv + 1))
                         break
-            if result in (OK, FULL, NO_TROOPS, NO_SEARCH):
+            if result in (OK, FULL, NO_TROOPS, NO_SEARCH, UNDER):
                 break
+        if result == UNDER:
+            continue
         if result == OK:
             if limit is not None and sent >= limit:
                 break

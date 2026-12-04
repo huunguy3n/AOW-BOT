@@ -518,6 +518,13 @@ def join_hq_ok(mem, idx, rc):
 LADDER = (35, 30, 25, 20, 15, 10, 5, 1)    # chu du an 2026-11-28: danh tu rb35 -> 30 -> 25 ... -> 1
 
 
+def allowed_levels(rc):
+    """(ham thuan) rebels.levels dat (rieng may tren web / config) -> tap cap DUOC PHEP danh; khong dat -> None
+    (farm: leo cap tu start_level 1 theo lich su thang, chu du an 02/12)."""
+    lv = rc.get("levels")
+    return {int(x) for x in lv} if lv else None
+
+
 def ladder_levels(rc, rec, fail_h=12, tries=4, now=None):
     """Chu du an 2026-11-28: cap Co giap thu lan luot = thang `rebels.levels` (mac dinh 35 30 25 ... 1) TU CAO XUONG,
     bo cap vua du doan thua trong fail_h gio. Co bang quan doan -> cap (`legion_levels`, vd #1: quan doan 1 -> 30, 2-5 -> 25) ->
@@ -670,6 +677,13 @@ def popup_target(ctx, rc, rec, img, title, want=None, climb=True):
         ctx.tap_first(["common/btn_close", "common/btn_x"], wait=0.8)
         return -1
     lv = popup_level(img, title)
+    al = allowed_levels(rc)
+    if al and lv not in al:
+        # chu du an 02/12 (#1 tap ket Lv.20 4 lan/ngay du da cho 25, 30): rebels.levels = cap DUOC PHEP, moi duong
+        # (Co giap thay san tren ban do, o tim kiem, leo cap) - cap khac / khong doc duoc -> khong danh
+        log.info("Phan quan Lv.%s: bo (chi duoc danh cap %s - rebels.levels)", lv, sorted(al, reverse=True))
+        ctx.tap_first(["common/btn_close", "common/btn_x"], wait=0.8)
+        return -1
     rec_pw = re.sub(r"\D", "", ocr.text(img, (title[0] + 81, title[1] + 387, 95, 22), "0123456789,", scale=4) or "")
     if lv is None or not target_ok(rec, lv, rc.get("fail_h", 12)):
         # P10-3: ly do THAT (live3 log "cap da thang cao nhat None" gay hieu nham: thuc ra o Cap khong doi -> lai ra

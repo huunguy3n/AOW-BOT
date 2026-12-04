@@ -20,17 +20,67 @@ PRICE = dict(W.PRICE)   # 1h 500, 12h 4800, 3d 25200 kim cuong. Dong 8h = Hiep u
 PEACE_LABEL_DY = (-15, 24)  # chu "Mien phi" phia tren nut Dung cua dong Hiep uoc (y dong - 15, cao 24)
 FREE_RX = re.compile(r"mi\w{0,2}n\s*ph")
 _CAP_CFG = object()        # shield(cap=...) mac dinh: lay defense.gem_cap_daily
+TAP_WAIT_FAST = 0.7      # 04/12: cho sau cham khi dang bi tan cong (thuong 1,5 s)
+QUIET_OK_S, QUIET_FAIL_S = 300, 30   # 04/12: sau phong thu khong ngat buoc lai trong ngan nay giay (ok / that bai)
 ACTIVE_ROI = (130, 79, 280, 17)   # "Thoi gian co hieu luc 2d:05:54:58"
 
 
 def edge_red(img):
-    """Ti le diem DO o 2 mep trai/phai (y 150-850) -> (trai, phai)."""
+    """Ti le diem DO o 2 mep trai/phai (y 150-850) -> (trai, phai). 02/12 (#1 bi danh that): mep nhay nga cam
+    (hue 8-14) -> nguong hue cu <= 8 chi ra 49 % / 25 %; noi hue <= 16, S >= 110, V >= 100 (quet 4500 anh
+    logs/shots: chi anh bi danh that vuot nguong)."""
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
 
     def frac(x0, x1):
         r = hsv[150:850, x0:x1]
-        return float((((r[..., 0] <= 8) | (r[..., 0] >= 170)) & (r[..., 1] >= 120) & (r[..., 2] >= 110)).mean())
+        return float((((r[..., 0] <= 16) | (r[..., 0] >= 170)) & (r[..., 1] >= 110) & (r[..., 2] >= 100)).mean())
     return frac(0, 10), frac(530, 540)
+
+
+def edge_hit(lr):
+    """Mot khung 'mep nhay do': ca 2 mep do, it nhat 1 mep >= 60 % (nhay loang nen 2 mep khong deu)."""
+    l, r = lr
+    return max(l, r) >= EDGE_MAX and min(l, r) >= EDGE_MIN
+
+
+EDGE_MAX, EDGE_MIN = 0.6, 0.4
+JETS_TPL = "templates/defense/attack_jets_mask.png"   # 3 may bay do tren vong radar (chu du an 02/12)
+JETS_TH = 0.6
+_jets = []
+
+
+def red_mask(img):
+    """Diem DO THUAN (may bay icon bi tan cong): R cao, G/B thap -> nhi phan 0/255."""
+    b, g, r = (img[..., i].astype("int16") for i in range(3))
+    return (((r >= 190) & (g <= 80) & (b <= 80) & (r - g >= 130)) * 255).astype("uint8")
+
+
+def attack_icon(img):
+    """Icon 'bi tan cong' (vong radar + 3 may bay do, ban trong suot nen khong dung anh mau mau thuong):
+    so mat na diem do thuan voi mat na mau. -> (x, y, diem) tam icon | None."""
+    if not _jets:
+        import os
+        t = cv2.imread(JETS_TPL, cv2.IMREAD_GRAYSCALE) if os.path.exists(JETS_TPL) else None
+        _jets.append(t)
+    t = _jets[0]
+    if t is None or getattr(img, "ndim", 0) != 3:
+        return None
+    m = red_mask(img)
+    if int((m > 0).sum()) < int((t > 0).sum()) // 2:
+        return None
+    res = cv2.matchTemplate(m, t, cv2.TM_CCOEFF_NORMED)
+    _, mx, _, loc = cv2.minMaxLoc(res)
+    if mx < JETS_TH:
+        return None
+    return loc[0] + t.shape[1] // 2, loc[1] + t.shape[0] // 2, float(mx)
+
+
+def quick_attack(img):
+    """04/12: kiem 1 khung, re (chay tren MOI lan chup cua Ctx): mep do 2 ben + icon radar 3 may bay do -> (x, y,
+    diem), khong thi None. Icon chi tinh khi mep dang do (icon mot minh khong du, xem under_attack)."""
+    if getattr(img, "ndim", 0) != 3 or not edge_hit(edge_red(img)):
+        return None
+    return attack_icon(img)
 
 
 def red_flash(ctx, img=None):
@@ -43,8 +93,7 @@ def red_flash(ctx, img=None):
     hits = 0
     for k in range(3):
         f = img if k == 0 else ctx.shot()
-        l, r = edge_red(f)
-        hits += l >= 0.6 and r >= 0.6
+        hits += edge_hit(edge_red(f))
         if k < 2:
             time.sleep(0.35)
     return hits >= 2
@@ -55,14 +104,26 @@ def under_attack(ctx, img=None):
     # P5-4: chua co anh mau canh bao -> chi dua vao mep do nhay (red_flash); log 'thieu anh mau' toi da 1 lan/gio
     if tplneed.has(ctx.v, "defense/alert_attack", "canh bao bi tan cong") and ctx.v.find(img, "defense/alert_attack"):
         return True
-    if ctx.cfg.get("defense", {}).get("red_flash", True):
-        l, r = edge_red(img)
-        if l >= 0.6 and r >= 0.6 and red_flash(ctx, img):
+    if not ctx.cfg.get("defense", {}).get("red_flash", True):
+        return False
+    if edge_hit(edge_red(img)):
+        # Chu du an 02/12: vien nhay do + icon radar 3 may bay do = bi tan cong -> tin ngay 1 khung. Icon MOT MINH
+        # khong du: logs/shots #1 21/11 14:02-19:22 icon dung yen tren cung cong trinh, mep do chi 1-3 %.
+        icon = attack_icon(img)
+        if icon:
+            log.warning("Vien nhay do + icon bi tan cong @%d,%d (%.2f) -> can cu dang bi tan cong", *icon)
+            _mark(ctx)
+            return True
+        if red_flash(ctx, img):
             log.warning("Man hinh nhay do o 2 mep -> can cu dang bi tan cong")
-            if getattr(ctx, "store", None):
-                ctx.store.update(ctx.dev.idx, last_attack=time.time())
+            _mark(ctx)
             return True
     return False
+
+
+def _mark(ctx):
+    if getattr(ctx, "store", None):
+        ctx.store.update(ctx.dev.idx, last_attack=time.time())
 
 
 def _day(now=None):
@@ -237,7 +298,8 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
         return "missing_tpl"
     ctx.ensure_city()
     gems_before = ocr.topbar(ctx.shot()).get("gems")
-    if not ctx.tap_tpl("defense/btn_shield_icon", wait=1.5) or not ctx.wait_for("defense/title", timeout=3):
+    tw = TAP_WAIT_FAST if getattr(ctx, "defending", False) else 1.5   # 04/12: dang bi danh -> cho ngan, wait_for lo phan con lai
+    if not ctx.tap_tpl("defense/btn_shield_icon", wait=tw) or not ctx.wait_for("defense/title", timeout=3):
         log.warning("Khong mo duoc bang Bao Ho Chien Tranh")
         return "error"
     img = ctx.shot()
@@ -268,9 +330,9 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
     else:
         log.info("Bat khien %dh: %s", hours, why)
     left_before = active_left(ocr.text(img, ACTIVE_ROI, "0123456789d:"))
-    ctx.tap(*btn, wait=1.5)
+    ctx.tap(*btn, wait=tw)
     _snap(ctx, f"{hours}h-{act}-1tap")
-    if not ctx.tap_tpl("common/btn_confirm", wait=1.5):  # hop thoai xac nhan (neu co)
+    if not ctx.tap_tpl("common/btn_confirm", wait=tw):  # hop thoai xac nhan (neu co)
         confirm_dialog(ctx)
     _snap(ctx, f"{hours}h-{act}-2confirm")
     ctx.back_out()
@@ -379,6 +441,30 @@ def war_shield(ctx, need_s, buy=True, cap=None):
     return 0
 
 
+ITEM_ROWS = (1, 12, 24, 72)   # thu vat pham khien da co, ngan truoc (it phi nhat), 8h = Hiep uoc rieng
+
+
+def attack_shield(ctx):
+    """Ngay thuong DANG BI TAN CONG (chu du an 02/12, ghi de P13-4 cho truong hop nay; #1 bi dot nha vi Hiep uoc
+    hoi chieu -> khong khien): 1) vat pham khien san co (1h, 12h, 24h, 3d); 2) het -> MUA dong defense.shield_hours
+    bang kim cuong neu defense.shield_buy_gems, trong tran defense.gem_cap_daily (ghi gem_ev); 3) khong duoc -> Hiep
+    uoc mien phi (chuan bi 1h, khong bao ho ngay - nen de cuoi). Dang con bao ho -> 'active', dung."""
+    d = ctx.cfg.get("defense", {})
+    for h in ITEM_ROWS:
+        if missing_tpls(ctx.v, h):
+            continue
+        res = shield(ctx, hours=h, allow_buy=False)
+        if res in ("shielded", "active"):
+            return res
+        log.info("Bi tan cong: vat pham khien %dh -> %s", h, res)
+    if d.get("shield_buy_gems"):
+        res = shield(ctx, allow_buy=True)
+        if res in ("shielded", "active"):
+            return res
+        log.warning("Bi tan cong: mua khien %sh bang kim cuong -> %s", d.get("shield_hours", 1), res)
+    return peace(ctx)
+
+
 def evacuate(ctx):
     """Gui moi doi hanh quan ranh di thu thap (khong ken mo) de quan khong o trong thanh."""
     from bot.modules import gather
@@ -391,13 +477,32 @@ def evacuate(ctx):
         g.clear(); g.update(saved)
 
 
-def run(ctx, force=False):
+def run(ctx, force=False, detected=False):
+    """detected=True: runner VUA thay bi tan cong -> khong kiem lai. 02/12 #1 20:01: mep nhay do da bat duoc,
+    run() kiem lai bang anh moi dung luc mep tat nhay -> False -> khong bat khien."""
     d = ctx.cfg.get("defense", {})
-    if not (force or under_attack(ctx)):
+    if not (force or detected or under_attack(ctx)):
         return None
     log.warning("BI TAN CONG%s - xu ly phong thu", " (bam tay tu web)" if force else "")
+    res = "error"
+    ctx.defending = True        # 04/12: dang bat khien -> canh gac tren moi khung chup khong ngat chinh minh
+    try:
+        res = _defend(ctx, d, force)
+    finally:
+        ctx.defending = False
+        if hasattr(ctx, "attack_quiet"):   # da co khien / dang hut -> mep van nhay mot luc, khong ngat buoc lai
+            ctx.attack_quiet(QUIET_OK_S if res in ("shielded", "active", "siphon") else QUIET_FAIL_S)
+    if getattr(ctx, "store", None):
+        ctx.store.update(ctx.dev.idx, last_defense={"t": time.time(), "shield": res})
+    return res
+
+
+def _defend(ctx, d, force):
     res = None
-    if d.get("shield_on_attack", True):
+    from bot.modules import siphon
+    if not force and siphon.suppress_shield(ctx):   # chu du an 03/12: dang hut tai nguyen -> #1 dang danh, khong khien
+        res = "siphon"
+    elif d.get("shield_on_attack", True):
         from bot.modules import warday
         c = warday.wcfg(ctx.cfg)
         now = time.time()
@@ -406,11 +511,8 @@ def run(ctx, force=False):
             hours = war_shield(ctx, max(w.end - now, 3600), bool(c["buy_gems"]), c["gem_cap"])
             res = "shielded" if hours else "error"
         else:
-            # P13-4: ngay thuong chi Hiep uoc 8h MIEN PHI (khong vat pham, khong kim cuong)
-            res = peace(ctx)
-            log.info("Bi tan cong ngay thuong: chi dung Hiep uoc mien phi -> %s", res)
+            res = attack_shield(ctx)
+            log.info("Bi tan cong ngay thuong -> %s", res)
     if d.get("evacuate_troops"):
         evacuate(ctx)
-    if getattr(ctx, "store", None):
-        ctx.store.update(ctx.dev.idx, last_defense={"t": time.time(), "shield": res})
     return res

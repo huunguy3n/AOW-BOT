@@ -87,7 +87,7 @@ def recommended(ctx):
     ctx.tap(x - 55, y - 45, wait=1.5)
     res = node(ctx)
     log.info("Nghien cuu node de xuat -> %s", res)
-    ctx.back_out(1)
+    close_node(ctx)
     return res
 
 
@@ -385,9 +385,26 @@ def on_tree(ctx):
     return bool(ctx.v.find(ctx.shot(), "research/title", th=0.8))
 
 
+NODE_CLOSERS = ["common/btn_close", "common/btn_x", "common/btn_x_small", "common/btn_x_red"]
+
+
+def close_node(ctx, rounds=3):
+    """Dong bang chi tiet node bang nut X -> True neu da thay lai cay cong nghe. Chu du an 2026-11-30: KHONG goi thang
+    back_out - bang dang mo thi common/btn_back van khop mui ten MO phia sau (0,85) va duoc bam truoc, game khong phan
+    ung -> ket tren bang, ca luot dung o nhanh Phat trien. back_out chi dung khi khong thay nut X (vd man nang cap)."""
+    for _ in range(rounds):
+        img = ctx.shot()
+        if ctx.v.find(img, "research/title", th=0.8):
+            return True
+        if not ctx.tap_first(NODE_CLOSERS, wait=0.8, img=img):
+            ctx.back_out(1)
+    return on_tree(ctx)
+
+
 def pick_and_start(ctx, rc):
     """P2 muc 3: chon node hop le theo uu tien (nhanh theo research.branch_order: 0 Phat trien, 1 Dao tao, 2 Quan su;
     trong nhanh tren -> duoi), bo node vua hong (research_skip), toi da research.max_nodes_per_run node / luot.
+    Nhanh co research.capped_per_branch node cham moc So Cong Nghe -> sang nhanh ke (khong cuon tiep xuong).
     Thieu tai nguyen -> ghi research_nores (gian chu ky) va dung. -> so nghien cuu da bat dau (0/1)."""
     m = getattr(ctx, "mem", None)
     now = time.time()
@@ -400,8 +417,8 @@ def pick_and_start(ctx, rc):
                 return 0
             if i or tab:
                 ctx.tap(95 + 175 * int(tab), 82, wait=1.5)
-            page = 0
-            while page < rc.get("pages_per_branch", 4):
+            page, capped = 0, 0
+            while page < rc.get("pages_per_branch", 4) and capped < rc.get("capped_per_branch", 4):
                 if time.time() - t0 > rc.get("max_s", 150):
                     log.info("Nghien cuu: het %ss cho luot nay", rc.get("max_s", 150))
                     return 0
@@ -425,8 +442,8 @@ def pick_and_start(ctx, rc):
                     hold = rc.get("capped_skip_h", 12) if res == "capped" else rc.get("node_skip_h", 6)
                     skips[node_key(tab, page, x, y)] = time.time() + hold * 3600
                     tries += res != "capped"
-                    ctx.back_out(1)
-                    if tries >= rc.get("max_nodes_per_run", 3) or not on_tree(ctx):
+                    capped += res == "capped"
+                    if not close_node(ctx) or tries >= rc.get("max_nodes_per_run", 3):
                         return 0
                     continue                                       # chon lai tren cung trang (node vua hong da bo qua)
                 ctx.dev.swipe(270, 650, 270, 300, 500)            # cuon cay cong nghe xuong

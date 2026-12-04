@@ -423,6 +423,14 @@ def pin_gold(img, x, y):
     return 8 <= h <= 35 or 125 <= h <= 155
 
 
+def gold_only_pin(ctx, img, p):
+    """Che do notify.intel_only_gold (theo may): ghim p (quy uoc ghim = vong chan) co duoc lam khong: CHI VANG / TIM,
+    moi bieu tuong (dau lau, sung, hop tiep te). Moi nguon ghim (vong chan, dau ghim bi che) deu phai qua day.
+    Chu du an 04/12 (anh #1 khoanh ghim dau lau xanh + hop tiep te xanh): bo ngoai le 30/11 "hop tiep te moi mau"
+    - #1 lam hop tiep te XANH (crate-blue) luc 21:15."""
+    return pin_gold(img, p[0], p[1])
+
+
 PIN_CENTER_ROI = (110, 150, 320, 560)   # (x, y, w, h) ghim muc tieu sau "Di" (giua man, tranh cot icon 2 ben)
 
 
@@ -659,11 +667,15 @@ def intel(ctx, max_n):
             log.info("Tinh bao: bo %d ghim mo (dang co quan di toi)", len(pins) - len(bright))
         pins = bright
         if only_gold:   # chu du an 2026-11-21: "#1 chi lam mau vang" + "nhan them mau tim dau lau"
-            pins = [p for p in pins if pin_gold(img, p[0], p[1]) or crate_pin(ctx, img, p)]   # + ghim hop tiep te (xanh)
+            pins = [p for p in pins if gold_only_pin(ctx, img, p)]
             for sx, sy in special_pins(img):            # ghim mat vong (bi che) -> them theo mau dau ghim
-                if all(abs(sx - p[0]) > 30 or abs(sy + 35 - p[1]) > 40 for p in pins) \
-                        and (sx // 20, (sy + 35) // 20) not in tried and not _is_dead(dead, sx, sy + 35):
-                    pins.append((sx, sy + 35, 1.0))     # quy uoc ghim = vong, cham tai y - 35 = dau ghim
+                q = (sx, sy + 35, 1.0)                  # quy uoc ghim = vong, cham tai y - 35 = dau ghim
+                # 30/11: special_pins bat ca xanh luc / xanh duong (them 29/11) -> phai loc lai, neu khong ghim vua
+                # bi bo quay lai qua duong nay (#1 van danh guns-blue du bat chi lam vang / tim)
+                if all(abs(q[0] - p[0]) > 30 or abs(q[1] - p[1]) > 40 for p in pins) \
+                        and (q[0] // 20, q[1] // 20) not in tried and not _is_dead(dead, q[0], q[1]) \
+                        and gold_only_pin(ctx, img, q):
+                    pins.append(q)
         heads = intel_pins.find_pins(img, ctx.v) if pins else []     # P13l: lop = bieu tuong + mau
         lost = blocked_classes(ctx) if pins else {}
         if intel_no_legion(ctx):     # 28/11: het quan doan -> chi bo ghim phan quan
@@ -1217,12 +1229,13 @@ def hero_detail(ctx, max_rounds=6):
     sach Cau chuyen co cham do. Khong bao gio bam nut khong co cham do. -> so lan bam.
     LAP toi khi 1 vong khong lam them duoc gi: tang sao xong thi gioi han cap tang -> nut 'Tang cap' MOI hien cham do
     (#4 2026-11-21 17:48: tang sao 2 lan roi bo di, nut Tang cap con cham do)."""
+    lv, up = hero_levelup_on(ctx), hero_upgrade_on(ctx)   # chu du an 04/12: 2 tuy chon theo may, #1 tat ca hai
     n = 0
     for _ in range(max_rounds):
-        got = _hero_levelup(ctx) + _hero_star(ctx) + hero_story(ctx)
-        if not got:
+        got = (_hero_levelup(ctx) if lv else 0) + (_hero_star(ctx) if up else 0) + hero_story(ctx)
+        if not got and lv:
             got = _hero_exp(ctx)          # P9-8: Tang cap het cham do vi THIEU EXP -> dung EXP roi tang cap tiep
-        if not got:
+        if not got and up:
             got = _hero_tabs(ctx)         # 28/11: tab Ky nang / Trang bi co cham do
         n += got
         if not got:
@@ -1283,8 +1296,12 @@ HERO_TAB_ATTR = (103, 938)            # tab "Thuoc tinh" (ve lai de nut Tang cap
 # OCR 'eng' tren nut 2 dong (chu + o chi phi "55/10"): "Tang cap" -> 'fang cap', "Kich hoat" -> 'ken hoat' (anh #6
 # 2026-11-29; truoc do moi lan deu "0 lan bam")
 HERO_TAB_RX = r"\w?ang cap|thang cap|trang bi|mac|hoc|\bk\w{0,3} hoat\b|tien hoa"
-# KHONG bao gio: "Doi toan bo trang bi" / "Thao tat ca" (#0 2026-11-29 00:46 bam nham 'dsi toan bo trang bi')
+# KHONG bao gio: "Thao tat ca". "Doi toan bo trang bi" chi qua _hero_equip_all (tab Trang bi co cham do, nut co cham do)
 HERO_SKIP_RX = re.compile(r"toan bo|thao|tat ca")
+# Chu du an 2026-11-29 (anh Tank Ao Anh): tab Trang bi co cham do -> bam "Doi toan bo trang bi" (nut xanh duoi phai,
+# ~404,794, co cham do) la xong. OCR 'eng': 'dsi toan bo trang bi' / 'doi toan bo trang bi'.
+HERO_EQUIP_ALL_ROI = (270, 730, 270, 130)
+HERO_EQUIP_ALL_RX = r"toan bo"
 HERO_ITEMS_ROI = (0, 100, 540, 770)
 # Tab Trang bi: cham do tren o trang bi doc quyen (nen vang) toi hon (H ~8, V ~150) -> nguong rieng, vung o trang bi
 HERO_EQUIP_ROI = (0, 180, 540, 440)
@@ -1305,6 +1322,227 @@ def _hero_action(ctx, img, need_dot):
     return False
 
 
+def _hero_equip_all(ctx, img):
+    """Tab Trang bi: nut "Doi toan bo trang bi" CO cham do -> bam 1 lan. Khong bao gio "Thao tat ca"."""
+    # cham do tren nut nay cam toi (H ~8, V 140-240, anh chu du an) -> gop nguong thuong + nguong o trang bi
+    dots = red_dots(img, HERO_EQUIP_ALL_ROI) + red_dots(img, HERO_EQUIP_ALL_ROI, hue=8, min_v=130)
+    for b in buttons.with_text(img, HERO_EQUIP_ALL_RX, roi=HERO_EQUIP_ALL_ROI):
+        if re.search(r"thao|tat ca", b.text):
+            continue
+        cx, cy = b.x + b.w // 2, b.y - b.h // 2
+        if not any(abs(d[0] - cx) < 30 and abs(d[1] - cy) < 25 for d in dots):
+            continue
+        log.info("Tuong: tab Trang bi -> bam '%s' @%d,%d", b.text, b.x, b.y)
+        ctx.tap(b.x, b.y, wait=1.5)
+        ctx.dismiss_reward()
+        return True
+    return False
+
+
+# Chu du an 04/12 (anh "Linh quan dich", tab Ky nang): o ky nang co cham do -> chon o -> nut "Tang cap" (sach "48/30")
+# co cham do -> bam. Nut 2 dong: OCR 'eng' doc RONG (log "Tuong: tab @343,914 -> 0 lan bam" moi may 04/12) -> nhan nut
+# theo VI TRI + mau xanh ngoc + cham do goc tren-phai (do that: nut 269,823 157x49, cham 339,807), khong theo chu.
+HERO_SKILL_BTN_ROI = (130, 770, 280, 110)
+HERO_SKILL_COLS = ((95, 165), (455, 525))     # cot o ky nang (cham do 129 / 492), bo cham do tren hinh tuong giua
+HERO_SKILL_ROWS = (150, 480)
+HERO_SKILL_TAP = (-41, 41)                    # cham do goc tren-phai o -> tam o
+HERO_TAB_SKILL = (267, 937)
+HERO_TAB_EQUIP = (440, 937)
+# Trang bi (anh chu du an 04/12 "Robot khung bo"): o trang bi co MUI TEN XANH goc tren-phai (16x22) = cuong hoa duoc
+# -> cham o -> bang "Chi tiet" -> "Nang cao" -> bang cuong hoa: chon vat lieu O DAU (luoi duoi thanh cap) ->
+# "Xac nhan cuong hoa". KHONG bam "Thao" / "Doi" / "Ren chuyen nghiep" / "Chon nhanh".
+HERO_EQUIP_ARROW_ROI = (0, 150, 540, 480)
+HERO_EQUIP_TAP = (-48, 44)                    # mui ten 516,356 -> tam o 468,400
+HERO_ADV_RX = r"\bn\w{0,2}ng\s*ca\w?\b"          # "Nang cao"
+HERO_QUICK_RX = r"ch\w{0,2}n\s*nh\w{0,2}nh"        # "Chon nhanh" - chi dung lam moc vi tri, KHONG bam
+HERO_MAT_FROM_QUICK = (-57, -200)             # o vat lieu dau tien so voi nut "Chon nhanh" (anh chu du an)
+HERO_BAR_FROM_QUICK = (-10, -275, 300, 24)    # thanh "5/350" so voi nut "Chon nhanh" (x, y, w, h)
+
+
+HERO_EQUIP_ICON = "hero/equip_up"               # ao giap trang + mui ten xanh nho goc phai duoi the (anh 04/12)
+HERO_EQUIP_ICON_TH = 0.65                        # anh chu du an: ao giap 0,72-1,0; quyen sach (Cau chuyen) < 0,6
+
+
+def equip_cards(v, img, roi=(0, 55, 540, 860)):
+    """Ham thuan: the tuong co bieu tuong ao giap + mui ten -> [(x, y)] tam the (bieu tuong 510,178 -> the ~476,117)."""
+    x0, y0, w0, h0 = roi
+    out = []
+    for t in v._tpls(HERO_EQUIP_ICON) if hasattr(v, "_tpls") else []:
+        a = img[y0:y0 + h0, x0:x0 + w0]
+        if t.shape[0] > a.shape[0] or t.shape[1] > a.shape[1]:
+            continue
+        r = cv2.matchTemplate(a, t, cv2.TM_CCOEFF_NORMED)
+        ys, xs = np.where(r >= HERO_EQUIP_ICON_TH)
+        for y, x in sorted(zip(ys, xs), key=lambda p: -r[p]):
+            cx, cy = int(x0 + x + t.shape[1] // 2), int(y0 + y + t.shape[0] // 2)
+            if all(abs(cx - p[0]) > 30 or abs(cy - p[1]) > 30 for p in out):
+                out.append((cx, cy))
+    return [(x - 35, y - 60) for x, y in sorted(out, key=lambda p: (p[1] // 60, p[0]))]
+
+
+def hero_upgrade_on(ctx):
+    """Tuy chon theo may notify.hero_upgrade: tang sao, ky nang, cuong hoa trang bi (chu du an 04/12: #1 tat). Mac dinh bat."""
+    return bool(((getattr(ctx, "cfg", None) or {}).get("notify", {}) or {}).get("hero_upgrade", True))
+
+
+def hero_levelup_on(ctx):
+    """Tuy chon theo may notify.hero_levelup: tang cap (Lv) tuong + dung EXP Tuong (chu du an 04/12: #1 tat). Mac dinh bat."""
+    return bool(((getattr(ctx, "cfg", None) or {}).get("notify", {}) or {}).get("hero_levelup", True))
+
+
+def skill_up_button(img, dots=None):
+    """Ham thuan: nut "Tang cap" ky nang (xanh ngoc, vung giua duoi) CO cham do goc tren-phai -> (x, y) | None.
+    Chu doc duoc ma co "ngay" -> khong bam (nut kim cuong)."""
+    x0, y0, w0, h0 = HERO_SKILL_BTN_ROI
+    dots = red_dots(img) if dots is None else dots
+    for b in buttons.find(img):
+        if b.kind != buttons.CLAIM or not (x0 <= b.x <= x0 + w0 and y0 <= b.y <= y0 + h0):
+            continue
+        cx, cy = b.x + b.w // 2, b.y - b.h // 2
+        if not any(abs(d[0] - cx) < 30 and abs(d[1] - cy) < 25 for d in dots):
+            continue
+        if re.search(r"ngay", buttons._norm(b.text or "")):
+            continue
+        return b.x, b.y
+    return None
+
+
+def skill_slots(img, dots=None):
+    """Ham thuan: o ky nang co cham do -> [(x, y)] diem cham (tam o), tren -> duoi, trai -> phai."""
+    dots = red_dots(img) if dots is None else dots
+    out = []
+    for x, y in dots:
+        if HERO_SKILL_ROWS[0] <= y <= HERO_SKILL_ROWS[1] and any(a <= x <= b for a, b in HERO_SKILL_COLS):
+            out.append((x + HERO_SKILL_TAP[0], y + HERO_SKILL_TAP[1]))
+    return sorted(out, key=lambda p: (p[1] // 60, p[0]))
+
+
+def _hero_skills(ctx, max_taps=12):
+    """Tab Ky nang (dang mo): bam "Tang cap" khi nut co cham do; het thi chon o ky nang co cham do ke tiep. -> so lan."""
+    n, tried = 0, set()
+    for _ in range(max_taps + 6):
+        img = ctx.shot()
+        dots = red_dots(img)
+        b = skill_up_button(img, dots)
+        if b:
+            ctx.tap(b[0], b[1], wait=1.2)
+            ctx.dismiss_reward()
+            n += 1
+            if n >= max_taps:
+                break
+            continue
+        slots = [s for s in skill_slots(img, dots) if (s[0] // 40, s[1] // 40) not in tried]
+        if not slots:
+            break
+        tried.add((slots[0][0] // 40, slots[0][1] // 40))
+        ctx.tap(slots[0][0], slots[0][1], wait=1.0)
+    if n:
+        log.info("Tuong: ky nang tang cap %d lan", n)
+    return n
+
+
+def equip_arrows(img, roi=HERO_EQUIP_ARROW_ROI):
+    """Ham thuan: mui ten xanh goc tren-phai o trang bi (14-18 x 19-24 px) -> [(x, y)] diem cham (tam o)."""
+    x0, y0, w0, h0 = roi
+    hsv = cv2.cvtColor(img[y0:y0 + h0, x0:x0 + w0], cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 0] >= 45) & (hsv[..., 0] <= 85) & (hsv[..., 1] >= 150) & (hsv[..., 2] >= 150)).astype(np.uint8)
+    k, _, st, cen = cv2.connectedComponentsWithStats(m)
+    out = []
+    for i in range(1, k):
+        x, y, w, h, a = st[i]
+        if 11 <= w <= 22 and 16 <= h <= 27 and a >= 110:
+            ax, ay = int(x0 + cen[i][0]), int(y0 + cen[i][1])
+            out.append((max(5, ax + HERO_EQUIP_TAP[0]), ay + HERO_EQUIP_TAP[1]))
+    return sorted(out, key=lambda p: (p[1] // 60, p[0]))
+
+
+def mat_cell_filled(img, quick):
+    """Ham thuan: o vat lieu dau tien (so voi nut "Chon nhanh") co vat pham (mau dam) khong -> (x, y) | None."""
+    x, y = quick[0] + HERO_MAT_FROM_QUICK[0], quick[1] + HERO_MAT_FROM_QUICK[1]
+    if not (20 <= x <= 520 and 100 <= y <= 900):
+        return None
+    hsv = cv2.cvtColor(img[y - 25:y + 25, x - 25:x + 25], cv2.COLOR_BGR2HSV)
+    return (x, y) if float(hsv[..., 1].mean()) >= 60 and float(hsv[..., 2].mean()) >= 70 else None
+
+
+def enhance_button(img, quick):
+    """Ham thuan: nut "Xac nhan cuong hoa" (2 dong, OCR 'eng' doc rong) = nut XANH NGOC cung hang, ben phai nut
+    "Chon nhanh" (anh chu du an: 146,647 -> 371,647). Chu doc duoc ma la nut tra phi / "... ngay" -> None."""
+    for b in buttons.find(img):
+        if b.kind == buttons.CLAIM and abs(b.y - quick[1]) <= 20 and b.x - quick[0] >= 120:
+            t = buttons._norm(b.text or "")
+            return None if (t and (buttons.is_danger(t) or "ngay" in t)) else (b.x, b.y)
+    return None
+
+
+def _close_panel(ctx):
+    ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0)
+
+
+def _hero_enhance(ctx, max_feeds=3):
+    """Bang cuong hoa (sau "Nang cao"): chon o vat lieu dau -> thanh cap doi -> "Xac nhan cuong hoa". -> so lan."""
+    from bot import build
+    n = 0
+    for _ in range(max_feeds):
+        img = ctx.shot()
+        quick = buttons.with_text(img, HERO_QUICK_RX)
+        enh = quick and enhance_button(img, (quick[0].x, quick[0].y))
+        if not quick or not enh:
+            build.inv_capture(ctx, "hero_enhance_unknown")
+            log.info("Tuong: bang cuong hoa - khong thay 'Chon nhanh' / 'Xac nhan cuong hoa' (luu anh)")
+            break
+        cell = mat_cell_filled(img, (quick[0].x, quick[0].y))
+        if not cell:
+            log.info("Tuong: cuong hoa - het vat lieu")
+            break
+        bx, by, bw, bh = HERO_BAR_FROM_QUICK
+        bx, by = quick[0].x + bx, quick[0].y + by
+        before = img[by:by + bh, bx:bx + bw].copy()
+        ctx.tap(cell[0], cell[1], wait=0.8)
+        after = ctx.shot()[by:by + bh, bx:bx + bw]
+        if before.size == 0 or float(cv2.absdiff(before, after).mean()) < 1.5:
+            build.inv_capture(ctx, "hero_enhance_nosel")
+            log.info("Tuong: cuong hoa - cham vat lieu khong doi thanh cap (luu anh), dung")
+            break
+        ctx.tap(enh[0], enh[1], wait=1.5)
+        ctx.dismiss_reward()
+        n += 1
+        log.info("Tuong: xac nhan cuong hoa trang bi")
+    return n
+
+
+def _hero_equip_up(ctx, max_slots=4):
+    """Tab Trang bi: o co mui ten xanh -> Chi tiet -> "Nang cao" -> cuong hoa. Mo tab truoc khi goi. -> so lan."""
+    from bot import build
+    n, tried = 0, set()
+    for _ in range(max_slots):
+        img = ctx.shot()
+        slots = [s for s in equip_arrows(img) if (s[0] // 40, s[1] // 40) not in tried]
+        if not slots:
+            break
+        x, y = slots[0]
+        tried.add((x // 40, y // 40))
+        ctx.tap(x, y, wait=1.5)
+        pop = ctx.shot()
+        adv = [b for b in buttons.with_text(pop, HERO_ADV_RX) if not buttons.is_danger(b.text)]
+        if not adv:
+            build.inv_capture(ctx, "hero_equip_detail")
+            log.info("Tuong: o trang bi @%d,%d - khong thay 'Nang cao' (luu anh)", x, y)
+            _close_panel(ctx)
+            continue
+        ctx.tap(adv[0].x, adv[0].y, wait=1.5)
+        got = _hero_enhance(ctx)
+        n += got
+        _close_panel(ctx)                                 # bang cuong hoa
+        if ctx.v.find(ctx.shot(), "common/btn_x", th=0.85):
+            _close_panel(ctx)                             # bang Chi tiet
+        if not got:
+            break
+    if n:
+        log.info("Tuong: cuong hoa trang bi %d lan", n)
+    return n
+
+
 def _hero_tabs(ctx, max_items=4):
     """Chu du an 2026-11-28 (anh Gatling Gun): man chi tiet tuong co CHAM DO tren tab "Ky nang" / "Trang bi" ma bot
     chi lam tab Thuoc tinh -> bo di. Tab co cham do -> mo tab -> nut nang cap / trang bi co cham do; khong co thi cham
@@ -1314,14 +1552,24 @@ def _hero_tabs(ctx, max_items=4):
     Ky nang (khong co bang): chi bam nut CO cham do. Bang muc (co nut X): nut co cham do truoc, khong co thi nut hanh
     dong dau tien. -> so lan bam."""
     from bot import build
+    if ctx.v.find(ctx.shot(), "common/btn_x", th=0.85):  # 04/12: bang "EXP Tuong" con mo -> dong truoc khi cham tab
+        _close_panel(ctx)
     tabs = red_dots(ctx.shot(), HERO_TABS_ROI)
-    if not tabs:
-        return 0
     n = 0
     for tx, ty in sorted(tabs):
         ctx.tap(tx - 76, ty + 23, wait=1.5)              # tam tab nam trai-duoi cham do
         build.inv_capture(ctx, "hero_tab")
         equip = tx >= 430                                 # tab Trang bi (cot phai)
+        if equip and _hero_equip_all(ctx, ctx.shot()):
+            n += 1
+            log.info("Tuong: tab @%d,%d -> doi toan bo trang bi", tx, ty)
+            continue                                      # chu du an: bam nut nay la xong tab Trang bi
+        if not equip:
+            got = _hero_skills(ctx)                       # 04/12: nut Tang cap theo vi tri + cham do
+            n += got
+            if got:
+                log.info("Tuong: tab @%d,%d -> %d lan bam", tx, ty, n)
+                continue
         seen = set()
         for _ in range(max_items):
             img = ctx.shot()
@@ -1346,6 +1594,9 @@ def _hero_tabs(ctx, max_items=4):
             if popup:
                 ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0)   # dong bang muc
         log.info("Tuong: tab @%d,%d -> %d lan bam", tx, ty, n)
+    # 04/12: o trang bi co mui ten xanh -> cuong hoa, ke ca khi tab Trang bi KHONG co cham do (anh chu du an)
+    ctx.tap(*HERO_TAB_EQUIP, wait=1.5)
+    n += _hero_equip_up(ctx)
     ctx.tap(*HERO_TAB_ATTR, wait=1.0)
     return n
 
@@ -1434,7 +1685,11 @@ def unlock_heroes(ctx, max_cards=3):
 
 def heroes(ctx, max_heroes=6):
     """Danh sach Tuong: mo khoa tuong du manh truoc, roi vao lan luot the co CHAM DO (goc tren-phai the),
-    lam viec trong chi tiet, quay lai."""
+    lam viec trong chi tiet, quay lai. Tuy chon theo may notify.hero_levelup + notify.hero_upgrade (chu du an 04/12: #1
+    tat ca hai) -> ca hai tat thi khong dung vao tuong."""
+    if not hero_upgrade_on(ctx) and not hero_levelup_on(ctx):
+        log.info("Tuong: may nay tat notify.hero_levelup + hero_upgrade -> khong dung vao tuong")
+        return 0
     n, done = unlock_heroes(ctx), set()
     for _ in range(max_heroes):
         img = ctx.shot()
@@ -1443,7 +1698,10 @@ def heroes(ctx, max_heroes=6):
         from bot.modules import hero_up
         # cham do goc tren-phai the -> tam the (x-55, y+90); P9-8: mui ten xanh LON goc phai duoi the -> tam the
         cards = [(d[0] - 55, d[1] + 90) for d in red_dots(img, (0, 55, 540, 800))]
-        cards += [hero_up.card_center(a) for a in hero_up.big_arrows(img)]
+        if hero_levelup_on(ctx):                   # mui ten lon = tang cap duoc
+            cards += [hero_up.card_center(a) for a in hero_up.big_arrows(img)]
+        if hero_upgrade_on(ctx):                   # 04/12: bieu tuong ao giap + mui ten xanh = cuong hoa trang bi duoc
+            cards += equip_cards(ctx.v, img)
         cards = [c for c in cards if (c[0] // 90, c[1] // 110) not in done]
         if not cards:
             break

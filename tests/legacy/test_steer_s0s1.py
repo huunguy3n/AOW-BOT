@@ -28,6 +28,10 @@ class FakeFinger:
         self.down_ = False
         self.calls.append(("up", None))
 
+    def release_all(self):
+        self.down_ = False
+        self.calls.append(("release_all", None))
+
     def drag_by(self, dx, step=15, dt=0.01, y=None):
         assert self.lock.acquire(blocking=False), "2 lenh adb cung luc tren 1 ngon tay"
         try:

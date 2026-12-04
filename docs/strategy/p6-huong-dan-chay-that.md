@@ -7,7 +7,7 @@ Tiêu chí P6 (logs/pm-audit-1.txt): **bước không lỗi ≥ 95 %**, **0 kim 
 
 1. Sao lưu: `.ldbk` + slot tài khoản **≥ 2 bản trên E: và D:** (CLAUDE.md quy tắc 1–2). Không chạy khi chưa có.
 2. Kiểm mã: `python -m pytest -q` (952+ test xanh), `python main.py --check` (ảnh mẫu còn thiếu chỉ làm bỏ thao tác, không lỗi).
-3. Cấu hình an toàn (xem trên web → Tùy chọn):
+3. Cấu hình an toàn (web → Tùy chọn; mục không có trên web thì xem `config.yaml` và khung “Đang đè từ data/settings.json”):
    - `ldplayer.max_running: 2`, `schedule.parallel: 2` (mã cắt cứng về 2 kể cả khi ghi lớn hơn — `aowbot.domain.rollout`).
    - Công tắc chung **Agent: TẮT** (`agent.enabled: false`, mặc định).
    - `defense.gem_cap_daily: 2000`; `warday.mode: auto`; `warday.buy_gems: true` (ngày chiến tranh mua không giới hạn — quyết định 23/11).
@@ -31,7 +31,7 @@ Không chạy 2 phiên `main.py` cùng lúc (mỗi phiên có thể bật 2 máy
 ## 2. Lịch tuần sự kiện (từ 23/11)
 
 - **Thứ 7 (theo giờ reset `warday.reset_hour_utc`)** = ngày chiến tranh: bot mở cửa sổ sớm 2 giờ, dùng Hiệp ước hòa bình (miễn phí) trước giờ G, rồi giữ khiên liên tục (vật phẩm trước, hết thì mua kim cương không giới hạn), đóng cửa sổ muộn 30 phút. Cấm thu thập trong cửa sổ.
-  - Lịch sai / sự kiện đổi ngày: web → Tùy chọn → "CÔNG TẮC TAY ngày chiến tranh" = **BẬT** (giữ khiên ngay hôm nay) hoặc **TẮT** (chỉ khi chắc chắn không có chiến tranh). Xong ngày thì trả về **Tự động**.
+  - Lịch sai / sự kiện đổi ngày: web → Tùy chọn → Khiên & kim cương → "Ngày chiến tranh: công tắc tay" = **BẬT hôm nay** (giữ khiên ngay) hoặc **TẮT** (chỉ khi chắc chắn không có chiến tranh). Xong ngày thì trả về **Tự động**.
   - Để giữ khiên 24 giờ, máy phải được ghé đúng lúc gia hạn → trong ngày chiến tranh nên **giữ runner chạy liên tục**; mỗi máy chỉ được bật khi tới lượt (tối đa 2 máy), nên số máy giữ khiên được bị giới hạn bởi thời gian mỗi lượt ghé.
 - **Thứ 2** = ngày thu thập: gather chạy đầu lượt, không để dành quân đoàn cho phản quân.
 

@@ -127,6 +127,9 @@ def run(ctx):
     state, left = warday.screen_shield(ctx)
     if win is not None:
         return war_keep(ctx, state, now)
+    from bot.modules import siphon
+    if siphon.suppress_shield(ctx, now):     # chu du an 03/12: cua so hut tai nguyen -> khong Hiep uoc
+        return 0
     peace_at = warday._num(mem.fact(idx, "peace_at")) if mem else None
     go, why = plan(state, win is not None, peace_at, now, c["peace_prep_min"], left, c["renew_below_min"])
     if not go:

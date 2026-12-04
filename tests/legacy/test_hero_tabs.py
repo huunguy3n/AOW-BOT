@@ -53,10 +53,13 @@ def test_tab_dot_opens_tab_and_taps_dotted_action(monkeypatch):
     assert (360, 600) in ctx.taps and ctx.taps[-1] == notify.HERO_TAB_ATTR
 
 
-def test_no_tab_dot_does_nothing(monkeypatch):
+def test_no_tab_dot_only_checks_equip_arrows(monkeypatch):
+    """04/12: khong tab nao co cham do -> chi mo tab Trang bi tim mui ten xanh (cuong hoa) roi ve Thuoc tinh."""
     ctx = Ctx()
     monkeypatch.setattr(notify, "red_dots", lambda img, roi=None, **k: [])
-    assert notify._hero_tabs(ctx) == 0 and ctx.taps == []
+    monkeypatch.setattr(notify, "equip_arrows", lambda img, roi=None: [])
+    assert notify._hero_tabs(ctx) == 0
+    assert ctx.taps == [notify.HERO_TAB_EQUIP, notify.HERO_TAB_ATTR]
 
 
 def test_paid_buttons_never_match():
@@ -102,3 +105,43 @@ def test_anh_that_i6_ky_nang_va_kich_hoat(monkeypatch):
     assert notify._hero_tabs(ctx) >= 1
     assert (290, 524) in ctx.taps and (281, 726) in ctx.taps   # o trang bi doc quyen -> "Kich hoat"
     assert ctx.closed >= 1
+
+
+# ---- chu du an 2026-11-29 (anh Tank Ao Anh): tab Trang bi co cham do -> "Doi toan bo trang bi" la xong ----
+EQUIP_BTN = buttons.Button(400, 790, 155, 48, "claim", 85, "dsi toan bo trang bi")
+
+
+def test_equip_tab_taps_equip_all_and_stops(monkeypatch):
+    ctx = Ctx()
+
+    def dots(img, roi=None, **k):
+        if roi == notify.HERO_TABS_ROI:
+            return [(514, 903)]                               # cham do tab Trang bi
+        if roi == notify.HERO_EQUIP_ALL_ROI:
+            return [(472, 773)]                               # cham do goc nut "Doi toan bo"
+        return []
+    monkeypatch.setattr(notify, "red_dots", dots)
+    monkeypatch.setattr(notify.buttons, "with_text",
+                        lambda img, rx, roi=None: [EQUIP_BTN] if rx == notify.HERO_EQUIP_ALL_RX else [])
+    monkeypatch.setattr("bot.build.inv_capture", lambda c, t: None)
+    assert notify._hero_tabs(ctx) == 1
+    assert (400, 790) in ctx.taps
+
+
+def test_equip_all_needs_dot_and_never_unequip(monkeypatch):
+    ctx = Ctx()
+    monkeypatch.setattr(notify, "red_dots", lambda img, roi=None, **k: [])
+    monkeypatch.setattr(notify.buttons, "with_text", lambda img, rx, roi=None: [EQUIP_BTN])
+    assert not notify._hero_equip_all(ctx, ctx._img) and ctx.taps == []
+    unequip = buttons.Button(400, 790, 155, 48, "claim", 85, "thao tat ca toan bo")
+    monkeypatch.setattr(notify, "red_dots", lambda img, roi=None, **k: [(472, 773)])
+    monkeypatch.setattr(notify.buttons, "with_text", lambda img, rx, roi=None: [unequip])
+    assert not notify._hero_equip_all(ctx, ctx._img) and ctx.taps == []
+
+
+def test_equip_all_on_owner_screenshot():
+    p = "tests/fixtures/hero/equip_all_dot.png"
+    if not os.path.exists(p) or not ocr._ok:
+        pytest.skip("thieu anh fixture hoac Tesseract")
+    ctx = Ctx()
+    assert notify._hero_equip_all(ctx, cv2.imread(p)) and ctx.taps == [(400, 790)]

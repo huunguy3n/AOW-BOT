@@ -29,10 +29,28 @@ class Finger:
         subprocess.run([self.adb, "-s", self.serial, "shell", cmd],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
 
+    PRESSURE = 1             # ABS_MT_PRESSURE (0-2 tren LDPlayer); 0 = lo lung (hover)
+    SLOT = 0                 # luon chon khe 0: chuot LDPlayer / thao tac khac co the doi khe hien tai cua thiet bi
+    NSLOTS = 10              # event2 co 16 khe (ABS_MT_SLOT 0-15); 10 du cho moi ngon ket
+
+    def release_all(self):
+        """#2 29/11 (chu du an: 'phai click vao man hinh moi di chuyen'): tran tinh bao keo ngon 270 -> 476, nhac tay
+        dat lai 3 lan, doi quan van dung yen; click chuot that thi chay. Nghi: con 1 ngon KET o khe khac (game bam ngon
+        dau tien) -> nhac MOI khe roi moi dat tay. Vo hai khi khong co ngon nao."""
+        evs = []
+        for k in range(self.NSLOTS):
+            evs += [(3, 47, k), (3, 57, 4294967295)]
+        self._send(*evs, (1, 330, 0), (1, 325, 0), (0, 0, 0), (3, 47, self.SLOT), (0, 0, 0))
+        self.down_ = False
+
     def down(self, x, y):
         self.tid += 1
         self.x, self.y = x, y
-        self._send((3, 57, self.tid), (1, 330, 1), (3, 53, int(x * self.sx)), (3, 54, int(y * self.sy)), (0, 0, 0))
+        # #2 29/11 (dumpsys input giua tran: action=HOVER_MOVE, isHovering=true, pressure=0): event2 co ABS_MT_PRESSURE
+        # 0-2, Android coi pressure 0 = LO LUNG, khong phai cham -> game bo qua ngon. Truoc day khong gui pressure ->
+        # khe dung lai gia tri cu (chuot LDPlayer de lai > 0 thi chay, = 0 thi ket: "phai click moi di chuyen").
+        self._send((3, 47, self.SLOT), (3, 57, self.tid), (3, 58, self.PRESSURE), (1, 330, 1), (1, 325, 1),
+                   (3, 53, int(x * self.sx)), (3, 54, int(y * self.sy)), (0, 0, 0))
         self.down_ = True
 
     def move(self, x, y=None, step=6):
@@ -41,7 +59,7 @@ class Finger:
             return
         y = self.y if y is None else y
         n = max(1, int(abs(x - self.x) / step))
-        evs = []
+        evs = [(3, 47, self.SLOT)]
         for i in range(1, n + 1):
             xi = self.x + (x - self.x) * i / n
             evs += [(3, 53, int(xi * self.sx)), (3, 54, int(y * self.sy)), (0, 0, 0)]
@@ -62,7 +80,7 @@ class Finger:
             xi = self.x + dx * i / n
             mid = "" if keep_y else f"sendevent {self.dev} 3 54 {int(y * self.sy)}; "
             parts.append(f"sendevent {self.dev} 3 53 {int(xi * self.sx)}; {mid}sendevent {self.dev} 0 0 0")
-        cmd = f"; sleep {dt}; ".join(parts)
+        cmd = f"sendevent {self.dev} 3 47 {self.SLOT}; " + f"; sleep {dt}; ".join(parts)
         subprocess.run([self.adb, "-s", self.serial, "shell", cmd],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
         self.x, self.y = self.x + dx, y
@@ -79,13 +97,14 @@ class Finger:
             yi = self.y + (y - self.y) * i / n
             parts.append(f"sendevent {self.dev} 3 53 {int(xi * self.sx)}; sendevent {self.dev} 3 54 {int(yi * self.sy)}; "
                          f"sendevent {self.dev} 0 0 0")
-        subprocess.run([self.adb, "-s", self.serial, "shell", f"; sleep {dt}; ".join(parts)],
+        subprocess.run([self.adb, "-s", self.serial, "shell",
+                        f"sendevent {self.dev} 3 47 {self.SLOT}; " + f"; sleep {dt}; ".join(parts)],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
         self.x, self.y = x, y
 
     def up(self):
         if self.down_:
-            self._send((3, 57, 4294967295), (1, 330, 0), (0, 0, 0))
+            self._send((3, 47, self.SLOT), (3, 57, 4294967295), (1, 330, 0), (1, 325, 0), (0, 0, 0))
             self.down_ = False
 
     def close(self):
@@ -194,7 +213,10 @@ class DragWorker:
         with self._st:
             self.target = None
         with self._io:
-            self.fg.up()
+            if hasattr(self.fg, "release_all"):
+                self.fg.release_all()        # nhac ca ngon ket o khe khac (khong chi ngon cua minh)
+            else:
+                self.fg.up()
             time.sleep(0.03)
             self.fg.down(x, y)
             with self._st:

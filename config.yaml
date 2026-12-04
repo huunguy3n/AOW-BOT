@@ -90,6 +90,22 @@ rewards:
 daily:
   max_taps: 40       # gioi han so lan bam Nhan moi tab
 
+# Hut tai nguyen (chu du an 03/12/2026, docs/strategy/hut-tai-nguyen-plan.md): may farm bam nut web "Hut tai nguyen" ->
+# dung het goi tai nguyen trong tui, gui moi quan doan "Chiem linh" o cach can cu offset, khong bat khien trong
+# window_min phut de nguoi choi danh can cu tu #1 (bot KHONG tan cong). Ngay chien tranh / dang co khien -> khong lam.
+siphon:
+  farm: false          # theo may: panel May tren web (instances.N.siphon.farm)
+  main_idx: 1          # tai khoan chinh - khong bao gio la farm
+  window_min: 30       # cua so khong bat khien sau khi cam trai
+  offset: [0, 10]      # (dX, dY) o trai so voi can cu: "len 10 o" tren man = Y+10 (live #2 03/12: Y-10 nam DUOI can cu)
+  max_tiles: 8         # o thu toi da (o dau + o ke; moi quan doan 1 o)
+  max_legions: 5
+  jac_default: [[-0.01875, 0.0], [0.0, 0.01875]]   # o / px khi keo ban do (do tren #2 03/12: luoi thang ~53 px/o); do lai moi lan, sai thi dung so nay
+  pan_px: 160          # 1 lan keo ban do toi da chung nay px
+  pan_tries: 12        # so lan keo / cham giua man toi da de dua 1 o ra giua
+  use_bag: true        # dung goi tai nguyen DA CO (khong bao gio mua / kim cuong)
+  bag_max_uses: 40     # tong lan "Dung" toi da / lan hut
+
 gather:
   # alloy = Xuong Hop Kim, metal = Xuong Luyen Kim, oil = Xuong Loc Dau, food = Xuong Thuc Pham
   priority: [alloy, metal, food]  # alloy > metal > food (co the them oil)
@@ -106,7 +122,7 @@ gather:
   load_ge_mine: true              # LUON: tai trong doi >= tru luong mo (doi cho het mo); khong thi bo qua, thu cap thap hon (chu du an 2026-11-19)
   min_mine_amount: 10000          # mo day doc ra < N hoac khong tron nghin = OCR sai -> doc lai / khong gui (2026-11-19 doc '606' cho mo ~800000)
   node_amount_roi: [230, 521, 120, 17]  # dai chua "icon + so" con lai duoi mo (so can giua, doc bang mau xam)
-  load_roi: [300, 843, 50, 18]          # "Tai trong quan doi: N" trong man Cai dat Quan doan
+  load_roi: [90, 836, 300, 24]          # CA DONG "Tai trong quan doi:N" (man Cai dat Quan doan); so lay sau dau ":" (29/11: vung 50 px cu cat 3087951 -> 8795)
   travel_roi: [350, 905, 72, 15]        # dong ho duoi nut Xuat chinh
   # "Hanh quan x/y": auto = anh chu so templates/mdigits (P3) -> Tesseract -> templates/digits; glyphs | tesseract | digits | none
   ocr: auto
@@ -145,6 +161,7 @@ research:
   node_skip_h: 6          # node bam vao khong lam duoc gi (khong nhan ra bang / chuoi qua dai) -> bo qua N gio
   capped_skip_h: 12       # chu du an 2026-11-29: node cham moc So Cong Nghe (dieu kien do + nut "Nhay") -> bo N gio, lui ve
                           # node cu (tren -> duoi), het node thi doi tab (branch_order); khong tinh vao max_nodes_per_run
+  capped_per_branch: 4    # chu du an 2026-11-30: gap N node cham moc trong 1 nhanh -> sang nhanh ke (Dao tao, Quan su)
   nores_backoff_min: 60   # thieu tai nguyen -> khong mo lai 60 phut, lap lai thi gap doi
   nores_cap_h: 6          # ... toi da 6 gio
   max_s: 150              # toi da N giay cho phan chon node moi luot
@@ -246,7 +263,9 @@ notify:
   intel_max: 20           # so nhiem vu tinh bao toi da / luot (lam het neu du nang luong + thuoc)
   intel_max_potions: 20   # so Thuoc The Luc toi da / luot (dung tung vien khi thieu)
   intel_use_potions: true  # het nang luong tinh bao -> dung Thuoc The Luc (khong bao gio Mua bang kim cuong)
-  intel_only_gold: false   # chi lam ghim tinh bao VANG + TIM dau lau (nhiem vu cao cap); #1 bat (chu du an 2026-11-21)
+  intel_only_gold: false   # chi lam ghim tinh bao VANG + TIM (moi bieu tuong) + hop tiep te; dat THEO MAY tren web (panel may); #1 bat
+  hero_levelup: true       # chu du an 04/12: tu tang cap (Lv) tuong + dung EXP Tuong; dat THEO MAY tren web; #1 tat
+  hero_upgrade: true       # chu du an 04/12: tang sao, ky nang, cuong hoa trang bi; dat THEO MAY tren web; #1 tat
   intel_pickup_max: 2      # P7-4: hop qua tinh bao (moi mau) toi da 2 hop dang nhat cung luc; cho nhat xong moi nhat tiep
   intel_pickup_s: 90       # P7-4: uoc luong giay nhat 1 hop (tick xanh som hon -> giai phong cho som)
   intel_pickup_wait_max_s: 120  # P7-4: day 2 hop -> cho toi da N giay, lau hon thi bo ghim hop nay (lan sau)
@@ -273,6 +292,7 @@ expand:
   enabled: true
   min_interval_min: 240    # quet vien thanh pho toi da 1 lan / N phut / may (nhiem vu mo rong -> chay ngay)
   ring: true               # luot camera vong quanh thanh pho tim icon o khoa mo
+  rings: 2                 # chu du an 02/12: so vong quet (vong 2 xa gap doi - phien quan o goc tuong #2 khong toi duoc bang 1 vong)
 reddots:
   max_rounds: 6        # lap toi khi het cham do; dung som neu 1 vong khong nhan them duoc gi
   skip_idle_steps: true  # cham do cua icon ma buoc rieng vua chay trong lan ghe nay va tra 0 -> khong mo lai
@@ -322,7 +342,7 @@ world:
 # cac viec khac van theo lich smart cu. Xem quyet dinh: python -m aowbot plan <idx> / shadow <idx>.
 agent:
   enabled: false             # P6 CONG TAC CHUNG: false = khong may nao chay agent (may chon 'Agent' tren web chay lich chung).
-                             # Chi chu du an bat (web: Tuy chon -> Agent). Tat = dung khan cap agent tren moi may.
+                             # Chi chu du an bat (web: tab Hoc & Agent). Tat = dung khan cap agent tren moi may.
   ttl_min: {default: 30, hq_level: 360, march_used: 20, march_total: 1440, world_open: 360}  # qua TTL = du lieu cu
   weights: {goal: 1.0, time: 0.5, risk: 0.5}   # utility = (muc tieu - thoi gian - rui ro) x do tin
   idle_recheck_min: 60       # khong biet bao gio co viec -> danh gia lai sau N phut
@@ -366,7 +386,6 @@ learn:                     # giai doan E+F (docs/bot/05-ke-hoach-hoc-may-mini.md
   correct_max: 3           # ... toi da so lan sua / lan chay buoc
   correct_wait_s: 1.0      # ... cho them truoc khi doi diem
   correct_min_conf: 0.8    # ... diem khop toi thieu cua diem goi y
-  skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
   skip_dead: true          # J1 (chu du an 2026-11-27): MOI lan cham cua module (tap/tap_tpl/tap_first) vao cho chet
                            # (ti le < dead_rate VA truot lien tiep >= dead_min) -> KHONG cham; nut dong/quay lai common/* khong chan
   probe_min: 60            # J1: van cham thu lai cho chet sau N phut, gap doi moi lan thu truot ...
@@ -493,7 +512,7 @@ teams:                     # bot/modules/teams.py (chu du an 2026-11-29)
   max_legions: 5
 rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (tap ket / phan quan / thu thap / mo
                             # lien minh) - lam theo tien do game; tinh nang chua mo thi game tu chan
-  start_level: 10        # Q6: chua thang cap nao -> tim Co giap cap nay qua o tim kiem; thang N -> lan sau N+1, du doan thua -> lui
+  start_level: 1         # chu du an 02/12: farm bat dau tu rb1. Q6: chua thang cap nao -> tim Co giap cap nay qua o tim kiem; thang N -> lan sau N+1, du doan thua -> lui
   type_level: true       # P7-10: tim Co giap: go so truc tiep vao o "Cap" (khong doc lai dung -> bam +/-)
   join_mech_rally: false  # THAM GIA tap ket Co giap cua lien minh - TAT mac dinh (PM 2026-11-23: chu du an chua quyet);
                           # bat cung can anh mau rebels/rally_mech + rebels/btn_join (thieu -> bo qua, log 'thieu anh mau')
@@ -512,15 +531,17 @@ rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (t
   busy_ttl_min: 30         # R4 (C2): quan doan vua thay trong / dang di / luc chien khong du cho 1 cap -> trong N phut
                            # thang cap bo cap ma MOI quan doan du cap deu nhu vay (truoc day #1 89 vong tim Lv.25 vo ich)
   legion_min_power: 1000000 # tab quan doan luc chien < N (trong / dang di thu thap) -> bo qua, KHONG bam Doi hinh de xuat (rut linh quan doan khac)
-  levels: [35, 30, 25, 20, 15, 10, 5, 1]   # chu du an 2026-11-28: thang cap Co giap, thu tu cao xuong; cap vua du doan
-                          # thua bo fail_h gio. Muc tieu 5 luot TAP KET CO GIAP / ngay (daily_target)
+  # levels: [30, 25]      # chu du an 02/12: cap Co giap DUOC PHEP danh (rieng may, web panel may; #1 = 30, 25). Dat ->
+                          # thang cap tu cao xuong CHI trong cac cap nay, muc tieu cap khac (ke ca thay san tren ban do) KHONG
+                          # danh. Khong dat (farm) -> leo tu start_level: thang N -> lan sau N+1, du doan thua -> lui.
+                          # (28/11 thang chung 35..1 da bo: #1 ha xuong Lv.20 khi 30/25 ban.) Muc tieu daily_target luot/ngay
   # legion_levels: {"1": 30, "2": 25}   # (rieng may, data/settings.json) quan doan -> cap cao nhat da thang: chon quan
                           # doan yeu nhat van du cho cap dang danh; recommend: false = giu doi hinh tu xep (khong bam "Doi hinh de xuat")
 warday:
   require_badge: true       # P13-4: chi bat khien kieu warday khi thay huy hieu 'can khien' ben phai dong ho khien (mode=on bo qua)
   # Lich tuan su kien (chu du an 2026-11-23): thu 7 = ngay chien tranh (giu khien LIEN TUC du 24h), thu 2 = ngay thu thap.
   enabled: true
-  mode: auto                # CONG TAC TAY (web: Tuy chon -> Ngay chien tranh): auto = theo lich + dau hieu; on = coi HOM NAY la
+  mode: auto                # CONG TAC TAY (web: Tuy chon -> Khien & kim cuong): auto = theo lich + dau hieu; on = coi HOM NAY la
                             # ngay chien tranh (giu khien ngay); off = khong co ngay chien tranh (chi khi chac chan)
   weekdays: [5]             # ngay chien tranh trong tuan (0 = thu 2 ... 5 = thu 7, 6 = chu nhat)
   reset_hour_utc: 0         # gio reset server (UTC): ngay chien tranh = [reset thu 7, reset chu nhat)
@@ -555,10 +576,12 @@ shield:                   # P9-2 (chu du an 2026-11-24): khien som ngay thuong, 
 defense:
   shield_on_attack: true  # bi tan cong -> bat khien
   shield_hours: 1
-  shield_buy_gems: false  # P13-4: ngay thuong khong mua / khong dung vat pham (chi Hiep uoc mien phi); thu 7 warday theo luat warday
+  shield_buy_gems: true   # chu du an 02/12 (ghi de P13-4 khi BI TAN CONG, moi may): vat pham khien san co -> het thi mua dong shield_hours trong tran gem_cap_daily -> cuoi cung Hiep uoc. Khien som (khong bi danh) van chi Hiep uoc
   gem_cap_daily: 2000     # tran kim cuong moi ngay moi tai khoan
   evacuate_troops: false  # gui toan bo quan ra khoi tru so di thu thap
   red_flash: true         # mep man hinh nhay do o thanh pho/ban do = dang bi tan cong (chua co anh mau canh bao)
+                          # 02/12: mep do + icon radar 3 may bay do (templates/defense/attack_jets_mask.png) -> tin ngay 1 khung; icon mot minh KHONG du
+  watch_every_shot: true  # 04/12 (chu du an: bi danh chi co ~3 s): kiem mep do + icon tren MOI khung chup, giua buoc thay -> ngat buoc, bat khien ngay
 
 # P13l: thieu tai nguyen (luyen / xay / nang cap / nghien cuu) -> "Dung dao cu" -> goi nho nhat con trong tui
 # ("Dung"). KHONG BAO GIO nut kim cuong.

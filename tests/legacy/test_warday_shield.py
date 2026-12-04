@@ -112,15 +112,38 @@ def test_attack_in_war_window_uses_unlimited(monkeypatch):
     assert got["cap"] is None and got["buy"] is True and got["need"] > 20 * 3600
 
 
-def test_attack_outside_war_keeps_daily_cap(monkeypatch):
-    got = {}
+def test_attack_outside_war_items_then_gems_then_peace(monkeypatch):
+    calls = []
     monkeypatch.setattr(defense, "under_attack", lambda ctx: True)
-    monkeypatch.setattr(defense, "shield", lambda ctx, force=False, **kw: got.update(kw) or "shielded")
-    monkeypatch.setattr(defense, "peace", lambda ctx, **kw: got.update(peace=1) or "peace")
+    monkeypatch.setattr(defense, "missing_tpls", lambda v, h: [])
+    monkeypatch.setattr(defense, "shield", lambda ctx, force=False, **kw: calls.append(kw) or "no_item")
+    monkeypatch.setattr(defense, "peace", lambda ctx, **kw: calls.append("peace") or "cooldown")
     monkeypatch.setattr(defense.time, "time", lambda: SAT - 3 * 86400)
-    ctx = Ctx([], cfg={"defense": {"shield_on_attack": True}, "warday": {}})
-    # P13-4: ngay thuong bi tan cong -> CHI Hiep uoc mien phi (khong vat pham, khong kim cuong)
-    assert defense.run(ctx) == "peace" and got == {"peace": 1}
+    ctx = Ctx([], cfg={"defense": {"shield_on_attack": True, "shield_buy_gems": True}, "warday": {}})
+    # chu du an 02/12: ngay thuong bi tan cong -> vat pham moi dong, roi mua (tran ngay mac dinh), roi Hiep uoc
+    assert defense.run(ctx) == "cooldown"
+    assert calls[:4] == [dict(hours=h, allow_buy=False) for h in (1, 12, 24, 72)]
+    assert calls[4] == {"allow_buy": True} and "cap" not in calls[4]     # cap mac dinh = gem_cap_daily
+    assert calls[5] == "peace"
+
+
+def test_attack_outside_war_stops_at_first_shield(monkeypatch):
+    calls = []
+    monkeypatch.setattr(defense, "missing_tpls", lambda v, h: ["x"] if h == 24 else [])
+    monkeypatch.setattr(defense, "shield",
+                        lambda ctx, **kw: calls.append(kw.get("hours")) or ("shielded" if kw.get("hours") == 12 else "no_item"))
+    monkeypatch.setattr(defense, "peace", lambda ctx, **kw: pytest.fail("da co khien"))
+    ctx = Ctx([], cfg={"defense": {"shield_buy_gems": True}})
+    assert defense.attack_shield(ctx) == "shielded" and calls == [1, 12]
+
+
+def test_attack_outside_war_no_gems_when_disabled(monkeypatch):
+    calls = []
+    monkeypatch.setattr(defense, "missing_tpls", lambda v, h: [])
+    monkeypatch.setattr(defense, "shield", lambda ctx, **kw: calls.append(kw["allow_buy"]) or "no_item")
+    monkeypatch.setattr(defense, "peace", lambda ctx, **kw: "peace")
+    assert defense.attack_shield(Ctx([], cfg={"defense": {"shield_buy_gems": False}})) == "peace"
+    assert not any(calls)
 
 
 def test_known_until():
@@ -179,4 +202,4 @@ def test_web_week_info_and_switch_option():
     assert server.week_info(Mem(), 0, {"warday": {"mode": "off"}}, SAT + 3600) is None
     assert server.week_info(Mem(), 0, {"warday": {}}, MON) == "gather"
     keys = {o["key"] for _, items in options.GROUPS for o in items}
-    assert {"warday.mode", "warday.reset_hour_utc", "warday.buy_gems", "warday.peace"} <= keys
+    assert {"warday.mode", "warday.buy_gems", "warday.renew_before_min"} <= keys

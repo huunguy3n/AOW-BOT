@@ -15,6 +15,7 @@ P5-3 (PM 2026-11-23): 21-22/11 heal chay 45 lan, ca 45 tra 0 (moi lan mo benh vi
 """
 import logging
 import re
+import time
 from dataclasses import replace
 
 import cv2
@@ -46,6 +47,64 @@ def heal_buttons(img):
                 out.append(replace(b, text=t))
                 break
     return out or buttons.with_text(img, HEAL_TXT)       # nut 1 dong kieu cu
+
+
+BUBBLE_TPL = "build/heal_bubble"
+BUBBLE_ROI = (0, 110, 540, 700)
+BUBBLE_TH = 0.75                 # mau xoay: khung lac nghieng that 0,77-0,81 (truoc day 0,8 mau thang -> truot)
+BUBBLE_ANGLES = (0, -8, 8, -16, 16, -24)   # lac nghieng (bong bong co le do that -25..0, bot/wrench.py)
+BUBBLE_FRAMES = 3                # bong bong DUNG DUA qua lai (chu du an 03/12) -> chup them khung neu khung dau truot
+_ROT = {}
+
+
+def _rotated(t):
+    """Mau bong bong nghieng theo BUBBLE_ANGLES (bo vien 4 px de goc nen sau khi xoay khong anh huong diem khop)."""
+    key = id(t)
+    if key not in _ROT:
+        h, w = t.shape[:2]
+        out = []
+        for a in BUBBLE_ANGLES:
+            m = cv2.getRotationMatrix2D((w / 2, h / 2), a, 1.0)
+            r = cv2.warpAffine(t, m, (w, h), borderMode=cv2.BORDER_REPLICATE)
+            out.append(r[4:h - 4, 4:w - 4] if h > 16 and w > 16 else r)
+        _ROT[key] = (t, out)
+    return _ROT[key][1]
+
+
+def bubble_score(v, img, roi=BUBBLE_ROI):
+    """Ham thuan: diem khop cao nhat cua bong bong chua tri (moi bien the anh mau x moi goc nghieng) -> (x, y, diem)
+    hoac None khi thieu anh mau. Bong bong lac qua lai nen 1 mau thang truot o khung nghieng."""
+    x0, y0, w0, h0 = roi
+    a = img[y0:y0 + h0, x0:x0 + w0]
+    best = None
+    for t in v._tpls(BUBBLE_TPL):
+        for r in _rotated(t):
+            rh, rw = r.shape[:2]
+            if rh > a.shape[0] or rw > a.shape[1]:
+                continue
+            _, mx, _, loc = cv2.minMaxLoc(cv2.matchTemplate(a, r, cv2.TM_CCOEFF_NORMED))
+            if best is None or mx > best[2]:
+                best = (x0 + loc[0] + rw // 2, y0 + loc[1] + rh // 2, float(mx))
+    return best
+
+
+def find_bubble(v, img, th=BUBBLE_TH):
+    if not isinstance(img, np.ndarray) or not hasattr(v, "_tpls"):
+        return v.find(img, BUBBLE_TPL, th=th, roi=BUBBLE_ROI)       # Vision gia trong test cu
+    b = bubble_score(v, img)
+    return b if b and b[2] >= th else None
+
+
+def find_bubble_live(ctx, img, frames=BUBBLE_FRAMES):
+    """Thu toi da `frames` khung (khung dau = img), cach nhau ~0,3 s, vi bong bong dang dung dua."""
+    for i in range(frames):
+        if i:
+            time.sleep(0.3)
+            img = ctx.shot()
+        b = find_bubble(ctx.v, img)
+        if b:
+            return b
+    return None
 
 
 def crosses(img, roi=(0, 110, 540, 700)):
@@ -87,7 +146,7 @@ def run(ctx):
     img = ctx.settle()
     # BONG BONG chua tri tren benh vien (icon vang '+', chu du an 2026-11-22: khoanh do) = co thuong binh -> cham thang vao bong
     # bong; khong phu thuoc chu thap do (benh vien dang nang cap khong co chu thap do nhung bong bong van hien)
-    bub = ctx.v.find(img, "build/heal_bubble", th=0.8, roi=(0, 110, 540, 700))
+    bub = find_bubble_live(ctx, img)
     if bub:
         log.info("Benh vien: thay bong bong chua tri @%d,%d - cham", bub[0], bub[1])
         ctx.tap(bub[0], bub[1], wait=1.8)

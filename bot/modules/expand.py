@@ -17,6 +17,7 @@ import os
 import time
 
 import cv2
+import numpy as np
 
 from bot import build, buttons, guide_tile, tapguard
 
@@ -54,10 +55,53 @@ def due(last_at, pending_at, now, interval_min):
     return False, f"vua quet {(now - last_at) / 60:.0f} phut truoc"
 
 
+UNLOCK_TH = 0.8
+UNLOCK_SCALES = (1.0, 0.9, 1.1)          # 03/12: icon nhun nhay / camera zoom khac -> thu them 2 ti le
+
+
+def unlock_score(v, img):
+    """Ham thuan: (x, y, diem) khop cao nhat icon o khoa mo tren moi ti le | None (ghi lai khi quet hut)."""
+    if not isinstance(img, np.ndarray):
+        return None
+    best = None
+    x0, y0, w0, h0 = ROI
+    area = img[y0:y0 + h0, x0:x0 + w0]
+    for t in v._tpls(UNLOCK_TPL):
+        for s in UNLOCK_SCALES:
+            tt = t if s == 1.0 else cv2.resize(t, None, fx=s, fy=s)
+            if area.shape[0] < tt.shape[0] or area.shape[1] < tt.shape[1]:
+                continue
+            _, mx, _, loc = cv2.minMaxLoc(cv2.matchTemplate(area, tt, cv2.TM_CCOEFF_NORMED))
+            if best is None or mx > best[2]:
+                best = (x0 + loc[0] + tt.shape[1] // 2, y0 + loc[1] + tt.shape[0] // 2, float(mx))
+    return best
+
+
 def find_unlock(v, img):
     """Ham thuan: icon o khoa MO tren thanh pho -> (x, y) | None."""
-    p = v.find(img, UNLOCK_TPL, th=0.8, roi=ROI)
-    return (p[0], p[1]) if p else None
+    b = unlock_score(v, img)
+    return (b[0], b[1]) if b and b[2] >= UNLOCK_TH else None
+
+
+def save_sweep(idx, frames):
+    """03/12 (chu du an: "chua biet bam mo khoa, mo rong ban do", #2 quet 22:23 khong thay, khong luu anh): quet hut
+    -> luu ghep cac khung da xem + diem khop cao nhat moi khung de biet camera co toi o khoa khong."""
+    if not frames:
+        return None
+    d = os.path.join("logs", "inv", "expand_sweep")
+    os.makedirs(d, exist_ok=True)
+    tiles = []
+    for img, pos, b in frames:
+        t = cv2.resize(img, (180, 320))
+        cv2.putText(t, f"{pos} {b[2]:.2f}" if b else f"{pos} -", (4, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.45,
+                    (0, 255, 255), 1)
+        tiles.append(t)
+    while len(tiles) % 6:
+        tiles.append(np.zeros_like(tiles[0]))
+    rows = [np.hstack(tiles[i:i + 6]) for i in range(0, len(tiles), 6)]
+    f = os.path.join(d, time.strftime("%Y%m%d-%H%M%S") + f"-i{idx}.jpg")
+    cv2.imwrite(f, np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 80])
+    return f
 
 
 def find_rebel(v, img, blocked=None):
@@ -167,25 +211,52 @@ def collect_drops(ctx):
     return r
 
 
-def sweep(ctx, ring=True):
-    """Xem man hien tai, roi luot camera quanh thanh pho (vong 8 huong) toi khi thay phien quan tren o do (-> Guide
-    'rebel') hoac icon o khoa mo (-> (x, y)). Khong thay -> None."""
+PAN_DX, PAN_DY = 200, 300              # 1 nac camera (nhu build.PAN_RING)
+
+
+def ring_positions(rings=2):
+    """(ham thuan) Vi tri camera (nac) can xem: vong 1 (8 huong quanh nha chinh) roi vong 2 xa gap doi. Chu du an
+    02/12 (#2 22:25): phien quan o do nam o goc tuong, chu du an phai keo ~450 px moi toi - vong 1 (200 x 300) khong toi."""
+    out = []
+    for r in range(1, max(1, rings) + 1):
+        out += [(nx * r, ny * r) for nx, ny in build.PAN_RING]
+    return out
+
+
+def pan(ctx, dx, dy):
+    """Keo camera dx, dy nac; chia thanh nhieu lan <= 1 nac de diem keo khong ra ngoai man."""
+    while dx or dy:
+        sx, sy = max(-1, min(1, dx)), max(-1, min(1, dy))
+        ctx.dev.swipe(270, 480, 270 + sx * PAN_DX, 480 + sy * PAN_DY, 600)
+        dx, dy = dx - sx, dy - sy
+
+
+def sweep(ctx, ring=True, rings=2):
+    """Xem man hien tai, roi luot camera quanh thanh pho (vong 8 huong, roi vong ngoai) toi khi thay phien quan tren
+    o do (-> Guide 'rebel') hoac icon o khoa mo (-> (x, y)). Khong thay -> None."""
     img = ctx.settle()
     pos = (0, 0)
-    steps = len(build.PAN_RING) if ring else 0
-    for step in range(steps + 1):
+    spots = ring_positions(rings) if ring else []
+    seen = []
+    for step in range(len(spots) + 1):
         foe = find_rebel(ctx.v, img, guide_tile.blocked_by(ctx))
         if foe:
             return foe
-        p = find_unlock(ctx.v, img)
-        if p:
-            return p
-        if step >= steps:
+        b = unlock_score(ctx.v, img)
+        if b and b[2] >= UNLOCK_TH:
+            return (b[0], b[1])
+        if isinstance(img, np.ndarray):
+            seen.append((img, pos, b))
+        if step >= len(spots):
             break
-        nx, ny = build.PAN_RING[step]
-        ctx.dev.swipe(270, 480, 270 + (nx - pos[0]) * 200, 480 + (ny - pos[1]) * 300, 600)
+        nx, ny = spots[step]
+        pan(ctx, nx - pos[0], ny - pos[1])
         pos = (nx, ny)
         img = ctx.settle()
+    top = max((x[2] for x in seen if x[2]), key=lambda b: b[2], default=None)
+    f = save_sweep(ctx.dev.idx, seen)
+    log.info("Mo rong thanh pho: quet %d khung, diem khop o khoa cao nhat %s (anh %s)", len(seen),
+             f"{top[2]:.2f} @{top[0]},{top[1]}" if top else "-", f)
     return None
 
 
@@ -223,7 +294,7 @@ def run(ctx):
         return 0
     ctx.ensure_city()
     log.info("Mo rong thanh pho: %s", why)
-    p = sweep(ctx, c["ring"])
+    p = sweep(ctx, c["ring"], int(c.get("rings", 2)))
     if m:
         m.set_fact(idx, "expand_last", now)
     if not p:

@@ -1,11 +1,16 @@
 """Ngu canh cho moi tai khoan: chup man hinh, tim & cham anh mau, dieu huong chung."""
-import os, re, time, random, logging
+import os, re, time, random, logging, threading
 import cv2, numpy as np
 
 from bot import map_menu, perf, resources, unlock_popup
 
 log = logging.getLogger("aow")
 MENU_WATCH = 3          # P13l: so khung chup sau 1 lan cham duoc kiem menu can cu nguoi choi / o dat trong
+
+
+class UnderAttack(BaseException):
+    """Chu du an 04/12 (#3 bi danh, bot phan ung nhu rua): bi tan cong chi co vai giay -> moi khung Ctx.shot() deu kiem
+    mep nhay do + icon radar; thay giua buoc thi ngat buoc ngay (BaseException: module khong nuot), runner bat khien."""
 
 
 class Stuck(BaseException):
@@ -44,6 +49,9 @@ class Ctx:
         self._c4_used = 0                # C4: so lan tu sua sai trong lan chay buoc hien tai
         # watchdog: mac dinh TAT (cong cu tools/* dung Ctx truc tiep); runner bat theo config 'watchdog'
         self.wd_enabled = False
+        # 04/12: canh gac tan cong tren moi khung chup (runner bat bang arm_attack_watch; cong cu tools/* tat)
+        self.attack_watch, self._atk_owner, self._atk_quiet = False, None, 0.0
+        self.attack_seen, self.defending, self.step_live = 0.0, False, False
         wd = cfg.get("watchdog", {})
         self.wd_still = wd.get("still_min", 5) * 60
         self.wd_diff = wd.get("diff_th", 2.0)
@@ -83,6 +91,8 @@ class Ctx:
         self._img_seq = getattr(self.dev, "act_seq", None)
         if self._pend:
             self._exp_end(self._img)
+        if self.attack_watch and not self.defending and self._img_t >= self._atk_quiet:
+            self._check_attack(self._img)
         if self.wd_enabled:
             self._watch(self._img)
         if self._menu_watch > 0:        # P13l (t104u): cham vua mo menu can cu / dat trong -> dong NGAY
@@ -90,6 +100,28 @@ class Ctx:
             if map_menu.dismiss_if_open(self, self._img):
                 return self._img
         return self._img
+
+    def arm_attack_watch(self, on=True):
+        """Bat canh gac tan cong cho LUONG hien tai (luong lai quan / luong nen chup bang ctx khong bi ngat)."""
+        self.attack_watch = bool(on)
+        self._atk_owner = threading.get_ident() if on else None
+
+    def attack_quiet(self, sec):
+        """Sau khi da xu ly phong thu: mep van nhay mot luc -> khong ngat buoc lai trong sec giay."""
+        self._atk_quiet = time.time() + sec
+        self.attack_seen = 0.0
+
+    def _check_attack(self, img):
+        from bot.modules import defense
+        try:
+            hit = defense.quick_attack(img)
+        except Exception:   # kiem phu, khong duoc lam hong lan chup
+            return
+        if not hit:
+            return
+        self.attack_seen = time.time()
+        if self.step_live and threading.get_ident() == self._atk_owner:
+            raise UnderAttack(f"vien nhay do + icon tan cong @{hit[0]},{hit[1]} ({hit[2]:.2f}) giua buoc {self.step}")
 
     def recent_frame(self, max_age=1.0):
         """P13f-3: khung vua chup (<= max_age giay, bot khong cham / vuot / Back gi tu luc do) -> dung lai, khong chup

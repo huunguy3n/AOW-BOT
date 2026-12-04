@@ -6,13 +6,13 @@ Dung an toan: chi dung giua 2 buoc (khong cat ngang thao tac), may van duoc tat 
 import collections, contextlib, json, logging, threading, time, traceback
 
 from bot.device import LDConsole, Device
-from bot.ctx import Ctx, Stuck
+from bot.ctx import Ctx, Stuck, UnderAttack
 from bot import build, guide_tile, ocr
 from bot.memory import Memory
 from bot import hang, hqlevel, perf, quest_rules, queues, scheduler, stepgate, tapguard
 from aowbot.domain import builders as builders_dom, drain, rollout
 from aowbot.domain import warday as W
-from bot.modules import expand, tutorial, mainquest, construct, city, rewards, alliance, quests, campaign, notify, research, train, rebels, gather, daily, observe, defense, intel, reddots, play, upgrade, heal, warday, mission, shield, teams
+from bot.modules import expand, tutorial, mainquest, construct, city, rewards, alliance, quests, campaign, notify, research, train, rebels, gather, daily, observe, defense, intel, reddots, play, upgrade, heal, warday, mission, shield, teams, siphon
 
 log = logging.getLogger("aow")
 # Thu tu (chu du an 2026-11-18): tan thu -> CHAM DO (thong bao, qua, nhiem vu) -> TINH BAO -> THU THAP -> phan con lai
@@ -500,6 +500,11 @@ class Runner:
         self._forced = getattr(self, '_forced', set()) | {idx}
         self.run_now(idx)
 
+    def siphon_now(self, idx):
+        """Nut 'Hut tai nguyen' tren web (chu du an 03/12): chay rieng may farm nay, chi hut + quan sat."""
+        self._siphon = getattr(self, '_siphon', set()) | {idx}
+        self.run_now(idx)
+
     @staticmethod
     def _step_limit(cfg, name):
         """Gioi han thoi gian 1 buoc (giay) theo watchdog.step_max_min / step_max_override."""
@@ -756,6 +761,9 @@ class Runner:
             ctx.store = st
             ctx.mem, ctx.visit = self.mem, visit
             ctx.wd_enabled = cfg.get("watchdog", {}).get("enabled", True)
+            # 04/12 (chu du an: bi danh chi co ~3 s): kiem tan cong tren MOI khung chup, giua buoc thi ngat ngay
+            if hasattr(ctx, "arm_attack_watch"):
+                ctx.arm_attack_watch(cfg.get("defense", {}).get("watch_every_shot", True))
             if demo_mode or (cfg.get("learn") or {}).get("watch_human", True):
                 from bot.human import HumanWatch
                 if not demo_mode:   # P9-1: chu cham tay lien tiep -> tam dung (hoc mau: bot von khong cham gi)
@@ -798,6 +806,16 @@ class Runner:
                 st.update(idx, step="phong thu")
                 defense.run(ctx, force=True)
                 enabled = {}  # bam tay "Bat khien": chi phong thu + quan sat
+            try:          # hut tai nguyen (03/12): het cua so / can cu co khien -> thu quan trai ve truoc moi viec
+                siphon.maybe_recall(ctx)
+            except (Exception, Stuck) as e:
+                log.warning("Thu quan trai: loi %s", e)
+            if idx in getattr(self, "_siphon", set()):
+                self._siphon.discard(idx)
+                forced = True
+                st.update(idx, step="hut tai nguyen")
+                siphon.run(ctx)
+                enabled = {}  # bam tay "Hut tai nguyen": chi hut + quan sat
             if agent_event is not None and self.agent:
                 st.update(idx, step="agent")
                 with span("agent"):
@@ -974,12 +992,14 @@ class Runner:
                 res, shot, note, ret, seq0 = "ok", None, None, None, None
                 getattr(ctx, "goal_take", dict)()           # C1: bo cham / muc tieu giua 2 buoc
                 b0 = getattr(ctx, "builds_started", 0)
+                ctx.step_live = True     # 04/12: chi trong khoi nay khung chup thay tan cong moi ngat buoc (UnderAttack)
                 try:
                     with span("defense_check"):
-                        attacked = defense.under_attack(ctx)
+                        # 04/12: khung chup truoc do (ngoai buoc) da thay tan cong -> khong cho chup lai
+                        attacked = time.time() - getattr(ctx, "attack_seen", 0) < 15 or defense.under_attack(ctx)
                     if attacked:  # kiem tra canh bao truoc moi buoc
                         st.update(idx, step="phong thu")
-                        defense.run(ctx)
+                        defense.run(ctx, detected=True)
                         done["defense"] = 1   # P5-3: lan ghe co bi danh -> heal bat buoc (stepgate.FIGHT_STEPS)
                         st.update(idx, step=name)
                     if enabled.get("shield", True) and name != "shield":
@@ -1030,7 +1050,28 @@ class Runner:
                         res, shot = "warn", ctx.debug_shots[-1]
                     elif self.vision.miss_hits > m0:  # chay xong nhung co cho bo qua vi thieu anh mau
                         res, note = "miss", "thieu anh mau (python main.py --check)"
+                except UnderAttack as e:
+                    ctx.step_live = False
+                    # 04/12: bi tan cong GIUA buoc -> bat khien ngay (truoc day doi het buoc, #3 nhan sau vai phut)
+                    log.warning("BI TAN CONG giua buoc %s: %s -> bat khien ngay", name, e)
+                    st.update(idx, step="phong thu")
+                    t_a = time.time()
+                    try:
+                        ctx.wd_reset(300)
+                        r_ = defense.run(ctx, detected=True)
+                        log.warning("Phong thu xong sau %.1f s -> %s", time.time() - t_a, r_)
+                    except (Exception, Stuck) as e2:
+                        log.error("Phong thu giua buoc %s loi: %s", name, e2)
+                    done["defense"] = 1
+                    res, note = "attack", str(e)
+                    st.step_result(idx, name, res, time.time() - t0, None, note)
+                    self.mem.log_run(visit, idx, name, t0, time.time() - t0, res, note,
+                                     **self._verdict(ctx, name, res, None, b0))
+                    if pf:
+                        self.mem.log_perf(visit, idx, name, pf.drain())
+                    continue
                 except Stuck as e:
+                    ctx.step_live = False
                     ctx.wd_reset()
                     res, note, shot = "stuck", str(e), ctx.save_debug(f"{name}_stuck")
                     log.error("Watchdog o buoc %s: %s -> khoi dong lai game", name, e)
@@ -1060,6 +1101,7 @@ class Runner:
                             pass
                 else:
                     blind = 0
+                ctx.step_live = False
                 st.step_result(idx, name, res, time.time() - t0, shot, note)
                 self.mem.log_run(visit, idx, name, t0, time.time() - t0, res, note, ret if name != "observe" else None,
                                  **self._verdict(ctx, name, res, ret if name != "observe" else None, b0))

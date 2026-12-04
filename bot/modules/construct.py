@@ -24,19 +24,34 @@ CARD_Y = 862
 # diem du phong (giua man; keo sat mep man -> camera troi ra ngoai thanh pho)
 TARGETS = [(150, 450), (390, 450), (270, 560), (150, 330), (390, 330), (270, 380)]
 SPOT_ZONE = (110, 200, 430, 700)                 # x1, y1, x2, y2: chi chon dich trong vung nay
+# chu du an 02/12: moi cong trinh chiem dung 2x2 o. Do tren anh dat tay #2 22:24 (o xanh): 120 x 97 px o zoom mac dinh.
+# Cho trong tinh theo kich thuoc co dinh nay, KHONG theo khung o dang keo (khung do phinh ra khi co mui ten do quanh o /
+# bi cat o mep man -> doi cho qua lon -> 'het cho' sai).
+FOOT_W, FOOT_H = 120, 97
 
 
 def footprint(img):
     """O dat cong trinh dang keo: -> ('ok'|'bad', cx, cy, (x, y, w, h)) | None. Xanh la sang = dat duoc, do = khong."""
     hsv = cv2.cvtColor(img[:820], cv2.COLOR_BGR2HSV)
     H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    for kind, m, need in (("ok", (H >= 45) & (H <= 75) & (S >= 170) & (V >= 200), 700),
-                          ("bad", ((H <= 8) | (H >= 172)) & (S >= 150) & (V >= 200), 1800)):
+    # 02/12: o DO (cho khong hop le) chi la VIEN mong (#5 04:21: 406 diem, rong 91 px vi bi cat mep) -> nguong rieng;
+    # truoc day doi >= 1800 diem + rong >= 120 nen o do = 'nofp' -> bo cuoc thay vi keo sang cho khac
+    for kind, m, need, min_w in (("ok", (H >= 45) & (H <= 75) & (S >= 170) & (V >= 200), 700, 120),
+                                 ("bad", ((H <= 8) | (H >= 172)) & (S >= 150) & (V >= 200), 300, 60)):
         m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
         n, _, st, c = cv2.connectedComponentsWithStats(m)
         if n > 1:
             i = 1 + int(np.argmax(st[1:, 4]))
-            if st[i][4] >= need and st[i][2] >= 120:
+            w_, h_ = int(st[i][2]), int(st[i][3])
+            if kind == "bad":
+                # o do + 4 mui ten do quanh o dinh thanh 1 khoi (#2 01/12: 259 x 126) -> lay TAM khoi, khung = 2x2 co dinh
+                if not (w_ <= FOOT_W * 2.4 and h_ <= FOOT_H * 1.6 and 0.8 <= w_ / max(1, h_) <= 2.3):
+                    continue        # khong phai hinh o 2x2 (nut / bang do cua giao dien)
+                if st[i][4] >= need and w_ >= min_w:
+                    cx, cy = int(c[i][0]), int(c[i][1])
+                    return kind, cx, cy, (cx - FOOT_W // 2, cy - FOOT_H // 2, FOOT_W, FOOT_H)
+                continue
+            if st[i][4] >= need and st[i][2] >= min_w:
                 return kind, int(c[i][0]), int(c[i][1]), tuple(int(v) for v in st[i][:4])
     return None
 
@@ -50,7 +65,7 @@ def free_spot(img, box, avoid=()):
     g[820:], g[:110] = 0, 0
     x, y, w, h = box
     g[max(0, y - 10):y + h + 10, max(0, x - 10):x + w + 10] = 0             # cho cong trinh dang keo
-    kw, kh = max(60, int(w * 0.9)), max(36, int(h * 0.9))
+    kw, kh = int(FOOT_W * 0.9), int(FOOT_H * 0.9)          # 2x2 o co dinh (chu du an 02/12)
     k = np.zeros((kh, kw), np.uint8)
     cv2.fillConvexPoly(k, np.array([[kw // 2, 0], [kw - 1, kh // 2], [kw // 2, kh - 1], [0, kh // 2]]), 1)
     d = cv2.distanceTransform(cv2.erode(g, k), cv2.DIST_L2, 3)
@@ -80,7 +95,7 @@ def spot_candidates(img, box, avoid=(), n=12, min_cover=0.5):
     g[820:], g[:110] = 0, 0
     x, y, w, h = box
     g[max(0, y - 10):y + h + 10, max(0, x - 10):x + w + 10] = 0
-    kw, kh = max(60, int(w * 0.8)), max(36, int(h * 0.8))
+    kw, kh = int(FOOT_W * 0.8), int(FOOT_H * 0.8)          # 2x2 o co dinh (chu du an 02/12)
     k = np.zeros((kh, kw), np.float32)
     cv2.fillConvexPoly(k, np.array([[kw // 2, 0], [kw - 1, kh // 2], [kw // 2, kh - 1], [0, kh // 2]]), 1)
     cover = cv2.filter2D(g.astype(np.float32), -1, k / max(1.0, float(k.sum())))

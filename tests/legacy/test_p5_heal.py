@@ -47,6 +47,9 @@ class HealCtx:
     def settle(self):
         return "img"
 
+    def shot(self):          # heal.find_bubble_live chup them khung (bong bong dung dua)
+        return "img"
+
     def tap(self, x, y, **k):
         self.taps.append((x, y))
 

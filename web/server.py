@@ -9,7 +9,7 @@ from flask import Flask, jsonify, redirect, request, send_from_directory
 from aowbot.domain import rollout
 from aowbot.domain import warday as warday_rules
 from web import auth
-from web.options import MODULES, GROUPS
+from web.options import MODULES, GROUPS, INSTANCE_OPTIONS
 from bot.vnames import fix_name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,6 +33,60 @@ def set_path(key, value):
     return out
 
 
+def option_keys(o):
+    """Cac khoa cau hinh 1 dong tuy chon ghi vao (khoa chinh + khoa gop 'also')."""
+    return [o["key"], *o.get("also", ())]
+
+
+def option_row(g, o):
+    """Dong tuy chon kem gia tri dang hieu luc. Cong tac gop: bat khi moi khoa deu bat, mixed = cac khoa dang khac nhau."""
+    values = [get_path(g, k) for k in option_keys(o)]
+    if len(values) == 1:
+        return {**o, "value": values[0]}
+    return {**o, "value": all(values), "mixed": len(set(map(bool, values))) > 1}
+
+
+# Gia tri trong settings.json chinh duoc o cho khac cua web (khong phai trang Tuy chon)
+OWN_ELSEWHERE = {"global": ("agent.enabled",), "instance": ("modules", "schedule.mode")}
+
+
+def opt_value(o, v):
+    """Kieu 'order': choices la chuoi (vd cap phan quan '30') nhung config co the luu so -> tra chuoi cho web."""
+    if o["type"] == "order" and isinstance(v, list):
+        return [str(x) for x in v]
+    return v
+
+
+def instance_value_error(o, value):
+    """Kiem gia tri tuy chon rieng may theo kieu. -> loi | None."""
+    if o["type"] == "bool":
+        return None if isinstance(value, bool) else "value phai la true/false"
+    if o["type"] == "order":
+        ok = {c[0] for c in o["choices"]}
+        if (not isinstance(value, list) or not value or len(set(value)) != len(value)
+                or not all(isinstance(v, str) and v in ok for v in value)):
+            return "value phai la danh sach loai khong trung, it nhat 1: " + ", ".join(sorted(ok))
+        return None
+    return "kieu tuy chon chua ho tro"
+
+
+def hidden_saved(settings, base):
+    """Gia tri dang luu trong data/settings.json ma web KHONG cho sua (muc da an): van de len config.yaml nen phai
+    bao ro. -> [{scope: 'global' | so may, key, value, default}] ; khoa = nhom.muc (sau hon nua giu nguyen trong value)."""
+    shown = {k for _, items in GROUPS for o in items for k in option_keys(o)}
+    own = {o["key"] for o in INSTANCE_OPTIONS}
+    per_inst = (settings.get("instances") or {})
+    scopes = [("global", settings.get("global") or {}, shown | set(OWN_ELSEWHERE["global"]))]
+    scopes += [(i, per_inst.get(str(i)) or {}, own | set(OWN_ELSEWHERE["instance"])) for i in base["instances"]]
+    out = []
+    for scope, data, skip in scopes:
+        for sec, v in data.items():
+            leaves = {f"{sec}.{k}": x for k, x in v.items()} if isinstance(v, dict) else {sec: v}
+            out += [{"scope": scope, "key": k, "value": x, "default": get_path(base, k)}
+                    for k, x in leaves.items() if k not in skip and sec not in skip]
+    return out
+
+
 def rebels_info(mem, idx, cfg):
     """Tien do Phan quan tap kich hom nay cho web: luot da danh / muc tieu, nha chinh du cap chua."""
     if not mem:
@@ -44,6 +98,16 @@ def rebels_info(mem, idx, cfg):
         hq = mem.fact(idx, "hq_level")
         return {"done": done, "target": rc.get("daily_target", 5), "min_hq": rc.get("min_hq_level", 15),
                 "hq": hq, "locked": hq is not None and hq < rc.get("min_hq_level", 15)}
+    except Exception:  # web khong duoc chet vi so lieu phu
+        return None
+
+
+def siphon_info(mem, idx, cfg):
+    """Hut tai nguyen (chu du an 03/12): may farm? + toa do can cu + han cua so khong khien."""
+    from bot.modules import siphon
+    try:
+        return {"farm": siphon.is_farm(cfg, idx), "base": mem.fact(idx, siphon.BASE_KEY) if mem else None,
+                "until": mem.fact(idx, siphon.WINDOW_KEY) if mem else None}
     except Exception:  # web khong duoc chet vi so lieu phu
         return None
 
@@ -86,6 +150,10 @@ def create_app(runner, store, ring, password=None):
     def state():
         snap = store.snapshot()
         g = store.cfg_for(base)
+        saved_inst = store.get_settings().get("instances") or {}
+
+        def own_cfg(i):
+            return saved_inst.get(str(i)) or {}
         inst = []
         for idx in base["instances"]:
             s = snap["instances"].get(str(idx), {})
@@ -96,16 +164,18 @@ def create_app(runner, store, ring, password=None):
             if isinstance(rs, dict) and rs.get("name"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
                 s = {**s, "research": {**rs, "name": fix_name(rs["name"])}}
             inst.append({**s, "idx": idx, "enabled": s.get("enabled", True), "backoff": bo, "rebels": rebels_info(mem, idx, c), "timers": timers_info(mem, idx),
+                         "siphon": siphon_info(mem, idx, c),
                          "smart": g.get("schedule", {}).get("mode") == "smart",
                          "mode": (c.get("schedule") or {}).get("mode"),
                          "agent": rollout.agent_status(c),     # P6: on | blocked (cong tac chung tat) | off
                          "week": week_info(mem, idx, c),       # lich tuan su kien: war | gather | None
+                         "options": [{**o, "value": opt_value(o, get_path(c, o["key"])),
+                                      "own": get_path(own_cfg(idx), o["key"]) is not None} for o in INSTANCE_OPTIONS],
                          "modules": {k: bool(c["modules"].get(k)) for k, _ in MODULES}})
-        opts = [{"group": name, "items": [{**o, "value": get_path(g, o["key"])} for o in items]}
-                for name, items in GROUPS]
+        opts = [{"group": name, "items": [option_row(g, o) for o in items]} for name, items in GROUPS]
         return jsonify(now=time.time(), runner={**snap.get("runner", {}), "alive": runner.running,
                        "queue": list(runner.queue)}, instances=inst, modules=MODULES, options=opts,
-                       agent_switch=rollout.agent_switch(g))
+                       hidden_saved=hidden_saved(store.get_settings(), base), agent_switch=rollout.agent_switch(g))
 
     @app.post("/api/runner")
     def runner_ctl():
@@ -138,10 +208,36 @@ def create_app(runner, store, ring, password=None):
         runner.defend_now(idx)
         return jsonify(ok=True)
 
+    @app.post("/api/instance/<int:idx>/siphon")
+    def siphon_now(idx):
+        """Chu du an 03/12: may farm gui het quan doan cam trai + dung goi tai nguyen de #1 danh tay."""
+        from bot.modules import siphon
+        if idx not in base["instances"] or not siphon.is_farm(store.cfg_for(base, idx), idx):
+            return jsonify(ok=False, error="máy này chưa đánh dấu Farm (hoặc là tài khoản chính)"), 400
+        runner.siphon_now(idx)
+        return jsonify(ok=True)
+
     @app.post("/api/instance/<int:idx>/module")
     def module(idx):
         j = request.json or {}
         store.set_settings(idx, {"modules": {j["name"]: bool(j["on"])}})
+        return jsonify(ok=True)
+
+    @app.post("/api/instance/<int:idx>/option")
+    def instance_option(idx):
+        """Tuy chon rieng 1 may (INSTANCE_OPTIONS): ghi de instances.<idx>. value null = bo ghi de (dung gia tri chung)."""
+        j = request.json or {}
+        key, value = j.get("key"), j.get("value")
+        known = {o["key"]: o for o in INSTANCE_OPTIONS}
+        if idx not in base["instances"] or key not in known:
+            return jsonify(ok=False, error="unknown option"), 400
+        if value is None:
+            store.unset_setting(idx, key)
+            return jsonify(ok=True)
+        err = instance_value_error(known[key], value)
+        if err:
+            return jsonify(ok=False, error=err), 400
+        store.set_settings(idx, set_path(key, value))
         return jsonify(ok=True)
 
     @app.post("/api/instance/<int:idx>/mode")
@@ -162,7 +258,8 @@ def create_app(runner, store, ring, password=None):
         known = {o["key"]: o for _, items in GROUPS for o in items}
         if j.get("key") not in known:
             return jsonify(ok=False, error="unknown option"), 400
-        store.set_settings("global", set_path(j["key"], j["value"]))
+        for key in option_keys(known[j["key"]]):
+            store.set_settings("global", set_path(key, j["value"]))
         return jsonify(ok=True)
 
     @app.post("/api/stats/reset")

@@ -26,6 +26,7 @@ MSG = "common/msg_insufficient"        # chu do "Thieu tai nguyen:"
 USE_ITEMS = "common/btn_use_items"     # nut trai "Dung dao cu"
 X_RES = "common/btn_x_res"             # X do cua popup
 TITLE = "common/res_title"             # "Bo sung tai nguyen"
+TITLE2 = "common/res_title2"           # 03/12: game doi tieu de thanh "Tai nguyen" (anh logs/shots/*refill_no_list*)
 USE = "common/btn_res_use"             # "Dung" tung hang
 USE_BIG = "common/btn_res_use_big"     # "Dung" cua bang so luong
 PLUS = "common/res_plus"               # nut "+" thanh so luong
@@ -45,6 +46,7 @@ TITLE_ROI = (0, 0, 540, 90)
 LIST_ROI = (300, 130, 240, 830)
 BACK_ROI = (0, 0, 130, 80)
 STORAGE_ROI = (-100, 88, 270, 48)      # (dx, dy, w, h) tinh tu tam tieu de: o "Luu tru ... N"
+STORAGE_ROI2 = (-30, 90, 300, 44)      # tieu de "Tai nguyen" (tam ~183,27) -> o "Kho Thuc pham 9.3K" (153..453, 117..161)
 CHANGED_TH = 3.0                       # khong doc duoc so: o luu tru doi it nhat chung nay (lech trung binh 0-255)
 LOOKS = 5
 EMPTY_MAX = 3        # mo man bo sung ma khong con goi mien phi qua chung nay lan / luot ghe -> thoi mo
@@ -85,6 +87,16 @@ def has_gem(img, v, x, y):
     return bool(v.find(img, GEM, th=GEM_TH, roi=(max(0, x - 75), max(0, y - 30), 150, 70)))
 
 
+def find_title(img, v):
+    """Tieu de man bo sung tai nguyen -> ((x, y), STORAGE_ROI tuong ung) | None. "Tai nguyen" cung khop BEN TRONG
+    "Bo sung tai nguyen" (0,90) -> thu tieu de cu truoc."""
+    for name, roi in ((TITLE, STORAGE_ROI), (TITLE2, STORAGE_ROI2)):
+        t = v.find(img, name, th=BTN_TH, roi=TITLE_ROI)
+        if t:
+            return (int(t[0]), int(t[1])), roi
+    return None
+
+
 def find_popup(img, v):
     """Popup "Thieu tai nguyen:" -> Popup | None. Nut mien phi phai: khop mau "Dung dao cu", nua TRAI, ngay duoi chu,
     mau xanh dam, khong co icon kim cuong."""
@@ -106,7 +118,7 @@ def find_list(img, v):
     hang kim cuong; None = khong phai man nay. Bang so luong dang mo -> None."""
     if not isinstance(img, np.ndarray) or find_dialog(img, v):
         return None
-    if not v.find(img, TITLE, th=BTN_TH, roi=TITLE_ROI):
+    if not find_title(img, v):
         return None
     rows = [(int(x), int(y)) for x, y, _ in v.find_all(img, USE, th=BTN_TH, roi=LIST_ROI)]
     return sorted((p for p in rows if is_blue(img, *p) and not has_gem(img, v, *p)), key=lambda p: p[1])
@@ -138,17 +150,17 @@ def forbidden(img, v, x, y):
                       else (pop.msg[1] + BTN_BELOW_MSG[0], pop.msg[1] + BTN_BELOW_MSG[1]))
             if lo <= y <= hi:
                 return True
-    if is_teal(img, x, y) and v.find(img, TITLE, th=BTN_TH, roi=TITLE_ROI):
+    if is_teal(img, x, y) and find_title(img, v):
         return True
     return False
 
 
 # ---------- "Luu tru N" ----------
 def _storage_patch(img, v):
-    t = v.find(img, TITLE, th=BTN_TH, roi=TITLE_ROI)
-    if not t:
+    got = find_title(img, v)
+    if not got:
         return None
-    dx, dy, w, h = STORAGE_ROI
+    t, (dx, dy, w, h) = got
     x, y = max(0, int(t[0]) + dx), max(0, int(t[1]) + dy)
     return (x, y, w, h), img[y:y + h, x:x + w]
 
@@ -211,7 +223,7 @@ def _leave_list(ctx):
         if find_dialog(img, ctx.v):
             ctx.tap_first(["common/btn_close", "common/btn_x"], wait=0.8, img=img)
             continue
-        if not ctx.v.find(img, TITLE, th=BTN_TH, roi=TITLE_ROI):
+        if not find_title(img, ctx.v):
             return
         if not ctx.tap_first(list(BACK), wait=1.0, img=img, roi=BACK_ROI):
             ctx.press_back("bo sung tai nguyen", checked=False)
