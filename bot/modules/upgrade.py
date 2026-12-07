@@ -456,6 +456,11 @@ def run(ctx):
             built, res = hq_chain(ctx)
         else:
             log.info("Xay theo nha chinh: bo (%s)", why)
-    if res not in ("started", "no_builder"):   # het viec / thieu dieu kien -> tho ranh lam nha khac
+    # Chu du an 06/12 (#6: nha chinh -> Nhay sang cong trinh phu thieu tai nguyen, roi bot nang nha tai nguyen 8 -> 9,
+    # 9 -> 10 - tieu het tai nguyen can cho nha chinh): chuoi nha chinh THIEU TAI NGUYEN ('blocked') -> CHO tai nguyen,
+    # khong nang nha khac (build.other_when_nores false). Chi nang nha khac khi khong tim duoc viec cho nha chinh.
+    if res == "blocked" and not ctx.cfg.get("build", {}).get("other_when_nores", False):
+        log.info("Xay theo nha chinh: thieu tai nguyen -> cho tai nguyen, KHONG nang nha khac (giu tai nguyen cho nha chinh)")
+    elif res not in ("started", "no_builder"):   # het viec / khong tim duoc nha chinh -> tho ranh lam nha khac
         built += other_buildings(ctx)
     return wbuilt + built

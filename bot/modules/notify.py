@@ -1407,6 +1407,28 @@ def skill_up_button(img, dots=None):
     return None
 
 
+HERO_ACTIVATE_ROI = (120, 620, 300, 180)   # bang "Trang bi doc quyen": nut "Kich hoat" giua duoi bang (~269,727)
+
+
+def activate_button(img, dots=None):
+    """Ham thuan (chu du an 06/12, anh #6 Thap Phao Da Nang): bang "Trang bi doc quyen" -> nut "Kich hoat" 2 dong
+    (chu + manh "5/5") OCR doc RONG -> truoc day 0 lan bam. Nhan nut xanh ngoc giua duoi bang CO cham do goc tren-phai
+    -> (x, y) | None. Chu doc duoc ma co "ngay" / nut nguy hiem / "thao" / "toan bo" -> khong bam."""
+    x0, y0, w0, h0 = HERO_ACTIVATE_ROI
+    dots = red_dots(img) if dots is None else dots
+    for b in buttons.find(img):
+        if b.kind != buttons.CLAIM or not (x0 <= b.x <= x0 + w0 and y0 <= b.y <= y0 + h0):
+            continue
+        cx, cy = b.x + b.w // 2, b.y - b.h // 2
+        if not any(abs(d[0] - cx) < 30 and abs(d[1] - cy) < 25 for d in dots):
+            continue
+        t = buttons._norm(b.text or "")
+        if re.search(r"ngay|thao|toan bo", t) or buttons.is_danger(t):
+            continue
+        return b.x, b.y
+    return None
+
+
 def skill_slots(img, dots=None):
     """Ham thuan: o ky nang co cham do -> [(x, y)] diem cham (tam o), tren -> duoi, trai -> phai."""
     dots = red_dots(img) if dots is None else dots
@@ -1589,7 +1611,13 @@ def _hero_tabs(ctx, max_items=4):
             pop = ctx.shot()
             build.inv_capture(ctx, "hero_tab_item")
             popup = ctx.v.find(pop, "common/btn_x", th=0.85) or ctx.v.find(pop, "common/btn_close", th=0.85)
+            act = activate_button(pop) if popup and equip else None
             if _hero_action(ctx, pop, need_dot=True) or (popup and _hero_action(ctx, pop, need_dot=False)):
+                n += 1
+            elif act:                                     # 06/12: "Kich hoat" OCR rong -> theo mau + cham do
+                log.info("Tuong: bam 'Kich hoat' trang bi doc quyen (theo mau) @%d,%d", *act)
+                ctx.tap(act[0], act[1], wait=1.5)
+                ctx.dismiss_reward()
                 n += 1
             if popup:
                 ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0)   # dong bang muc

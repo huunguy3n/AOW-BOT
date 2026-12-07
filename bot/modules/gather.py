@@ -129,9 +129,36 @@ def step_of(ctx):
 
 def snap_level(level, step):
     """Ham thuan P12-4: o 'Cap' chi nhan boi so cua step (live4 #1 s184116/s184141: Co giap 5 -> 10 -> 5 moi lan bam
-    +/-, cap 7/8/9 khong ton tai) -> cap hop le gan nhat <= level (toi thieu step)."""
+    +/-, cap 7/8/9 khong ton tai) -> cap hop le gan nhat <= level. 05/12 (live #4: go 1 an, go 2 doc 1, bam + 1 -> 5):
+    cap hop le = {1} + boi so step -> level < step thi 1 (truoc day len step = danh cap kho hon cap muon)."""
     step = max(1, int(step or 1))
-    return max(step, int(level) // step * step) if step > 1 else int(level)
+    if step <= 1:
+        return int(level)
+    return int(level) // step * step if int(level) >= step else 1
+
+
+def snap_up(level, step):
+    """Ham thuan 05/12: cap hop le nho nhat >= level ({1} + boi so step) - cap thu thach moi sau khi thang."""
+    step = max(1, int(step or 1))
+    level = int(level)
+    if step <= 1 or level <= 1:
+        return max(1, level)
+    return -(-level // step) * step
+
+
+def overshoot(cur, new, target):
+    """Ham thuan 05/12: 1 lan bam nhay QUA muc tieu (cur < target < new hoac nguoc lai) -> muc tieu khong ton tai.
+    Truoc day bam - / + dao 1 <-> 5 toi 40 lan (#4 05/12, ~75 s moi lan tim cap 2)."""
+    return cur is not None and new is not None and min(cur, new) < target < max(cur, new)
+
+
+def learn_step(cur, new):
+    """Ham thuan 05/12: nhay qua giua 2 cap hop le lo -> hi -> buoc (1 -> 5: buoc 5; 5 -> 10: buoc 5) | None."""
+    lo, hi = sorted((int(cur), int(new)))
+    for st in (hi - lo, hi - lo + 1):
+        if st > 1 and hi % st == 0 and (lo == 1 or lo % st == 0):
+            return st
+    return None
 
 
 def set_level(ctx, level, misses=2):
@@ -144,7 +171,7 @@ def set_level(ctx, level, misses=2):
     if not (minus and plus):
         log.debug("Khong thay nut +/- cap, dung cap mac dinh cua game")
         return True
-    miss, target = 0, snap_level(level, step_of(ctx))
+    miss, target, jumped = 0, snap_level(level, step_of(ctx)), False
     for _ in range(40):
         cur = read_level(ctx)
         if cur is None:
@@ -159,6 +186,20 @@ def set_level(ctx, level, misses=2):
         ctx.dev.tap(btn[0], btn[1])
         time.sleep(0.6)
         new = read_level(ctx)
+        if overshoot(cur, new, target):
+            # 05/12: cap muc tieu khong co (Co giap: 1, 5, 10...) -> hoc buoc, ha ve cap hop le 1 LAN; nhay qua lan
+            # nua -> dung (truoc day dao +/- 1 <-> 5 toi 40 lan, ~75 s)
+            st_ = learn_step(cur, new) if getattr(ctx, "search_tab", None) not in GATHER_TYPES else None
+            t2 = snap_level(level, st_) if st_ else None
+            if st_ and not jumped and t2 != target:
+                jumped = True
+                ctx.level_step = st_
+                log.info("O Cap: bam %s nhay %d -> %d qua cap %d -> buoc %d, muc tieu %d", plan[0], cur, new, target,
+                         st_, t2)
+                target = t2
+                continue
+            log.info("O Cap: bam %s nhay %d -> %d qua cap %d (khong co cap nay) - dung", plan[0], cur, new, target)
+            return False
         if new == cur:  # bam ma khong doi
             miss += 1
             if miss >= misses:
@@ -443,7 +484,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.save_debug(f"no_march_panel_{kind or 'unknown'}")
         ctx.back_out()
         return {"march_full": FULL, "no_troops": NO_TROOPS, "locked": LOCKED, "occupied": OCCUPIED}.get(kind, ERROR)
-    ctx.tap_tpl("gather/btn_recommended", wait=1.0)
+    pick_legion(ctx, g)
     img = ctx.shot()
     load = read_load(img, g)
     travel = ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
@@ -572,6 +613,34 @@ def hq_level(ctx):
     return hq
 
 
+def pick_legion(ctx, g):
+    """Man "Cai dat Quan doan" sau Xuat chinh toi mo. Chu du an 07/12 ("chua chon dung tab, bam bua de he thong tu sap
+    xep; doi hinh tuong khong giong toi xep"): truoc day LUON bam "Doi hinh de xuat" -> game xep lai tuong. Nay:
+    tab dang mo co luc chien >= gather.legion_min_power -> giu nguyen (KHONG bam de xuat); khong thi doc lan luot tab
+    1..5, chon tab ranh co doi hinh; khong tab nao co doi hinh -> moi bam "Doi hinh de xuat" (gather.recommend_empty)."""
+    from bot.modules import rebels
+    minp = int(g.get("legion_min_power", 1000))
+    img = ctx.shot()
+    cur_p = rebels.legion_power(img)
+    if cur_p is not None and cur_p >= minp:
+        log.info("  quan doan dang chon: luc chien %s -> giu doi hinh, khong bam 'Doi hinh de xuat'", cur_p)
+        return "keep"
+    tab = ctx.find("rebels/tab_odin", th=0.75)
+    ty = tab[1] if tab else 424
+    powers = {}
+    for k, x in rebels.LEGION_TABS.items():
+        ctx.tap(x, ty, wait=1.2)
+        powers[k] = rebels.legion_power(ctx.shot())
+        if (powers[k] or 0) >= minp:
+            log.info("  chon tab quan doan %s (luc chien %s; tab dang mo %s)", k, powers[k], cur_p)
+            return k
+    log.info("  khong tab quan doan nao co doi hinh (%s)", powers)
+    if g.get("recommend_empty", True):
+        ctx.tap_tpl("gather/btn_recommended", wait=1.0)
+        return "recommended"
+    return None
+
+
 def rebels_reserve(ctx):
     """So quan doan DE DANH cho buoc phan quan (0|1): phan quan can 1 quan doan ranh nhung thu thap lap day ca 5/5 truoc nen buoc
     rebels luon 'het quan doan ranh' (#1 2026-11-22: 4 lan ghe lien tiep). Chi de khi phan quan con den han (nha chinh >=
@@ -580,13 +649,19 @@ def rebels_reserve(ctx):
     rc = cfg.get("rebels", {})
     m = _mem(ctx)
     from bot.modules import warday
-    if not m or not rc.get("reserve_legion", True) or not cfg.get("modules", {}).get("rebels", True):
+    if getattr(ctx, "no_reserve", False):   # 07/12: hut tai nguyen -> gui HET quan doan ra ngoai
+        r = 0
+    elif not m or not rc.get("reserve_legion", True) or not cfg.get("modules", {}).get("rebels", True):
         r = 0
     elif warday.gather_day(cfg):   # chu du an 2026-11-23: thu 2 = ngay thu thap -> moi quan doan di thu thap
         r = 0
     else:
         from bot import scheduler
-        r = 1 if scheduler.rebels_ready(m, ctx.dev.idx, cfg)[0] else 0
+        # Chu du an 07/12 (#1 5 quan doan nhung thuong chi gui 4): chi de danh khi phan quan HOM NAY da tung het quan
+        # doan ranh (fact rebels_starved, ghi o rebels.attack) - phan quan chua bao gio thieu quan doan -> gui het.
+        starved = m.fact(ctx.dev.idx, "rebels_starved")
+        since = scheduler.last_reset(time.time(), scheduler.sched_cfg(cfg)["daily_reset_utc"])
+        r = 1 if (scheduler.rebels_ready(m, ctx.dev.idx, cfg)[0] and starved and float(starved) >= since) else 0
     if m:
         m.set_fact(ctx.dev.idx, "rebels_reserve", r)
     return r

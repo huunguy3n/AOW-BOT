@@ -99,7 +99,7 @@ def test_instant_upgrades_chain_until_builder_busy(monkeypatch):
     assert upgrade.run(c) == 3 and state["busy"] == 1
 
 
-@pytest.mark.parametrize("hq_result", ["blocked", "none", "busy"])
+@pytest.mark.parametrize("hq_result", ["none", "busy"])   # 06/12: 'blocked' (thieu tai nguyen) -> cho, xem duoi
 def test_other_building_when_hq_cannot_proceed(monkeypatch, hq_result):
     c, state = _upgrade_env(monkeypatch, [hq_result], 0)
     seen = []
@@ -111,6 +111,13 @@ def test_other_building_when_hq_cannot_proceed(monkeypatch, hq_result):
 
     monkeypatch.setattr(upgrade, "upgrade_resource", res)
     assert upgrade.run(c) == 1 and seen == [1]
+
+
+def test_hq_blocked_waits_for_resources(monkeypatch):
+    """Chu du an 06/12: nha chinh thieu tai nguyen -> khong nang nha tai nguyen (giu tai nguyen cho nha chinh)."""
+    c, _ = _upgrade_env(monkeypatch, ["blocked"], 0)
+    monkeypatch.setattr(upgrade, "upgrade_resource", lambda ctx: pytest.fail("phai cho tai nguyen"))
+    assert upgrade.run(c) == 0
 
 
 def test_full_farm_builder_never_opens_other_building(monkeypatch):

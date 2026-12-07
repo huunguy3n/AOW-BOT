@@ -231,6 +231,187 @@ def pan(ctx, dx, dy):
         dx, dy = dx - sx, dy - sy
 
 
+# ---- Chu du an 07/12: "mo rong thanh pho thi can di chuyen xung quanh theo vien tuong" ----
+# Tuong thanh = khoi xam xanh (H 90-125, S 35-140, V 55-210) chay theo 2 huong isometric (+-27 do). Vong camera co dinh
+# (ring_positions) phan lon khung roi vao vung toi / giua thanh -> nay men theo tuong: moi buoc tim doan tuong dai nhat,
+# keo diem cuoi doan (theo huong dang di) ve giua man, lap toi khi quay ve cho cu / het so buoc.
+WALL_ROI = (90, 170, 380, 620)          # (x, y, w, h) vung tim tuong (tranh HUD trai / phai / duoi)
+WALL_ANGLE, WALL_TOL = 27.0, 7.0        # goc tuong (do) va sai so
+WALL_MIN_LEN = 130                      # px - doan ngan hon la mai nha / duong
+WALL_SAFE = (100, 200, 440, 760)        # diem bat dau keo phai nam trong vung nay (khong cham HUD)
+WALL_LEAD = 160                         # px - nhin vuot qua cuoi doan tuong
+WALL_STEP_MAX = 320                     # px - moi buoc keo toi da
+
+
+def wall_mask(img):
+    """(ham thuan) Mat na diem mau tuong trong WALL_ROI."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    m = ((H >= 90) & (H <= 125) & (S >= 35) & (S <= 140) & (V >= 55) & (V <= 210)).astype(np.uint8) * 255
+    x, y, w, h = WALL_ROI
+    keep = np.zeros_like(m)
+    keep[y:y + h, x:x + w] = m[y:y + h, x:x + w]
+    return cv2.morphologyEx(keep, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+
+
+WALL_FIND_LEN = 240     # px - CHUA bam tuong: chi tin doan dai (canh nha chinh xanh ~160-220 px cung lot qua loc mau)
+
+
+def wall_segments(img, min_len=WALL_MIN_LEN):
+    """(ham thuan) Doan tuong [(x1, y1, x2, y2)] (goc +-27 do, dai >= WALL_MIN_LEN), dai nhat truoc; doan gan trung
+    (Hough tra nhieu duong song song cung 1 tuong) gop lai."""
+    if not isinstance(img, np.ndarray):
+        return []
+    mask = wall_mask(img)
+    lines = cv2.HoughLinesP(mask, 1, np.pi / 180, 60, minLineLength=min_len, maxLineGap=25)
+    segs = []
+    for x1, y1, x2, y2 in ([] if lines is None else lines.reshape(-1, 4).tolist()):
+        a = abs(np.degrees(np.arctan2(y2 - y1, x2 - x1)))
+        a = min(a, 180 - a)
+        if abs(a - WALL_ANGLE) <= WALL_TOL and _thin_band(mask, (x1, y1, x2, y2)):
+            segs.append((x1, y1, x2, y2))
+    segs.sort(key=lambda q: -np.hypot(q[2] - q[0], q[3] - q[1]))
+    out = []
+    for q in segs:
+        mx, my = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2
+        if all(_line_dist(o, mx, my) > 25 or not _same_dir(o, q) for o in out):
+            out.append(q)
+    return out
+
+
+WALL_SIDE = 45          # px vuong goc: tuong la dai hep (~30 px) - mot ben phai la co / suong, khong cung mau
+
+
+def _thin_band(mask, q, side=WALL_SIDE):
+    """(ham thuan) Doan nam tren dai hep: lech vuong goc +-side px, it nhat 1 ben gan nhu khong co diem mau tuong.
+    Loai mai nha chinh / nha xanh (khoi rong, ca 2 ben deu cung mau)."""
+    ux, uy = _unit(q)
+    nx, ny = -uy, ux
+    h, w = mask.shape[:2]
+
+    def frac(off):
+        hit = tot = 0
+        for t in np.linspace(0.1, 0.9, 15):
+            x = int(q[0] + (q[2] - q[0]) * t + nx * off)
+            y = int(q[1] + (q[3] - q[1]) * t + ny * off)
+            if 0 <= x < w and 0 <= y < h:
+                tot += 1
+                hit += bool(mask[max(0, y - 3):y + 4, max(0, x - 3):x + 4].any())
+        return hit / tot if tot else 0.0
+    return min(frac(side), frac(-side)) <= 0.25
+
+
+def _unit(q):
+    dx, dy = q[2] - q[0], q[3] - q[1]
+    n = float(np.hypot(dx, dy)) or 1.0
+    return dx / n, dy / n
+
+
+def _same_dir(a, b):
+    ua, ub = _unit(a), _unit(b)
+    return abs(ua[0] * ub[0] + ua[1] * ub[1]) > 0.9
+
+
+def _line_dist(q, x, y):
+    ux, uy = _unit(q)
+    return abs((x - q[0]) * uy - (y - q[1]) * ux)
+
+
+def _clamp(p, box=WALL_SAFE):
+    return (int(min(max(p[0], box[0]), box[2])), int(min(max(p[1], box[1]), box[3])))
+
+
+def wall_step(segs, heading, center=(270, 480)):
+    """(ham thuan) Buoc men tuong. segs: doan tuong tren man; heading: huong dang di (ux, uy) | None.
+    -> (diem bat dau keo -> keo ve giua man, huong moi) | None (khong thay tuong).
+    Uu tien doan cung huong dang di; khong co (goc tuong) -> doan vuong goc, chon dau xa diem vua di qua."""
+    if not segs:
+        return None
+    back = center if heading is None else (center[0] - heading[0] * 200, center[1] - heading[1] * 200)
+    best = None
+    for q in segs:
+        u = _unit(q)
+        if heading is not None and abs(u[0] * heading[0] + u[1] * heading[1]) > 0.9:
+            if u[0] * heading[0] + u[1] * heading[1] < 0:
+                u = (-u[0], -u[1])
+            score = 2
+        else:
+            # vuong goc / chua co huong: di ve dau xa diem vua di qua
+            e1, e2 = (q[0], q[1]), (q[2], q[3])
+            if np.hypot(e1[0] - back[0], e1[1] - back[1]) > np.hypot(e2[0] - back[0], e2[1] - back[1]):
+                u = (-u[0], -u[1])
+            score = 1
+        if best is None or score > best[0]:
+            best = (score, q, u)
+    _, q, u = best
+    # diem cuoi doan theo huong u, nhin vuot them WALL_LEAD
+    e = (q[2], q[3]) if (q[2] - q[0]) * u[0] + (q[3] - q[1]) * u[1] > 0 else (q[0], q[1])
+    tx, ty = e[0] + u[0] * WALL_LEAD, e[1] + u[1] * WALL_LEAD
+    # moi buoc toi da WALL_STEP_MAX px
+    dx, dy = tx - center[0], ty - center[1]
+    k = min(1.0, WALL_STEP_MAX / (float(np.hypot(dx, dy)) or 1.0))
+    return _clamp((center[0] + dx * k, center[1] + dy * k)), u
+
+
+def _scan(ctx, img):
+    """Phien quan tren o do -> Guide; icon o khoa mo du diem -> (x, y); khong -> None. Kem diem khop de luu anh."""
+    foe = find_rebel(ctx.v, img, guide_tile.blocked_by(ctx))
+    if foe:
+        return foe, None
+    b = unlock_score(ctx.v, img)
+    if b and b[2] >= UNLOCK_TH:
+        return (b[0], b[1]), b
+    return None, b
+
+
+def sweep_wall(ctx, max_steps=28, find_steps=8):
+    """Men theo tuong thanh. Chua thay tuong -> di vong camera cu (ring) toi khi thay. -> Guide | (x, y) | None;
+    None kem 'lost' (khong bam duoc tuong) de ben goi chuyen sang vong camera cu."""
+    img = ctx.settle()
+    seen, cam, start, heading, lost = [], (0, 0), None, None, 0
+    spots = ring_positions(2)
+    pos = (0, 0)
+    for step in range(max_steps + find_steps):
+        hit, b = _scan(ctx, img)
+        if hit:
+            return hit, False
+        if isinstance(img, np.ndarray):
+            seen.append((img, cam, b))
+        mv = wall_step(wall_segments(img, WALL_MIN_LEN if heading else WALL_FIND_LEN), heading)
+        if mv is None:
+            if start is not None:
+                lost += 1
+                if lost >= 2:
+                    break
+            if start is None and step < min(find_steps, len(spots)):
+                nx, ny = spots[step]                      # chua thay tuong: vong camera cu toi khi thay
+                pan(ctx, nx - pos[0], ny - pos[1])
+                pos = (nx, ny)
+                img = ctx.settle()
+                continue
+            if start is None:
+                break
+            # mat tuong giua chung (che boi nha / suong): di tiep theo huong cu
+            mv = (_clamp((270 + heading[0] * WALL_STEP_MAX, 480 + heading[1] * WALL_STEP_MAX)), heading)
+        else:
+            lost = 0
+        (tx, ty), heading = mv
+        if start is None:
+            start = cam
+        ctx.dev.swipe(tx, ty, 270, 480, 700)
+        cam = (cam[0] + tx - 270, cam[1] + ty - 480)
+        img = ctx.settle()
+        if step > 6 and np.hypot(cam[0] - start[0], cam[1] - start[1]) < 220:
+            log.info("Mo rong thanh pho: men tuong ve lai cho bat dau sau %d buoc", step)
+            break
+    top = max((x[2] for x in seen if x[2]), key=lambda q: q[2], default=None)
+    f = save_sweep(ctx.dev.idx, seen)
+    log.info("Mo rong thanh pho: men tuong %d khung (%s), diem khop o khoa cao nhat %s (anh %s)", len(seen),
+             "thay tuong" if start is not None else "KHONG thay tuong",
+             f"{top[2]:.2f} @{top[0]},{top[1]}" if top else "-", f)
+    return None, start is None
+
+
 def sweep(ctx, ring=True, rings=2):
     """Xem man hien tai, roi luot camera quanh thanh pho (vong 8 huong, roi vong ngoai) toi khi thay phien quan tren
     o do (-> Guide 'rebel') hoac icon o khoa mo (-> (x, y)). Khong thay -> None."""
@@ -294,7 +475,10 @@ def run(ctx):
         return 0
     ctx.ensure_city()
     log.info("Mo rong thanh pho: %s", why)
-    p = sweep(ctx, c["ring"], int(c.get("rings", 2)))
+    p, no_wall = (sweep_wall(ctx, int(c.get("wall_steps", 28))) if c.get("follow_wall", True) else (None, True))
+    if p is None and no_wall:              # khong bam duoc tuong -> vong camera cu
+        ctx.ensure_city()
+        p = sweep(ctx, c["ring"], int(c.get("rings", 2)))
     if m:
         m.set_fact(idx, "expand_last", now)
     if not p:

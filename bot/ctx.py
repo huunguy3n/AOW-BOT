@@ -89,6 +89,11 @@ class Ctx:
         self._img = self.dev.screencap()
         self._img_t = time.time()
         self._img_seq = getattr(self.dev, "act_seq", None)
+        try:
+            from bot.eyes import EYES
+            EYES.bind(getattr(self.dev, "idx", None), self._img)     # giai doan D: quan sat 'bot thay gi'
+        except Exception:
+            pass
         if self._pend:
             self._exp_end(self._img)
         if self.attack_watch and not self.defending and self._img_t >= self._atk_quiet:
@@ -159,6 +164,11 @@ class Ctx:
 
     def tap_tpl(self, name, wait=1.2, fresh=True, dy=0, **kw):
         p = self.find(name, fresh=fresh, **kw)
+        if not p and fresh and getattr(self.v, "near_miss", False) is True:
+            img = self._look_again()
+            if img is not None:
+                p = self.v.find(img, name, **kw)
+                self._note_retry(p)
         if not p or self.blocked_tap(p[0], p[1] + dy):
             return False
         if self.ml_skip(p[0], p[1] + dy, name, p[2]):
@@ -171,22 +181,72 @@ class Ctx:
         self._self_correct(wait)
         return True
 
+    def _look_again(self):
+        """Giai doan A: anh mau 'gan khop' thuong do man dang chuyen (bang mo dan, camera truot) -> cho mot nhip,
+        chup lai; man DA khac moi tra ve (man dung yen thi tim lai cung vay). speed.retry_near=false de tat."""
+        sp = self.cfg.get("speed") or {}
+        prev = self._img
+        if not sp.get("retry_near", True) or prev is None:
+            return None
+        from bot import screens
+        time.sleep(float(sp.get("retry_near_s", 0.35)))
+        img = self.shot()
+        return None if img is prev or screens.same(prev, img, 0.8) else img
+
+    def _note_retry(self, found):
+        try:
+            from bot.eyes import EYES
+            EYES.note_retry(found)
+        except Exception:
+            pass
+
+    def _note_game_msg(self, p, before, after):
+        """Giai doan A: cu cham chi lam hien thong bao noi -> doc va ghi lai (khong doi hanh vi cua buoc)."""
+        try:
+            from bot import game_msg
+            if p.get("kind") == "human" or not game_msg.appeared(before, after):
+                return
+            reason, text = game_msg.read(after)
+            if reason is None and not game_msg.useful(text):
+                return
+            from bot.eyes import EYES
+            why = reason.value if reason is not None else None
+            EYES.note_msg(p.get("inst"), p.get("step"), why, " ".join(text.split()))
+            log.info("Game bao (%s%s): %r", p.get("step"), f", {why}" if why else "", " ".join(text.split())[:80])
+        except Exception as e:
+            log.debug("doc thong bao game: %s", e)
+
     def tap_first(self, names, wait=1.2, img=None, **kw):
-        img = img if img is not None else self.shot()
-        for n in names:
-            p = self.v.find(img, n, **kw)
-            if p:
-                if self.blocked_tap(p[0], p[1], img):
-                    return None
-                if self.ml_skip(p[0], p[1], n, p[2], img):
-                    return n
-                self._exp_begin("first", p[0], p[1], n, p[2])
-                self.dev.tap(p[0], p[1])
-                self._tapped(p[0], p[1])
-                self._after_tap(wait * self.wait_scale)
-                self._self_correct(wait)
-                return n
-        return None
+        given = img is not None
+        img = img if given else self.shot()
+        names = list(names)
+        n, p, near = None, None, False
+        for tries in (0, 1):
+            for c in names:
+                p = self.v.find(img, c, **kw)
+                if p:
+                    n = c
+                    break
+                near = near or getattr(self.v, "near_miss", False) is True
+            if tries:
+                self._note_retry(p)
+            if p or tries or given or not near:
+                break
+            img = self._look_again()
+            if img is None:
+                break
+        if not p:
+            return None
+        if self.blocked_tap(p[0], p[1], img):
+            return None
+        if self.ml_skip(p[0], p[1], n, p[2], img):
+            return n
+        self._exp_begin("first", p[0], p[1], n, p[2])
+        self.dev.tap(p[0], p[1])
+        self._tapped(p[0], p[1])
+        self._after_tap(wait * self.wait_scale)
+        self._self_correct(wait)
+        return n
 
     def wait_for(self, name, timeout=6.0, interval=0.6, **kw):
         t0 = time.time()
@@ -490,6 +550,7 @@ class Ctx:
             if before is not None and after is not None:
                 from bot import learn
                 p.update(learn.outcome(before, after, p["x"], p["y"], self.v))
+                self._note_game_msg(p, before, after)
                 self._check_tap_mode(p)
                 if p.get("kind") != "human" and p.get("outcome") in ("reward", "dot_gone"):
                     self.goal("reward" if p["outcome"] == "reward" else "dot")   # C1: muc tieu tu ket qua cham

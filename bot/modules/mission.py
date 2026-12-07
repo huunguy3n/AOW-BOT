@@ -38,6 +38,14 @@ ALLOW = {
     "hunt": [CART_ROI],                 # P9-4: CHI icon xe day - khong bao gio ban xuc xac / nut "+" xuc xac / tab
     "shop": [SHOP_ROI],                 # P9-4: trong cua hang: chi nut "Mien phi" CO cham do (free_with_dot)
 }
+# Chu du an 06/12 (anh "nghe thuat chi huy"): man Su menh co the la BANG GHEP HINH 3x5 thay cho tab Nhiem vu hang ngay
+# -> manh co cham do = nhiem vu da xong, cham de nhan (truoc day bot mo man roi thoat, 0 lan nhan). Ruong cot phai /
+# hang duoi (hang / cot xong) chi cham khi CO cham do. Nut "Nhan" ruong toi thuong duoi cung: chi nut xanh (claims).
+PUZZLE_ROI = (70, 315, 320, 420)      # 3 cot x ~130/231/331, 5 hang y ~367/460/545/629/703 (anh 530 -> 540)
+PUZZLE_TAP = (-39, 29)                # tam manh nam trai-duoi cham do goc tren-phai
+PUZZLE_CHESTS = [(450, 320, 90, 420), (80, 790, 300, 90)]   # cot ruong phai + hang ruong duoi
+PUZZLE_FINAL = (400, 870, 140, 70)    # nut "Nhan" ruong toi thuong
+ALLOW["puzzle"] = [PUZZLE_ROI, *PUZZLE_CHESTS, PUZZLE_FINAL]
 FREE_RX = r"mi\w{0,2}n ph"
 PAID = re.compile(r"₫|\bd\s?\d{3}|\d{3}[.,]?\d{3}\s*(d|vnd)|250\s?000|500\s?000|1\s?250\s?000|\bmua\b|the thong hanh|san kho bau")
 
@@ -177,6 +185,55 @@ def daily_chests(ctx):
                               mem_key="mission_chests")
 
 
+def puzzle_taps(dots):
+    """Ham thuan: cham do tren bang ghep hinh / ruong -> [(x, y)] diem cham, tren -> duoi, trai -> phai."""
+    x0, y0, w0, h0 = PUZZLE_ROI
+    out = []
+    for x, y in dots:
+        if x0 <= x <= x0 + w0 and y0 <= y <= y0 + h0:
+            out.append((x + PUZZLE_TAP[0], y + PUZZLE_TAP[1]))
+        elif any(cx <= x <= cx + cw and cy <= y <= cy + ch for cx, cy, cw, ch in PUZZLE_CHESTS):
+            out.append((x - 25, y + 25))      # ruong: than nam trai-duoi cham do
+    return sorted(out, key=lambda p: (p[1] // 50, p[0]))
+
+
+def puzzle(ctx, max_taps=20):
+    """Bang ghep hinh (vd "nghe thuat chi huy"): cham tung manh / ruong CO cham do -> nhan thuong. Cham ra bang la
+    (khong ve lai man Su menh) -> luu anh logs/inv/mission_puzzle, dong, dung. -> so lan nhan."""
+    from bot import build
+    n, dead = 0, set()
+    for _ in range(max_taps):
+        img = ctx.shot()
+        todo = [p for p in puzzle_taps(red_dots(img, (60, 300, 480, 600))) if (p[0] // 30, p[1] // 30) not in dead]
+        if not todo:
+            break
+        p = todo[0]
+        dead.add((p[0] // 30, p[1] // 30))
+        if not _tap(ctx, "puzzle", p, wait=1.5):
+            continue
+        ctx.dismiss_reward()
+        if tplneed.has(ctx.v, "mission/title", "tieu de man Su menh") and not ctx.find("mission/title"):
+            build.inv_capture(ctx, "mission_puzzle")
+            got = [b for b in buttons.claims(ctx.shot()) if not paid_text(b.text)]
+            if got:                            # bang nhiem vu manh: nut "Nhan" xanh
+                ctx.tap(got[0].x, got[0].y, wait=1.2)
+                ctx.dismiss_reward()
+                n += 1
+            ctx.tap_first(["common/btn_x", "common/btn_close"], wait=1.0) or ctx.back_out()
+            if not ctx.find("mission/title"):
+                log.info("Su menh: cham manh ghep @%d,%d ra man la - dung (anh logs/inv/mission_puzzle)", *p)
+                break
+            continue
+        n += 1
+    b = [b for b in buttons.claims(ctx.shot(), PUZZLE_FINAL) if not paid_text(b.text)]
+    if b and _tap(ctx, "puzzle", (b[0].x, b[0].y), wait=1.5):
+        ctx.dismiss_reward()
+        n += 1
+    if n:
+        log.info("Su menh: bang ghep hinh -> nhan %d", n)
+    return n
+
+
 def run(ctx):
     mc = ctx.cfg.get("mission", {})
     if visit.seen(ctx, "mission"):
@@ -195,6 +252,7 @@ def run(ctx):
         if tplneed.has(ctx.v, "mission/title", "tieu de man Su menh") and not ctx.wait_for("mission/title", timeout=3):
             log.info("Su menh: khong mo duoc man Su menh")
             return 0
+        t = None
         if tplneed.has(ctx.v, "mission/tab_daily", "tab Nhiem vu hang ngay"):
             t = ctx.find("mission/tab_daily", roi=TAB_ROI)
             if t and _tap(ctx, "main", t):
@@ -202,6 +260,8 @@ def run(ctx):
                 got += daily_chests(ctx)
                 log.info("Su menh: tab Nhiem vu hang ngay -> nhan %d", got)
                 n += got
+        if not t and mc.get("puzzle", True):     # chi man KHONG co hang tab (bang ghep hinh)
+            n += puzzle(ctx)
         if mc.get("free_gift", True) and tplneed.has(ctx.v, "mission/gift_icon", "icon Qua ky dieu"):
             g = ctx.find("mission/gift_icon", roi=GIFT_ROI)
             if g and _tap(ctx, "main", g, wait=2.0):

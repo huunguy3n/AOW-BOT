@@ -1,7 +1,10 @@
 """Hut tai nguyen farm -> tai khoan chinh (chu du an 03/12/2026, docs/strategy/hut-tai-nguyen-plan.md H1).
 
-CHI phan farm (#1 do nguoi choi tu dieu khien, bot khong tan cong ai). Chay 1 lan khi bam nut web "Hut tai nguyen" tren
-may co tuy chon `siphon.farm` (khong nam trong ORDER):
+CHI phan farm (#1 do nguoi choi tu dieu khien, bot khong tan cong ai). Chu du an 05/12: MOT nut tong tren web "Hut tai
+nguyen" -> hop chon may -> moi may chon: trang thai go -> lan ghe ke tiep chay run() (khong nam trong ORDER) -> out
+(quan da ra, may TAM DUNG vong lap, khong bat khien) -> bam lai nut ("Thu quan ve") -> back -> lan ghe: thu quan ve
+roi chay du vong -> het trang thai. Ngay chien tranh toi khi may dang out -> tu thu quan ve + giu khien.
+Moi lan run():
   1. Ngay chien tranh / can cu dang co khien -> KHONG lam gi (khien ngay chien tranh uu tien so 1; bot khong go khien).
   2. Mo man "Tai nguyen" (cham thanh tai nguyen tren cung thanh pho) -> moi tab: nut "Dung" xanh (goi DA CO, khong
      bao gio nut teal gia kim cuong - Ctx van chan qua resources.forbidden) -> thanh truot so luong MAX -> "Dung".
@@ -11,8 +14,8 @@ may co tuy chon `siphon.farm` (khong nam trong ORDER):
      (o dau roi cac o ke). Keo ban do toi khi o giua man DUNG toa do (vong kin: ma tran px -> o do tu 2 lan keo thu),
      cham giua -> menu o dat trong -> "Chiem linh" -> man quan doan -> "Xuat chinh". O khong trong / hop thoai la ->
      Huy, o ke tiep. Lap toi khi "Hanh quan x/y" day.
-  5. Ghi fact siphon_until = bay gio + window_min phut: trong cua so nay defense / shield KHONG bat khien (tru ngay
-     chien tranh). Web hien toa do can cu + gio het cua so de nguoi choi danh tay tu #1.
+  5. Trang thai out (state.json siphon_phase): defense / shield KHONG bat khien (tru ngay chien tranh). Web hien toa
+     do can cu de nguoi choi danh tay tu #1.
 Ngoai le P13l (map_menu): chi o day bam thang dev (khong qua Ctx) vao menu o dat trong; menu can cu nguoi choi van dong.
 Ham thuan: scfg, is_farm, active, parse_count, camp_targets, solve_pan, blocked_reason.
 """
@@ -31,17 +34,29 @@ log = logging.getLogger("aow")
 DEFAULTS = {
     "farm": False,          # theo may (panel May tren web): may farm duoc phep hut
     "main_idx": 1,          # tai khoan chinh - khong bao gio la farm
-    "window_min": 30,       # cua so khong bat khien sau khi cam trai
+    "window_min": 30,       # (cu) cua so khong bat khien theo gio - 05/12 thay bang trang thai out toi khi bam Thu quan ve
     "offset": [0, 10],      # (dx, dy) o trai so voi can cu: "len 10 o" tren man = Y+10 (live #2 03/12)
+    "offsets": None,        # 05/12: nhieu huong [[dx, dy]...] (None -> chi offset); moi huong 1 cum o (giua + vong 1)
+    "cluster_fails": 2,     # cum hong "Chiem linh" chung nay lan (song, nui...) -> sang huong ke
     "max_tiles": 8,         # so o thu toi da (o dau + o ke)
     "max_legions": 5,
     "pan_px": 160,          # 1 lan keo ban do toi da chung nay px
     "pan_tries": 12,
+    # Chu du an 05/12 (#2 keo man hinh xuong lien tuc): OCR doc sai toa do (Y 336 -> ~3400) -> bot tuong o rat xa, keo
+    # hang nghin lan. Toa do doc duoc lech qua xa diem dang biet -> bo, khong tin; moi lan dua o ra giua keo toi da
+    # max_drag_px roi cham doc lai.
+    "max_read_dist": 40,    # o: lech hon -> lan doc hong
+    "max_drag_px": 640,     # px moi vong goto_tile (4 khuc pan_px)
     "jac_default": [[-0.01875, 0.0], [0.0, 0.01875]],   # live #2 03/12: luoi thang, ~53 px / o
     "use_bag": True,
     "bag_max_uses": 40,     # tong lan "Dung" toi da / lan hut
+    # Chu du an 07/12 ("Yes, revisit"): may dang out van duoc ghe lai moi chung nay phut -> quan doan thu thap da ve
+    # can cu thi gui di lai (can cu luon trong quan). 0 = tat.
+    "resend_min": 60,
 }
-WINDOW_KEY = "siphon_until"
+WINDOW_KEY = "siphon_until"    # (cu, 03/12) cua so khong khien theo gio - thay bang siphon_phase 05/12
+PHASE_KEY = "siphon_phase"     # state.json theo may: go | out | back (chu du an 05/12, nut tong tren web)
+GO, OUT, BACK = "go", "out", "back"
 CAMPED_KEY = "siphon_camped"   # so quan doan dang cam trai do bot gui (thu ve khi het cua so / can cu co khien)
 # Live #2 03/12 (anh tests/fixtures/siphon/world_garrison.png): khung "Hanh quan x/y" goc tren trai ban do, moi dong
 # 1 quan doan (tam y 187, 230, ... cach 43), chu trang thai "Dang don tru" o tren dong, nut quay ve (vong mui ten) x~173
@@ -75,8 +90,72 @@ def scfg(cfg):
 
 
 def is_farm(cfg, idx):
-    c = scfg(cfg)
-    return bool(c["farm"]) and idx != c["main_idx"]
+    """Chu du an 05/12: moi may tru tai khoan chinh deu hut duoc (chon may o hop thoai nut tong, khong con tuy chon
+    'farm' theo may)."""
+    return idx != scfg(cfg)["main_idx"]
+
+
+def phase(store, idx):
+    try:
+        return (store.inst(idx) or {}).get(PHASE_KEY) if store else None
+    except Exception:
+        return None
+
+
+def set_phase(store, idx, p):
+    if store:
+        store.update(idx, **{PHASE_KEY: p, "siphon_phase_at": time.time()})
+
+
+def paused(store, mem, cfg, idx, now=None):
+    """Runner: may dang out (quan dang cam trai cho #1 danh) -> khong vao vong lap. Ngay chien tranh -> khong dung
+    (lan ghe se thu quan ve va giu khien)."""
+    if phase(store, idx) != OUT:
+        return False
+    return warday.window(mem, idx, cfg, now or time.time()) is None
+
+
+SENT_KEY = "siphon_sent_at"   # state.json theo may: lan cuoi gui quan (run / resend)
+
+
+def resend_due(store, mem, cfg, idx, now=None):
+    """(Runner) May dang out, khong phai ngay chien tranh, lan gui cuoi qua siphon.resend_min phut -> ghe gui lai."""
+    if phase(store, idx) != OUT:
+        return False
+    mins = float(scfg(cfg).get("resend_min") or 0)
+    if mins <= 0:
+        return False
+    now = now or time.time()
+    inst = (store.inst(idx) or {}) if store else {}
+    try:
+        if now - float(inst.get(SENT_KEY) or inst.get("siphon_phase_at") or 0) < mins * 60:
+            return False
+    except (TypeError, ValueError):
+        pass
+    return warday.window(mem, idx, cfg, now) is None
+
+
+def start(store, cfg, ids):
+    """Nut tong lan 1: may chon (tru tai khoan chinh, tru may dang out) -> go. -> danh sach may da dat."""
+    out = []
+    for i in ids:
+        if is_farm(cfg, i) and phase(store, i) not in (GO, OUT):
+            set_phase(store, i, GO)
+            out.append(i)
+    return out
+
+
+def stop(store, ids):
+    """Nut tong lan 2: may go (chua gui) -> bo; may out -> back (lan ghe thu quan ve). -> may can ghe."""
+    back = []
+    for i in ids:
+        p = phase(store, i)
+        if p == GO:
+            set_phase(store, i, None)
+        elif p in (OUT, BACK):
+            set_phase(store, i, BACK)
+            back.append(i)
+    return back
 
 
 def active(mem, idx, now=None):
@@ -94,11 +173,11 @@ def suppress_shield(ctx, now=None):
     """defense / shield goi: dang trong cua so hut VA khong phai ngay chien tranh -> True (khong bat khien)."""
     mem, idx = getattr(ctx, "mem", None), ctx.dev.idx
     now = now or time.time()
-    if not active(mem, idx, now):
+    if phase(getattr(ctx, "store", None), idx) not in (GO, OUT) and not active(mem, idx, now):
         return False
     if warday.window(mem, idx, ctx.cfg, now) is not None:
         return False
-    log.info("Hut tai nguyen: cua so dang mo -> khong bat khien")
+    log.info("Hut tai nguyen: dang hut (quan da ra cho tai khoan chinh danh) -> khong bat khien")
     return True
 
 
@@ -175,6 +254,24 @@ def plausible_jac(jac, max_per_px=0.1):
     return ok and solve_pan(jac, (1, 1)) is not None
 
 
+def near(xy, ref, lim):
+    """(ham thuan) Toa do doc duoc nam trong lim o quanh ref? Khong co ref -> tin."""
+    if not xy:
+        return False
+    if not ref:
+        return True
+    return abs(xy[0] - ref[0]) <= lim and abs(xy[1] - ref[1]) <= lim
+
+
+def clamp_pan(px, lim):
+    """(ham thuan) Thu nho vec keo (giu huong) de moi truc <= lim px."""
+    m = max(abs(px[0]), abs(px[1]))
+    if m <= lim or m == 0:
+        return px
+    k = lim / m
+    return (px[0] * k, px[1] * k)
+
+
 def solve_pan(jac, delta):
     """jac = [[dX/dpx_x, dX/dpx_y], [dY/dpx_x, dY/dpx_y]] (o doi khi keo 1 px). delta = (dX, dY) o can doi ->
     (px_x, px_y) can keo | None (ma tran suy bien)."""
@@ -191,15 +288,29 @@ def _mem(ctx):
     return getattr(ctx, "mem", None)
 
 
-def _close(ctx):
-    """Dong menu / bang tren ban do bang Back; Back mo "Roi tro choi?" -> Huy."""
+def _close(ctx, img=None):
+    """Dong menu / bang tren ban do bang Back - CHI khi con thay menu vong tron hoac dang khong o ban do tran.
+    Chu du an 05/12 ("Chiem linh bam roi tro choi lien tuc"): truoc day Back bam mu sau moi lan cham thu o, ca khi
+    menu da dong (cham o song / o khong co menu, 'Chiem linh' khong ra man quan doan) -> hop thoai "Roi tro choi?"
+    hien lien tuc. Van hien -> Huy + canh bao. -> True neu da bam Back."""
+    img = img if img is not None else ctx.shot()
+    if not need_back(bool(map_menu.find_buttons(img, ctx.v)), ctx.is_home(img)):
+        return False
     ctx.dev.back()
     time.sleep(0.8)
     img = ctx.shot()
     q = ctx.v.find(img, "common/btn_cancel_exit")
     if q:
+        log.warning("Hut tai nguyen: Back mo hop thoai thoat game -> Huy")
         ctx.dev.tap(q[0], q[1])
         time.sleep(0.6)
+    return True
+
+
+def need_back(menu_open, at_home):
+    """Ham thuan: menu vong tron con mo -> Back dong menu; ban do tran (nut Thanh pho/The gioi) khong menu -> KHONG
+    Back (Back o do = "Roi tro choi?"); bang khac dang mo (khong thay nut ban do) -> Back."""
+    return bool(menu_open or not at_home)
 
 
 def _probe(ctx):
@@ -234,7 +345,7 @@ def read_base(ctx):
         if kind == "city":                     # khong the la can cu minh - dong, khong bam gi
             map_menu.dismiss(ctx, img)
         else:
-            _close(ctx)
+            _close(ctx, img)
         if not xy:
             continue
         if (saved and tuple(saved) == tuple(xy)) or xy in reads:
@@ -255,7 +366,9 @@ def _jacobian(ctx, cur):
         _drag(ctx, *vec)
         xy, kind, img = _probe(ctx)
         _dismiss(ctx, kind, img)
-        if not xy or not cur:
+        if not cur or not near(xy, cur, scfg(ctx.cfg)["max_read_dist"]):
+            if xy:
+                log.info("Hut tai nguyen: doc toa do %s lech qua xa %s - bo lan doc", xy, cur)
             break
         cols.append(((xy[0] - cur[0]) / p, (xy[1] - cur[1]) / p))
         cur = xy
@@ -272,23 +385,25 @@ def _dismiss(ctx, kind, img):
     if kind == "city":
         map_menu.dismiss(ctx, img)
     else:
-        _close(ctx)
+        _close(ctx, img)
 
 
 def goto_tile(ctx, cur, target, jac):
     """Keo ban do toi khi cham giua man ra dung o target -> (True, img menu dang mo, kind) | (False, cur, None)."""
-    tries = scfg(ctx.cfg)["pan_tries"]
+    c = scfg(ctx.cfg)
+    tries, lim = c["pan_tries"], c["max_read_dist"]
     for _ in range(tries):
         if cur and tuple(cur) != tuple(target):
             px = solve_pan(jac, (target[0] - cur[0], target[1] - cur[1]))
             if px is None:
                 return False, cur, None
-            _drag(ctx, *px)
+            _drag(ctx, *clamp_pan(px, c["max_drag_px"]))
         xy, kind, img = _probe(ctx)
         if xy and tuple(xy) == tuple(target):
             return True, img, kind
         _dismiss(ctx, kind, img)
-        cur = xy or cur
+        if near(xy, target, lim) or near(xy, cur, lim):
+            cur = xy                          # doc lech qua xa (OCR hong) -> giu cur cu, khong keo theo
     log.info("Hut tai nguyen: khong dua duoc o %s ra giua man (dang o %s)", target, cur)
     return False, cur, None
 
@@ -304,7 +419,7 @@ def occupy(ctx, img):
     if not ctx.wait_for("gather/btn_march", timeout=5):
         ctx.save_debug("siphon_no_march_panel")
         log.warning("Hut tai nguyen: 'Chiem linh' khong ra man quan doan")
-        ctx.back_out()
+        _close(ctx)                           # menu con mo -> Back; da dong -> khong bam (tranh "Roi tro choi?")
         return False
     ctx.tap_tpl("gather/btn_march", wait=2.0)
     img = ctx.shot()
@@ -322,23 +437,38 @@ def occupy(ctx, img):
     return True
 
 
+def camp_plan(base, offsets, n):
+    """Ham thuan 05/12: [(cum, o)...] - moi huong (offset) 1 cum: o giua + vong 1 (9 o), toi da n o, khong trung."""
+    out, seen = [], set()
+    for k, off in enumerate(offsets):
+        for t in camp_targets(base, off, 9):
+            if t not in seen and len(out) < n:
+                seen.add(t)
+                out.append((k, t))
+    return out
+
+
 def camp(ctx, base):
-    """Gui moi quan doan ranh cam trai o tung o quanh base+offset. -> so quan doan da gui."""
+    """Gui moi quan doan ranh cam trai o tung o quanh base+offset (nhieu huong). -> so quan doan da gui."""
     c = scfg(ctx.cfg)
-    targets = camp_targets(base, c["offset"], int(c["max_tiles"]))
+    offsets = c.get("offsets") or [c["offset"]]
+    plan = camp_plan(base, offsets, int(c["max_tiles"]))
+    fails, cluster_max = {}, int(c.get("cluster_fails", 2))
     sent = 0
     ctx._menu_watch = 0
     ctx.ensure_world()
     time.sleep(1.0)
     xy, kind, img = _probe(ctx)
     _dismiss(ctx, kind, img)
-    jac, cur = _jacobian(ctx, xy or base)
+    jac, cur = _jacobian(ctx, xy if near(xy, base, int(c["max_read_dist"])) else base)
     if not jac:
         ctx.save_debug("siphon_no_pan")
         return 0
-    for t in targets:
+    for k, t in plan:
         if sent >= int(c["max_legions"]) or ctx.march_full():
             break
+        if fails.get(k, 0) >= cluster_max:
+            continue                          # huong nay la song / nui -> bo ca cum
         ok, got, kind = goto_tile(ctx, cur, t, jac)
         if not ok:
             cur = got
@@ -353,7 +483,34 @@ def camp(ctx, base):
             log.info("Hut tai nguyen: quan doan %d cam trai o X:%d Y:%d", sent, *t)
             ctx.ensure_world()
             time.sleep(0.8)
+        else:
+            fails[k] = fails.get(k, 0) + 1
+            if fails[k] >= cluster_max and k + 1 < len(offsets):
+                log.info("Hut tai nguyen: huong %s hong 'Chiem linh' %d lan (song / nui?) -> huong %s", offsets[k],
+                         fails[k], offsets[k + 1])
     return sent
+
+
+def send_out(ctx, base):
+    """07/12 (chu du an: "thay vi chiem cho cam trai thi gui thang di farm"): gui HET quan doan ranh di thu thap (bo
+    de danh cho phan quan) -> can cu trong quan. Gui khong duoc quan doan nao va siphon.camp_fallback -> cam trai nhu cu.
+    -> so quan doan da ra."""
+    c = scfg(ctx.cfg)
+    sent = 0
+    if c.get("mode", "gather") == "gather":
+        from bot.modules import gather
+        ctx.no_reserve = True
+        try:
+            sent = int(gather.run(ctx) or 0)
+        except Exception as e:     # noqa: BLE001 - loi thu thap khong lam hong lan hut
+            log.warning("Hut tai nguyen: gui thu thap loi %s", e)
+        finally:
+            ctx.no_reserve = False
+        log.info("Hut tai nguyen: gui %d quan doan di thu thap", sent)
+        if sent or not c.get("camp_fallback", True) or ctx.march_full():
+            return sent
+        log.info("Hut tai nguyen: khong gui duoc quan doan thu thap nao -> cam trai")
+    return sent + camp(ctx, base)
 
 
 def recall(ctx):
@@ -384,8 +541,33 @@ def recall(ctx):
 
 
 def maybe_recall(ctx):
-    """Runner goi dau moi luot ghe: con quan bot da cam trai ma het cua so hut / can cu co khien -> thu ve."""
-    m, idx = _mem(ctx), ctx.dev.idx
+    """Runner goi dau moi luot ghe: bam "Thu quan ve" (back) / ngay chien tranh khi dang out -> thu moi quan doan don
+    tru ve, het trang thai hut. (Cu) con quan bot da cam trai ma het cua so / can cu co khien -> thu ve."""
+    m, idx, store = _mem(ctx), ctx.dev.idx, getattr(ctx, "store", None)
+    p = phase(store, idx)
+    if p in (BACK, OUT):
+        war = warday.window(m, idx, ctx.cfg, time.time()) is not None
+        if p == OUT and not war:
+            return 0
+        log.info("Hut tai nguyen: %s -> thu quan doan don tru ve", "bam Thu quan ve" if p == BACK else
+                 "ngay chien tranh")
+        if not in_game(ctx):     # 05/12: game khong vao duoc -> GIU trang thai, ghe lai (toi da GO_TRIES lan)
+            tries = int((store.inst(idx) if store else {}).get("siphon_tries") or 0) + 1
+            keep = tries < GO_TRIES
+            log.warning("Thu quan ve may #%d: chua vao duoc thanh pho (lan %d/%d) -> %s", idx, tries, GO_TRIES,
+                        "thu lai lan ghe sau" if keep else "bo - thu quan tay")
+            if store:
+                store.update(idx, siphon_tries=tries if keep else 0)
+            set_phase(store, idx, (BACK if p == BACK else OUT) if keep else None)
+            return 0
+        n = recall(ctx)
+        if m:
+            m.set_fact(idx, CAMPED_KEY, 0)
+        set_phase(store, idx, None)
+        if store:
+            store.update(idx, siphon_tries=0)
+        ctx.ensure_city()
+        return n
     camped = m.fact(idx, CAMPED_KEY) if m else None
     if not camped:
         return 0
@@ -480,20 +662,54 @@ def use_bag(ctx):
     return used
 
 
+GO_TRIES = 3   # 05/12: so lan ghe toi da khi game khong vao duoc thanh pho
+
+
+def in_game(ctx):
+    """Dang o thanh pho trong game (sau ensure_city)? Game chua mo / man hinh chinh Android -> False."""
+    from bot import screens
+    try:
+        ctx.ensure_city()
+        return screens.identify(ctx.shot(), ctx.v)[0] == "city"
+    except Exception as e:     # khong chup duoc man hinh...
+        log.warning("Hut tai nguyen: kiem thanh pho loi %s", e)
+        return False
+
+
 def run(ctx):
     """Nut web "Hut tai nguyen". -> dict ket qua (cung ghi state.json -> siphon_last)."""
     c, idx, now = scfg(ctx.cfg), ctx.dev.idx, time.time()
     mem = _mem(ctx)
     res = {"t": now, "result": None, "bag": 0, "legions": 0, "base": None, "until": None}
+    store = getattr(ctx, "store", None)
+    if not in_game(ctx):
+        # 05/12 (#0 #2 live: game khong mo, man hinh chinh LDPlayer -> dung goi / doc toa do / cam trai deu truot roi
+        # het trang thai): chua vao duoc game -> GIU go, runner thu lai lan ghe sau (toi da GO_TRIES lan)
+        tries = int((store.inst(idx) if store else {}).get("siphon_tries") or 0) + 1
+        res["result"] = ERROR
+        keep = tries < GO_TRIES
+        log.warning("Hut tai nguyen may #%d: chua vao duoc thanh pho trong game (lan %d/%d) -> %s", idx, tries,
+                    GO_TRIES, "thu lai lan ghe sau" if keep else "bo")
+        if store:
+            store.update(idx, siphon_last=res, siphon_tries=tries if keep else 0)
+        set_phase(store, idx, GO if keep else None)
+        return res
     war = warday.window(mem, idx, ctx.cfg, now) is not None
     state = None
     if not war and is_farm(ctx.cfg, idx):
         ctx.ensure_city()
         state, _ = warday.screen_shield(ctx)
-    why = blocked_reason(ctx.cfg, idx, war, state)
+        res["shield"] = state
+        if state == "on":
+            # Chu du an 07/12 ("hut tai nguyen dang xung dot voi khien"): truoc day can cu co khien -> KHONG lam, het
+            # trang thai -> bot lai duoc bat khien. Nay van dung goi + gui quan, giu trang thai: bot khong bat khien moi,
+            # khien dang co tu het han (game khong co nut go khien).
+            log.warning("Hut tai nguyen may #%d: can cu dang co khien - van gui quan, khong bat them khien; khien cu "
+                        "het han thi tai khoan chinh danh duoc", idx)
+    why = blocked_reason(ctx.cfg, idx, war, None if c.get("ignore_shield", True) else state)
     if why:
         log.warning("Hut tai nguyen may #%d: KHONG lam (%s)", idx, {
-            NOT_FARM: "may khong danh dau farm / la tai khoan chinh", WARDAY: "ngay chien tranh - giu khien",
+            NOT_FARM: "la tai khoan chinh", WARDAY: "ngay chien tranh - giu khien",
             SHIELDED: "can cu dang co khien (bot khong go khien)"}[why])
         res["result"] = why
     else:
@@ -504,18 +720,53 @@ def run(ctx):
         if not base:
             res["result"] = NO_BASE
         else:
-            res["legions"] = camp(ctx, base)
+            res["legions"] = send_out(ctx, base)
             if mem and res["legions"]:
                 mem.set_fact(idx, CAMPED_KEY, int(mem.fact(idx, CAMPED_KEY) or 0) + res["legions"])
             res["result"] = OK if res["legions"] else NO_TILE
-            until = time.time() + int(c["window_min"]) * 60
-            if mem:
-                mem.set_fact(idx, WINDOW_KEY, until)
-            res["until"] = until
             log.info("Hut tai nguyen may #%d: can cu X:%d Y:%d, %d quan doan cam trai, %d lan dung goi; khong bat "
-                     "khien toi %s", idx, base[0], base[1], res["legions"], res["bag"],
-                     time.strftime("%H:%M", time.localtime(until)))
+                     "khien toi khi bam 'Thu quan ve'", idx, base[0], base[1], res["legions"], res["bag"])
         ctx.ensure_city()
-    if getattr(ctx, "store", None):
-        ctx.store.update(idx, siphon_last=res)
+    # 07/12: da chon hut (khong phai tai khoan chinh / ngay chien tranh) -> LUON out toi khi bam "Thu quan ve", ke ca
+    # khi khong gui duoc quan: truoc day het trang thai -> may vao lai vong lap, defense / shield bat khien (#5 06/12
+    # 23:53 bat khien 1h ngay sau lan hut gui 0 quan doan) -> tai khoan chinh khong danh duoc.
+    set_phase(store, idx, OUT if res["result"] not in (NOT_FARM, WARDAY) else None)
+    if store:
+        store.update(idx, siphon_last=res, siphon_tries=0, **{SENT_KEY: now})
     return res
+
+
+def resend(ctx):
+    """Chu du an 07/12: lan ghe may dang out (runner, moi siphon.resend_min phut) -> quan doan thu thap da ve thi gui
+    di lai (khong de danh cho phan quan). Giu trang thai out; khong dung goi, khong bat khien. -> so quan doan gui."""
+    idx, now, store = ctx.dev.idx, time.time(), getattr(ctx, "store", None)
+    if phase(store, idx) != OUT:
+        return 0
+    if store:
+        store.update(idx, **{SENT_KEY: now})     # ghe hong cung doi resend_min, khong ghe lien tuc
+    if not in_game(ctx):
+        log.warning("Hut tai nguyen may #%d: ghe gui lai nhung chua vao duoc thanh pho - doi lan sau", idx)
+        return 0
+    if ctx.march_full():
+        log.info("Hut tai nguyen may #%d: ghe lai, hanh quan da day - khong gui them", idx)
+        return 0
+    m = _mem(ctx)
+    base = m.fact(idx, BASE_KEY) if m else None
+    if base:
+        n = send_out(ctx, tuple(base))
+    else:                                      # chua biet toa do can cu -> chi thu thap, khong cam trai
+        ctx.no_reserve = True
+        try:
+            n = int(gather.run(ctx) or 0)
+        except Exception as e:     # noqa: BLE001
+            log.warning("Hut tai nguyen: gui thu thap loi %s", e)
+            n = 0
+        finally:
+            ctx.no_reserve = False
+    log.info("Hut tai nguyen may #%d: ghe lai, gui them %d quan doan", idx, n)
+    if store:
+        last = dict((store.inst(idx) or {}).get("siphon_last") or {})
+        last.update(resend_t=now, resend_n=n)
+        store.update(idx, siphon_last=last)
+    ctx.ensure_city()
+    return n

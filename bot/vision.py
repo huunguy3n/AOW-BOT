@@ -74,6 +74,23 @@ class Vision:
         x, y, w, h = roi
         return img[y:y + h, x:x + w], x, y
 
+    @property
+    def near_miss(self):
+        """Lan find gan nhat cua luong nay 'gan khop' (diem sat duoi nguong)?"""
+        return getattr(self._tl, "near", False)
+
+    def _eyes(self, name, b, th, img):
+        """Giai doan D: ghi lai lan tra (chi quan sat, loi gi cung nuot)."""
+        t_ = th or self.th
+        self._tl.near = b is not None and t_ - 0.15 <= b[2] < t_
+        try:
+            from bot.eyes import EYES
+            t = self.load(name, probe=True)
+            size = (t.shape[1], t.shape[0]) if t is not None else None
+            EYES.note(name, None if b is None else b[2], th or self.th, None if b is None else b[:2], size, img.shape[:2])
+        except Exception:
+            pass
+
     PRIOR_MIN = 0.93   # chi tin vung nho khi khop rat chac (nut lap lai nhieu cho -> van tim ca man)
 
     def find(self, img, name, th=None, roi=None):
@@ -89,8 +106,10 @@ class Vision:
                 x0, y0 = max(0, pr[0] - w // 2 - 60), max(0, pr[1] - h // 2 - 60)
                 b = self.best(img, name, roi=(x0, y0, w + 120, h + 120))
                 if b and b[2] >= max(th or self.th, self.PRIOR_MIN):
+                    self._eyes(name, b, th, img)
                     return b
         best = self.best(img, name, roi=roi)
+        self._eyes(name, best, th, img)
         if best is None or best[2] < (th or self.th):
             return None
         if roi is None and best[2] >= self.PRIOR_MIN:

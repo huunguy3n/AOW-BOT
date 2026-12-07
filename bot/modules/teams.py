@@ -12,6 +12,7 @@ bo nut tra phi); moi man xac nhan bang tieu de OCR truoc khi bam; khong doi tuon
 Toa do lay tu anh chu du an (cung ti le 540x960) -> luu 1 anh/ngay moi man (logs/inv/teams_*) de chinh lai.
 """
 import logging
+import re
 import time
 
 import cv2
@@ -38,6 +39,8 @@ def green_plus(img, roi):
     x0, y0, w0, h0 = roi
     hsv = cv2.cvtColor(img[y0:y0 + h0, x0:x0 + w0], cv2.COLOR_BGR2HSV)
     m = ((hsv[..., 0] >= 45) & (hsv[..., 0] <= 80) & (hsv[..., 1] >= 150) & (hsv[..., 2] >= 150)).astype(np.uint8)
+    # 07/12 (anh that #5): net ngang / doc cua dau "+" tach roi (tam toi hon) -> 1 net doc 19x33 bi loai -> noi lai
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     n, _, st, cent = cv2.connectedComponentsWithStats(m)
     out = []
     for i in range(1, n):
@@ -76,6 +79,22 @@ def rank_heroes(cards):
 
 def _title(img):
     return normalize(ocr.text(img, TITLE_ROI) or "")
+
+
+# Chu du an 07/12: OCR 'eng' doc tieu de "Tao doi" thanh 'tao dei' (anh #4 #5 07/12) -> buoc chua chay lan nao tren
+# moi farm (log "khong mo duoc man Tao doi") -> chap nhan nguyen am meo.
+LIST_RX = re.compile(r"\bt\w{0,2}o\s*d\w{1,2}i\b")
+SETUP_RX = re.compile(r"c\w{1,2}i\s*d\w{1,2}t\s*qu\w{1,2}n\s*d\w{1,3}n")
+
+
+def is_list(t):
+    """(ham thuan) Tieu de man danh sach "Tao doi"."""
+    return bool(LIST_RX.search(t or ""))
+
+
+def is_setup(t):
+    """(ham thuan) Tieu de man "Cai dat Quan doan"."""
+    return bool(SETUP_RX.search(t or ""))
 
 
 def _tap_text(ctx, rx, why, wait=1.5):
@@ -130,6 +149,13 @@ def setup_legion(ctx):
     return n if saved else 0
 
 
+def legion_limit(tc, march_total):
+    """(ham thuan) So quan doan can lap = so hanh quan cua may (chu du an 07/12: farm co 2 hanh quan) - lap quan doan
+    khong bao gio xuat chinh chi chia tuong / linh; chua biet -> teams.max_legions."""
+    cap = int(tc.get("max_legions", 5))
+    return min(cap, int(march_total)) if march_total else cap
+
+
 def run(ctx):
     """Mo "Tao doi" -> moi quan doan con o "+" (chua len tran) -> Cai dat Quan doan. -> so o da lap."""
     tc = ctx.cfg.get("teams", {})
@@ -139,14 +165,14 @@ def run(ctx):
         return 0
     ctx.ensure_city()
     ctx.tap(*TAB_TEAMS, wait=2.0)
-    if "tao doi" not in _title(ctx.shot()):
+    if not is_list(_title(ctx.shot())):
         log.info("Tao doi: khong mo duoc man Tao doi (tieu de '%s')", _title(ctx._img))
         build.inv_capture(ctx, "teams_no_title")
         ctx.ensure_city()
         return 0
     build.inv_capture(ctx, "teams_list")
     total, done = 0, set()
-    for _ in range(int(tc.get("max_legions", 5))):
+    for _ in range(legion_limit(tc, ctx._known_march_total() if hasattr(ctx, "_known_march_total") else None)):
         img = ctx.shot()
         plus = [p for p in green_plus(img, CARD_SLOTS_ROI) if (p[1] - CARD_Y0) // CARD_STEP not in done]
         if not plus:
@@ -154,14 +180,14 @@ def run(ctx):
         p = plus[0]
         done.add((p[1] - CARD_Y0) // CARD_STEP)
         ctx.tap(*p, wait=2.0)
-        if "cai dat quan doan" not in _title(ctx.shot()):
+        if not is_setup(_title(ctx.shot())):
             log.info("Tao doi: cham o @%d,%d khong ra man Cai dat Quan doan", *p)
             build.inv_capture(ctx, "teams_card_unknown")
             ctx.back_out(1)
             continue
         total += setup_legion(ctx)
         for _ in range(3):                        # ve danh sach Tao doi
-            if "tao doi" in _title(ctx.shot()):
+            if is_list(_title(ctx.shot())):
                 break
             ctx.back_out(1)
     if m:

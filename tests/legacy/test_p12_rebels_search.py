@@ -96,7 +96,7 @@ def test_snap_level():
     assert gather.snap_level(7, 5) == 5
     assert gather.snap_level(9, 5) == 5
     assert gather.snap_level(10, 5) == 10
-    assert gather.snap_level(3, 5) == 5
+    assert gather.snap_level(3, 5) == 1      # 05/12 live #4: cap 1 co that (go 1 an), cap 2-4 khong
     assert gather.snap_level(7, 1) == 7
     assert rebels.snap_levels([9, 8, 7], 5) == [5]
     assert rebels.snap_levels([11, 10, 9], 5) == [10, 5]
@@ -147,3 +147,32 @@ def test_type_level_snaps_known_step(monkeypatch):
     monkeypatch.setattr(gather, "read_level", lambda c: c.cur)
     monkeypatch.setattr(gather.time, "sleep", lambda s: None)
     assert gather.type_level(ctx, 7) and typed == [5]          # go boi so 5, OCR xac nhan
+
+
+class _MechCtx(_LvCtx):
+    """O 'Cap' Co giap that (#4 05/12): cap 1, 5, 10, ...; bam + tu 1 -> 5, bam - tu 5 -> 1."""
+    def _tap(self, x, y):
+        self.taps += 1
+        vals = [1] + list(range(5, 45, 5))
+        i = vals.index(self.cur)
+        self.cur = vals[min(len(vals) - 1, i + 1)] if x > 270 else vals[max(0, i - 1)]
+
+
+def test_set_level_level2_does_not_seesaw(monkeypatch):
+    ctx = _MechCtx(cur=1)
+    monkeypatch.setattr(gather, "read_level", lambda c: c.cur)
+    monkeypatch.setattr(gather.time, "sleep", lambda s: None)
+    gather.set_level(ctx, 2)
+    assert ctx.taps <= 3 and ctx.level_step == 5               # truoc: 40 lan bam dao 1 <-> 5
+
+
+def test_overshoot_and_learn_step():
+    assert gather.overshoot(1, 5, 2) and not gather.overshoot(1, 2, 2) and not gather.overshoot(5, 5, 2)
+    assert gather.learn_step(1, 5) == 5 and gather.learn_step(5, 10) == 5 and gather.learn_step(3, 4) is None
+
+
+def test_next_challenge_snaps_up():
+    assert gather.snap_up(2, 5) == 5 and gather.snap_up(6, 5) == 10 and gather.snap_up(1, 5) == 1
+    assert rebels.first_valid([2, 1], {"best": 1}, 5) == [5, 1]
+    assert rebels.first_valid([2, 1], {"best": 1}, 1) == [2, 1]
+    assert rebels.first_valid([10, 5], {"best": 10}, 5) == [10, 5]   # 10 = cap vua thang (thua lan truoc -> lui)

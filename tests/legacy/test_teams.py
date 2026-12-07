@@ -49,3 +49,30 @@ def test_main_account_off_in_settings_and_module_registered():
     except OSError:
         return
     assert s["instances"]["1"]["modules"]["teams"] is False
+
+
+def test_title_ocr_variants_07_12():
+    """Chu du an 07/12: OCR doc 'Tao doi' thanh 'tao dei' -> buoc chua chay lan nao tren farm."""
+    from bot.modules import teams as T
+    assert T.is_list("tao dei") and T.is_list("tao doi") and not T.is_list("tang cap")
+    assert T.is_setup("cai dat quan doan") and T.is_setup("cai dat quan dean")
+
+
+def test_legion_limit_by_marches():
+    from bot.modules import teams as T
+    assert T.legion_limit({}, 2) == 2 and T.legion_limit({}, None) == 5
+    assert T.legion_limit({"max_legions": 3}, 5) == 3
+
+
+def test_plus_on_real_list_07_12():
+    """Anh that #5 07/12: 3 quan doan dau, moi quan doan 3 o '+' (net + bi tach -> truoc day chi thay 0 o)."""
+    import os
+
+    import cv2
+    import pytest
+    from bot.modules import teams as T
+    f = "tests/fixtures/teams/list_empty_i5.png"
+    if not os.path.exists(f):
+        pytest.skip("thieu anh fixture")
+    p = T.green_plus(cv2.imread(f), T.CARD_SLOTS_ROI)
+    assert sorted({(q[1] - T.CARD_Y0) // T.CARD_STEP for q in p}) == [0, 1, 2] and len(p) == 9

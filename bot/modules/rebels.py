@@ -576,6 +576,19 @@ def search_levels(rec, start=10, fail_h=12, tries=3, now=None):
     return out
 
 
+def first_valid(levels, rec, step):
+    """Ham thuan 05/12 (#4: thang cap 1 -> moi luot tim cap 2 khong ton tai): o Cap Co giap chi co 1, 5, 10...; cap
+    thu thach moi (best + 1) -> cap hop le KE TIEP (2 -> 5) thay vi ha ve cap vua thang."""
+    from bot.modules.gather import snap_up
+    if step <= 1 or not levels:
+        return list(levels)
+    best = int(rec.get("best") or 0)
+    lv0 = levels[0]
+    if best and lv0 > best:
+        return [snap_up(lv0, step)] + [lv for lv in levels[1:]]
+    return list(levels)
+
+
 def snap_levels(levels, step):
     """Ham thuan P12-4: cap muon tim -> cap o 'Cap' nhan duoc (boi so cua step, giu thu tu, bo trung)."""
     from bot.modules.gather import snap_level
@@ -594,6 +607,9 @@ def attack(ctx):
         return 0
     if ctx.march_full():
         log.info("Phan quan: het quan doan ranh - khong mo tap ket")
+        mm = getattr(ctx, "mem", None)
+        if mm:      # 07/12: thu thap de danh 1 quan doan cho phan quan tu nay toi het ngay (gather.rebels_reserve)
+            mm.set_fact(ctx.dev.idx, "rebels_starved", time.time())
         return 0
     m, rec = _mem(ctx)
     ll = rc.get("legion_levels") or {}
@@ -615,6 +631,7 @@ def attack(ctx):
     step = rec.get("step") or 1
     if step > 1 and not getattr(ctx, "level_step", None):
         ctx.level_step = step
+    levels = first_valid(levels, rec, getattr(ctx, "level_step", 1) or 1)
     tried = set()
     for lv in levels:
         snapped = snap_levels([lv], getattr(ctx, "level_step", 1) or 1)[0]

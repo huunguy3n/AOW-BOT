@@ -102,12 +102,13 @@ def rebels_info(mem, idx, cfg):
         return None
 
 
-def siphon_info(mem, idx, cfg):
-    """Hut tai nguyen (chu du an 03/12): may farm? + toa do can cu + han cua so khong khien."""
+def siphon_info(mem, idx, cfg, store=None):
+    """Hut tai nguyen (chu du an 05/12, nut tong): hut duoc (khong phai tai khoan chinh)? + trang thai go/out/back +
+    toa do can cu."""
     from bot.modules import siphon
     try:
-        return {"farm": siphon.is_farm(cfg, idx), "base": mem.fact(idx, siphon.BASE_KEY) if mem else None,
-                "until": mem.fact(idx, siphon.WINDOW_KEY) if mem else None}
+        return {"farm": siphon.is_farm(cfg, idx), "phase": siphon.phase(store, idx),
+                "base": mem.fact(idx, siphon.BASE_KEY) if mem else None}
     except Exception:  # web khong duoc chet vi so lieu phu
         return None
 
@@ -164,7 +165,7 @@ def create_app(runner, store, ring, password=None):
             if isinstance(rs, dict) and rs.get("name"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
                 s = {**s, "research": {**rs, "name": fix_name(rs["name"])}}
             inst.append({**s, "idx": idx, "enabled": s.get("enabled", True), "backoff": bo, "rebels": rebels_info(mem, idx, c), "timers": timers_info(mem, idx),
-                         "siphon": siphon_info(mem, idx, c),
+                         "siphon": siphon_info(mem, idx, c, store),
                          "smart": g.get("schedule", {}).get("mode") == "smart",
                          "mode": (c.get("schedule") or {}).get("mode"),
                          "agent": rollout.agent_status(c),     # P6: on | blocked (cong tac chung tat) | off
@@ -208,14 +209,24 @@ def create_app(runner, store, ring, password=None):
         runner.defend_now(idx)
         return jsonify(ok=True)
 
-    @app.post("/api/instance/<int:idx>/siphon")
-    def siphon_now(idx):
-        """Chu du an 03/12: may farm gui het quan doan cam trai + dung goi tai nguyen de #1 danh tay."""
+    @app.post("/api/siphon")
+    def siphon_ctl():
+        """Chu du an 05/12: nut tong. start + insts -> cac may chon dang nhap, dung goi, gui het quan ra roi tam dung;
+        stop -> cac may dang hut thu quan ve va chay tiep vong lap."""
         from bot.modules import siphon
-        if idx not in base["instances"] or not siphon.is_farm(store.cfg_for(base, idx), idx):
-            return jsonify(ok=False, error="máy này chưa đánh dấu Farm (hoặc là tài khoản chính)"), 400
-        runner.siphon_now(idx)
-        return jsonify(ok=True)
+        j = request.json or {}
+        if j.get("action") == "start":
+            try:
+                ids = [int(i) for i in j.get("insts") or []]
+            except (TypeError, ValueError):
+                return jsonify(ok=False, error="danh sách máy không hợp lệ"), 400
+            bad = [i for i in ids if i not in base["instances"] or not siphon.is_farm(store.cfg_for(base, i), i)]
+            if not ids or bad:
+                return jsonify(ok=False, error=f"máy không hút được: {bad or 'chưa chọn máy'}"), 400
+            return jsonify(ok=True, started=runner.siphon_start(ids))
+        if j.get("action") == "stop":
+            return jsonify(ok=True, back=runner.siphon_stop())
+        return jsonify(ok=False, error="action phải là start | stop"), 400
 
     @app.post("/api/instance/<int:idx>/module")
     def module(idx):
@@ -321,6 +332,29 @@ def create_app(runner, store, ring, password=None):
             return jsonify(ok=False, error="on phai la true/false"), 400
         store.set_settings("global", {"agent": {"enabled": on}})
         return jsonify(ok=True, on=on)
+
+    # ---------- giai doan D: "bot thay gi" (bot/eyes.py ghi data/eyes/<idx>.jpg|json) ----------
+    EYES_DIR = os.path.join(ROOT, "data", "eyes")
+
+    @app.get("/api/eyes")
+    def eyes_api():
+        import json as _json
+        out = {}
+        if os.path.isdir(EYES_DIR):
+            for f in sorted(os.listdir(EYES_DIR)):
+                if f.endswith(".json") and f[:-5].isdigit():
+                    try:
+                        with open(os.path.join(EYES_DIR, f), encoding="utf-8") as fh:
+                            out[f[:-5]] = _json.load(fh)
+                    except (OSError, ValueError):
+                        pass
+        return jsonify(out)
+
+    @app.get("/api/eyes/<int:idx>.jpg")
+    def eyes_img(idx):
+        resp = send_from_directory(EYES_DIR, f"{idx}.jpg")
+        resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.get("/api/learn")
     def learn_api():

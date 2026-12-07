@@ -71,6 +71,7 @@ def test_run_taps_only_safe_dialog_button(monkeypatch):
         cfg={}, mem=Mem(), dev=types.SimpleNamespace(idx=0), v=None,
         ensure_city=lambda: None, back_out=lambda *a: None,
         tap=lambda x, y, **k: taps.append((x, y)), settle=lambda *a, **k: None)
+    monkeypatch.setattr(expand, "sweep_wall", lambda c, steps=28: (None, True))   # 07/12: khong thay tuong -> vong cu
     monkeypatch.setattr(expand, "sweep", lambda c, ring=True, rings=2: (130, 280))
     monkeypatch.setattr(expand, "open_plot", lambda c, p: bool(taps.append(p)) or True)
     assert expand.run(ctx) == 1 and taps == [(130, 280)]

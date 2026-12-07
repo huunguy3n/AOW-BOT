@@ -62,6 +62,17 @@ Thiết kế ban đầu:
 - Web hiện tọa độ căn cứ farm (`base_xy`) và giờ hết cửa sổ để người chơi nhập vào #1 và đánh tay.
 - Test offline trên ảnh H0 + chạy thật 1 lần trên 1 farm, người chơi đánh tay từ #1 để kiểm.
 
+### H1b — Nút tổng (chủ dự án 05/12, đã làm — chưa chạy thật)
+
+Chủ dự án: *"Sẽ có 1 nút tổng trên web, khi bấm vào thì show dialog chọn các instance sẽ phải đăng nhập gửi hết lính ra ngoài. Sau khi làm xong thì cũng bấm nút đó để các instance thu lính vào và làm tiếp vòng lặp."*
+
+- Bỏ tùy chọn máy `siphon.farm` và nút "Hút tài nguyên" trên từng máy; mọi máy trừ tài khoản chính (`siphon.main_idx`) đều chọn được.
+- Nút ở đầu trang → hộp chọn máy → `POST /api/siphon {action: start, insts}` → mỗi máy `siphon_phase = go` (state.json), xếp ghé lần lượt (`Runner.run_many`: vòng auto đang chạy → hàng đợi "Chạy ngay"; vòng tắt → một luồng chạy tuần tự, không vượt 2 máy).
+- Lần ghé `go`: dùng gói + gửi quân như H1 → `out` (gửi được ít nhất 1 quân đoàn) hoặc hết trạng thái (căn cứ có khiên / ngày chiến tranh / không đọc được tọa độ / không cắm được ô nào).
+- `out`: máy **ra khỏi vòng lặp** (`siphon.paused` trong `Runner._auto_ids`), không bật khiên — thay cửa sổ 30 phút. Nút đổi thành "Thu quân về (n máy)".
+- Bấm lại → `{action: stop}` → máy `out` thành `back`, máy `go` chưa kịp gửi thì bỏ; lần ghé `back`: thu mọi dòng "Đang đồn trú" về rồi chạy đủ vòng.
+- An toàn: ngày chiến tranh mở khi máy đang `out` → máy vào lại vòng, lần ghé thu quân và giữ khiên.
+
 ### H2 — Kết thúc cửa sổ
 - Farm: gọi quân về (hoặc để hết hạn trại), xóa `drain_until`, phòng thủ bình thường lại.
 - Web: lịch sử hút (thời gian, farm, tài nguyên farm trước/sau theo `observe`).

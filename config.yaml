@@ -90,15 +90,22 @@ rewards:
 daily:
   max_taps: 40       # gioi han so lan bam Nhan moi tab
 
-# Hut tai nguyen (chu du an 03/12/2026, docs/strategy/hut-tai-nguyen-plan.md): may farm bam nut web "Hut tai nguyen" ->
-# dung het goi tai nguyen trong tui, gui moi quan doan "Chiem linh" o cach can cu offset, khong bat khien trong
-# window_min phut de nguoi choi danh can cu tu #1 (bot KHONG tan cong). Ngay chien tranh / dang co khien -> khong lam.
+# Hut tai nguyen (chu du an 03/12/2026, docs/strategy/hut-tai-nguyen-plan.md): nut TONG tren web (05/12) -> chon may ->
+# dung het goi tai nguyen trong tui, gui moi quan doan "Chiem linh" o cach can cu offset, may tam dung vong lap va khong
+# bat khien toi khi bam "Thu quan ve" de nguoi choi danh can cu tu #1 (bot KHONG tan cong). Ngay chien tranh / dang co
+# khien -> khong lam.
 siphon:
-  farm: false          # theo may: panel May tren web (instances.N.siphon.farm)
-  main_idx: 1          # tai khoan chinh - khong bao gio la farm
-  window_min: 30       # cua so khong bat khien sau khi cam trai
+  main_idx: 1          # tai khoan chinh - khong bao gio hut
+  mode: gather         # chu du an 07/12: gui HET quan doan di thu thap (can cu trong quan); camp = chiem o cam trai nhu cu
+  camp_fallback: true  # gui thu thap duoc 0 quan doan -> cam trai
+  ignore_shield: true  # 07/12: can cu dang co khien van hut (khong bat them khien; khien cu tu het han)
+  resend_min: 60       # 07/12: may dang hut duoc ghe lai moi chung nay phut, quan thu thap da ve thi gui di lai (0 = tat)
   offset: [0, 10]      # (dX, dY) o trai so voi can cu: "len 10 o" tren man = Y+10 (live #2 03/12: Y-10 nam DUOI can cu)
-  max_tiles: 8         # o thu toi da (o dau + o ke; moi quan doan 1 o)
+  # 05/12 live #3: o Y+10 va o ke nam tren SONG (menu co "Chiem linh" nhung bam khong ra man quan doan) -> moi huong
+  # (tren, phai, trai, duoi) 1 cum o (o giua + vong 1); cum hong "Chiem linh" cluster_fails lan -> sang huong ke
+  offsets: [[0, 10], [10, 0], [-10, 0], [0, -10]]
+  cluster_fails: 2
+  max_tiles: 36        # o thu toi da (moi quan doan 1 o)
   max_legions: 5
   jac_default: [[-0.01875, 0.0], [0.0, 0.01875]]   # o / px khi keo ban do (do tren #2 03/12: luoi thang ~53 px/o); do lai moi lan, sai thi dung so nay
   pan_px: 160          # 1 lan keo ban do toi da chung nay px
@@ -107,6 +114,8 @@ siphon:
   bag_max_uses: 40     # tong lan "Dung" toi da / lan hut
 
 gather:
+  legion_min_power: 1000   # chu du an 07/12: tab quan doan luc chien >= N = co doi hinh -> giu nguyen tuong (KHONG bam "Doi hinh de xuat")
+  recommend_empty: true    # khong tab nao co doi hinh -> moi bam "Doi hinh de xuat"
   # alloy = Xuong Hop Kim, metal = Xuong Luyen Kim, oil = Xuong Loc Dau, food = Xuong Thuc Pham
   priority: [alloy, metal, food]  # alloy > metal > food (co the them oil)
   max_level: 8         # moi loai do tu cap nay ha dan 8 -> 7 -> 6 ... (chu du an t92u 26/11/2026); hop kim thap nhat cap 3
@@ -238,6 +247,7 @@ build:
                        # tien nha chinh (templates/build/wrench_bubble.png, bot/wrench.py); chi nang thuong / mien phi
   chain_max: 6         # so cong trinh lien tiep toi da trong 1 lan chay buoc upgrade (nang tuc thi / #1 2 tho)
   other_when_blocked: true  # nha chinh khong lam duoc ngay -> nang nha tai nguyen (templates/build/res_*.png) cho tho khong ranh
+  other_when_nores: false  # chu du an 06/12: chuoi nha chinh THIEU TAI NGUYEN -> cho, khong nang nha khac (giu tai nguyen cho nha chinh)
   other_retry_min: 30  # khong tim / khong nang duoc nha nao -> N phut sau moi tim lai
   recenter_world: true # P13-1: truoc khi cham nha chinh -> ra the gioi roi vao lai thanh pho (camera dat nha chinh giua man)
   follow_quests: true  # xay/nang nha theo nut "Den" cua nhiem vu
@@ -293,6 +303,8 @@ expand:
   min_interval_min: 240    # quet vien thanh pho toi da 1 lan / N phut / may (nhiem vu mo rong -> chay ngay)
   ring: true               # luot camera vong quanh thanh pho tim icon o khoa mo
   rings: 2                 # chu du an 02/12: so vong quet (vong 2 xa gap doi - phien quan o goc tuong #2 khong toi duoc bang 1 vong)
+  follow_wall: true       # chu du an 07/12: men camera theo vien tuong thanh (khong thay tuong -> vong camera cu)
+  wall_steps: 28          # so buoc men tuong toi da
 reddots:
   max_rounds: 6        # lap toi khi het cham do; dung som neu 1 vong khong nhan them duoc gi
   skip_idle_steps: true  # cham do cua icon ma buoc rieng vua chay trong lan ghe nay va tra 0 -> khong mo lai
@@ -350,6 +362,8 @@ agent:
 perf:                      # A-MEAS-1: dem so lan + thoi gian lenh adb / chup anh / OCR / nhan dien man theo buoc -> bang perf (memory.db)
   enabled: true            # false = tat (khong anh huong thao tac)
 speed:
+  retry_near: true        # giai doan A: anh mau "gan khop" khi dinh bam -> cho mot nhip, chup lai, tim 1 lan nua
+  retry_near_s: 0.35
   wait_scale: 0.75         # nhan thoi gian cho sau moi lan cham (1.0 = nhu cu; giam neu may nhanh, tang neu hay lo man)
   reuse_frame_s: 0.1       # tang toc 04/12: shot() dung lai khung vua chup (< N giay, chua co thao tac nao) thay vi chup lai 0,4 s
 demo:                      # che do HOC MAU (bot/demo.py): may co schedule.mode = demo (dat theo may tren web)
@@ -544,6 +558,8 @@ warday:
   mode: auto                # CONG TAC TAY (web: Tuy chon -> Khien & kim cuong): auto = theo lich + dau hieu; on = coi HOM NAY la
                             # ngay chien tranh (giu khien ngay); off = khong co ngay chien tranh (chi khi chac chan)
   weekdays: [5]             # ngay chien tranh trong tuan (0 = thu 2 ... 5 = thu 7, 6 = chu nhat)
+  every_weeks: 2            # chu du an 05/12: SVS 2 TUAN 1 LAN (28/11 co, 05/12 khong - bang "Dang phoi hop Chien Khu manh nhat", 12/12 co)
+  anchor: "2026-12-12"      # mot ngay chien tranh da biet; tuan cach tuan nay boi so every_weeks moi la tuan chien tranh
   reset_hour_utc: 0         # gio reset server (UTC): ngay chien tranh = [reset thu 7, reset chu nhat)
   gather_weekdays: [0]      # ngay thu thap: gather chay dau luot, khong de danh quan doan cho phan quan
   stamina: true             # dang nhap dung moc 0h, 8h, 15h UTC de nhan the luc

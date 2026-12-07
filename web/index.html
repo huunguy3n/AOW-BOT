@@ -384,6 +384,7 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
     <span class="spacer"></span>
     <button class="btn primary" id="btnStart" title="Chạy vòng tự động lần lượt qua các máy đang bật auto"><span data-ico="play"></span>Bắt đầu vòng auto</button>
     <button class="btn danger" id="btnStop" title="Dừng sau bước đang chạy (an toàn)"><span data-ico="stop"></span>Dừng</button>
+    <button class="btn" id="btnSiphon" title="Chọn máy farm: đăng nhập, dùng gói tài nguyên, gửi hết quân ra ngoài để tài khoản chính đánh"><span data-ico="truck"></span><span id="siphonTxt">Hút tài nguyên</span></button>
   </div>
   <nav class="tabs" aria-label="Trang">
     <a href="#may" data-tab="may"><span data-ico="server"></span>Máy<span class="count" id="cntErr" hidden></span></a>
@@ -450,6 +451,20 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   </section>
 
   <section data-view="nhandien">
+    <div class="panel" id="eyesPanel">
+      <div class="panel-h"><h2>Bot đang thấy gì</h2><span class="spacer"></span>
+        <label class="faint">Máy <select id="eyInst"></select></label>
+        <span class="hint-r">khung mới nhất · hộp xanh = thấy ảnh mẫu · hộp vàng = gần khớp (thiếu chút, điểm mù) · cập nhật mỗi 2 giây</span></div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px">
+        <div style="position:relative;width:270px;flex:none"><img id="eyImg" alt="Khung bot đang thấy" style="width:270px;display:block;border-radius:6px"><canvas id="eyCv" style="position:absolute;left:0;top:0;width:270px;pointer-events:none"></canvas></div>
+        <div style="flex:1;min-width:280px"><div class="sub-h"><span>Lần tra gần nhất</span><span class="faint" id="eyAge"></span></div>
+          <div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="dt" id="eyRows"></table></div></div>
+        <div style="flex:1;min-width:280px"><div class="sub-h"><span>Ảnh mẫu hay gần khớp nhưng không thấy</span><span class="faint">điểm mù</span></div>
+          <div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="dt" id="eyBlind"></table></div></div>
+        <div style="flex:1 0 100%"><div class="sub-h"><span>Game báo gì</span><span class="faint" id="eyRetry"></span></div>
+          <div class="tbl-wrap" style="max-height:220px;overflow:auto"><table class="dt" id="eyMsgs"></table></div></div>
+      </div>
+    </div>
     <div class="panel">
       <div class="panel-h"><h2>Gắn nhãn nhận diện</h2><span class="count-pill" id="ndCount">…</span><span class="spacer"></span>
         <span class="hint-r">Mỗi ô: ảnh cắt quanh chỗ bạn đã chạm tay · gõ tên lớp vật thể ở tâm ảnh · "Không có" nếu chỗ đó không có vật thể</span></div>
@@ -628,6 +643,13 @@ async function act(fn, ok, btn){
   catch(e){ toast('Không gửi được lệnh: '+e.message, true); ['#ilist','#detail','#opts'].forEach(s => $(s)._h = null); }
   finally { if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; } }
   load();
+}
+// nhu ask nhung tra returnValue cua nut da bam ('yes' | 'no' | value nut khac trong body) -> Promise<string>
+function askv(title, body, okText='Đồng ý', danger=false){
+  const d = $('#ask'); $('#askT').textContent = title; $('#askB').innerHTML = body;
+  const ok = $('#askOk'); ok.textContent = okText; ok.className = 'btn ' + (danger? 'danger' : 'primary');
+  d.returnValue = ''; d.showModal(); ok.focus();
+  return new Promise(res => d.addEventListener('close', () => res(d.returnValue), {once:true}));
 }
 // hop thoai xac nhan dung chung (thay confirm/alert cua trinh duyet) -> Promise<bool>
 function ask(title, body, okText='Đồng ý', danger=false){
@@ -877,7 +899,7 @@ function detailHTML(i){
   if (i.tutorial_wait_until && i.tutorial_wait_until > now()) alerts.push(['','pause', `Tân thủ chờ tới ${clock(i.tutorial_wait_until)}${i.tutorial_need_power? ' (cần lực chiến '+fmtN(i.tutorial_need_power)+')':''}`]);
   if (i.last_defense) alerts.push(['wait','shield', `Phòng thủ lúc ${clock(i.last_defense.t)}: ${esc(i.last_defense.shield)}`]);
   const sp = i.siphon||{}, sl = i.siphon_last;
-  if (sp.farm && sp.until && sp.until > now()) alerts.push(['wait','shield', `Đang hút tài nguyên: căn cứ <b class="mono">${sp.base? 'X:'+sp.base[0]+' Y:'+sp.base[1] : '?'}</b> — không bật khiên tới ${clock(sp.until)}`]);
+  if (sp.phase) alerts.push(['wait','shield', `${esc(SIPHON_PHASE[sp.phase]||sp.phase)}${sp.base? ' · căn cứ <b class="mono">X:'+sp.base[0]+' Y:'+sp.base[1]+'</b>' : ''}`]);
   if (sp.farm && sl) alerts.push(['','truck', `Hút tài nguyên lần cuối ${clock(sl.t)}: ${esc(SIPHON_TXT[sl.result]||sl.result)} · ${sl.legions||0} quân đoàn cắm trại · ${sl.bag||0} lần dùng gói${sl.base? ' · căn cứ X:'+sl.base[0]+' Y:'+sl.base[1] : ''}`]);
   const gems = i.gems_spent ? (Object.values(i.gems_spent)[0]||0) : 0;
   const st = i.stats||{};
@@ -903,7 +925,6 @@ function detailHTML(i){
         <select data-act="mode" aria-label="Chế độ máy #${i.idx}">
           ${[['', 'Theo lịch chung'], ['agent', i.agent==='blocked'? 'Agent (công tắc chung TẮT → đang chạy lịch chung)' : 'Agent'], ['demo', 'Học mẫu (bot đứng yên)'], ['follow', 'Làm theo mẫu']].map(([v,t]) => `<option value="${v}" ${(['demo','agent','follow'].includes(i.mode)? i.mode : '')===v?'selected':''}>${t}</option>`).join('')}
         </select></label>
-      ${(i.siphon||{}).farm? `<button class="btn" data-act="siphon" ${run?'disabled':''} title="Dùng hết gói tài nguyên trong túi, gửi mọi quân đoàn cắm trại cách căn cứ 10 ô, tạm không bật khiên để tài khoản chính đánh tay">${ico('truck')}Hút tài nguyên</button>` : ''}
       <button class="btn warn" data-act="shield" title="Bật máy và bật khiên ngay (theo tuỳ chọn Khiên &amp; kim cương)">${ico('shield')}Bật khiên</button>
       ${i.mode==='demo'
         ? `<button class="btn primary" data-act="run" ${run?'disabled':''} title="Bật máy, mở game rồi đứng yên ghi lại thao tác của bạn">${ico('play')}Bắt đầu học mẫu</button>`
@@ -1031,6 +1052,9 @@ function render(){
   $('#rinfo').textContent = alive && R.state==='waiting' && R.next_cycle ? (R.cycle_min!=null ? `· vòng tới ${clock(R.next_cycle)}` : `· lần ghé tới ${clock(R.next_cycle)}`)
     : !alive ? `· bấm ▶ để chạy ${nOn} máy` : (R.since? `· từ ${ago(R.since)}` : '');
   $('#btnStart').disabled = alive; $('#btnStop').disabled = !alive;
+  const sph = siphonList();
+  $('#siphonTxt').textContent = sph.length ? `Thu quân về (${sph.length} máy)` : 'Hút tài nguyên';
+  $('#btnSiphon').className = 'btn' + (sph.length ? ' warn' : '');
   const att = S.instances.filter(needsAttention).length, c = $('#cntErr');
   c.hidden = !att; c.textContent = att; c.title = att+' máy cần chú ý';
 
@@ -1070,7 +1094,34 @@ $('#ilist').addEventListener('change', e => {
   const idx = +b.closest('.irow').dataset.idx;
   act(() => post(`/api/instance/${idx}/enable`, {enabled: b.checked}), `Máy #${idx}: ${b.checked? 'đã đưa vào' : 'đã bỏ khỏi'} vòng auto`);
 });
-const SIPHON_TXT = {ok:'xong', not_farm:'máy không phải farm', warday:'ngày chiến tranh — giữ khiên', shielded:'căn cứ đang có khiên — không làm',
+const SIPHON_PHASE = {go:'Hút tài nguyên: chờ đăng nhập gửi quân ra', out:'Đang hút tài nguyên: quân đã ra, máy tạm dừng vòng lặp, không bật khiên',
+  back:'Hút tài nguyên: chờ đăng nhập thu quân về'};
+// may dang trong dot hut (chua thu quan ve)
+const siphonList = () => S.instances.filter(i => (i.siphon||{}).phase && i.siphon.phase !== 'back');
+$('#btnSiphon').onclick = async e => {
+  const b = e.currentTarget, on = siphonList();
+  const chk = (list, checked) => list.map(i => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" name="sph" value="${i.idx}" ${checked?'checked':''}> <b>#${i.idx}</b> ${esc(i.name||'')}${i.siphon_last && i.siphon_last.result && i.siphon_last.result!=='ok' ? ' <span class="faint">· lần trước: '+esc(SIPHON_TXT[i.siphon_last.result]||i.siphon_last.result)+'</span>' : ''}</label>`).join('');
+  const picked = () => [...$('#askB').querySelectorAll('input[name=sph]:checked')].map(x => +x.value);
+  if (on.length) {
+    // 05/12: may hong luot gui quan (game khong mo...) -> them lai vao dot dang hut ma khong phai thu quan ca dot
+    const idle = S.instances.filter(i => (i.siphon||{}).farm && !(i.siphon||{}).phase);
+    const add = idle.length ? `<p style="margin:12px 0 4px"><b>Hoặc thêm máy</b> vào đợt hút (đánh dấu rồi bấm <i>Thêm máy</i>):</p>${chk(idle, false)}<button class="btn" value="add" style="margin-top:6px">Thêm máy</button>` : '';
+    const v = await askv('Thu quân về?', `<p style="margin:0">Các máy ${on.map(i => '<b>#'+i.idx+'</b>'+(i.siphon.phase==='go'?' (chờ gửi quân)':'')).join(', ')} sẽ đăng nhập, <b>thu mọi quân đoàn đồn trú</b> về căn cứ rồi chạy tiếp vòng lặp (bật khiên lại như thường). Máy còn chờ gửi quân thì bỏ khỏi đợt.</p>${add}`, 'Thu quân về');
+    if (v==='yes') act(() => post('/api/siphon', {action:'stop'}), 'Đã xếp các máy thu quân về', b);
+    if (v==='add') { const ids = picked();
+      if (!ids.length) { toast('Chưa chọn máy nào', true); return; }
+      act(() => post('/api/siphon', {action:'start', insts: ids}), `Đã thêm ${ids.length} máy vào đợt hút`, b); }
+    return;
+  }
+  const ok = S.instances.filter(i => (i.siphon||{}).farm);
+  if (!ok.length) { toast('Không có máy farm nào (tài khoản chính không hút được)', true); return; }
+  const rows = chk(ok, true);
+  if (!await ask('Hút tài nguyên về tài khoản chính', `<p style="margin:0 0 8px">Máy được chọn sẽ lần lượt đăng nhập, <b>dùng hết gói tài nguyên</b> trong túi, gửi <b>mọi quân đoàn</b> ra cắm trại cách căn cứ 10 ô, rồi <b>tạm dừng vòng lặp, không bật khiên</b> để bạn đánh từ tài khoản chính. Xong thì bấm lại nút này để thu quân về.</p><p class="faint" style="margin:0 0 8px">Không làm nếu máy đang có khiên hoặc là ngày chiến tranh.</p>${rows}`, 'Bắt đầu hút')) return;
+  const ids = picked();
+  if (!ids.length) { toast('Chưa chọn máy nào', true); return; }
+  act(() => post('/api/siphon', {action:'start', insts: ids}), `Đã xếp ${ids.length} máy đi hút tài nguyên`, b);
+};
+const SIPHON_TXT = {ok:'xong', not_farm:'tài khoản chính', warday:'ngày chiến tranh — giữ khiên', shielded:'căn cứ đang có khiên — không làm',
   no_base:'không đọc được tọa độ căn cứ', no_tile:'không cắm trại được quân đoàn nào', error:'lỗi'};
 $('#detail').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -1079,9 +1130,6 @@ $('#detail').addEventListener('click', async e => {
   if (b.dataset.act==='shield' && await ask(`Bật khiên cho máy #${idx}?`,
       'Bot sẽ bật máy và dùng vật phẩm khiên. Nếu hết vật phẩm, có thể <b>tiêu kim cương</b> (trong trần/ngày ở Tuỳ chọn → Khiên &amp; kim cương).', 'Bật khiên'))
     act(() => post(`/api/instance/${idx}/shield`), `Đã gửi lệnh bật khiên cho #${idx}`, b);
-  if (b.dataset.act==='siphon' && await ask(`Hút tài nguyên máy #${idx}?`,
-      'Bot sẽ bật máy, <b>dùng hết gói tài nguyên</b> trong túi, gửi <b>mọi quân đoàn</b> đi cắm trại cách căn cứ 10 ô, rồi <b>không bật khiên</b> trong cửa sổ hút để bạn đánh căn cứ từ tài khoản chính. Không chạy nếu máy đang có khiên hoặc là ngày chiến tranh.', 'Hút tài nguyên'))
-    act(() => post(`/api/instance/${idx}/siphon`), `Đã gửi lệnh hút tài nguyên cho #${idx}`, b);
   if (b.dataset.act==='unbackoff') act(() => post(`/api/instance/${idx}/unbackoff`, {step: b.dataset.step}), 'Đã bỏ tạm dừng', b);
   if (b.dataset.act==='group') { const on = b.dataset.on!=='1';
     act(async () => { for (const k of AUTO) await post(`/api/instance/${idx}/module`, {name:k, on}); }, `${on?'Đã bật':'Đã tắt'} nhóm Auto cho #${idx}`, b); }
@@ -1360,6 +1408,40 @@ $('#cands').addEventListener('click', async e => {
 });
 
 // ===== nhan dien: gan nhan dataset (web/perception_api.py) =====
+
+const EY = {d:null, inst:null, t:null};
+async function eyesTick() {
+  if (!document.querySelector('[data-view=nhandien]') || tab !== 'nhandien') return;
+  try { EY.d = await (await fetch('/api/eyes')).json(); } catch (e) { return; }
+  const ids = Object.keys(EY.d); const sel = $('#eyInst');
+  if (sel.options.length !== ids.length) sel.innerHTML = ids.map(i => `<option value="${i}">#${i}</option>`).join('');
+  if (!EY.inst || !EY.d[EY.inst]) EY.inst = sel.value = ids[0] || null; else sel.value = EY.inst;
+  eyesDraw();
+}
+function eyesDraw() {
+  const d = EY.d && EY.d[EY.inst]; if (!d) { $('#eyAge').textContent = 'chưa có dữ liệu (bot chạy rồi mới có)'; return; }
+  const img = $('#eyImg'); img.onload = () => {
+    const cv = $('#eyCv'), k = 270 / img.naturalWidth; cv.width = 270; cv.height = Math.round(img.naturalHeight * k); cv.style.height = cv.height + 'px';
+    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.font = '9px monospace';
+    const now = d.ts; d.rows.filter(r => r.box && now - r.t < 8).forEach(r => {
+      const near = !r.hit && r.s !== null && r.s >= r.th - 0.15; if (!r.hit && !near) return;
+      g.strokeStyle = r.hit ? '#22c55e' : '#eab308'; g.lineWidth = 1.5; const [x, y, w, h] = r.box.map(v => v * k);
+      g.strokeRect(x, y, w, h); g.fillStyle = g.strokeStyle; g.fillText(r.n.split('/').pop() + ' ' + (r.s ?? ''), x, Math.max(9, y - 2));
+    });
+  };
+  img.src = '/api/eyes/' + EY.inst + '.jpg?t=' + Math.round(d.ts * 100);
+  $('#eyAge').textContent = 'khung cách đây ' + Math.max(0, Math.round(Date.now() / 1000 - d.ts)) + ' giây';
+  $('#eyRows').innerHTML = '<tr><th>Ảnh mẫu</th><th class="n">Điểm</th><th class="n">Ngưỡng</th><th>Kết quả</th></tr>' +
+    d.rows.slice(-25).reverse().map(r => `<tr><td class="mono">${esc(r.n)}</td><td class="n">${r.s ?? '—'}</td><td class="n">${r.th}</td><td>${r.hit ? '✔ thấy' : (r.s !== null && r.s >= r.th - 0.15 ? '≈ gần khớp' : '✘')}</td></tr>`).join('');
+  const bl = Object.entries(d.stats).filter(([, s]) => s[2] > 0).sort((a, b) => b[1][2] - a[1][2]).slice(0, 15);
+  $('#eyBlind').innerHTML = '<tr><th>Ảnh mẫu</th><th class="n">Tra</th><th class="n">Thấy</th><th class="n">Gần khớp</th></tr>' +
+    (bl.map(([n, s]) => `<tr><td class="mono">${esc(n)}</td><td class="n">${s[0]}</td><td class="n">${s[1]}</td><td class="n">${s[2]}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">chưa có</td></tr>');
+  const rt = d.retry || [0, 0]; $('#eyRetry').textContent = `nhìn lại khi gần khớp: ${rt[0]} lần, thấy thêm ${rt[1]}`;
+  $('#eyMsgs').innerHTML = '<tr><th>Lúc</th><th>Bước</th><th>Thông báo (OCR)</th><th>Loại</th></tr>' +
+    ((d.msgs || []).slice().reverse().map(m => `<tr><td class="mono">${clock(m.t)}</td><td>${esc(m.step || '—')}</td><td>${esc(m.text)}</td><td class="mono">${esc(m.reason || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">chưa có</td></tr>');
+}
+document.addEventListener('change', e => { if (e.target.id === 'eyInst') { EY.inst = e.target.value; eyesDraw(); } });
+setInterval(eyesTick, 2000);
 const ND = {d:null, filter:'todo', inst:'all', page:0, per:24, active:null};
 async function ndLoad() {
   try {

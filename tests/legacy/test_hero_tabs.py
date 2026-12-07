@@ -101,9 +101,13 @@ def test_anh_that_i6_ky_nang_va_kich_hoat(monkeypatch):
 
     ctx = Ctx()
     ctx.v = v
-    ctx.shot = lambda: pop if any(t == (290, 524) for t in ctx.taps) and not ctx.closed else equip
+    # 06/12: anh equip_tab_i6 thay bang anh #6 moi (Xe Chien Dau Da Nang, o doc quyen cung cho, lech ~3 px)
+    def near(p, q=(290, 524)):
+        return abs(p[0] - q[0]) <= 8 and abs(p[1] - q[1]) <= 8
+    ctx.shot = lambda: pop if any(near(t) for t in ctx.taps) and not ctx.closed else equip
     assert notify._hero_tabs(ctx) >= 1
-    assert (290, 524) in ctx.taps and (281, 726) in ctx.taps   # o trang bi doc quyen -> "Kich hoat"
+    assert any(near(t) for t in ctx.taps)                      # o trang bi doc quyen
+    assert any(near(t, (281, 726)) or near(t, (269, 727)) for t in ctx.taps)   # -> "Kich hoat"
     assert ctx.closed >= 1
 
 

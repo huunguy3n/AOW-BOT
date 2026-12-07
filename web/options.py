@@ -20,11 +20,10 @@ INSTANCE_OPTIONS = [
     # chu du an 02/12: cap Co giap DUOC PHEP (#1 = 30, 25); chua dat -> leo tu cap 1
     dict(key="rebels.levels", label="Phản quân Cơ giáp: chỉ đánh các cấp (chưa đặt = leo từ cấp 1)", type="order",
          choices=[[str(x), f"Cấp {x}"] for x in (35, 30, 25, 20, 15, 10, 5, 1)], ready=True),
-    # chu du an 03/12: may farm -> hien nut "Hut tai nguyen" (cam trai het quan doan, dung goi tai nguyen)
+    # chu du an 05/12: bo "Farm: cho phep hut" theo may - nut tong "Hut tai nguyen" o dau trang chon may
     # chu du an 04/12: #1 khong cho bot dung vao tuong - tat ca hai (tang cap rieng 1 cong tac)
     dict(key="notify.hero_levelup", label="Tướng: tự tăng cấp (Lv) + dùng EXP Tướng", type="bool", ready=True),
     dict(key="notify.hero_upgrade", label="Tướng: tăng sao / kỹ năng / cường hóa trang bị", type="bool", ready=True),
-    dict(key="siphon.farm", label="Farm: cho phép hút tài nguyên về tài khoản chính", type="bool", ready=True),
 ]
 
 # Chi giu thu NGUOI DUNG quyet dinh va hay doi (chu du an duyet 30/11/2026). Muc khong co o day van doc tu

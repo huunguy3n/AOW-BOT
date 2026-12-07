@@ -183,6 +183,8 @@ DEFAULTS: Mapping[str, Any] = MappingProxyType({
     "enabled": True, "stamina": True, "stamina_delay_min": 1,
     "mode": "auto",              # auto = lich + dau hieu; on = HOM NAY la ngay chien tranh; off = khong co
     "weekdays": (SATURDAY,),      # ngay chien tranh trong tuan (0 = thu 2 ... 5 = thu 7)
+    # chu du an 05/12: SVS 2 tuan 1 lan (28/11 co, 05/12 KHONG, 12/12 co) -> chi tuan cach ngay moc boi so every_weeks
+    "every_weeks": 1, "anchor": None,   # anchor 'YYYY-MM-DD' = mot ngay chien tranh da biet; None = moi tuan
     "reset_hour_utc": 0,         # gio reset server (UTC): ngay chien tranh = [reset thu 7, reset chu nhat)
     "lead_h": 2,                 # mo cua so (bat khien) truoc gio bat dau N gio
     "tail_min": 30,              # giu cua so them N phut sau khi het ngay (dong ho lech -> giu khien)
@@ -237,11 +239,32 @@ def _wdays(v: Any) -> set[int]:
     return out
 
 
-def schedule_days(now: float, weekdays: Iterable[int], reset: float = 0.0) -> list[float]:
-    """Ngay chien tranh theo lich tuan quanh now (-7 .. +8 ngay) -> dau ngay game (epoch)."""
+def schedule_days(now: float, weekdays: Iterable[int], reset: float = 0.0, every_weeks: int = 1,
+                  anchor: Any = None) -> list[float]:
+    """Ngay chien tranh theo lich tuan quanh now (-7 .. +8 ngay) -> dau ngay game (epoch). every_weeks > 1 + anchor
+    (ngay chien tranh da biet 'YYYY-MM-DD'): chi giu tuan cach tuan cua anchor boi so every_weeks (thieu anchor ->
+    moi tuan, khong chac thi giu khien)."""
     wd = _wdays(weekdays)
     base = day_start(now, reset)
-    return [base + k * DAY for k in range(-7, 9) if game_weekday(base + k * DAY, reset) in wd]
+    days = [base + k * DAY for k in range(-7, 9) if game_weekday(base + k * DAY, reset) in wd]
+    try:
+        n = int(every_weeks or 1)
+    except (TypeError, ValueError):
+        n = 1
+    a = parse_dates([anchor]) if anchor else []
+    if n <= 1 or not a:
+        return days
+    return [d for d in days if _weeks_between(a[0], d - reset) % n == 0]
+
+
+def _monday(t: float) -> float:
+    m = _utc_midnight(t)
+    return m - weekday_utc(m) * DAY
+
+
+def _weeks_between(a: float, b: float) -> int:
+    """So tuan (thu 2 -> chu nhat, UTC) tu tuan cua a toi tuan cua b."""
+    return round((_monday(b) - _monday(a)) / (7 * DAY))
 
 
 def war_saturday(seen_at: float) -> float | None:
@@ -283,7 +306,7 @@ def resolve_days(c: Mapping[str, Any], notice_seen: float | None, now: float,
     if not c.get("enabled", True) or c.get("mode") == "off":
         return []
     r = reset_s(c)
-    out = set(schedule_days(now, c.get("weekdays") or [], r))
+    out = set(schedule_days(now, c.get("weekdays") or [], r, c.get("every_weeks", 1), c.get("anchor")))
     out.update(d + r for d in parse_dates(c.get("dates")))
     for seen in (notice_seen, banner_seen):
         if seen:

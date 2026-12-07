@@ -331,6 +331,7 @@ class Runner:
                 ids = self._auto_ids()
                 todo = list(ids)
                 while (todo or self.queue or self._busy or self._timed_ready()) and not self._stop.is_set():
+                    self.queue.extend(self._siphon_due())   # 05/12: hut tai nguyen cho gui / thu quan -> ghe ngay
                     self._timed_report()
                     while (len(self._busy) < self._parallel() and (self.queue or todo or self._timed_ready())
                            and not self._stop.is_set()):
@@ -369,7 +370,9 @@ class Runner:
         """May trong vong tu dong: bat auto va KHONG o che do hoc mau (may hoc mau chi chay khi bam Chay ngay)."""
         from bot import demo
         return [i for i in self.base_cfg["instances"] if self.store.inst(i).get("enabled", True)
-                and not demo.is_manual(self.store.cfg_for(self.base_cfg, i))]
+                and not demo.is_manual(self.store.cfg_for(self.base_cfg, i))
+                # 05/12: may dang hut tai nguyen (quan dang cam trai cho #1 danh) tam dung toi khi bam Thu quan ve
+                and not siphon.paused(self.store, getattr(self, "mem", None), self.store.cfg_for(self.base_cfg, i), i)]
 
     def plan_visits(self, now=None):
         ids = self._auto_ids()
@@ -421,6 +424,8 @@ class Runner:
             while not self._stop.is_set():
                 self._log_settings()
                 free = len(self._busy) < self._parallel()
+                if free:
+                    self.queue.extend(self._siphon_due())   # 05/12: hut tai nguyen cho gui / thu quan -> ghe ngay
                 if self.queue and free:  # "Chay ngay": chay du moi buoc, bo qua lich
                     idx = self.queue.popleft()
                     if idx not in self._busy:
@@ -500,10 +505,55 @@ class Runner:
         self._forced = getattr(self, '_forced', set()) | {idx}
         self.run_now(idx)
 
-    def siphon_now(self, idx):
-        """Nut 'Hut tai nguyen' tren web (chu du an 03/12): chay rieng may farm nay, chi hut + quan sat."""
-        self._siphon = getattr(self, '_siphon', set()) | {idx}
-        self.run_now(idx)
+    def siphon_start(self, ids):
+        """Nut tong 'Hut tai nguyen' (chu du an 05/12): may chon -> go, xep ghe lan luot (gui het quan ra)."""
+        go = siphon.start(self.store, self.base_cfg, ids)
+        self.run_many(go)
+        return go
+
+    def siphon_stop(self):
+        """Nut tong lan 2 'Thu quan ve': may out -> back, xep ghe (thu quan ve roi chay du vong)."""
+        back = siphon.stop(self.store, list(self.base_cfg["instances"]))
+        self.run_many(back)
+        return back
+
+    def _siphon_due(self):
+        """05/12: may cho gui quan (go) / thu quan (back) chua ban -> ghe ngay, truoc lich (lan ghe hong vi game khong
+        mo thi giu trang thai, toi da siphon.GO_TRIES lan). 07/12: may out qua siphon.resend_min phut -> ghe gui lai quan
+        thu thap da ve."""
+        mem, out = getattr(self, "mem", None), []
+        for i in self.base_cfg["instances"]:
+            if i in self._busy or i in self.queue:
+                continue
+            if siphon.phase(self.store, i) in (siphon.GO, siphon.BACK):
+                out.append(i)
+            elif siphon.resend_due(self.store, mem, self.store.cfg_for(self.base_cfg, i), i):
+                self.store.update(i, **{siphon.SENT_KEY: time.time()})   # may khong bat duoc cung doi resend_min
+                out.append(i)
+        return out
+
+    def run_many(self, ids):
+        """Nhu run_now cho nhieu may. Auto dang tat: chay LAN LUOT trong 1 luong (khong vuot 2 may cung luc)."""
+        ids = list(ids)
+        if not ids:
+            return
+        if self.running:
+            for i in ids:
+                self.run_now(i)
+            return
+        self._stop.clear()
+
+        def seq():
+            self.store.runner(state="single", since=time.time())
+            try:
+                for i in ids:
+                    if self._stop.is_set():
+                        break
+                    self.run_account(i)
+            finally:
+                self.store.runner(state="stopped")
+        self.thread = threading.Thread(target=seq, daemon=True, name="siphon-seq")
+        self.thread.start()
 
     @staticmethod
     def _step_limit(cfg, name):
@@ -807,15 +857,28 @@ class Runner:
                 defense.run(ctx, force=True)
                 enabled = {}  # bam tay "Bat khien": chi phong thu + quan sat
             try:          # hut tai nguyen (03/12): het cua so / can cu co khien -> thu quan trai ve truoc moi viec
+                if siphon.phase(st, idx) == siphon.BACK and not ctx.dev.app_alive(pkg):
+                    log.warning("Thu quan ve: game khong chay -> mo lai")
+                    self._restart_game(ctx, idx, pkg, cfg)
                 siphon.maybe_recall(ctx)
             except (Exception, Stuck) as e:
                 log.warning("Thu quan trai: loi %s", e)
-            if idx in getattr(self, "_siphon", set()):
-                self._siphon.discard(idx)
+            if siphon.phase(st, idx) == siphon.GO:   # 05/12: nut tong -> may nay gui het quan ra roi tat
                 forced = True
                 st.update(idx, step="hut tai nguyen")
-                siphon.run(ctx)
+                if not ctx.dev.app_alive(pkg):   # 05/12 live #0 #2: game khong mo -> mo lai truoc (buoc thuong cung vay)
+                    log.warning("Hut tai nguyen: game khong chay -> mo lai")
+                    self._restart_game(ctx, idx, pkg, cfg)
+                siphon.run(ctx)   # chua vao duoc game -> giu go, vong lap ghe lai (_siphon_due)
                 enabled = {}  # bam tay "Hut tai nguyen": chi hut + quan sat
+            elif siphon.phase(st, idx) == siphon.OUT:   # 07/12: may dang hut -> gui lai quan thu thap da ve
+                forced = True
+                st.update(idx, step="hut tai nguyen (gui lai)")
+                if not ctx.dev.app_alive(pkg):
+                    log.warning("Hut tai nguyen (gui lai): game khong chay -> mo lai")
+                    self._restart_game(ctx, idx, pkg, cfg)
+                siphon.resend(ctx)
+                enabled = {}
             if agent_event is not None and self.agent:
                 st.update(idx, step="agent")
                 with span("agent"):

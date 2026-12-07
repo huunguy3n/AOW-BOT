@@ -230,3 +230,21 @@ def test_classify_building_and_lab_wait_scheduler(tmp_path):
     mem.set_fact(1, "research_wait_lab_until", 2000.0)
     p = scheduler.plan_research(mem, 1, scheduler.sched_cfg({}), 1000.0)
     assert not p.ready and p.at == 2000.0
+
+
+def test_hq_short_of_resources_waits_not_other(monkeypatch):
+    """Chu du an 06/12 (#6): chuoi nha chinh thieu tai nguyen -> cho, KHONG nang nha khac."""
+    monkeypatch.setattr(upgrade.build, "builders", lambda ctx: ctx.b)
+    monkeypatch.setattr(upgrade, "goto_hq", lambda ctx, again=False: (317, 557, 0.95))
+    monkeypatch.setattr(upgrade.build, "upgrade_here", lambda ctx: "blocked")
+    monkeypatch.setattr(upgrade, "other_buildings", lambda ctx: pytest.fail("phai cho tai nguyen cho nha chinh"))
+    assert upgrade.run(HqCtx()) == 0
+
+
+def test_hq_not_found_still_builds_other(monkeypatch):
+    seen = []
+    monkeypatch.setattr(upgrade.build, "builders", lambda ctx: ctx.b)
+    monkeypatch.setattr(upgrade, "goto_hq", lambda ctx, again=False: None)
+    monkeypatch.setattr(upgrade, "other_buildings", lambda ctx: seen.append(1) or 0)
+    upgrade.run(HqCtx())
+    assert seen == [1]
