@@ -106,7 +106,8 @@ class Runner:
         self._busy = {}                   # idx -> luong dang chay may do (chay song song)
         self.mem = Memory()  # tri nho lau dai (A0: chi ghi de do moc chuan)
         self.thread = None
-        ocr.init(base_cfg.get("gather", {}).get("tesseract_cmd"))
+        ocr.init(base_cfg.get("gather", {}).get("tesseract_cmd"),
+                 (base_cfg.get("ocr") or {}).get("vietnamese", True))
         # trang thai "dang chay" con sot lai tu lan tat bot giua chung -> dat lai
         for k, st in self.store.snapshot().get("instances", {}).items():
             if st.get("status") in ("running", "starting"):

@@ -32,5 +32,5 @@ def useful(text):
 
 def read(img):
     """-> (BlockReason | None, chuoi OCR)."""
-    s = ocr.text(img, BAND, scale=2, psm=6)
+    s = ocr.text(img, BAND, scale=2, psm=6, vi=True, marks=True)
     return classify(s), s

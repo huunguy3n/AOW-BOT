@@ -78,7 +78,7 @@ def rank_heroes(cards):
 
 
 def _title(img):
-    return normalize(ocr.text(img, TITLE_ROI) or "")
+    return normalize(ocr.text(img, TITLE_ROI, vi=True) or "")
 
 
 # Chu du an 07/12: OCR 'eng' doc tieu de "Tao doi" thanh 'tao dei' (anh #4 #5 07/12) -> buoc chua chay lan nao tren

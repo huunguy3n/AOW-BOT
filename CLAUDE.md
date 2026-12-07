@@ -92,7 +92,9 @@ bot/device.py        LDConsole (ldconsole.exe: launch/quit/runapp/list2) + Devic
                      'input tap' ~0,4 s; `ldplayer.tap_mode`), ghi lỗi / 6 cú chạm nút đầu không ăn → tự về 'input';
                      Ctx.shot dùng lại khung vừa chụp khi chưa có thao tác (`speed.reuse_frame_s`)
 bot/vision.py        Template matching OpenCV; thiếu ảnh mẫu → cảnh báo 1 lần, coi như không thấy
-bot/ocr.py           Tesseract (chỉ gói 'eng' → tiếng Việt mất dấu, so khớp theo từ khóa gần đúng); ROI cố định
+bot/ocr.py           Tesseract; ROI cố định. Mặc định gói 'eng' (tiếng Việt mất dấu, so khớp từ khóa gần đúng); 07/12 chỗ gọi
+                     `text(vi=True)` đọc bằng gói tiếng Việt `data/tessdata/fast` rồi bỏ dấu (thông báo game, tiêu đề Tạo đội;
+                     bật thêm chỗ nào phải đo trên ảnh thật trước); số rút gọn thanh trên khôi phục dấu chấm (`short_amount`)
 bot/badges.py        Tìm chấm đỏ theo màu HSV
 bot/eyes.py          Quan sát "bot thấy gì" (07/12): mỗi lần tra ảnh mẫu + khung mới nhất → data/eyes/, web tab Nhận diện
                      (điểm mù = hay "gần khớp"); cú chạm chỉ làm hiện thông báo nổi → đọc, ghi data/eyes/messages.jsonl;

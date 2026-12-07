@@ -605,3 +605,8 @@ resources:
   refill: true           # false = chi dong popup
   max_per_action: 4      # toi da N goi cho 1 thao tac
   max_per_visit: 20      # toi da N goi / luot ghe
+
+# Giai doan B (07/12): doc chu bang goi tieng Viet (data/tessdata/fast/vie.traineddata) roi bo dau.
+# Thieu goi thi tu ve eng.
+ocr:
+  vietnamese: true
