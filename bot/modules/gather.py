@@ -1,7 +1,7 @@
 """Gui quan di mo cho den khi MOI doi hanh quan deu da di (Hanh quan x/y voi x == y).
 
-Thu tu loai theo gather.priority (config / web). Moi loai tim tu cap CAO NHAT (gather.max_level = 8) ha dan
-8 -> 7 -> 6 ... (chu du an t92u 26/11/2026), cap nao thoa (tai trong doi >= tru luong mo) thi xuat chinh. Cap
+Tim theo CAP truoc, trong cung cap theo gather.priority (chu du an 08/12/2026): alloy8 > metal8 > food8 > alloy7 >
+metal7 ... bat dau tu cap CAO NHAT (gather.max_level = 8), cap nao thoa (tai trong doi >= tru luong mo) thi xuat chinh. Cap
 (loai, cap) tim that bai bi bo qua trong luot nay; mo biet chac qua tai moi quan doan thi bo qua khong mo ban do.
 
 P13g-3: KHONG gui 2 quan doan toi cung 1 mo - doc toa do mo sau khi Tim kiem, trung o vua gui -> bo, ha cap; trung
@@ -484,7 +484,9 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.save_debug(f"no_march_panel_{kind or 'unknown'}")
         ctx.back_out()
         return {"march_full": FULL, "no_troops": NO_TROOPS, "locked": LOCKED, "occupied": OCCUPIED}.get(kind, ERROR)
-    pick_legion(ctx, g)
+    if pick_legion(ctx, g) is None:
+        ctx.back_out()
+        return NO_TROOPS
     img = ctx.shot()
     load = read_load(img, g)
     travel = ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
@@ -494,7 +496,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         log.info("  tru luong: dung dung tich mo day %s cho %s cap %d (OCR %s)", amount, rtype, level, read)
         _ev(ctx, "cap_table", rtype, level, read)
     ctx._gather_load = load
-    note_load(ctx, load)
+    note_load(ctx, load, rtype)
     m = _mem(ctx)
     if m:  # nho: dung tich mo day theo (loai, cap) + tai trong doi -> lan sau bo qua cap qua suc cho ma khong mo ban do
         if load:
@@ -613,29 +615,40 @@ def hq_level(ctx):
     return hq
 
 
+HERO_BRIGHT = 0.45          # ti le diem sang trong o tuong: the tuong 0.65-0.85, o trong "+" 0.04-0.27
+
+
+def has_heroes(img):
+    """(ham thuan) Man "Cai dat Quan doan": quan doan dang chon co it nhat 1 the tuong o 3 o tuong?"""
+    from bot.modules import teams
+    if getattr(img, "shape", None) is None:
+        return False
+    for x, y in teams.HERO_SLOTS:
+        v = cv2.cvtColor(img[y - 60:y + 60, x - 35:x + 35], cv2.COLOR_BGR2HSV)[..., 2]
+        if float((v > 140).mean()) > HERO_BRIGHT and not teams.plus_at(img, (x, y)):
+            return True
+    return False
+
+
 def pick_legion(ctx, g):
-    """Man "Cai dat Quan doan" sau Xuat chinh toi mo. Chu du an 07/12 ("chua chon dung tab, bam bua de he thong tu sap
-    xep; doi hinh tuong khong giong toi xep"): truoc day LUON bam "Doi hinh de xuat" -> game xep lai tuong. Nay:
-    tab dang mo co luc chien >= gather.legion_min_power -> giu nguyen (KHONG bam de xuat); khong thi doc lan luot tab
-    1..5, chon tab ranh co doi hinh; khong tab nao co doi hinh -> moi bam "Doi hinh de xuat" (gather.recommend_empty)."""
+    """Man "Cai dat Quan doan" sau Xuat chinh toi mo. Chu du an 08/12: bam tung tab va chon tab CO TUONG (quan doan dang
+    di / chua lap = 3 o "+"); khong xet luc chien (OCR dinh ca icon, linh khong tuong van co luc chien). Tab dang mo co
+    tuong -> giu nguyen. Khong tab nao co tuong -> "Doi hinh de xuat" (gather.recommend_empty), tru tai khoan trong
+    gather.keep_formation_accounts (doi hinh chu du an tu xep). -> "keep" | so tab | "recommended" | None."""
     from bot.modules import rebels
-    minp = int(g.get("legion_min_power", 1000))
-    img = ctx.shot()
-    cur_p = rebels.legion_power(img)
-    if cur_p is not None and cur_p >= minp:
-        log.info("  quan doan dang chon: luc chien %s -> giu doi hinh, khong bam 'Doi hinh de xuat'", cur_p)
+    if has_heroes(ctx.shot()):
+        log.info("  quan doan dang chon co tuong -> giu doi hinh")
         return "keep"
     tab = ctx.find("rebels/tab_odin", th=0.75)
     ty = tab[1] if tab else 424
-    powers = {}
     for k, x in rebels.LEGION_TABS.items():
         ctx.tap(x, ty, wait=1.2)
-        powers[k] = rebels.legion_power(ctx.shot())
-        if (powers[k] or 0) >= minp:
-            log.info("  chon tab quan doan %s (luc chien %s; tab dang mo %s)", k, powers[k], cur_p)
+        if has_heroes(ctx.shot()):
+            log.info("  chon tab quan doan %s (co tuong)", k)
             return k
-    log.info("  khong tab quan doan nao co doi hinh (%s)", powers)
-    if g.get("recommend_empty", True):
+    log.info("  khong tab quan doan nao co tuong")
+    keep = g.get("keep_formation_accounts", [1])
+    if g.get("recommend_empty", True) and getattr(getattr(ctx, "dev", None), "idx", None) not in keep:
         ctx.tap_tpl("gather/btn_recommended", wait=1.0)
         return "recommended"
     return None
@@ -732,23 +745,30 @@ def read_load(img, g=None):
 LOAD_WINDOW_S = 3 * 86400     # tai trong lon nhat cua cac quan doan duoc nho toi da 3 ngay
 
 
-def note_load(ctx, load):
+def note_load(ctx, load, rtype=None):
     """Nho tai trong LON NHAT trong cac quan doan da thay. Moi doi gui di dung 1 quan doan (1..5) co tai
     trong rieng: #1 2026-11-22 doc 44767 / 72383 / 75495 / 289534 / 517590 trong cung 1 gio. Cai da dung 'tai trong lan truoc'
     lam bo qua cap cao khi quan doan nho vua di."""
     m = _mem(ctx)
     if not m or not load:
         return
-    cur = m.fact(ctx.dev.idx, "march_load_max")
     now = time.time()
-    if not cur or load >= cur[0] or now - cur[1] > LOAD_WINDOW_S:
-        m.set_fact(ctx.dev.idx, "march_load_max", [int(load), now])
+    # chu du an 09/12: TAI TRONG PHU THUOC LOAI TAI NGUYEN (cung doi: hop kim 90K, kim loai 1,8M) -> nho rieng tung loai
+    for key in ([f"march_load_max:{rtype}"] if rtype else []) + ["march_load_max"]:
+        cur = m.fact(ctx.dev.idx, key)
+        if not cur or load >= cur[0] or now - cur[1] > LOAD_WINDOW_S:
+            m.set_fact(ctx.dev.idx, key, [int(load), now])
 
 
-def max_load(ctx):
+def max_load(ctx, rtype=None):
+    """Tai trong lon nhat da thay. rtype: THEO LOAI (chua tung doc loai do -> None = chua biet, khong loc truoc, tim tu cap cao);
+    khong rtype: chung (cu, chi dung cho test / noi khong biet loai)."""
     m = _mem(ctx)
     if not m:
         return None
+    if rtype:
+        cur = m.fact(ctx.dev.idx, f"march_load_max:{rtype}")
+        return cur[0] if cur and time.time() - cur[1] <= LOAD_WINDOW_S else None
     cur = m.fact(ctx.dev.idx, "march_load_max")
     if cur and time.time() - cur[1] <= LOAD_WINDOW_S:
         return cur[0]
@@ -765,7 +785,7 @@ def too_big_known(ctx, rtype, lv, min_lv):
     caps = ((getattr(ctx, "cfg", None) or {}).get("gather") or {}).get("mine_caps")
     # 28/11: bang co dinh truoc, tri nho OCR cu chi du phong
     cap = gather_rules.table_cap(caps, rtype, lv) or m.fact(ctx.dev.idx, f"mine_cap:{rtype}:{lv}")
-    load = max_load(ctx)
+    load = max_load(ctx, rtype)
     return bool(cap and load and load < cap)
 
 
@@ -811,6 +831,7 @@ def run(ctx, limit=None):
                 log.warning("Khong doc duoc 'Hanh quan x/y'; da gui %d doi (fallback) - dung", sent)
                 break
         result = None
+        tops = {}
         for rtype in g["priority"]:
             if mem and mem.fact(idx, f"gather_locked:{rtype}"):
                 continue                      # tri nho: loai nay chua du cap nha chinh de thu thap
@@ -818,59 +839,56 @@ def run(ctx, limit=None):
             if g.get("load_ge_mine", True):
                 # chu du an 2026-11-28: tru luong co dinh theo bang -> bat dau NGAY tu cap cao nhat ma quan doan tai trong
                 # lon nhat da ghi nhan cho het (khong mo ban do thu cap 8, 7... vo ich)
-                top = gather_rules.best_level(g.get("mine_caps"), rtype, max_load(ctx), max_lv, min_lv)
+                top = gather_rules.best_level(g.get("mine_caps"), rtype, max_load(ctx, rtype), max_lv, min_lv)
                 if top is None:
-                    log.info("  %s: tai trong %s khong cho het cap thap nhat - bo loai nay", rtype, max_load(ctx))
+                    log.info("  %s: tai trong %s khong cho het cap thap nhat - bo loai nay", rtype, max_load(ctx, rtype))
                     continue
-            for lv in range(top, min_lv - 1, -1):         # tu cap vua tai trong ha dan
-                if (rtype, lv) in exhausted:
-                    continue
-                if g.get("load_ge_mine", True) and too_big_known(ctx, rtype, lv, min_lv):
-                    log.info("  %s cap %d: tri nho - mo lon hon tai trong doi, bo qua", rtype, lv)
-                    exhausted.add((rtype, lv))
-                    continue
-                why = skip_reason(ctx, rtype, lv)
-                if why:
-                    log.info("  %s cap %d: %s - bo qua", rtype, lv, why)
-                    exhausted.add((rtype, lv))
-                    continue
-                attempts += 1
-                result = try_dispatch(ctx, rtype, lv, max_lv)
-                log.info("  %s cap %d -> %s", rtype, lv, result)
-                _ev(ctx, {OK: "sent"}.get(result, result), rtype, lv)
-                if result in (OCCUPIED, CONTESTED, NOT_FOUND):
-                    hold(ctx, rtype, lv, result)
-                if result == OK:
-                    sent += 1
-                    break
-                if result == UNDER:      # max_load vua cap nhat -> vong ngoai tinh lai cap bat dau
-                    break
-                if result in (FULL, NO_TROOPS, NO_SEARCH):
-                    break
-                if result == LOCKED:  # ca loai mo bi khoa theo cap -> bo moi cap cua loai nay (nho toi khi nha chinh len cap)
-                    exhausted.update((rtype, x) for x in range(min_lv, max_lv + 1))
-                    if mem:
-                        mem.set_fact(idx, f"gather_locked:{rtype}", True)
-                    break
-                if result == TOO_BIG:
-                    load_ = getattr(ctx, "_gather_load", None)
-                    # P7-1: cap thap hon ma bang van > tai trong -> bo luon (khong mo ban do tung cap); het cap -> loai khac
-                    skip = gather_rules.too_big_levels(g.get("mine_caps"), rtype, load_, lv, min_lv)
-                    if skip:
-                        log.info("  %s: quan doan ranh (tai %s) khong cho het cap %s - bo qua", rtype, load_,
-                                 ",".join(map(str, skip)))
-                        exhausted.update((rtype, x) for x in skip)
-                if result in (NOT_FOUND, ERROR, TOO_BIG, UNREAD, OWN, CONTESTED, OCCUPIED, BADLEVEL):
-                    exhausted.add((rtype, lv))
-                if result == OWN:        # P13g: trung mo vua chiem -> ha cap; van trung -> loai uu tien ke tiep
-                    own_hits[rtype] += 1
-                    if own_hits[rtype] >= g.get("same_mine_type_limit", 2):
-                        log.info("  %s: %d lan tim ra mo cua minh -> chuyen loai uu tien ke tiep", rtype,
-                                 own_hits[rtype])
-                        exhausted.update((rtype, x) for x in range(min_lv, max_lv + 1))
-                        break
-            if result in (OK, FULL, NO_TROOPS, NO_SEARCH, UNDER):
+            tops[rtype] = top
+        for rtype, lv in gather_rules.search_order(g["priority"], tops, min_lv):     # 08/12: cap truoc, roi loai
+            if (rtype, lv) in exhausted:
+                continue
+            if g.get("load_ge_mine", True) and too_big_known(ctx, rtype, lv, min_lv):
+                log.info("  %s cap %d: tri nho - mo lon hon tai trong doi, bo qua", rtype, lv)
+                exhausted.add((rtype, lv))
+                continue
+            why = skip_reason(ctx, rtype, lv)
+            if why:
+                log.info("  %s cap %d: %s - bo qua", rtype, lv, why)
+                exhausted.add((rtype, lv))
+                continue
+            attempts += 1
+            result = try_dispatch(ctx, rtype, lv, max_lv)
+            log.info("  %s cap %d -> %s", rtype, lv, result)
+            _ev(ctx, {OK: "sent"}.get(result, result), rtype, lv)
+            if result in (OCCUPIED, CONTESTED, NOT_FOUND):
+                hold(ctx, rtype, lv, result)
+            if result == OK:
+                sent += 1
                 break
+            if result == UNDER:      # max_load vua cap nhat -> vong ngoai tinh lai cap bat dau
+                break
+            if result in (FULL, NO_TROOPS, NO_SEARCH):
+                break
+            if result == LOCKED:  # ca loai mo bi khoa theo cap -> bo moi cap cua loai nay (nho toi khi nha chinh len cap)
+                exhausted.update((rtype, x) for x in range(min_lv, max_lv + 1))
+                if mem:
+                    mem.set_fact(idx, f"gather_locked:{rtype}", True)
+                continue
+            if result == TOO_BIG:
+                load_ = getattr(ctx, "_gather_load", None)
+                # P7-1: cap thap hon ma bang van > tai trong -> bo luon (khong mo ban do tung cap)
+                skip = gather_rules.too_big_levels(g.get("mine_caps"), rtype, load_, lv, min_lv)
+                if skip:
+                    log.info("  %s: quan doan ranh (tai %s) khong cho het cap %s - bo qua", rtype, load_,
+                             ",".join(map(str, skip)))
+                    exhausted.update((rtype, x) for x in skip)
+            if result in (NOT_FOUND, ERROR, TOO_BIG, UNREAD, OWN, CONTESTED, OCCUPIED, BADLEVEL):
+                exhausted.add((rtype, lv))
+            if result == OWN:        # P13g: trung mo vua chiem -> ha cap; van trung -> bo loai nay
+                own_hits[rtype] += 1
+                if own_hits[rtype] >= g.get("same_mine_type_limit", 2):
+                    log.info("  %s: %d lan tim ra mo cua minh -> bo loai nay", rtype, own_hits[rtype])
+                    exhausted.update((rtype, x) for x in range(min_lv, max_lv + 1))
         if result == UNDER:
             continue
         if result == OK:

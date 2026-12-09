@@ -1,0 +1,27 @@
+---
+title: "Tai trong quan doan phu thuoc loai tai nguyen nen phai nho va loc mo theo tung loai, khong dung mot so tai trong chung"
+author: Trần
+date: 2026-12-09
+branch: main
+cost: { minutes: 4, tokens: 19319 }
+id: l-03ceffe5
+scope: repo
+status: active
+replaces: l-556968ea
+src: agent
+touches:
+  - bot/modules/gather.py
+---
+
+## Decided
+Chu du an (09/12/2026): cung doi quan, tai trong khi thu thap khac nhau theo loai tai nguyen (hop kim ~90K, kim loai ~1,8M). Bang dung tich mo (gather.mine_caps) la dung. Bot phai so tai trong DUNG LOAI voi dung tich mo cua loai do. Thu tu tim mo van la cap truoc roi loai (Hop kim 8 > Kim loai 8 > Thuc pham 8 > Hop kim 7 ...) cho moi may ke ca #1.
+Cung ngay: 14 buoc (notify, reddots, rewards, mission, collect_city, champion, intel, alliance, train, research, campaign, rebels, mainquest, daily) bat buoc khong con cong tac web; may kia khong con bi dung cho khi mot may lai tran chien dich (battle.pause_others false).
+
+## Tried and ruled out
+Dung mot so tai trong chung de loc moi loai: sai, tai trong doc o man hop kim lam kim loai va thuc pham bi bo tu cap 3 tro len. #1 chi thu hop kim cap 4-7, bo qua kim loai cap 5-6.
+"Loai truoc, cap sau" cho #1: hieu sai y chu du an, da hoan lai.
+Gop cac buoc thanh mot buoc chay: bo, vi ORDER, stepgate, stats, drain gan theo ten buoc.
+
+## Watch out
+Loai chua tung doc tai trong thi khong loc truoc, lan ghe dau mo ban do tim tu cap cao de hoc. Chua chay that. Co the dat he so co dinh neu chu du an cung cap.
+In the code: gather.note_load(ctx, load, rtype), gather.max_load(ctx, rtype) voi fact march_load_max:<loai> trong bot/modules/gather.py, test_load_is_per_resource_type.

@@ -114,10 +114,17 @@ class Store:
     # ---------- tuy chon ----------
     def cfg_for(self, base_cfg, idx=None):
         """config.yaml + tuy chon chung + tuy chon rieng instance."""
+        per = (base_cfg.get("build") or {}).get("hq_max_level_by_account") or {}
+        if idx in per:      # tran rieng trong config.yaml (bot khong ghi file nay -> khong bi de mat)
+            base_cfg = deep_merge(base_cfg, {"build": {"hq_max_level": per[idx]}})
         with _lock:
             c = deep_merge(base_cfg, self.settings.get("global"))
             if idx is not None:
                 c = deep_merge(c, self.settings.get("instances", {}).get(str(idx)))
+            # chu du an 09/12: buoc BAT BUOC luon bat (khong co cong tac tren web, settings.json khong tat duoc)
+            req = c.get("modules_required") or []
+            if req and isinstance(c.get("modules"), dict):
+                c["modules"] = {**c["modules"], **{n: True for n in req}}
             return c
 
     def set_settings(self, scope, data):

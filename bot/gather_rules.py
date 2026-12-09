@@ -148,3 +148,12 @@ def too_big_levels(caps, rtype, load, lv, min_lv):
         if cap and cap > load:
             out.append(x)
     return out
+
+
+def search_order(priority, tops, min_level=1):
+    """(ham thuan) Thu tu tim mo (chu du an 08/12): CAP truoc, trong cung cap theo uu tien loai -
+    alloy8 > metal8 > food8 > alloy7 > metal7 ... tops = {loai: cap cao nhat con thu duoc}; loai khong co trong tops bo."""
+    if not tops:
+        return []
+    return [(t, lv) for lv in range(max(tops.values()), min_level - 1, -1)
+            for t in priority if t in tops and lv <= tops[t]]

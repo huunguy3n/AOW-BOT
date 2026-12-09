@@ -1,13 +1,11 @@
 """Danh sach tuy chon hien tren web. ready=False: da co cho cai dat nhung tinh nang chua lam (sap co)."""
 
-MODULES = [  # cung thu tu chay (bot/runner.py ORDER)
+MODULES = [  # cung thu tu chay (bot/runner.py ORDER). Buoc BAT BUOC (config modules_required) khong co o day (chu du an 09/12)
     ("warday", "Ngày chiến tranh + mốc thể lực"), ("tutorial", "Tân thủ"), ("shield", "Khiên sớm (ngày thường)"),
-    ("alliance", "Liên minh"), ("reddots", "Quét hết chấm đỏ"), ("notify", "Chấm đỏ"), ("rewards", "Nhận quà"), ("mission", "Sự kiện Sứ mệnh (NV hằng ngày + quà miễn phí)"),
-    ("collect_city", "Nhặt tài nguyên"), ("teams", "Tạo đội (tướng theo bậc + máy bay)"), ("play", "Lối chơi (mỏ, đấu trường)"), ("intel", "Tình báo"),
-    ("rebels", "Phản quân tập kích"), ("heal", "Chữa thương binh"), ("train", "Huấn luyện"),
-    ("upgrade", "Xây theo nhà chính"), ("expand", "Mở rộng thành phố (viền sáng, ổ khóa mở)"), ("mainquest", "NV chính"), ("construct", "Xây công trình mới"),
-    ("quests", "Xây theo NV"), ("research", "Nghiên cứu"),
-    ("campaign", "Chiến dịch"), ("daily", "Nhiệm vụ"), ("gather", "Gửi quân (cuối lượt)"),
+    ("teams", "Tạo đội (tướng theo bậc + máy bay)"), ("play", "Lối chơi (mỏ, đấu trường)"),
+    ("heal", "Chữa thương binh"), ("upgrade", "Xây theo nhà chính"),
+    ("expand", "Mở rộng thành phố (viền sáng, ổ khóa mở)"), ("construct", "Xây công trình mới"),
+    ("quests", "Xây theo NV"), ("gather", "Gửi quân (cuối lượt)"),
 ]
 
 # Tuy chon dat RIENG tung may (panel may tren web) -> data/settings.json instances.<idx>; khong co o trang Tuy chon

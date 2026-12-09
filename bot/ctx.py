@@ -19,6 +19,7 @@ class Stuck(BaseException):
 
 
 OUTSIDE = (12, 480)     # P12-6: diem ngoai popup (mep trai giua man, popup thuong cach mep >= 25 px)
+GUIDE_UNSTICK_MAX = 3   # P15: so cu cham theo huong dan toi da de go bang ket trong 1 lan goto
 BACK_CONFIRM_S = 0.5    # 2 khung "khong o thanh pho" cach nhau it nhat ngan nay truoc khi bam Back (ban do dang truot)
 POPUP_QUIET_S = 1.5     # P13f-3: dang cho popup ke tiep ma thanh pho / ban do hien lien tuc ngan nay -> khong cho nua
 
@@ -78,7 +79,8 @@ class Ctx:
     # ---------- co ban ----------
     def shot(self):
         from bot import steer
-        steer.wait_battle()   # may kia dang lai quan -> nhuong CPU
+        if (self.cfg.get("battle") or {}).get("pause_others", False):   # 09/12: mac dinh KHONG dung may kia (truoc: cho toi 150 s)
+            steer.wait_battle()   # may kia dang lai quan -> nhuong CPU
         # Tang toc (04/12): 'if find(a) or find(b)' / tap_tpl ngay sau find chup lai 0,4 s du CHUA co thao tac nao ->
         # khung vua chup (< speed.reuse_frame_s, cung act_seq, khong co cham dang cho ket qua) dung lai.
         reuse = float((self.cfg.get("speed") or {}).get("reuse_frame_s", 0.1))
@@ -211,10 +213,40 @@ class Ctx:
                 return
             from bot.eyes import EYES
             why = reason.value if reason is not None else None
+            if why == "locked":
+                self.note_locked(p.get("x"), p.get("y"), before)
             EYES.note_msg(p.get("inst"), p.get("step"), why, " ".join(text.split()))
             log.info("Game bao (%s%s): %r", p.get("step"), f", {why}" if why else "", " ".join(text.split())[:80])
         except Exception as e:
             log.debug("doc thong bao game: %s", e)
+
+    # ----- "Chua mo khoa ..." (chu du an 09/12): nut do khong dung duoc -> khong bam lai trong luot ghe -----
+    @staticmethod
+    def _lock_look(img, x, y):
+        """Dau hieu nhan lai dung nut: dau man (tieu de / hang tab) + vung quanh nut."""
+        return img[:200].copy(), img[max(0, y - 40):y + 40, max(0, x - 70):x + 70].copy()
+
+    def note_locked(self, x, y, before):
+        """Cu cham (x, y) tren man `before` chi nhan duoc thong bao "Chua mo khoa"."""
+        if x is None or y is None or before is None:
+            return
+        if getattr(self, "locked", None) is None:
+            self.locked = []
+        self.locked.append((int(x), int(y), self._lock_look(before, int(x), int(y))))
+        log.info("Chua mo khoa: khong bam lai @%d,%d trong luot ghe nay (buoc %s)", x, y, getattr(self, "step", None))
+
+    def is_locked(self, x, y, img=None):
+        """Cho nay da bao "Chua mo khoa" va man hien tai van la nut do? (man khac cung toa do thi van bam)."""
+        img = img if img is not None else getattr(self, "_img", None)
+        if img is None:
+            return False
+        from bot import screens
+        for lx, ly, (head, patch) in getattr(self, "locked", None) or ():
+            if abs(x - lx) <= 12 and abs(y - ly) <= 12:
+                h, p = self._lock_look(img, lx, ly)
+                if h.shape == head.shape and p.shape == patch.shape and screens.same(head, h, 6) and screens.same(patch, p, 6):
+                    return True
+        return False
 
     def tap_first(self, names, wait=1.2, img=None, **kw):
         given = img is not None
@@ -305,7 +337,7 @@ class Ctx:
           - nut "Den" cua popup mo khoa binh chung (P13k);
           - menu can cu nguoi choi / o dat trong dang mo (P13l: khong bao gio bam nut tren do; menu duoc dong ngay);
           - nut kim cuong cua popup "Thieu tai nguyen" / man "Bo sung tai nguyen" (P13l)."""
-        if self.unlock_guard(x, y, img):
+        if self.unlock_guard(x, y, img) or self.is_locked(x, y, img):
             return True
         img = img if img is not None else getattr(self, "_img", None)
         if img is None:
@@ -633,11 +665,28 @@ class Ctx:
             if self.tap_first(self.POPUP_CLOSERS, wait=0.8, img=img):
                 retried, img = False, None
                 continue
+            if self._tap_close_text(img):              # 09/12: "Bam de dong giao dien" -> bam ra cho khac
+                retried, img = False, None
+                continue
             if settle and not retried:
                 retried = True
                 img = self._await_popup(settle)
                 continue
             return
+
+    def _tap_close_text(self, img):
+        try:
+            from bot import tap_close
+            p = (tap_close.novice_join_point(img, self.v) or tap_close.find(img)
+                 or tap_close.reward_point(img, self.v))
+        except Exception as e:
+            log.debug("tap_close: %s", e)
+            return False
+        if not p:
+            return False
+        log.info("Popup tu dong (bam de dong / Chuc mung nhan duoc): bam ra cho khac @%d,%d", *p)
+        self.tap(p[0], p[1], wait=0.8, tpl="popup/tap_close_text")
+        return True
 
     def _await_popup(self, settle):
         """P13f-3: thay cho ngu co dinh `settle` giay: thay nut dong popup -> tra khung do ngay; thanh pho / ban do hien
@@ -719,7 +768,7 @@ class Ctx:
         m = getattr(self, "mem", None)
         return scheduler.world_ready(m, self.dev.idx, self.cfg) if m else True
 
-    def goto(self, target="city", rounds=10):
+    def goto(self, target="city", rounds=10, guide=True):
         """Giai doan B: nhan dien man (bot/screens.py) -> hanh dong -> lap lai toi khi o man dich.
         target: city | world | home. Ghi nhat ky dieu huong (giai doan C): (man, hanh dong, hanh dong co lam man doi).
         Cham ma man khong doi 2 lan lien tiep -> doi sang phim Back. Man la -> luu logs/unknown/ de dan nhan.
@@ -727,7 +776,7 @@ class Ctx:
         nut o 'cho chet' (cham >= 8 lan hau nhu khong an) -> Back luon. Tra ve True neu toi dich."""
         from bot import screens
         L = self.learner
-        prev, stale, pstale = None, 0, 0
+        prev, stale, pstale, guided = None, 0, 0, 0
         for _ in range(rounds):
             img = self.shot()
             scr, act, arg = screens.nav_action(img, self.v, target)
@@ -748,12 +797,20 @@ class Ctx:
                 return True
             if scr == "unknown":
                 screens.save_unknown(img, self.dev.idx, getattr(self, "step", "") or "")
+                if guide and self._follow_unknown_guide(img):    # P14: lop phu huong dan -> lam theo roi di tiep
+                    return self.goto(target, rounds, guide=False)
                 act, arg, tpl = self._learned_action(img, L, act, arg)
             self._nav_last = scr
             if tpl == unlock_popup.BTN:      # P13k: lan thu / danh sach den rieng, khong Back, khong cham ra ngoai
                 if unlock_popup.dismiss(self, img) is False:
                     log.warning("goto(%s): popup mo khoa binh chung khong dong - dung", target)
                     return False
+                prev = img
+                continue
+            if scr in ("popup", "panel", "dialog") and stale >= 2 and guided < GUIDE_UNSTICK_MAX \
+                    and self._unstick_guide(img):
+                guided += 1
+                self.nav[-1] = (scr, "guide", None)
                 prev = img
                 continue
             if stale >= 2 and act == "tap" and scr in ("city", "world"):
@@ -794,6 +851,57 @@ class Ctx:
                 self.safe_back()
         log.warning("goto(%s): khong toi duoc sau %d lan (man cuoi %s)", target, rounds, scr)
         return False
+
+    def _unstick_guide(self, img):
+        """P15: bang khong dong sau 2 thao tac -> 1 cu cham theo huong dan cua game (tutorial.stuck_tap: hoi thoai /
+        mui ten vang). Cung dieu kien voi man la (vua doi tai khoan / con tan thu). -> True neu da cham."""
+        if getattr(self, "defending", False):
+            return False
+        from bot import guide_tile
+        from bot.modules import tutorial
+        try:
+            if not (getattr(self, "after_swap", False) or tutorial.unfinished(self)):
+                return False
+            hit = tutorial.stuck_tap(self.v, img, guide_tile.blocked_by(self))
+        except Exception as e:
+            log.debug("go ket bang: %s", e)
+            return False
+        if not hit:
+            return False
+        log.info("goto: bang khong dong -> cham theo huong dan cua game @%d,%d (%s)", *hit)
+        self.tap(hit[0], hit[1], wait=1.5)
+        return True
+
+    def _follow_unknown_guide(self, img):
+        """P14 (#7 #8 #10 sau khi doi tai khoan: goto 'man cuoi unknown'): vua doi tai khoan / con tan thu ma man la
+        dang co huong dan cua game (mui ten V, ban tay, hoi thoai) -> lam theo, khong tinh la hong. -> True neu da lam."""
+        if getattr(self, "_guiding", False) or getattr(self, "defending", False):   # khong long nhau; dang bi danh: khien truoc
+            return False
+        from bot import guide_tile
+        from bot.modules import quests, tutorial
+        try:
+            if tutorial.follow_off(self) or not (getattr(self, "after_swap", False) or tutorial.unfinished(self)):
+                return False
+            why = tutorial.guide_visible(self.v, img, guide_tile.blocked_by(self), dialog=True)
+        except Exception as e:
+            log.debug("guide tren man la: %s", e)
+            return False
+        if not why:
+            return False
+        log.info("Man la co huong dan cua game (%s) -> lam theo", why)
+        limit = getattr(self, "step_limit", None)
+        wd = self.cfg.get("watchdog", {})
+        minutes = (wd.get("step_max_override") or {}).get("tutorial", wd.get("step_max_min", 20))
+        self._guiding = True
+        try:
+            self.wd_reset(minutes * 60 if minutes else None)
+            r = tutorial.follow(self, max_steps=tutorial.follow_cap(self),
+                                no_battle=getattr(self, "tutorial_lost", False) or quests._battle_blocked(self))
+            log.info("Lam theo huong dan: %s", r)
+        finally:
+            self._guiding = False
+            self.wd_reset(limit)
+        return True
 
     def _learned_action(self, img, L, act, arg):
         """Man 'unknown' (giai doan F): 1) hang xom kNN rat giong -> cham dung nut dong/quay lai cua hang xom;
@@ -943,7 +1051,8 @@ class Ctx:
             if n >= max_taps:
                 break
             img = self.shot()
-            todo = [b for b in buttons.claims(img, roi) if (b.x // 20, b.y // 20) not in dead]
+            todo = [b for b in buttons.claims(img, roi)
+                    if (b.x // 20, b.y // 20) not in dead and not self.is_locked(b.x, b.y, img)]
             if not todo:
                 break
             b = todo[0]
@@ -1006,7 +1115,8 @@ class Ctx:
             hit = None
             for n in names:
                 cands = self.v.find_all(img, n, roi=roi, th=th)
-                cands = [p for p in cands if (p[0] // 20, p[1] // 20) not in blocked]
+                cands = [p for p in cands
+                         if (p[0] // 20, p[1] // 20) not in blocked and not self.is_locked(p[0], p[1], img)]
                 if active_only:
                     cands = [p for p in cands if self.is_colored(img, p[0], p[1])]
                 if cands:
