@@ -89,3 +89,16 @@ def test_close_node_taps_x_not_dimmed_back_arrow():
     ctx = types.SimpleNamespace(v=v, shot=lambda: shots.pop(0), tap_first=tap_first)
     assert R.close_node(ctx)
     assert tapped == ["common/btn_close"]
+
+
+def test_research_tree_map_skips_idle_branch():
+    from bot.modules import research as R
+    now = 1000.0
+    t = R.tree_update({}, 1, 0, [(100, 200, 3, 3), (200, 200, 1, 5)], now)
+    t = R.tree_mark_scanned(t, 1, now, hq=12)
+    k = R.node_key(1, 0, 200, 200)
+    assert not R.tree_branch_idle(t, 1, {}, now + 10, 3600, 12)           # con node 1/5 lam duoc
+    assert R.tree_branch_idle(t, 1, {k: now + 999}, now + 10, 3600, 12)   # node do dang bi bo qua -> nhanh khong con viec
+    assert not R.tree_branch_idle(t, 1, {k: now + 999}, now + 5000, 3600, 12)   # het ttl -> quet lai
+    assert not R.tree_branch_idle(t, 1, {k: now + 999}, now + 10, 3600, 13)     # doi cap nha chinh -> quet lai
+    assert R.tree_summary(t)["1"] == {"nodes": 2, "done": 1, "open": 1, "scanned_at": now}

@@ -12,7 +12,7 @@ from bot.vnames import fix_name
 
 log = logging.getLogger("aow")
 STRICT = re.compile(r"(?:(\d{1,2})d:)?(\d{2}):(\d{2}):(\d{2})")
-BUSY_NAME, BUSY_TIME = (30, 818, 300, 26), (100, 888, 200, 24)
+BUSY_NAME, BUSY_TIME = (30, 818, 420, 28), (100, 888, 200, 24)
 
 
 def parse_left(t):
@@ -27,7 +27,7 @@ def busy(v, img):
     """Dang nghien cuu? -> (ten, giay_con_lai) | None. Dau hieu: nut "Chi tiet" goc phai duoi."""
     if not v.find(img, "research/btn_detail", th=0.8, roi=(360, 840, 180, 110)):
         return None
-    return (ocr.text(img, BUSY_NAME) or "").strip(), parse_left(ocr.text(img, BUSY_TIME, "0123456789d:", scale=4))
+    return (ocr.text(img, BUSY_NAME, vi=True, marks=True) or "").strip(), parse_left(ocr.text(img, BUSY_TIME, "0123456789d:", scale=4))
 
 
 def badges(img, roi_y=(90, 790)):
@@ -107,14 +107,16 @@ def open_research(ctx):
 def record(ctx, name, left):
     """Ghi nghien cuu dang chay: timer 'research' (lich) + state (web)."""
     until = time.time() + left if left else None
-    name = fix_name(name) if name else name      # OCR chi co goi 'eng' -> sua dau tieng Viet
+    vi = ocr.has_vi()                            # co goi tieng Viet -> chu da dung dau, KHONG "sua" (08/12)
+    name = fix_name(name) if name and not vi else name
     m = getattr(ctx, "mem", None)
     if m:
         m.clear_timers(ctx.dev.idx, "research")
         if until:
             m.set_timer(ctx.dev.idx, "research", until, "ocr", 0.9)
     if getattr(ctx, "store", None):
-        ctx.store.update(ctx.dev.idx, research={"name": name, "until": until, "at": time.time(), "idle": not name})
+        ctx.store.update(ctx.dev.idx, research={"name": name, "until": until, "at": time.time(), "idle": not name,
+                                                 "vi": vi})
 
 
 RESEARCH_TXT = r"\bngh\w{0,3}n c\w{0,2}u\b"        # "Nghien cuu" (OCR mat dau); "... ngay" bi buttons chan
@@ -351,6 +353,50 @@ def node_key(tab, page, x, y):
     return f"{tab}:{page}:{int(round(x / 30.0))}:{int(round(y / 30.0))}"
 
 
+# ---- Ban do cay cong nghe THEO TUNG MAY (chu du an 09/12): ghi lai node (nhanh / trang / vi tri) + tien do x/y de khoi
+# cuon va chuyen tab do lai moi luot. Node khong co ten (vi tri la khoa, nhu SKIP_FACT); luu fact `research_tree` + state.json.
+TREE_FACT = "research_tree"          # {"nodes": {khoa: [a, b, t]}, "scan": {nhanh: {"t": epoch, "hq": cap nha chinh}}}
+
+
+def tree_update(tree, tab, page, cands, now):
+    """Ghi cac node vua thay tren 1 trang (ham thuan, tra tree). cands = [(x, y, a, b)]."""
+    tree = tree if isinstance(tree, dict) else {}
+    nodes = tree.setdefault("nodes", {})
+    for x, y, a, b in cands:
+        nodes[node_key(tab, page, x, y)] = [int(a), int(b), now]
+    return tree
+
+
+def tree_mark_scanned(tree, tab, now, hq=None):
+    """Da quet het nhanh nay (khong con node lam duoc) luc `now`."""
+    tree = tree if isinstance(tree, dict) else {}
+    tree.setdefault("scan", {})[str(tab)] = {"t": now, "hq": hq}
+    return tree
+
+
+def tree_branch_idle(tree, tab, skips, now, ttl_s, hq=None):
+    """Nhanh `tab` vua quet xong (trong ttl_s, cung cap nha chinh) ma khong co node x<y nao chua bi bo qua -> bo qua nhanh
+    nay, khong cuon / chuyen tab (ham thuan)."""
+    sc = ((tree or {}).get("scan") or {}).get(str(tab))
+    if not sc or now - sc.get("t", 0) > ttl_s or sc.get("hq") != hq:
+        return False
+    pref = f"{tab}:"
+    return not any(k.startswith(pref) and v[0] < v[1] and (skips or {}).get(k, 0) <= now
+                   for k, v in ((tree or {}).get("nodes") or {}).items())
+
+
+def tree_summary(tree):
+    """Tom tat cho web: {nhanh: {nodes, done, open, scanned_at}}."""
+    out = {}
+    for k, v in ((tree or {}).get("nodes") or {}).items():
+        d = out.setdefault(k.split(":")[0], {"nodes": 0, "done": 0, "open": 0, "scanned_at": None})
+        d["nodes"] += 1
+        d["done" if v[0] >= v[1] else "open"] += 1
+    for t, sc in ((tree or {}).get("scan") or {}).items():
+        out.setdefault(t, {"nodes": 0, "done": 0, "open": 0, "scanned_at": None})["scanned_at"] = sc.get("t")
+    return out
+
+
 def live_skips(entries, now):
     return {k: v for k, v in (entries or {}).items() if isinstance(v, (int, float)) and v > now}
 
@@ -409,12 +455,19 @@ def pick_and_start(ctx, rc):
     m = getattr(ctx, "mem", None)
     now = time.time()
     skips = live_skips(m.fact(ctx.dev.idx, SKIP_FACT) if m else None, now)
+    tree = m.fact(ctx.dev.idx, TREE_FACT) if m else None
+    tree = tree if isinstance(tree, dict) else {}
+    hq = m.fact(ctx.dev.idx, "hq_level") if m else None
+    ttl = rc.get("tree_ttl_h", 3) * 3600
     tries, t0 = 0, now
     try:
         for i, tab in enumerate(rc.get("branch_order", [0, 1, 2])):
             if not on_tree(ctx):
                 log.info("Nghien cuu: khong con o cay cong nghe - dung (khong bam mo)")
                 return 0
+            if tree_branch_idle(tree, tab, skips, time.time(), ttl, hq):
+                log.info("Nghien cuu: nhanh %s vua quet xong, khong co node lam duoc (ban do cay) - bo qua, khong cuon", tab)
+                continue
             if i or tab:
                 ctx.tap(95 + 175 * int(tab), 82, wait=1.5)
             page, capped = 0, 0
@@ -423,7 +476,9 @@ def pick_and_start(ctx, rc):
                     log.info("Nghien cuu: het %ss cho luot nay", rc.get("max_s", 150))
                     return 0
                 img = ctx.shot()
-                p = pick_node(badges(img), skips, tab, page, time.time())
+                cands = badges(img)
+                tree = tree_update(tree, tab, page, cands, time.time())
+                p = pick_node(cands, skips, tab, page, time.time())
                 if p:
                     x, y, a, bb = p
                     log.info("Nghien cuu: nhanh %s trang %d node %d/%d @%d,%d", tab, page, a, bb, x, y)
@@ -449,11 +504,16 @@ def pick_and_start(ctx, rc):
                 ctx.dev.swipe(270, 650, 270, 300, 500)            # cuon cay cong nghe xuong
                 time.sleep(1.0)
                 page += 1
+            if page >= rc.get("pages_per_branch", 4) or capped >= rc.get("capped_per_branch", 4):
+                tree = tree_mark_scanned(tree, tab, time.time(), hq)   # het nhanh ma khong bat dau duoc node nao
         log.info("Nghien cuu: khong con node x<y nao (khong ghi 'dang ranh' vi co the doc sai)")
         return 0
     finally:
         if m:
             m.set_fact(ctx.dev.idx, SKIP_FACT, skips)
+            m.set_fact(ctx.dev.idx, TREE_FACT, tree)
+        if getattr(ctx, "store", None):
+            ctx.store.update(ctx.dev.idx, research_tree=tree_summary(tree))
 
 
 def run(ctx):
