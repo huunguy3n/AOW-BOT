@@ -5,7 +5,7 @@ Runner tao 1 Perf moi lan ghe, gan vao Device (lenh adb tu moi luong) va bind() 
 nhan dien man - cac ham module khong co ctx). Sau moi buoc runner drain() -> bang `perf` trong memory.db.
 Khong bind -> moi ham ghi la no-op (cong cu offline, test).
 """
-import contextlib, threading, time
+import contextlib, os, sys, threading, time
 
 _tl = threading.local()
 
@@ -38,6 +38,30 @@ class Perf:
             out.append((kind, src, len(xs), round(sum(xs), 3), round(xs[len(xs) // 2], 3),
                         round(xs[min(len(xs) - 1, int(len(xs) * 0.9))], 3), round(xs[-1], 3)))
         return out
+
+
+_real_sleep = time.sleep
+
+
+def _probe_sleep(secs):
+    """Chi do: moi time.sleep >= 0,2 s trong luong da bind Perf -> kind 'sleep:<file>:<dong>' (giay that). Khong doi
+    hanh vi; cho biet cho CHO CO DINH nao ton nhieu thoi gian nhat (chu du an 09/12, buoc 2 toc do)."""
+    p = current()
+    if p is None or secs < 0.2:
+        return _real_sleep(secs)
+    f = sys._getframe(1)
+    kind = f"sleep:{os.path.basename(f.f_code.co_filename)}:{f.f_lineno}"
+    t0 = time.perf_counter()
+    try:
+        return _real_sleep(secs)
+    finally:
+        p.add(kind, time.perf_counter() - t0)
+
+
+def install_sleep_probe():
+    """Goi 1 lan khi khoi dong runner (cfg perf.sleep_probe). Idempotent."""
+    if time.sleep is not _probe_sleep:
+        time.sleep = _probe_sleep
 
 
 def bind(perf):

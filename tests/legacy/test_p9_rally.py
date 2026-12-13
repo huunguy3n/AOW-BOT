@@ -126,37 +126,28 @@ def test_launch_rally_recommend_then_march(monkeypatch):
     assert c.seq.index("rebels/btn_rally") < c.seq.index("rebels/btn_rally_confirm") < i_rec < i_out
 
 
-def test_launch_rally_no_march_when_not_predicted_win(monkeypatch):
-    monkeypatch.setattr(rebels, "pred_win", lambda img: False)
-    monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
-    monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
-    c = RallyCtx()
-    assert rebels.launch_rally(c, {}, {}, 30) == -1
-    assert "rebels/btn_march_out" not in c.seq and "play/btn_arena_recommend" in c.seq
-
-
 def test_hq_below_15_never_joins_mech_rally():
     mem = types.SimpleNamespace(fact=lambda i, k: 14)
     assert not rebels.join_hq_ok(mem, 0, {"min_hq_level": 15})
     assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: 30), 1, {"min_hq_level": 15})
 
 
-I1 = {"legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}, "recommend": False}
+I1 = {"legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}, "recommend": False}   # recommend: khoa cu, bo qua
 
 
 def test_legion_levels_march_without_prediction(monkeypatch):
-    """Chu du an 2026-11-29: man tap ket KHONG co chu du doan -> #1 dung tri nho: Lv.30 = quan doan 1 (mac dinh, khong
-    bam tab); Lv.25 = quan doan 2 (yeu nhat du cap). Khong bao gio cho chu "Thang toan dien"."""
+    """Man tap ket KHONG co chu du doan -> #1: Lv.30 = quan doan 1 (mac dinh, khong bam tab); Lv.25 = quan doan 2
+    (yeu nhat du cap). 08/12: luon bam toi uu roi Xuat chinh; game khong du bao, chi canh bao khi khong dat."""
     monkeypatch.setattr(rebels, "pred_win", lambda img: False)
     monkeypatch.setattr(rebels, "rally_started", lambda ctx: True)
     monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
     monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
     c = RallyCtx()
-    assert rebels.launch_rally(c, I1, {}, 30) == 1
-    assert "rebels/btn_march_out" in c.seq and "play/btn_arena_recommend" not in c.seq
+    assert rebels.launch_rally(c, I1, {}, 30, "200000000") == 1
+    assert c.seq.index("play/btn_arena_recommend") < c.seq.index("rebels/btn_march_out")
     assert not [t for t in c.seq if isinstance(t, tuple) and t[1] in rebels.LEGION_TABS.values()]   # qd 1: khong bam tab
     c = RallyCtx()
-    assert rebels.launch_rally(c, I1, {}, 25) == 1
+    assert rebels.launch_rally(c, I1, {}, 25, "73000000") == 1
     assert ("tap", rebels.LEGION_TABS["2"], 424) in c.seq
 
 
@@ -166,3 +157,30 @@ def test_legion_levels_level_too_high_skips(monkeypatch):
     c = RallyCtx()
     assert rebels.launch_rally(c, I1, {}, 35) == -1
     assert "rebels/btn_march_out" not in c.seq
+
+
+def test_game_warning_stops_rally(monkeypatch):
+    """08/12: game hoi "luc chien khong du, di tiep hay dung" -> Huy, khong tinh la da tap ket."""
+    monkeypatch.setattr(rebels, "weak_dialog", lambda img: True)
+    monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
+    monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
+    c = RallyCtx()
+    assert rebels.launch_rally(c, I1, {}, 30) == -1
+    assert ("tap",) + rebels.WEAK_CANCEL in c.seq and "march_sent" not in c.seq
+    c = RallyCtx()
+    assert rebels.launch_rally(c, {}, {}, 30) == -1
+    assert ("tap",) + rebels.WEAK_CANCEL in c.seq and "march_sent" not in c.seq
+
+
+@pytest.mark.parametrize("lv", [20, None])
+def test_intel_mech_pin_respects_allowed_levels(monkeypatch, lv):
+    from bot.modules import notify
+    went = []
+    monkeypatch.setattr(rebels, "popup_level", lambda img, t: lv)
+    monkeypatch.setattr(rebels, "launch_rally", lambda *a, **k: went.append(1) or 1)
+    c = RallyCtx()
+    c.cfg = {"rebels": {"levels": ["30", "25"]}}
+    c.dev = types.SimpleNamespace(idx=1)
+    c.march_full = lambda: False
+    c.v = types.SimpleNamespace(find=lambda *a, **k: (100, 100))
+    assert notify.rebels_pin(c) == "skipped" and not went

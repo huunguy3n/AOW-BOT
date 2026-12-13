@@ -101,6 +101,8 @@ def run(ctx):
         n += territory_claim(ctx)
     if a.get("gifts", True) and (main_tab(ctx) or (open_alliance(ctx) and main_tab(ctx))):
         n += gifts_tile(ctx)
+    if a.get("quests_tile", True) and (main_tab(ctx) or (open_alliance(ctx) and main_tab(ctx))):
+        n += quests_tile(ctx)
     if a.get("boss", True) and main_tab(ctx):
         n += boss(ctx)
     if a.get("mine", True) and (main_tab(ctx) or (open_alliance(ctx) and main_tab(ctx))):
@@ -230,7 +232,7 @@ def gift_panel(ctx):
 # Live3 #1: nhan 1 trang roi bo di, qua phat sinh lien tuc -> cuoi luot badge Lien minh van 26. So THAT dang cho nhan
 # la SO DO TREN TAB (s152956: Qua dac biet 8, Qua thuong 43); "Co the nhan:243" la TRAN NHAN TRONG NGAY (243 -> 200
 # sau khi nhan 43), khong phai so qua dang cho. Vong: nhan -> chuyen tab di roi ve (lam moi) -> doc lai -> lap.
-TABS = {"special": TAB_SPECIAL, "normal": TAB_NORMAL}
+TABS = {"normal": TAB_NORMAL, "special": TAB_SPECIAL}   # chu du an 13/12: bang mo san tab Qua thuong -> nhan truoc, xong moi sang Qua dac biet
 TAB_NAME = {"special": "dac biet", "normal": "thuong"}
 TAB_DOT_ROI = {"special": (200, 212, 80, 40), "normal": (470, 212, 70, 40)}   # so do goc phai-tren moi tab (~258/530,230)
 TAB_FILL = {"special": (10, 235, 30, 23), "normal": (285, 235, 30, 23)}       # mau nen tab (dang chon = xanh ngoc)
@@ -462,9 +464,31 @@ BOSS_CHESTS = (30, 470, 480, 90)        # hang ruong 30% / 60% / Tieu diet (cham
 
 
 def main_tab(ctx):
-    """Ve tab "Lien minh" (trang chinh co o Mo lien minh, BOSS, N.vu, Tiem...)."""
+    """Ve tab "Lien minh" (trang chinh co o Mo lien minh, BOSS, N.vu, Tiem...).
+    R1 (13/12): dang o san trang chinh thi khong bam tab (3 ngay ~1000 lan bam tab_main khong doi man)."""
+    if ctx.find("ally/tile_boss", th=0.8) or ctx.find("ally/mine_go", th=0.8, fresh=False):
+        return True
     ctx.tap_tpl("ally/tab_main", wait=1.5, th=0.75, roi=(0, 50, 220, 70))
     return bool(ctx.find("ally/tile_boss", th=0.8) or ctx.find("ally/mine_go", th=0.8, fresh=False))
+
+
+def quests_tile(ctx):
+    """Chu du an 13/12: o "N.vu lien minh" (trang Lien minh, co cham do) -> bang "Nhiem vu lien minh - Thanh vien":
+    bam moi nut "Nhan" xanh (nhan theo mau + chu), cuon danh sach 2 lan de nhan het. Khong bam gi khac. -> so lan nhan."""
+    if not ctx.tap_tpl("ally/tile_quests", wait=2.0, th=0.8):
+        return 0
+    n = 0
+    try:
+        for page in range(3):
+            n += ctx.claim_buttons(roi=(0, 120, 540, 780), max_taps=10)
+            ctx.dev.swipe(270, 700, 270, 300, 500)
+            time.sleep(0.8)
+        n += ctx.claim_buttons(roi=(0, 120, 540, 780), max_taps=10)
+    finally:
+        ctx.back_out(1)
+    if n:
+        log.info("Nhiem vu lien minh: nhan %d phan thuong", n)
+    return n
 
 
 def boss(ctx):
@@ -524,6 +548,10 @@ def ally_mine(ctx, late=False):
     >= 2 doi ranh; con 1 -> hoan (ctx.ally_mine = 'deferred'), cuoi luot (late=True, truoc gather) moi gui. -> 1 | 0"""
     if not mine_hq_ok(ctx):
         return 0
+    from bot.modules import gather as _g
+    if _g.war_blocked(ctx):
+        log.info("Mo lien minh: ngay chien tranh - khong gui quan thu thap")
+        return 0
     if ctx.march_full():
         log.info("Mo lien minh: het quan doan ranh - bo qua")
         return 0
@@ -547,7 +575,11 @@ def ally_mine(ctx, late=False):
         return 0
     if ctx.find("gather/btn_gather", fresh=False):
         ctx.tap_tpl("gather/btn_gather", wait=1.5, fresh=False)
-    ctx.tap_tpl("gather/btn_recommended", wait=1.0)
+    from bot.modules import gather as _g
+    if _g.pick_legion(ctx, ctx.cfg.get("gather", {})) is None:   # 11/12 (chu du an): chon tab co tuong, khong luon bam Doi hinh de xuat
+        ctx.back_out()
+        ctx.ensure_city()
+        return 0
     ok = ctx.tap_tpl("gather/btn_march", wait=2.0)
     log.info("Mo lien minh: %s", "gui 1 doi thu thap" if ok else "khong gui duoc")
     if ok:

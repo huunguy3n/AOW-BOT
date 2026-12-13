@@ -69,9 +69,10 @@ def join(ctx):
 
 # ---------- TU MO tap ket danh Phan quan (chu du an 2026-11-21, TK chinh #1) ----------
 # Ban do the gioi: cham Phan quan Co giap -> popup "Phan quan Co giap Lv.N" (de xuat luc chien) -> "Tap ket tan cong"
-# -> "Thoi gian tap ket" (3 phut, mac dinh) -> "Xac nhan" -> "Cai dat Quan doan": chon quan doan -> du doan
-# "Thang toan dien" (chu xanh) -> "Xuat chinh". Tri nho: cap cao nhat da xuat chinh voi du doan thang -> lan sau
-# thu cap +1; du doan KHONG thang -> nho cap do (khong thu lai trong fail_h gio), lui ve cap da thang.
+# -> "Thoi gian tap ket" (3 phut, mac dinh) -> "Xac nhan" -> "Cai dat Quan doan": chon quan doan -> "Doi hinh de
+# xuat" -> "Xuat chinh". Chu du an 08/12: man nay KHONG co du bao thang; luc chien khong dat thi game hoi di tiep hay
+# dung -> luon "Huy". Tri nho: cap cao nhat da xuat chinh -> lan sau thu cap +1; bi canh bao -> nho cap do (khong thu
+# lai trong fail_h gio), lui ve cap da thang.
 # Tab quan doan 1..5 tren man "Cai dat Quan doan" (x, y 424). Game KHONG co ten quan doan (chu du an 2026-11-28: "#3 lam
 # gi co ten Odin") - Odin/Thor/Loki/Hawk/Hulk chi la ten cu bot dat theo log #1, van nhan de khong hong tri nho cu.
 LEGION_TABS = {"1": 125, "2": 215, "3": 305, "4": 395, "5": 485}
@@ -91,14 +92,9 @@ def pred_win(img):
     return int(g.sum()) >= 150
 
 
-def wait_pred(ctx, tries=3, gap=0.8):
-    """Chu "Thang toan dien" co the hien cham sau khi doi tab quan doan (29/11 #1: chi 1 khung sau 1,5 s) -> thu lai."""
-    for i in range(tries):
-        if pred_win(ctx.shot()):
-            return True
-        if i < tries - 1:
-            time.sleep(gap)
-    return False
+def popup_power(img, title):
+    """"De xuat luc chien" tren popup Phan quan -> chuoi so ('' = khong doc duoc)."""
+    return re.sub(r"\D", "", ocr.text(img, (title[0] + 81, title[1] + 387, 95, 22), "0123456789,", scale=4) or "")
 
 
 def popup_level(img, title):
@@ -225,8 +221,8 @@ def search_target(ctx, level):
 
 
 def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
-    """Dang o popup "Phan quan Co giap Lv.N": Tap ket tan cong -> thoi gian -> quan doan -> (du doan thang) -> Xuat chinh.
-    -> 1 da xuat chinh | 0 bo han (loi man hinh) | -1 thu muc tieu khac (khong du doan thang / khong co nut).
+    """Dang o popup "Phan quan Co giap Lv.N": Tap ket tan cong -> thoi gian -> quan doan -> toi uu -> Xuat chinh (game canh bao -> Huy).
+    -> 1 da xuat chinh | 0 bo han (loi man hinh) | -1 thu muc tieu khac (game canh bao luc chien / khong co nut).
     record=False (tinh bao): khong ghi cap 'best' / quan doan, de khong lam lech tien do cap cua buoc phan quan."""
     if not ctx.tap_tpl("rebels/btn_rally", wait=1.8):
         ctx.close_popups(1)
@@ -261,16 +257,9 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
                 log.info("Phan quan Lv.%d: quan doan %s trong / dang di (luc chien %s) - bo qua", lv, legion, p0)
                 mark_busy(rec, legion)
                 continue
-            if rc.get("recommend", True):
-                recommend(ctx)
-            want = int(rec_pw) if str(rec_pw).isdigit() else None
-            p1 = legion_power(ctx.shot())
-            if want and p1 and p1 < want:
-                log.info("Phan quan Lv.%d: quan doan %s luc chien %s < de xuat %s - thu quan doan khac", lv, legion,
-                         p1, want)
-                mark_busy(rec, legion, lv)
-                weak = True
-                continue
+            # chu du an 08/12: LUON bam toi uu ("Doi hinh de xuat") roi moi gui. Man tap ket KHONG co du bao thang:
+            # chi khi luc chien khong dat, sau "Xuat chinh" game hoi di tiep hay dung -> march_out bam "Huy"
+            recommend(ctx)
             log.info("Phan quan Lv.%d: quan doan %s theo tri nho (legion_levels: danh duoc toi cap %s)", lv, legion,
                      lvmap.get(legion))
             r = march_out(ctx, rc, lv)
@@ -299,7 +288,7 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         else:
             _save(ctx, rec)                                    # R4: nho quan doan ban / yeu cho lan tim sau
             log.info("Phan quan Lv.%d: moi quan doan du cap (%s) %s - khong mo tap ket cap nay", lv, ",".join(cands),
-                     "luc chien khong du (linh dang di thu thap?) -> thu cap thap hon" if weak else "dang ban")
+                     "game canh bao luc chien khong dat -> thu cap thap hon" if weak else "dang ban")
             ctx.save_debug("rebels_legions_busy")
             ctx.back_out(3)
             ctx.ensure_world()
@@ -308,46 +297,30 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
     elif cands:
         legion = legion_no(rec.get("legion") or rc.get("legion", 1))
         ctx.tap(LEGION_TABS[legion], ty, wait=1.5)
-        if rc.get("recommend", True):                          # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
-            recommend(ctx)
-        won = wait_pred(ctx)
-        if not won:
-            # R3 (C2, chu du an duyet 02/12): man tap ket KHONG co chu du doan -> may farm 3 ngay khong tap ket lan nao.
-            # So luc chien doi (tren man) voi luc chien de xuat cua popup Phan quan.
-            ours, want = legion_power(ctx.shot()), (int(rec_pw) if str(rec_pw).isdigit() else None)
-            margin = float(rc.get("power_margin", 0.1))
-            won = power_ok(ours, want, margin)
-            if want:
-                rec.setdefault("pw", {})[str(lv)] = want           # nho luc chien de xuat tung cap (ladder bo cap qua suc)
-            if ours:
-                rec["ours"] = ours
-            log.info("Phan quan Lv.%d: luc chien ta %s / de xuat %s (bien %d%%) -> %s", lv, ours, want or "?",
-                     round(margin * 100), "du, xuat chinh" if won else "khong du / khong doc duoc - khong xuat chinh")
-            if won:
-                r = march_out(ctx, rc, lv)
-                if r == "sent":
-                    return _rally_sent(ctx, rec, lv, legion, rec_pw, record)
-                if r == "weak":
-                    won = False                                # game bao luc chien khong du -> nho cap nay nhu thua
-                else:
-                    if r in ("none", "unknown"):
-                        ctx.save_debug("rebels_no_march")
-                    ctx.back_out(3)
-                    ctx.ensure_world()
-                    return 0
+        recommend(ctx)                                         # P9-7: "Doi hinh de xuat" TRUOC "Xuat chinh"
+        r = march_out(ctx, rc, lv)                             # 08/12: game canh bao luc chien khong dat -> "Huy"
+        if r == "sent":
+            return _rally_sent(ctx, rec, lv, legion, rec_pw, record)
+        if r != "weak":
+            if r in ("none", "unknown"):
+                ctx.save_debug("rebels_no_march")
+            ctx.back_out(3)
+            ctx.ensure_world()
+            return 0
+        won = False                                            # nho cap nay nhu thua, ha cap
         if not won:
             try:                                               # du doan thua -> luu man de doi chieu
                 from bot import build
                 build.inv_capture(ctx, f"rebels_pred_lv{lv}_q{legion}")
             except Exception as e:                             # anh chan doan khong duoc lam hong buoc
                 log.debug("luu anh du doan phan quan loi: %s", e)
-            log.info("Phan quan Lv.%d: quan doan %s khong du doan thang", lv, legion)
+            log.info("Phan quan Lv.%d: quan doan %s luc chien khong dat", lv, legion)
     else:
         log.info("Phan quan Lv.%d: khong quan doan nao du cap theo legion_levels %s", lv, rc.get("legion_levels"))
     if not won:
         rec.setdefault("fail", {})[str(lv)] = time.time()
         _save(ctx, rec)
-        log.info("Phan quan Lv.%d: quan doan %s KHONG du doan thang -> bo, nho cap nay", lv, legion)
+        log.info("Phan quan Lv.%d: quan doan %s KHONG dat luc chien -> bo, nho cap nay", lv, legion)
         ctx.back_out(3)
         ctx.ensure_world()
         return -1
@@ -402,11 +375,6 @@ def march_out(ctx, rc, lv, tries=3):
     return "stamina"
 
 
-def power_ok(ours, want, margin=0.1):
-    """(ham thuan) R3: luc chien doi ta >= luc chien de xuat x (1 + bien). Khong doc duoc so nao -> False."""
-    return bool(ours) and bool(want) and ours >= want * (1 + margin)
-
-
 LEGION_POWER_ROI = (60, 355, 230, 28)   # so luc chien quan doan canh dau X tren man "Cai dat Quan doan"
 
 
@@ -444,7 +412,7 @@ def _rally_sent(ctx, rec, lv, legion, rec_pw="", record=True):
         rec["best"] = max(rec.get("best") or 0, lv)
         rec["legion"] = legion
         _save(ctx, rec)
-    log.info("Phan quan Lv.%d (de xuat %s): tap ket 3 phut, quan doan %s xuat chinh (du doan thang)%s",
+    log.info("Phan quan Lv.%d (de xuat %s): tap ket 3 phut, quan doan %s xuat chinh%s",
              lv, rec_pw or "?", legion,
              (" [tinh bao]" if not record else "" if rec.get("lvmax") else f" -> lan sau thu Lv.{lv + 1}"))
     ctx.ensure_world()
@@ -538,20 +506,11 @@ def ladder_levels(rc, rec, fail_h=12, tries=4, now=None):
             continue
         if top is not None and level_blocked(rc, rec, lv, now, rc.get("busy_ttl_min", 30)):
             continue                # R4: moi quan doan du cap nay vua ban / yeu -> khong ton luot tim
-        if top is None and too_strong(rec, lv, float(rc.get("power_margin", 0.1))):
-            continue                # R3: cap nay de xuat cao hon luc chien doi ta (da doc) -> khong ton luot tim
         if top is not None or target_ok({"fail": rec.get("fail", {})}, lv, fail_h, now):
             out.append(lv)          # co legion_levels: tri nho quyet dinh, khong loc 'du doan thua' cu
         if len(out) >= max(1, tries):
             break
     return out
-
-
-def too_strong(rec, lv, margin=0.1):
-    """(ham thuan) R3: da biet luc chien de xuat cap lv va luc chien doi ta lan doc gan nhat -> True neu chua du suc.
-    Chua biet so nao -> False (van thu)."""
-    want, ours = (rec.get("pw") or {}).get(str(lv)), rec.get("ours")
-    return bool(want) and bool(ours) and not power_ok(ours, want, margin)
 
 
 def legions_for(rc, lv):
@@ -628,7 +587,7 @@ def attack(ctx):
         levels = ladder_levels(rc, rec, rc.get("fail_h", 12), rc.get("search_tries", 4))
     else:
         levels = search_levels(rec, rc.get("start_level", 10), rc.get("fail_h", 12), rc.get("search_tries", 3))
-    step = rec.get("step") or 1
+    step = rec.get("step") or int(rc.get("level_step", 1) or 1)   # 11/12: o Cap Co giap chi nhan 1, 5, 10 ... 35 -> biet san, khong cho hoc
     if step > 1 and not getattr(ctx, "level_step", None):
         ctx.level_step = step
     levels = first_valid(levels, rec, getattr(ctx, "level_step", 1) or 1)
@@ -701,7 +660,7 @@ def popup_target(ctx, rc, rec, img, title, want=None, climb=True):
         log.info("Phan quan Lv.%s: bo (chi duoc danh cap %s - rebels.levels)", lv, sorted(al, reverse=True))
         ctx.tap_first(["common/btn_close", "common/btn_x"], wait=0.8)
         return -1
-    rec_pw = re.sub(r"\D", "", ocr.text(img, (title[0] + 81, title[1] + 387, 95, 22), "0123456789,", scale=4) or "")
+    rec_pw = popup_power(img, title)
     if lv is None or not target_ok(rec, lv, rc.get("fail_h", 12)):
         # P10-3: ly do THAT (live3 log "cap da thang cao nhat None" gay hieu nham: thuc ra o Cap khong doi -> lai ra
         # Lv.10 vua du doan thua). Ha cap KHONG doi hoi lich su thang (target_ok: best None -> moi cap duoc).

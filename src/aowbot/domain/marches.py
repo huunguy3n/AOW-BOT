@@ -81,6 +81,10 @@ def timers_from_rows(rows: Sequence[Mapping[str, Any]]) -> list[MarchTimer]:
     out: list[MarchTimer] = []
     for i, m in enumerate(rows):
         state = m.get("state")
+        if state == "marching" and m.get("arrive_at") and m.get("pred_done") and m.get("travel"):
+            # 11/12: biet du doan thoi gian thu thap (bot/gather_dur.py) -> hen ghe luc doi ve, khong ghe luc toi mo de doc gio
+            out.append(MarchTimer(i, "march", float(m["pred_done"]) + float(m["travel"]), "pred", 0.5))
+            continue
         if state == "marching" and m.get("arrive_at"):
             out.append(MarchTimer(i, "arrive", float(m["arrive_at"]), "ocr", 0.9))
             if m.get("travel"):

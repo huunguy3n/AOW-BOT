@@ -441,6 +441,22 @@ def daily_chest(ctx, text=""):
     return n
 
 
+def claim_banner(ctx, text=""):
+    """10/12: thanh nhiem vu chi hien "Nhan thuong" -> cham thanh, nhan bang nut "Nhan" xanh (claim_buttons: mau + chu, bo nut
+    tra phi) va dong bang thuong. Khong dat tri nho 'cung nhiem vu' (nhiem vu moi se hien sau khi nhan). -> so lan nhan."""
+    log.info("Nhiem vu chinh %r -> nhan thuong", (text or "")[:60])
+    ctx.tap(*BANNER, wait=2.5)
+    ctx.dismiss_reward()
+    n = ctx.claim_buttons(max_taps=4)
+    ctx.dismiss_reward()
+    ctx.ensure_city()
+    after = read_banner(ctx)
+    if not n and after and not quest_rules.same_quest(text, after):
+        n = 1               # chu thanh doi (nhiem vu moi hien) = da nhan duoc
+    log.info("Nhiem vu chinh: nhan thuong %d (thanh nay: %r)", n, (after or "")[:40])
+    return n
+
+
 def step(ctx, mq, kind="unknown"):
     ctx.ensure_city()
     if not ctx.find("quest/banner_icon"):
@@ -542,6 +558,8 @@ def run(ctx):
         return 0
     if kind == "chest":
         return daily_chest(ctx, text)
+    if kind == "claim":
+        return claim_banner(ctx, text)
     ok, why = quest_rules.should_retry(m.fact(ctx.dev.idx, "mainquest_last") if m else None, text, now,
                                        mq.get("same_retry_h", 1), mq.get("same_retry_cap_h", 8))
     if not ok:

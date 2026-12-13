@@ -10,3 +10,13 @@ def _restore_ocr_flag():
     old = ocr._ok
     yield
     ocr._ok = old
+
+
+@pytest.fixture(autouse=True)
+def _no_real_war_window(request, monkeypatch):
+    """12/12: gather.war_blocked doc dong ho that - test chay vao thu 7 ngay chien tranh se bi chan nham. Test cua chinh
+    cong chan (marker war_gate) dung ham that."""
+    if request.node.get_closest_marker("war_gate"):
+        return
+    from bot.modules import gather
+    monkeypatch.setattr(gather, "war_blocked", lambda ctx: False)

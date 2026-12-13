@@ -59,6 +59,86 @@ def pick_tier(ctx, tc, low):
     return None
 
 
+TIER_ROI = (20, 170, 160, 60)   # tieu de "Quan linh bac 9" (chu 'bac N') cua cap dang chon
+
+
+def read_tier(ctx):
+    """Cap dang chon doc tu tieu de 'bac N' (1..12) hoac None."""
+    try:
+        v = ocr.amount(ocr.text(ctx.shot(), TIER_ROI, "0123456789"))
+    except Exception as e:
+        log.debug("train read_tier: %s", e)
+        return None
+    return int(v) if v and 1 <= v <= 12 else None
+
+
+def pick_tier_auto(ctx, tc, low):
+    """Chu du an 13/12: dat cap thi game tu FOCUS bac linh cao nhat mo khoa khi vao man huan luyen -> KHONG chon the,
+    khong cham gi: chi doc cap tu tieu de 'bac N' va nut Huan luyen. Chi T3 (auto_tier false) moi can tim bang keo/cham
+    (pick_tier). Doc cap khong ra -> log canh bao, coi nhu cap muc tieu. Tra cap hoac None."""
+    if not ctx.find("train/btn_train"):
+        log.info("Huan luyen: bac linh dang focus khong co nut Huan luyen")
+        return None
+    tier = read_tier(ctx)
+    if tier is None:
+        log.warning("Huan luyen: khong doc duoc cap tu tieu de - coi la T%d", tc.get("tier", 3))
+        tier = tc.get("tier", 3)
+    if tier < low:
+        log.info("Huan luyen: cap dang focus T%d < T%d toi thieu", tier, low)
+        return None
+    return tier
+
+
+T3_FACT = "train_t3_full"      # {"at": epoch}: T3 da du quan -> bo qua buoc keo/cham tim T3 trong t3_recheck_min phut
+
+
+def t3_full_recent(ctx, tc):
+    m = getattr(ctx, "mem", None)
+    v = m.fact(ctx.dev.idx, T3_FACT) if m else None
+    try:
+        return time.time() - float((v or {}).get("at") or 0) < tc.get("t3_recheck_min", 20) * 60
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+
+def note_t3_full(ctx, flag):
+    m = getattr(ctx, "mem", None)
+    if m:
+        m.set_fact(ctx.dev.idx, T3_FACT, {"at": time.time()} if flag else None)
+
+
+def select_t3(ctx, tc):
+    """Keo hang the ve dau (I..IV) roi cham the cap 3; kiem lai nut Huan luyen + cap doc tu tieu de. True neu dung T3."""
+    xs = tc.get("card_x", [100, 205, 308, 410])
+    y = tc.get("card_y", 695)
+    for _ in range(2):
+        ctx.dev.swipe(xs[0] - 40, y, xs[-1] + 40, y, 400)
+        time.sleep(0.6)
+    ctx.tap(xs[2], y, wait=1.0)
+    return bool(ctx.find("train/btn_train")) and read_tier(ctx) == 3
+
+
+def pick_auto(ctx, tc, low, target):
+    """T3 quan trong nhat (chu du an 13/12): luon luyen T3 toi du marches x troops_per_march; T3 du roi moi luyen bac
+    dang focus (cao nhat mo khoa) cung toi so do. Tra cap, None (khong luyen duoc) hoac 't3_full' (T3 vua du -> vao lai
+    man huan luyen de game focus lai bac cao nhat)."""
+    focus = pick_tier_auto(ctx, tc, low)
+    t3 = tc.get("tier", 3)
+    if not focus or focus == t3 or not target or t3_full_recent(ctx, tc):
+        return focus
+    if not select_t3(ctx, tc):
+        log.info("Huan luyen: khong chon duoc T%d (keo/cham) - bo qua T%d lan nay", t3, t3)
+        note_t3_full(ctx, True)
+        return "t3_full"
+    owned = ocr.amount(ocr.text(ctx.shot(), OWNED_ROI, "0123456789,"))
+    if owned is not None and owned >= target:
+        log.info("T%d da du: co %d >= %d - chuyen sang bac cao nhat", t3, owned, target)
+        note_t3_full(ctx, True)
+        return "t3_full"
+    log.info("T%d chua du (%s / %d) - luyen T%d truoc", t3, owned, target, t3)
+    return t3
+
+
 def train_once(ctx, tc):
     """Huan luyen o 1 nha linh dang ranh. Tra ve True neu da bam Huan luyen."""
     if not open_queue(ctx):
@@ -72,11 +152,14 @@ def train_once(ctx, tc):
         ctx.save_debug("train_no_panel")
         return False
     low, target = limits(ctx, tc)
-    tier = pick_tier(ctx, tc, low)
+    auto = bool(tc.get("auto_tier", False))
+    tier = pick_auto(ctx, tc, low, target) if auto else pick_tier(ctx, tc, low)
+    if tier == "t3_full":
+        return "t3_full"
     if not tier:
         log.warning("Khong co cap linh nao mo khoa trong khoang T%d..T%d", low, tc.get("tier", 3))
         return False
-    if target and tier == tc.get("tier", 3):
+    if target and (auto or tier == tc.get("tier", 3)):
         owned = ocr.amount(ocr.text(ctx._img, OWNED_ROI, "0123456789,"))
         if owned is not None and owned >= target:
             log.info("Da du T%d: co %d >= %d (doi x linh moi doi) - khong luyen them", tier, owned, target)
@@ -90,7 +173,9 @@ def train_once(ctx, tc):
         ctx.close_popups(2)          # chi nut X/Dong - KHONG bam 'Dung vat pham' / mua bang kim cuong
         note_nores(ctx, tc)
         return "no_res"
-    if tier < tc.get("tier", 3):
+    if auto and tier == tc.get("tier", 3):
+        note_t3_full(ctx, False)     # vua luyen them T3 -> lan sau kiem lai
+    if not auto and tier < tc.get("tier", 3):
         log.info("Da huan luyen T%d (T%d chua mo khoa)", tier, tc.get("tier", 3))
     else:
         log.info("Da huan luyen T%d", tier)
@@ -171,14 +256,18 @@ def run(ctx):
     if queue_full(ctx):
         log.info("Huan luyen: moi nha linh dang luyen (icon cot trai x/x) - bo qua")
         return 0
-    for _ in range(tc.get("max_queues", 4)):  # moi lan 1 nha linh; het nha ranh thi dung
+    for _ in range(tc.get("max_queues", 4) + 1):  # moi lan 1 nha linh; het nha ranh thi dung (+1: lan 't3_full' khong tinh)
         try:
             ok = train_once(ctx, tc)
         finally:
             ctx.back_out()
+        if ok == "t3_full":
+            continue
         if ok is not True:
             break
         n += 1
+        if tc.get("auto_tier") and n >= tc.get("max_queues", 4):
+            break
     if n:
         m = getattr(ctx, "mem", None)
         if m and m.fact(ctx.dev.idx, NORES_FACT):

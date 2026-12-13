@@ -48,10 +48,11 @@ def test_no_reserve_when_low_hq_done_or_disabled():
 
 
 class _PickCtx:
-    """Man Cai dat Quan doan gia: luc chien theo tab dang chon."""
-    def __init__(self, powers, cur):
-        self.powers, self.cur, self.taps, self.rec = powers, cur, [], 0
+    """Man Cai dat Quan doan gia: anh = so tab dang chon."""
+    def __init__(self, cur, idx=0):
+        self.cur, self.taps, self.rec = cur, [], 0
         self.v = SimpleNamespace()
+        self.dev = SimpleNamespace(idx=idx)
 
     def shot(self):
         return self.cur
@@ -69,23 +70,30 @@ class _PickCtx:
         return True
 
 
-def _pick(monkeypatch, powers, cur):
-    from bot.modules import rebels
-    monkeypatch.setattr(rebels, "legion_power", lambda img: powers.get(img))
-    c = _PickCtx(powers, cur)
-    return gather.pick_legion(c, {}), c
+def _pick(monkeypatch, heroes, cur, idx=0, g=None):
+    monkeypatch.setattr(gather, "has_heroes", lambda img: img in heroes)
+    c = _PickCtx(cur, idx)
+    return gather.pick_legion(c, g or {}), c
 
 
-def test_pick_keeps_owner_formation(monkeypatch):
-    r, c = _pick(monkeypatch, {"1": 9, "2": 220000000}, "2")
+def test_pick_keeps_formation_when_always_pick_off(monkeypatch):
+    r, c = _pick(monkeypatch, {"2"}, "2", g={"always_pick_tab": False})
     assert r == "keep" and c.taps == [] and c.rec == 0        # KHONG bam Doi hinh de xuat
 
 
-def test_pick_skips_busy_tab(monkeypatch):
-    r, c = _pick(monkeypatch, {"1": 9, "2": 9, "3": 180000000, "4": 0, "5": 0}, "1")
-    assert r == "3" and c.rec == 0
+def test_pick_always_taps_a_tab_first(monkeypatch):
+    """12/12: mac dinh luon bam chon tab (tu tab 1) roi moi thu thap, ke ca khi tab dang mo da co tuong."""
+    r, c = _pick(monkeypatch, {"2"}, "2")
+    assert r == "2" and len(c.taps) == 2 and c.rec == 0
 
 
-def test_pick_recommends_only_when_all_empty(monkeypatch):
-    r, c = _pick(monkeypatch, {"1": 0, "2": 9, "3": None, "4": 0, "5": 0}, "1")
+def test_pick_goes_through_tabs_to_one_with_heroes(monkeypatch):
+    r, c = _pick(monkeypatch, {"3"}, "1")
+    assert r == "3" and len(c.taps) == 3 and c.rec == 0
+
+
+def test_pick_recommends_only_for_farm_without_heroes(monkeypatch):
+    r, c = _pick(monkeypatch, set(), "1")
     assert r == "recommended" and c.rec == 1
+    r, c = _pick(monkeypatch, set(), "1", idx=1)              # TK chinh: khong xep lai doi hinh
+    assert r is None and c.rec == 0

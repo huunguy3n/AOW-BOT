@@ -39,5 +39,5 @@ def test_claim_buttons_skips_button_that_does_nothing(monkeypatch):
     monkeypatch.setattr(buttons, "claims", lambda img, roi=None: [b])
     c = types.SimpleNamespace(shot=lambda: next(frames), dev=types.SimpleNamespace(tap=lambda x, y: None),
                               _exp_begin=lambda *a: None, _after_tap=lambda w: None, wait_scale=1.0,
-                              dismiss_reward=lambda: None)
+                              dismiss_reward=lambda: None, is_locked=lambda *a: False)
     assert Ctx.claim_buttons(c, max_taps=3) == 0          # man khong doi sau khi cham -> khong bam lai mai

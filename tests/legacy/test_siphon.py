@@ -366,11 +366,21 @@ def test_send_out_gathers_all_legions(monkeypatch):
     assert S.send_out(ctx, (1, 1)) == 3 and seen["no_reserve"] is True and ctx.no_reserve is False
 
 
-def test_send_out_falls_back_to_camp(monkeypatch):
+def test_send_out_no_camp_by_default(monkeypatch):
+    """11/12: gui thu thap duoc 0 quan doan thi thoi, KHONG cam trai du phong (camp_fallback mac dinh tat)."""
     from bot.modules import gather
     monkeypatch.setattr(gather, "run", lambda ctx: 0)
     monkeypatch.setattr(S, "camp", lambda ctx, base: 1)
-    assert S.send_out(_run_ctx(Store()), (1, 1)) == 1
+    assert S.send_out(_run_ctx(Store()), (1, 1)) == 0
+
+
+def test_send_out_camp_fallback_opt_in(monkeypatch):
+    from bot.modules import gather
+    monkeypatch.setattr(gather, "run", lambda ctx: 0)
+    monkeypatch.setattr(S, "camp", lambda ctx, base: 1)
+    ctx = _run_ctx(Store())
+    ctx.cfg = {**getattr(ctx, "cfg", {}), "siphon": {"mode": "gather", "camp_fallback": True}}
+    assert S.send_out(ctx, (1, 1)) == 1
 
 
 def test_no_reserve_flag_zero_reserve():

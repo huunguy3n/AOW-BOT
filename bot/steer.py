@@ -441,14 +441,15 @@ WEIGHTS = {"buff": 1.0, "attack": 1.0, "attack_with_buff": 0.25, "nerf": 1.6, "d
            "bolt": 4.0, "move": 0.002}   # S3: bo trong so goc (truoc 2026-11-28); bandit chon bien the (bot/steerml.py)
 
 
-def step_limit(urgent, dt):
+def step_limit(urgent, dt, vx=None, dodge=None, squad=None):
     """S0 sua (live #0 29/11): buoc linh toi da moi quyet dinh THEO THOI GIAN giua 2 quyet dinh. Truoc S0 ~1,3 s/quyet
     dinh -> 100 px hop ly; sau S0 ~0,45 s ma van 100 px -> ngon tay chay truoc doi quan, cham mep, nhac tay dat lai 12
     lan / 30 s (truoc 4,4). Gio: ~ toc do linh (VX_S) x dt x 1,2 (ne gap x 2). Ham thuan."""
+    vx, dodge, squad = vx or VX_S, dodge or DODGE_STEP, squad or MAX_SQUAD_STEP
     dt = max(0.1, min(2.0, dt))
     if urgent:
-        return max(50.0, min(float(DODGE_STEP), VX_S * dt * 2.0))
-    return max(30.0, min(float(MAX_SQUAD_STEP), VX_S * dt * 1.2))
+        return max(50.0, min(float(dodge), vx * dt * 2.0))
+    return max(30.0, min(float(squad), vx * dt * 1.2))
 
 
 LANE_KEEP = 0.5           # S0 sua: lan cu chi kem lan tot nhat <= muc nay -> giu lan cu. Phat lai 4 tran #0 29/11: lat
@@ -690,15 +691,20 @@ def battle_opts(bc, ml=None, **meta):
     bc = bc or {}
     return {"ml": ml or {}, "async_drag": bool(bc.get("async_drag", True)), "drag_chunk_px": int(bc.get("drag_chunk_px", 90)),
             "rec_dir": bc.get("rec_dir"), "rec_keep": int(bc.get("rec_keep", 400)),
-            "rec_quality": int(bc.get("rec_quality", 85)), "reach": tuple(bc.get("reach") or REACH), "meta": meta}
+            "rec_quality": int(bc.get("rec_quality", 85)), "serialize": bool(bc.get("serialize", False)), "reach": tuple(bc.get("reach") or REACH), "meta": meta,
+            # 10/12 (chu du an: tay nguoi keo nhanh hon bot nhieu): tran so do 150 tran, muc tieu cach quan > gioi han buoc
+            # o 21 % nhip thuong / 37 % nhip ne gap -> nang tran buoc (vx_s toc do linh px/s gia dinh, 2 tran buoc)
+            "vx_s": float(bc.get("vx_s", VX_S)), "dodge_step": float(bc.get("dodge_step", DODGE_STEP)),
+            "squad_step": float(bc.get("squad_step", MAX_SQUAD_STEP))}
 
 
 def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None, enter_wait=10, scale=1.0, opts=None):
     global _battle_owner
-    with _battle_cv:
-        while _battle_owner not in (None, threading.get_ident()):
-            _battle_cv.wait(1.0)        # may kia cung dang trong tran -> lan luot
-        _battle_owner = threading.get_ident()
+    if (opts or {}).get("serialize", False):     # 09/12: mac dinh 2 may lai tran CUNG LUC (truoc: lan luot, may sau cho het tran may truoc)
+        with _battle_cv:
+            while _battle_owner not in (None, threading.get_ident()):
+                _battle_cv.wait(1.0)        # may kia cung dang trong tran -> lan luot
+            _battle_owner = threading.get_ident()
     try:
         if debug_dir:
             os.makedirs(debug_dir, exist_ok=True)
@@ -706,9 +712,10 @@ def run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None,
         return _run_battle(adb, serial, vision, timeout, debug_dir, is_battle, enter_wait, scale, opts or {})
     finally:
         active_serials.discard(serial)
-        with _battle_cv:
-            _battle_owner = None
-            _battle_cv.notify_all()
+        if (opts or {}).get("serialize", False):
+            with _battle_cv:
+                _battle_owner = None
+                _battle_cv.notify_all()
 
 
 def _draw_debug(img, det, x, cur, tx):
@@ -837,7 +844,8 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             prev_tx = tx
             # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
             if use_async:
-                limit = step_limit(urgent, t_new - (prev_t or t_new - 0.45))
+                limit = step_limit(urgent, t_new - (prev_t or t_new - 0.45), opts.get("vx_s"), opts.get("dodge_step"),
+                                   opts.get("squad_step"))
                 prev_t = t_new
             else:
                 limit = DODGE_STEP if urgent else MAX_SQUAD_STEP

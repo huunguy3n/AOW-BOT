@@ -137,6 +137,11 @@ def _kind(ctx, img, d):
         return "rally"
     if _near(d, ctx.v.find(img, "ally/icon_gift", th=0.8, roi=(330, 600, 210, 300))):
         return "ally_gift"
+    if ctx.v.has("beauty/icon"):
+        from bot.modules import beauty        # 13/12: hinh co gai su kien goc trai (cham do ben phai thanh %)
+        bp = ctx.v.find(img, beauty.ICON, th=0.8, roi=beauty.ICON_ROI)
+        if bp and beauty.icon_dot(img, bp) and 60 <= d[0] - bp[0] <= 150 and abs(d[1] - bp[1]) <= 30:
+            return "beauty"
     if ctx.v.has("mission/icon") and _near(d, ctx.v.find(img, "mission/icon", roi=(440, 90, 100, 420))):
         return "mission"                           # P7-7: icon Su menh -> module rieng (khong mo "generic")
     if _near(d, ctx.v.find(img, "rewards/mail/open_1", roi=(400, 600, 140, 300))):
@@ -171,6 +176,8 @@ def allowed(kind, cfg):
         return mods.get("construct", True), "modules.construct"
     if kind == "shop_gift":
         return mods.get("rewards", True), "modules.rewards"
+    if kind == "beauty":
+        return cfg.get("beauty", {}).get("enabled", True), "beauty.enabled"
     return True, ""
 
 
@@ -232,6 +239,9 @@ def _handle(ctx, kind, x, y):
             return daily.run(ctx)
         if kind == "play":
             return play.run(ctx) or 0
+        if kind == "beauty":      # 13/12: su kien nu than -> dung khan tam
+            from bot.modules import beauty
+            return beauty.run(ctx, need_dot=False) or 0
         if kind == "mission":     # P7-7: Su menh -> chi tab Nhiem vu hang ngay + ruong mien phi (khong mo tab tra phi)
             from bot.modules import mission
             return mission.run(ctx) or 0
@@ -398,24 +408,72 @@ def rcfg(cfg):
     """A-OPT-1 (PM 2026-11-23): reddots khong chay moi lan ghe - gioi han thoi gian / tan suat, nho icon vo ich."""
     return {"claim_grace_s": 90, "final_claims": True,
             "max_rounds": 6, "skip_idle_steps": True, "dead_h": 2, "dead_cap_h": 24, "max_s": 240,
-            "min_interval_min": 30, "defer_to_steps": False,
-            "dot_max_s": 75, "final_sweep": True, "final_max_s": 90, **(cfg.get("reddots") or {})}
+            "min_interval_min": 30, "max_interval_min": 180, "defer_to_steps": False,
+            "dot_max_s": 75, "final_sweep": True, "final_max_s": 60, "final_skip_idle": True, "timeout_skip_min": 45, **(cfg.get("reddots") or {})}
 
 
-def due(last_at, now, interval_min, notify_worked, new_dots):
-    """Co nen quet cham do lan nay khong -> (bool, ly do). Ham thuan (test offline)."""
-    if last_at is None or now - last_at >= interval_min * 60:
-        return True, "toi han"
+def due(last_at, now, interval_min, notify_worked, new_dots, max_interval_min=None):
+    """Co nen quet cham do lan nay khong -> (bool, ly do). Ham thuan (test offline).
+    R2 (chu du an 13/12; do 11-13/12: 410/411 lan quet ly do "toi han" vi moi tai khoan chi duoc ghe ~60+ phut / lan > 30
+    phut, quet 192 s / lan): max_interval_min dat -> chi quet khi co cham do MOI so voi cham do da thu o lan quet truoc,
+    notify vua nhan qua, hoac da qua max_interval_min phut. None = luat cu (min interval)."""
+    if last_at is None:
+        return True, "chua quet lan nao"
     if notify_worked:
         return True, "notify vua nhan duoc qua (co cham do moi)"
     if new_dots:
         return True, f"{len(new_dots)} cham do moi"
+    limit = max_interval_min if max_interval_min else interval_min
+    if now - last_at >= limit * 60:
+        return True, "toi han" if not max_interval_min else f"da {limit} phut chua quet"
     return False, f"da quet luc {time.strftime('%H:%M', time.localtime(last_at))}, khong co cham do moi"
+
+
+def seen_keys(left, tried, temp):
+    """Ham thuan R2: cham do con lai sau quet ma bot DA MO / da biet vo ich (tried) -> lan ghe sau thay lai thi khong tinh
+    la moi. Cham do chua mo (het gio, tam bo vi het quan / gather vua gui...) -> khong ghi, lan sau van la 'moi'."""
+    return sorted({_k2s(_key(d)) for d in left if _key(d) in tried and _key(d) not in temp})
 
 
 def dead_until(n, now, dead_h, cap_h):
     """Vi tri mo ra vo ich lan thu n (lien tiep qua cac lan ghe) -> bo qua dead_h x 2^(n-1) gio, toi da cap_h."""
     return now + min(dead_h * 2 ** max(0, n - 1), cap_h) * 3600
+
+
+def gather_sent(visit_done):
+    """Buoc gather da chay TRONG LAN GHE NAY va gui duoc quan (tra > 0) -> quan doan khong con de lam tinh bao. Ham thuan."""
+    return bool(visit_done) and drain.worked((visit_done or {}).get("gather"))
+
+
+def skip_active(raw, now):
+    """Cac vi tri bi bo do het gio (xuyen luot ghe) con han -> {(x, y)}. Ham thuan."""
+    out = set()
+    for k, u in (raw or {}).items():
+        try:
+            if float(u) > now:
+                out.add(_s2k(k))
+        except (TypeError, ValueError):
+            continue
+    return out
+
+
+def skip_add(raw, left, handled_keys, now, minutes):
+    """Het gio ma con cham do chua xu ly (khong phai da mo / da thu) -> nho `minutes` phut de lan ghe sau khong do lai
+    ngay. Giu cac muc cu con han. Ham thuan -> dict moi."""
+    keep = {k: u for k, u in (raw or {}).items() if _num_ok(u) and float(u) > now}
+    for d in left:
+        k = _key(d)
+        if k not in handled_keys:
+            keep[_k2s(k)] = now + minutes * 60
+    return keep
+
+
+def _num_ok(v):
+    try:
+        float(v)
+        return True
+    except (TypeError, ValueError):
+        return False
 
 
 def _k2s(k):
@@ -447,7 +505,7 @@ def remember(m, idx, rc, old, dead_n, dead, useless, worked_at, now, visit=None)
     return keep
 
 
-def run(ctx, final=False):  # noqa: C901 - vong quet giu nguyen cau truc cu
+def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau truc cu
     """Lam toi khi HET cham do (chu du an 2026-11-20: "con reddots thi phai lam tiep toi khi het").
     Moi vong: notify (icon biet ten) -> moi cham do con lai tren thanh pho -> mo, nhan. Lap lai den khi khong con
     cham do, hoac 1 vong tron khong nhan them duoc gi (cham do khong xu ly duoc an toan, vd chieu mo can kim cuong,
@@ -470,22 +528,47 @@ def run(ctx, final=False):  # noqa: C901 - vong quet giu nguyen cau truc cu
     if m:
         vd = getattr(ctx, "visit_done", None) or {}
         seen = {_s2k(k) for k in (m.fact(idx, "reddots_seen") or [])}
-        new = [d for d in _left(ctx.shot(), ctx.v) if _key(d) not in seen and _k2s(_key(d)) not in old]
-        ok_, why_ = (True, "quet lai cuoi luot") if final else due(
-            m.fact(idx, "reddots_last_at"), t_start, rc["min_interval_min"], drain.worked(vd.get("notify")), new)
+        left0 = _left(ctx.shot(), ctx.v)
+        new = [d for d in left0 if _key(d) not in seen and _k2s(_key(d)) not in old]
+        if final:
+            # R3 (13/12; do 11-13/12: quet cuoi luot 57 s / lan, 274/399 lan chay): 'moi' = chua co luc ket thuc lan quet
+            # chinh TRONG lan ghe nay (truoc day so voi reddots_seen - nay chi giu cham do da mo, se tinh du la moi)
+            lv = m.fact(idx, "reddots_left_visit")
+            if vid is not None and lv == vid:
+                at_end = {_s2k(k) for k in (m.fact(idx, "reddots_left_all") or [])}
+                new = [d for d in new if _key(d) not in at_end]
+            # 10/12 (chu du an: 1 luot > 20 phut; do 24h: reddots_final 130 s / luot, gan nhu luon tra 0): quet lai cuoi
+            # luot CHI khi vua nhan duoc qua (claimed) hoac co cham do MOI so voi lan quet truoc
+            ok_, why_ = ((True, f"quet lai cuoi luot: nhan qua {claimed}, {len(new)} cham do moi")
+                         if (claimed or new or not rc["final_skip_idle"])
+                         else (False, "cuoi luot khong nhan duoc gi, khong co cham do moi"))
+        else:
+            ok_, why_ = due(
+                m.fact(idx, "reddots_last_at"), t_start, rc["min_interval_min"], drain.worked(vd.get("notify")), new,
+                rc.get("max_interval_min"))
         if not ok_:
             log.info("Cham do: bo qua lan nay (%s)", why_)
+            if not final:       # R3: quet cuoi luot so voi cham do luc nay (khong coi cham do cu la moi)
+                m.set_fact(idx, "reddots_left_all", sorted({_k2s(_key(d)) for d in left0}))
+                m.set_fact(idx, "reddots_left_visit", vid)
             return 0
         log.info("Cham do: quet (%s), toi da %s s", why_, rc["max_s"] or "-")
     total, dead = 0, set()          # dead: vi tri da mo ma khong nhan duoc gi -> khong mo lai trong buoc nay
     useless, worked_at = set(), set()   # vo ich -> nho lau dan; lam duoc viec -> xoa dem vo ich
     # G3: tri nho cham do vo ich giua cac lan ghe (het han) -> khong mo lai moi lan ghe
     dead |= {_s2k(k) for k in old}
+    if m and not final and rc["timeout_skip_min"]:
+        # 10/12: cham do bi bo do het gio o lan ghe truoc -> khong do lai ngay (do 24h: ~100 lan "het N s - dung (con 3-9)")
+        sk = skip_active(m.fact(idx, "reddots_timeout_skip"), t_start)
+        if sk:
+            dead |= sk
+            log.info("Cham do: bo qua %d vi tri bi bo do het gio o lan truoc (nho %s phut)", len(sk), rc["timeout_skip_min"])
     if old:
         log.info("Cham do: bo qua %d vi tri da biet la vo ich (tri nho)", len(old))
     handled = {}                    # vi tri -> so lan da xu ly trong buoc nay
     spent, prot = {}, set()         # P13d-1: giay da ton / vi tri; vi tri loai bao ve (khong ghi vao tri nho vo ich)
     ignored = set()                 # cham do CO Y bo qua (tap hop phan quan, qua lien minh het luot) -> khong tinh 'con sot'
+    temp = set()                    # R2: bo TAM (het quan, gather vua gui, de buoc rieng) -> lan ghe sau van tinh la moi
     use_notify = ctx.cfg.get("modules", {}).get("notify", True)
     left, timed_out, img = [], False, None
     guard = tapguard.of(ctx)       # P12-2: toa do 2 lan vo hieu (ca o buoc khac trong lan ghe) -> bo qua
@@ -506,11 +589,16 @@ def run(ctx, final=False):  # noqa: C901 - vong quet giu nguyen cau truc cu
             todo = _order([d for d in guard.keep("reddot", _left(img, ctx.v)) if _key(d) not in dead])
             if not todo:
                 break
-            (x, y), kind = pick([(d, _kind(ctx, img, d)) for d in todo])   # P7-3: so do co the nhan truoc
-            k = _key((x, y))
-            if not in_budget(kind, time.time(), deadline, rc["claim_grace_s"]):
-                timed_out = True        # P10-5: het gio - chi con loai nhan qua (thu, qua lien minh...) duoc lam them
+            # P10-5: het gio - chi con loai nhan qua (thu, qua lien minh...) duoc lam them. 09/12: loc TRUOC khi chon,
+            # truoc day cham do khong phai nhan qua nam tren cung lam dung ca vong -> thu / hop qua ben duoi khong toi
+            kinded = [(d, _kind(ctx, img, d)) for d in todo]
+            ready = [dk for dk in kinded if in_budget(dk[1], time.time(), deadline, rc["claim_grace_s"])]
+            if len(ready) < len(kinded):
+                timed_out = True
+            if not ready:
                 break
+            (x, y), kind = pick(ready)
+            k = _key((x, y))
             if spent.get(k, 0) >= rc["dot_max_s"]:     # P13d-1: tran thoi gian MOI cham do - khong ket 1 diem
                 dead.add(k)
                 log.info("Cham do %s @%d,%d: da ton %.0f s (tran %s s) - sang cham khac", kind, x, y, spent.get(k, 0), rc["dot_max_s"])
@@ -521,11 +609,21 @@ def run(ctx, final=False):  # noqa: C901 - vong quet giu nguyen cau truc cu
             if step_later:
                 dead.add(k)
                 ignored.add(k)
+                temp.add(k)
                 log.info("Cham do %s @%d,%d: buoc rieng '%s' chay sau trong luot nay - de no lam", kind, x, y, step_later)
+                continue
+            if kind == "intel" and gather_sent(getattr(ctx, "visit_done", None)):
+                # 10/12 (chu du an, #1 23:08): gather da gui het quan doan -> cham do tinh bao o quet cuoi luot lam tinh bao
+                # SAU gather, khong con quan. De lan ghe sau (tinh bao chay truoc gather).
+                dead.add(k)
+                ignored.add(k)
+                temp.add(k)
+                log.info("Cham do intel @%d,%d: gather da gui quan trong luot nay - de tinh bao lan ghe sau", x, y)
                 continue
             if kind == "intel" and notify.intel_stopped(ctx):     # P13j: het quan doan ranh -> khong mo lai
                 dead.add(k)
                 ignored.add(k)
+                temp.add(k)
                 log.info("Cham do intel @%d,%d: het quan doan ranh trong luot ghe nay - bo qua", x, y)
                 continue
             ok, gate = allowed(kind, ctx.cfg)
@@ -600,7 +698,14 @@ def run(ctx, final=False):  # noqa: C901 - vong quet giu nguyen cau truc cu
         img = ctx.shot()
     if m:
         remember(m, idx, rc, old, dead_n, dead - prot, useless, worked_at, time.time(), vid)
-        m.set_fact(idx, "reddots_seen", sorted({_k2s(_key(d)) for d in _left(img, ctx.v)}))
+        if not final and rc["timeout_skip_min"]:
+            m.set_fact(idx, "reddots_timeout_skip",
+                       skip_add(m.fact(idx, "reddots_timeout_skip"), left if timed_out else [],
+                                set(handled) | set(worked_at) | set(prot), time.time(), rc["timeout_skip_min"]))
+        end_left = _left(img, ctx.v)
+        m.set_fact(idx, "reddots_seen", seen_keys(end_left, dead | set(handled), temp))
+        m.set_fact(idx, "reddots_left_all", sorted({_k2s(_key(d)) for d in end_left}))
+        m.set_fact(idx, "reddots_left_visit", vid)
     _keep_last(ctx, img)
     if left and not timed_out:
         ctx.save_debug("reddots_left")      # -> buoc ghi "co anh loi" (khong tinh la xong sach)

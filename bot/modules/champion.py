@@ -1,13 +1,14 @@
-"""P13d-5 (t87u) Quan quan tuan - DAT CUOC bang thanh/bar su kien ("So huu 20000"), KHONG kim cuong.
+"""P13d-5 (t87u) Quan quan tuan - DAT CUOC bang diem su kien ("So huu 9000"), KHONG kim cuong.
 
-Luong (anh data/owner-feedback/p13/cuoc_1..3):
-  1. popup "Cuoc cua toi" ("Chua dat cuoc"): bam "Dat cuoc" duoi "Goi y cuoc"
-  2. man tran ("Giai doan cuoc", Phe Cong / Phe thu, thanh % 99% vs 1%): bam "Dat cuoc"
-  3. hop "Cuoc va dat cuoc": doc % hai ben (thanh do-xanh), KEO thanh truot HET ve ben % CAO HON (trai lon -> keo trai,
-     phai lon -> keo phai), doc lai so tien ben do == "So huu", roi bam "Dat cuoc".
-An toan: chi nut co chu "Dat cuoc" (khong co dau hieu tra phi - buttons.is_danger); khong thay chu "So huu" (tien su kien)
-thi KHONG dat; khong bao gio nut kim cuong / mua them. Ham quyet dinh la ham thuan (test offline), phan chay thiet bi mong.
-Vao man cuoc: bot/modules/reddots.py (_open_dot) goi handle() khi icon vua mo ra la man cuoc; chua co duong vao rieng.
+Luong (chu du an 08/12, anh tests/fixtures/champion/):
+  0. khong phai buoc rieng (chu du an 09/12): tab "Quan quan tuan" cua Hoat dong co cham do -> notify.hub goi
+     from_tab() -> "Vao lich thi dau" -> tab duoi co chu "cuoc"
+  1. popup "Cuoc cua toi": bam "Dat cuoc" duoi "Goi y cuoc" (ke ca khi da co cuoc khac dang cho)
+  2. man tran ("Giai doan cuoc", Phe Cong / Phe thu): bam "Dat cuoc"
+  3. hop "Cuoc va dat cuoc": doc % hai ben (thanh do-xanh), KEO thanh truot HET ve ben % CAO HON, kiem nut keo nam o
+     dau do va so diem ben do > 0 (moi tran co tran rieng, vd 1000/9000 so huu), roi bam "Dat cuoc".
+An toan: chi nut co chu "cuoc" (khong co dau hieu tra phi - buttons.is_danger); khong thay chu "So huu" (tien su kien)
+thi KHONG dat; khong bao gio nut "+" / kim cuong / mua them. Ham quyet dinh la ham thuan (test offline).
 """
 import logging
 import re
@@ -16,14 +17,21 @@ import time
 import cv2
 import numpy as np
 
-from bot import buttons, ocr
+from bot import badges, buttons, ocr
 
 log = logging.getLogger("aow")
 
-BET_RX = r"\bd[aeo]t cu[oa]c\b"            # "Dat cuoc" (OCR 'eng' mat dau)
+BET_RX = r"\bcu[oa][a-z]?\b"              # "Dat cuoc" (OCR hay hong chu "Dat" / chu cuoi)
 TITLE_MY = (140, 105, 260, 55)             # "Cuoc cua toi"
 TITLE_STAGE = (100, 125, 340, 40)          # "Giai doan cuoc  hh:mm:ss"
 MAX_DRAGS = 3
+MAX_BETS = 30              # tran an toan 1 lan vao; dung that khi het cham do / het diem
+RETRY_MIN = 60             # 09/12: vao ma khong dat duoc tran nao -> N phut sau moi vao lai (champion.retry_min)
+END_MIN_DX = 80                            # nut keo cach tam >= px nay = da o dau thanh truot
+AMOUNT_DX, AMOUNT_W = (-190, 138), 52      # so diem hai dau: lech x so voi tam nut keo luc chua keo
+SUGGEST_Y = 0.7                            # "Goi y cuoc" o 30% duoi popup "Cuoc cua toi"
+SCHEDULE_TABS = 5                          # so tab duoi man lich thi dau
+SCHEDULE_LABEL = (925, 30)                 # (y, cao) dong CHU cua tab duoi (cao hon thi lan icon: "ko cua toi")
 
 
 # ---------------- ham thuan ----------------
@@ -40,10 +48,9 @@ def pick_side(left_pct, right_pct):
 
 def bar_split(img, roi=None):
     """Thanh ty le cuoc (do ben trai, xanh duong ben phai): do rong doan do / (do + xanh) -> (left%, right%) | None."""
-    ox, oy = 0, 0
     if roi:
         x, y, w, h = roi
-        img, ox, oy = img[y:y + h, x:x + w], x, y
+        img = img[y:y + h, x:x + w]
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     red = (((H <= 6) | (H >= 172)) & (S >= 150) & (V >= 90))
@@ -97,18 +104,39 @@ def parse_amounts(text):
     return [int(t) for t in re.findall(r"\d+", text or "")]
 
 
-def verified(side, amounts, owned):
-    """Sau khi keo: so tien ben `side` == So huu (het), ben kia == 0."""
-    if side not in ("left", "right") or owned is None or len(amounts) < 2:
+def verified(side, start_x, handle_x, amount, owned):
+    """Sau khi keo: nut keo nam o dau ben `side` va so diem ben do trong 1..So huu (tran moi tran < So huu)."""
+    if side not in ("left", "right") or None in (start_x, handle_x, amount, owned):
         return False
-    mine, other = (amounts[0], amounts[-1]) if side == "left" else (amounts[-1], amounts[0])
-    return mine == owned and other == 0
+    moved = start_x - handle_x if side == "left" else handle_x - start_x
+    return moved >= END_MIN_DX and 0 < amount <= owned
+
+
+def amount_roi(side, start_x, y):
+    """O chua so diem ben `side` (cung hang thanh truot)."""
+    x = start_x + AMOUNT_DX[0 if side == "left" else 1]
+    return max(0, x), max(0, y - 16), AMOUNT_W, 32
+
+
+def is_bet_text(text):
+    t = _norm(text)
+    return bool(re.search(BET_RX, t)) and not buttons.is_danger(t)
 
 
 def bet_buttons(img, roi=None):
-    """Nut co chu 'Dat cuoc' (khong dau hieu tra phi), duoi len tren: nut LOW NHAT = nut dat cuoc chinh cua man."""
-    out = buttons.with_text(img, BET_RX, roi=roi)
+    """Nut co chu '...cuoc' (khong dau hieu tra phi), duoi len tren: nut LOW NHAT = nut dat cuoc chinh cua man."""
+    out = [b for b in buttons.find(img, roi=roi)
+           if is_bet_text(ocr.text(img, (b.x - b.w // 2, b.y - b.h // 2, b.w, b.h), vi=True))]
     return sorted(out, key=lambda b: -b.y)
+
+
+def schedule_button(img):
+    """Nut 'Vao lich thi dau' o day tab Quan quan tuan -> Button | None."""
+    for b in buttons.find(img, roi=(0, 820, 540, 120)):
+        t = _norm(ocr.text(img, (b.x - b.w // 2, b.y - b.h // 2, b.w, b.h), vi=True))
+        if "thi d" in t and not buttons.is_danger(t):
+            return b
+    return None
 
 
 def has_owned_label(text):
@@ -117,14 +145,16 @@ def has_owned_label(text):
 
 # ---------------- thiet bi ----------------
 def _txt(ctx, img, roi):
-    return _norm(ocr.text(img, roi, scale=3, psm=7))
+    return _norm(ocr.text(img, roi, scale=3, psm=7, vi=True))
 
 
 def screen_of(ctx, img):
-    """'my_bets' (Cuoc cua toi) | 'stage' (man tran) | 'dialog' (Cuoc va dat cuoc) | None."""
+    """'my_bets' (Cuoc cua toi) | 'schedule' (lich thi dau) | 'stage' (man tran) | 'dialog' (Cuoc va dat cuoc) | None."""
     if "cuoc cua" in _txt(ctx, img, TITLE_MY):
         return "my_bets"
-    if "giai doan cuoc" in _txt(ctx, img, TITLE_STAGE) or "doan cuoc" in _txt(ctx, img, TITLE_STAGE):
+    if my_bets_tab(ctx, img):                  # truoc 'stage': man lich cung co dong "Giai doan cuoc"
+        return "schedule"
+    if "doan cuoc" in _txt(ctx, img, TITLE_STAGE):
         return "stage"
     if handle_center(img) and bar_split(img) and bet_buttons(img):
         return "dialog"
@@ -134,7 +164,7 @@ def screen_of(ctx, img):
 def owned_amount(ctx, img, handle_y):
     """'So huu N' nam duoi thanh truot ~ +85 px."""
     roi = (150, min(900, handle_y + 68), 240, 34)
-    t = ocr.text(img, roi, scale=3, psm=7)
+    t = ocr.text(img, roi, scale=3, psm=7, vi=True)
     n = parse_amounts(t)
     return n[-1] if n and has_owned_label(t) else None     # khong thay chu "So huu" -> khong dat (khong biet loai tien)
 
@@ -152,55 +182,146 @@ def _bet_dialog(ctx):
     if owned is None or owned <= 0:
         log.info("Quan quan: khong doc duoc 'So huu' - khong dat (khong dung kim cuong)")
         return 0
-    ok = False
+    start_x, ok, amount = h[0], False, None
     for k in range(MAX_DRAGS):
         x1, y1, x2, y2 = drag_plan(side, h)
         ctx.dev.swipe(x1, y1, x2, y2, ms=700)
         time.sleep(0.8)
         img = ctx.shot()
-        amounts = parse_amounts(ocr.text(img, (0, max(0, h[1] - 16), 540, 32), "0123456789", scale=3, psm=7))
-        if verified(side, amounts, owned):
+        now = handle_center(img)
+        n = parse_amounts(ocr.text(img, amount_roi(side, start_x, y1), "0123456789", scale=3, psm=7))
+        amount = n[0] if n else None
+        if now and verified(side, start_x, now[0], amount, owned):
             ok = True
             break
-        log.info("Quan quan: keo lan %d chua het (so tien %s, so huu %s)", k + 1, amounts, owned)
-        h = handle_center(img) or h
+        log.info("Quan quan: keo lan %d chua het (nut %s, so diem %s, so huu %s)", k + 1, now, amount, owned)
+        h = now or h
     if not ok:
         log.info("Quan quan: keo khong het ve ben %s - huy, khong dat", side)
         ctx.save_debug("champion_drag")
         return 0
     btns = bet_buttons(img)
     if not btns:
+        ctx.save_debug("champion_dialog")
         return 0
     b = btns[0]
     ctx.tap(b.x, b.y, wait=2.0)
-    log.info("Quan quan: dat cuoc %d (so huu, het) ben %s (%s%%)", owned, side, pct[0] if side == "left" else pct[1])
+    if screen_of(ctx, ctx.shot()) == "dialog":
+        log.info("Quan quan: bam 'Dat cuoc' ma hop van mo - dung")
+        ctx.save_debug("champion_confirm")
+        return 0
+    log.info("Quan quan: dat cuoc %d (so huu %d) ben %s (%s%%)", amount, owned, side,
+             pct[0] if side == "left" else pct[1])
     return 1
 
 
-def handle(ctx, rounds=4):
-    """Dang o 1 trong 3 man cuoc -> lam tiep toi khi dat xong. -> 1 neu da dat cuoc, 0 neu khong."""
-    done = 0
-    for _ in range(rounds):
+def bet_dot(img, tab):
+    """Cham do goc tren-phai tab "Cuoc cua toi" (tab = diem cham). Con cham = con tran phai dat."""
+    x = tab[0]
+    return bool(badges.red_dots(img, (x + 20, 872, 45, 45)))
+
+
+def handle(ctx, max_bets=MAX_BETS):
+    """Dang o 1 trong 3 man cuoc -> dat ("Goi y cuoc") TOI KHI tab "Cuoc cua toi" het cham do (chu du an 08/12) hoac
+    het diem. max_bets chi la tran an toan.
+    -> so tran da dat."""
+    done, just_bet, tab_taps = 0, False, 0
+    # moi tran 5 man: lich -> cuoc cua toi -> tran -> hop cuoc -> tran (quay ra); 4n+2 cu chi dat 4/5 (#0 08/12)
+    for _ in range(6 * max_bets + 4):
         img = ctx.shot()
         scr = screen_of(ctx, img)
         if scr == "my_bets":
-            if "chua dat" not in _txt(ctx, img, (100, 380, 340, 120)):
-                log.info("Quan quan: da dat cuoc roi - bo qua")
-                return done
-            if not has_owned_label(_txt(ctx, img, (150, 160, 240, 34))):
-                return done
-            btns = bet_buttons(img)
+            just_bet = False
+            owned = _txt(ctx, img, (150, 155, 240, 34))
+            if not has_owned_label(owned):
+                break
+            if parse_amounts(owned)[-1:] == [0]:
+                log.info("Quan quan: het diem su kien")
+                break
+            btns = bet_buttons(img, roi=(0, int(img.shape[0] * SUGGEST_Y), img.shape[1], int(img.shape[0] * 0.22)))
             if not btns:
-                return done
+                log.info("Quan quan: khong con goi y cuoc")
+                break
+            ctx.tap(btns[0].x, btns[0].y, wait=2.0)
+        elif scr == "schedule":
+            just_bet = False
+            tab = my_bets_tab(ctx, img)
+            if tab and not bet_dot(img, tab):
+                log.info("Quan quan: het cham do - xong (%d tran lan nay)", done)
+                break
+            if tab_taps <= done and tap_my_bets(ctx, img):     # 1 lan mo "Cuoc cua toi" cho moi tran
+                tab_taps += 1
+                continue
+            btns = bet_buttons(img) if not done else []       # tab khong mo duoc -> nut "Dat cuoc" tren so do
+            if not btns:
+                break
             ctx.tap(btns[0].x, btns[0].y, wait=2.0)
         elif scr == "stage":
+            if just_bet:                       # vua dat xong tran nay -> quay ra, khong dat lai
+                ctx.back_out(1)
+                continue
             btns = bet_buttons(img)
             if not btns:
-                return done
+                break
             ctx.tap(btns[0].x, btns[0].y, wait=2.0)
         elif scr == "dialog":
-            done = _bet_dialog(ctx)
-            return done
+            if not _bet_dialog(ctx):
+                break
+            done, just_bet = done + 1, True
+            if done >= max_bets:
+                break
+        elif just_bet:                          # dat xong popup dong (chay that 08/12 chi dat 1 tran) -> mo lai
+            ctx.save_debug("champion_after_bet")
+            just_bet = False
+            if not tap_my_bets(ctx, img):
+                break
         else:
-            return done
+            break
     return done
+
+
+def my_bets_tab(ctx, img):
+    """Man lich thi dau: diem cham tab duoi "Cuoc cua toi" -> (x, y) | None."""
+    if img.shape[0] < 940:                     # anh cat / man khac co
+        return None
+    w = img.shape[1] // SCHEDULE_TABS
+    y, h = SCHEDULE_LABEL
+    for i in range(SCHEDULE_TABS):
+        if "cuoc cua" in _txt(ctx, img, (i * w, y, w, h)):
+            return i * w + w // 2, 915
+    return None
+
+
+def tap_my_bets(ctx, img):
+    p = my_bets_tab(ctx, img)
+    if p:
+        ctx.tap(p[0], p[1], wait=2.0)
+    return bool(p)
+
+
+def from_tab(ctx):
+    """Dang o 1 tab cua "Hoat dong tro choi". Tab co nut "Vao lich thi dau" -> vao, cuoc toi khi het cham do, quay lai
+    trung tam. -> so tran da dat | None (khong phai tab cuoc / dang tat modules.champion)."""
+    if not ctx.cfg.get("modules", {}).get("champion", True):
+        return None
+    go = schedule_button(ctx.shot())
+    if not go:
+        return None
+    m, idx = getattr(ctx, "mem", None), ctx.dev.idx
+    wait_min = float(ctx.cfg.get("champion", {}).get("retry_min", RETRY_MIN))
+    if m and wait_min > 0 and time.time() - float(m.fact(idx, "champion_none_at") or 0) < wait_min * 60:
+        return None                 # 09/12: lan truoc khong dat duoc tran nao -> khong vao lai (217 lan keo hong / 2 ngay)
+    ctx.tap(go.x, go.y, wait=2.5)
+    n = 0
+    if screen_of(ctx, ctx.shot()):
+        n = handle(ctx, int(ctx.cfg.get("champion", {}).get("max_bets", MAX_BETS)))
+    else:
+        log.info("Quan quan: khong nhan ra man lich thi dau - luu anh")
+        ctx.save_debug("champion_schedule")
+    if m:
+        m.set_fact(idx, "champion_none_at", None if n else time.time())
+    for _ in range(4):
+        if ctx.is_home() or schedule_button(ctx.shot()):
+            break
+        ctx.back_out(1)
+    return n

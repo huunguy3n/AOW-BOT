@@ -121,9 +121,15 @@ def recenter_hq(ctx):
         return False
     m = getattr(ctx, "mem", None)
     idx = ctx.dev.idx
+    seq = getattr(ctx.dev, "act_seq", None)
+    if seq is not None and getattr(ctx, "_recenter_seq", None) == seq:
+        # R4 (13/12; 11-13/12: ~1000 lan the gioi <-> thanh pho trong buoc upgrade): vua can giua xong, chua co cham /
+        # keo nao -> camera van o nha chinh, khong ra the gioi lan nua (truoc day wrench_upgrades roi goto_hq can giua 2 lan)
+        return True
     if ctx.world_ready():
         ctx.ensure_world()
         ctx.ensure_city()
+        ctx._recenter_seq = getattr(ctx.dev, "act_seq", None)
         return True
     last = m.fact(idx, "recenter_fail") if m else None
     if last and time.time() - float(last) < 6 * 3600:
@@ -132,6 +138,7 @@ def recenter_hq(ctx):
     ctx.ensure_city()
     if ctx.goto("world", rounds=3):
         ctx.ensure_city()
+        ctx._recenter_seq = getattr(ctx.dev, "act_seq", None)
         return True
     if m:
         m.set_fact(idx, "recenter_fail", time.time())
@@ -456,6 +463,8 @@ def run(ctx):
             built, res = hq_chain(ctx)
         else:
             log.info("Xay theo nha chinh: bo (%s)", why)
+            if hqplan.waiting_resources(ctx):
+                res = "blocked"     # R3: van giu tai nguyen cho nha chinh (khong nang nha khac)
     # Chu du an 06/12 (#6: nha chinh -> Nhay sang cong trinh phu thieu tai nguyen, roi bot nang nha tai nguyen 8 -> 9,
     # 9 -> 10 - tieu het tai nguyen can cho nha chinh): chuoi nha chinh THIEU TAI NGUYEN ('blocked') -> CHO tai nguyen,
     # khong nang nha khac (build.other_when_nores false). Chi nang nha khac khi khong tim duoc viec cho nha chinh.

@@ -101,10 +101,20 @@ class HumanWatch:
             elif code == "ABS_MT_POSITION_Y":
                 ry = int(val, 16)
             elif code == "BTN_TOUCH" and val == "DOWN":
-                down = {"ts": time.time(), "pts": [], "before": None, "step": self.ctx.step}
-                threading.Thread(target=lambda d=down: d.__setitem__("before", self._shot()), daemon=True).start()
+                down = {"ts": time.time(), "pts": [], "before": None, "step": self.ctx.step,
+                        "decided": threading.Event(), "mine": False}
+                threading.Thread(target=self._decide, args=(down,), daemon=True).start()
             elif code == "BTN_TOUCH" and val == "UP" and down:
-                pts = down["pts"] or [(0, 0)]
+                down["decided"].wait(1.0)
+                if down["mine"]:            # cu cham cua bot: khong chup anh, khong dem (09/12)
+                    if self.dev.perf is not None:
+                        self.dev.perf.add("bot_touch_seen", 0.0, "human")
+                    down = None
+                    continue
+                if not down["pts"]:         # khong co toa do (nhieu / su kien la): khong phai thao tac tay
+                    down = None
+                    continue
+                pts = down["pts"]
                 (x1, y1), (x2, y2) = pts[0], pts[-1]
                 # 'input tap/swipe' cua chinh bot cung hien o day (LDPlayer) -> bo neu trung luc + cho bot vua cham.
                 # Lenh adb tra ve SAU khi su kien da phat -> doi 0,3 s cho bot ghi xong roi moi so.
@@ -131,6 +141,20 @@ class HumanWatch:
                 pt = (round(rx * SX / s), round(ry * SY / s))
                 if not down["pts"] or down["pts"][-1] != pt:
                     down["pts"].append(pt)
+
+    def _decide(self, d):
+        """Cho toa do dau tien roi hoi Device: cu cham nay la cua bot? Phai -> bo, khong chup anh 'truoc' (truoc day
+        chup 26.590 anh thua / 24 gio, moi cu cham bot deu chup roi moi bo). Khong phai -> chup nhu cu."""
+        t0 = time.time()
+        while not d["pts"] and time.time() - t0 < 0.4:
+            time.sleep(0.02)
+        try:
+            if d["pts"] and self.dev.is_mine(d["ts"], *d["pts"][0]):
+                d["mine"] = True
+        finally:
+            d["decided"].set()
+        if not d["mine"]:
+            d["before"] = self._shot()
 
     def _bot_touch(self, t, x, y):
         t_end = time.time() + 0.3

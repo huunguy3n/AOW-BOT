@@ -63,7 +63,11 @@ def note_started(ctx):
 def screen_level(img):
     import re
     m = re.search(r"(\d+)", ocr.text(img, LEVEL_ROI, "0123456789"))
-    return int(m.group(1)) if m else None
+    lv = int(m.group(1)) if m else None
+    if lv is not None and not 1 <= lv <= MAX_LEVEL:
+        log.info("Doc cap cong trinh ra %d (ngoai 1..%d) - bo", lv, MAX_LEVEL)
+        return None
+    return lv
 
 
 MAX_LEVEL = 30   # cap toi da moi cong trinh (chu du an 2026-11-21)
@@ -422,6 +426,19 @@ def press_upgrade_again(ctx, lv):
     return True
 
 
+def hq_capped(ctx, img, lv=None):
+    """Man dang hien la nang cap NHA CHINH va da toi build.hq_max_level? Lay so lon hon giua cap vua doc va cap da
+    nho, de OCR doc hong / doc thap khong lam lot tran (chu du an 08/12: farm dung o 19)."""
+    if not ctx.v.find(img, "build/title_hq"):
+        return False
+    prev = hqlevel.stored(ctx)
+    if lv is not None and not hqlevel.sane(prev, lv):   # P14: lan doc vo ly khong duoc kich hoat "da toi gioi han"
+        log.warning("Nha chinh: BO lan doc cap %s (dang luu %s)", lv, prev)
+        lv = None
+    known = [x for x in (lv, prev) if x is not None]
+    return bool(known) and max(known) >= ctx.cfg.get("build", {}).get("hq_max_level", 22)
+
+
 def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     """Dang o menu cong trinh (icon Tang cap) hoac man Tang cap. Tra ve: 'started' | 'hq_cap' |
     'blocked' (thieu dieu kien/tai nguyen/het tho) | 'expanded' (sau 'Nhay' da danh phien quan mo rong lanh tho) |
@@ -467,8 +484,8 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     ctx.last_is_hq = is_hq
     if is_hq and lv is not None:   # nho cap cho huan luyen / web - P13i: qua cong, 1 lan doc khong ha cap
         hqlevel.record(ctx, [(lv, True)], "man nang cap nha chinh (title_hq)")
-    if is_hq and lv is not None and lv >= cap:
-        log.info("Nha chinh da cap %d >= gioi han %d - khong nang", lv, cap)
+    if is_hq and hq_capped(ctx, img, lv):
+        log.info("Nha chinh (cap %s) da toi gioi han %d - khong nang", lv if lv is not None else "?", cap)
         return "hq_cap"
     jump = first_jump(ctx.v, img)
     if jump:

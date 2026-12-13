@@ -59,6 +59,16 @@ CREATE TABLE IF NOT EXISTS battle_ev (
   id INTEGER PRIMARY KEY, inst INTEGER NOT NULL, at REAL NOT NULL, kind TEXT NOT NULL, step TEXT, decision TEXT,
   pred TEXT, ours INTEGER, enemy INTEGER, p_win REAL, result TEXT, note TEXT);
 CREATE INDEX IF NOT EXISTS battle_kind_t ON battle_ev(kind, at);
+CREATE TABLE IF NOT EXISTS intel_snap (
+  id INTEGER PRIMARY KEY, inst INTEGER NOT NULL, at REAL NOT NULL, phase TEXT NOT NULL, sig TEXT, n INTEGER, shot TEXT);
+CREATE TABLE IF NOT EXISTS intel_change (
+  id INTEGER PRIMARY KEY, inst INTEGER NOT NULL, t0 REAL NOT NULL, t1 REAL NOT NULL, changed INTEGER NOT NULL,
+  added TEXT, removed TEXT);
+CREATE INDEX IF NOT EXISTS intel_snap_t ON intel_snap(inst, at);
+CREATE TABLE IF NOT EXISTS gather_dur (
+  id INTEGER PRIMARY KEY, inst INTEGER NOT NULL, at REAL NOT NULL, depart INTEGER NOT NULL, rtype TEXT NOT NULL,
+  level INTEGER NOT NULL, tab TEXT, load INTEGER, secs INTEGER NOT NULL, UNIQUE(inst, depart));
+CREATE INDEX IF NOT EXISTS gather_dur_k ON gather_dur(inst, rtype, level);
 CREATE INDEX IF NOT EXISTS exp_tpl ON exp(tpl, x, y);
 CREATE INDEX IF NOT EXISTS runs_inst_t ON runs(inst, started);
 CREATE INDEX IF NOT EXISTS visits_inst_t ON visits(inst, started);

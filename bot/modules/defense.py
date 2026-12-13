@@ -200,6 +200,13 @@ def row24_y(y12, y3d, title_text):
     return y if re.search(r"24", title_text(y) or "") else None
 
 
+def no_row24(ctx, img):
+    """Bang khong co dong 24h: dong chi hien khi con vat pham, luc do "3 ngay" nam sat ngay duoi "12h" (anh that
+    05-06/12) -> True."""
+    r12, r3 = ctx.v.find(img, ROWS[12], th=0.9), ctx.v.find(img, ROWS[72], th=0.85)
+    return bool(r12 and r3 and 0 < r3[1] - r12[1] <= ROW_STEP * 1.5)
+
+
 def find_row(ctx, img, hours):
     """-> (x, y, score) dong khien `hours` | None. Dong 24h chua co anh mau -> tim bang OCR (row24_y)."""
     if hours != 24 or tplneed.has(ctx.v, ROWS[24], ""):
@@ -252,18 +259,48 @@ def recheck_left(ctx):
 CONFIRM_RX = re.compile(r"x\w{0,2}c nh\w{0,2}n|\bdong y\b|\bok\b")
 
 
+BUY_DLG_RX = re.compile(r"mua va|xac nhan \w{0,4} ?mua|vat ph")         # "Chi huy truong, xac nhan muon mua va dung vat pham nay?"
+REPLACE_DLG_RX = re.compile(r"cong don|thay th|dao cu nay|trang th")     # "trang thai nay khong the cong don ... se bi thay the"
+
+
 def confirm_dialog(ctx):
     """Hop xac nhan mua khien khong khop anh mau common/btn_confirm (nghi ngo 29/11) -> nut xanh co chu 'Xac nhan' /
-    'Dong y' / 'OK' giua man. Khong bam nut nao khac."""
+    'Dong y' / 'OK' giua man. 12/12 (chu du an: "ket o buoc mua, thanh toan bang gems, khong bam tiep"; anh
+    logs/inv/shield 12/12 #9): game con 2 hop khac, bot truoc day khong bam cai nao:
+      (a) "xac nhan muon mua va dung vat pham nay?" - MOT nut xanh "Dung dao cu <kim cuong>" (OCR nut rong) -> bam nut do;
+      (b) "trang thai nay khong the cong don ... trang thai truoc se bi thay the" - nut Huy (trai) / Dung (phai) -> bam Dung.
+    Nhan hop theo CHU CAU HOI (khong theo nut). Chi goi sau khi shield_choice da cho phep mua. Lap toi 3 hop lien tiep."""
     from bot import buttons
-    img = ctx.shot()
-    for b in buttons.find(img, (40, 250, 460, 550)):
-        t = buttons.read_text(img, b)
-        if CONFIRM_RX.search(t):
-            log.info("Khien: bam '%s' @%d,%d (hop xac nhan)", t, b.x, b.y)
+    pressed = False
+    for _ in range(3):
+        img = ctx.shot()
+        if img is None:
+            break
+        done = False
+        for b in buttons.find(img, (40, 250, 460, 550)):
+            t = buttons.read_text(img, b)
+            if CONFIRM_RX.search(t):
+                log.info("Khien: bam '%s' @%d,%d (hop xac nhan)", t, b.x, b.y)
+                ctx.tap(b.x, b.y, wait=1.5)
+                done = True
+                break
+        if not done:
+            q = ocr.text(img, (40, 420, 430, 70), vi=True).lower()
+            btns = sorted(buttons.find(img, (40, 520, 460, 130)), key=lambda b: b.x)
+            if btns and REPLACE_DLG_RX.search(q) and len(btns) >= 2:
+                b = btns[-1]                      # nut phai = "Dung" (trai = "Huy")
+                log.info("Khien: hop 'trang thai bi thay the' -> bam 'Dung' @%d,%d", b.x, b.y)
+            elif btns and BUY_DLG_RX.search(q) and len(btns) == 1:
+                b = btns[0]                       # nut duy nhat "Dung dao cu <kim cuong>"
+                log.info("Khien: hop 'xac nhan mua va dung' (%r) -> bam 'Dung dao cu' @%d,%d", q[:40], b.x, b.y)
+            else:
+                break
             ctx.tap(b.x, b.y, wait=1.5)
-            return True
-    return False
+            done = True
+        pressed = pressed or done
+        if not done:
+            break
+    return pressed
 
 
 def _snap(ctx, tag):
@@ -309,6 +346,10 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
         ctx.back_out()
         return "active"
     row = find_row(ctx, img, hours)
+    if not row and hours == 24 and no_row24(ctx, img):
+        log.info("Khong co vat pham khien 24h (bang khong co dong 24h)")
+        ctx.back_out()
+        return "no_item"
     if not row:
         log.warning("Khong thay dong khien %dh", hours)
         ctx.back_out()
@@ -513,6 +554,15 @@ def _defend(ctx, d, force):
         else:
             res = attack_shield(ctx)
             log.info("Bi tan cong ngay thuong -> %s", res)
-    if d.get("evacuate_troops"):
-        evacuate(ctx)
+    # 11/12 (chu du an: #8 het quan doan van di tim mo): may dang hut (res == "siphon") quan da ra ngoai het ->
+    # khong so tan; hanh quan day cung khong gui them
+    if d.get("evacuate_troops") and res != "siphon":
+        try:
+            full = bool(ctx.march_full())
+        except Exception:     # noqa: BLE001 - khong doc duoc thi cu so tan nhu cu
+            full = False
+        if full:
+            log.info("Bi tan cong: hanh quan da day - khong so tan them")
+        else:
+            evacuate(ctx)
     return res

@@ -161,6 +161,18 @@ def ensure(ctx, c, days, now, why=""):
         if r:
             return r
         log.warning("Ngay chien tranh: khong dung duoc Hiep uoc + khien 1h -> khien tuc thi (12h)")
+    elif plan.action == "prep_shield":
+        # 12/12 (chu du an): Hiep uoc dang chay (chuan bi 1h roi bao ho 8h) -> chi khien 1h che luc chuan bi; hong thi
+        # thu lai lan ghe sau, KHONG mua 12h (het Hiep uoc moi bat khien 12h)
+        ok = defense.shield(ctx, hours=1, allow_buy=bool(c["buy_gems"]), extend=True, cap=c["gem_cap"],
+                            src=defense.WAR_SRC) == "shielded"
+        if ok and mem:
+            end = (peace_at or now) + (float(c["peace_prep_min"]) * 60 + float(c["peace_hours"]) * 3600)
+            mem.set_fact(idx, "war_shield_until", end)
+            mem.set_fact(idx, "war_shield_at", now)
+        if not ok:
+            log.warning("Ngay chien tranh: khong bat duoc khien 1h che luc Hiep uoc chuan bi - thu lai lan sau")
+        return 1 if ok else 0
     elif plan.action != "shield":
         return 0
     hours = defense.war_shield(ctx, plan.need_s, bool(c["buy_gems"]), c["gem_cap"])

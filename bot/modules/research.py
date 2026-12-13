@@ -367,6 +367,33 @@ def tree_update(tree, tab, page, cands, now):
     return tree
 
 
+def tree_first_page(tree, tab, skips, now):
+    """Trang cuon dau tien cua nhanh `tab` con node lam duoc (a < b, chua bi bo qua) theo ban do cay -> int | None. Chu du an
+    13/12: da luu node ma moi luot van quet tu trang 0, mo lai node cham moc So Cong Nghe -> cuon thang toi do (ham thuan)."""
+    best = None
+    for k, v in ((tree or {}).get("nodes") or {}).items():
+        parts = k.split(":")
+        if len(parts) != 4 or parts[0] != str(tab) or not v[0] < v[1] or (skips or {}).get(k, 0) > now:
+            continue
+        try:
+            pg = int(parts[1])
+        except ValueError:
+            continue
+        best = pg if best is None else min(best, pg)
+    return best
+
+
+REC_CAPPED_FACT = "research_rec_capped"      # {"until": epoch, "hq": cap nha chinh}: node Khuyen khich cham moc So Cong Nghe
+
+
+def rec_capped_recent(entry, now, hq):
+    """Node 'Khuyen khich' vua cham moc So Cong Nghe (cung cap nha chinh) -> khong bam 'Den' lai (ham thuan)."""
+    try:
+        return bool(entry) and float(entry.get("until") or 0) > now and entry.get("hq") == hq
+    except (TypeError, ValueError, AttributeError):
+        return False
+
+
 def tree_mark_scanned(tree, tab, now, hq=None):
     """Da quet het nhanh nay (khong con node lam duoc) luc `now`."""
     tree = tree if isinstance(tree, dict) else {}
@@ -471,6 +498,13 @@ def pick_and_start(ctx, rc):
             if i or tab:
                 ctx.tap(95 + 175 * int(tab), 82, wait=1.5)
             page, capped = 0, 0
+            fp = tree_first_page(tree, tab, skips, time.time())
+            if fp and fp < rc.get("pages_per_branch", 4):
+                log.info("Nghien cuu: ban do cay - nhanh %s cuon thang toi trang %d", tab, fp)
+                for _ in range(fp):
+                    ctx.dev.swipe(270, 650, 270, 300, 500)
+                    time.sleep(0.8)
+                page = fp
             while page < rc.get("pages_per_branch", 4) and capped < rc.get("capped_per_branch", 4):
                 if time.time() - t0 > rc.get("max_s", 150):
                     log.info("Nghien cuu: het %ss cho luot nay", rc.get("max_s", 150))
@@ -551,7 +585,11 @@ def run(ctx):
                      f"{left // 86400}d {left % 86400 // 3600}h{left % 3600 // 60:02d}" if left else "?")
             return 0
         ctx.save_debug("research_screen")     # khong thay nut "Chi tiet" -> luu anh doi chieu (#1 dang nghien cuu 13 ngay)
-        rec = recommended(ctx)                # truoc het: lam theo "Khuyen khich" (chu du an 2026-11-22)
+        if rec_capped_recent(m.fact(ctx.dev.idx, REC_CAPPED_FACT) if m else None, time.time(), hq):
+            log.info("Nghien cuu: node Khuyen khich vua cham moc So Cong Nghe - khong bam 'Den' lai, dung ban do cay")
+            rec = "unknown"
+        else:
+            rec = recommended(ctx)            # truoc het: lam theo "Khuyen khich" (chu du an 2026-11-22)
         if rec == "started":
             clear_nores(ctx)
             return 1
@@ -559,6 +597,9 @@ def run(ctx):
             set_nores(ctx, rc)
             return 0
         if rec == "capped":
+            if m:
+                m.set_fact(ctx.dev.idx, REC_CAPPED_FACT,
+                           {"until": time.time() + rc.get("capped_skip_h", 12) * 3600, "hq": hq})
             log.info("Nghien cuu: node Khuyen khich cham moc So Cong Nghe -> lui ve node cu (tren -> duoi), het thi doi tab")
             for _ in range(rc.get("pages_per_branch", 4)):     # 'Den' da cuon cay xuong node de xuat -> ve dau cay
                 ctx.dev.swipe(270, 300, 270, 750, 400)

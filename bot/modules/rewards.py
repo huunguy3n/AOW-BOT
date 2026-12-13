@@ -23,6 +23,11 @@ ITEM_DOTS = {"mail": (480, 100, 60, 760)}   # cham do tren tung dong thu (s15325
 def claim_tab(ctx, claims, onces, max_taps, route=None):
     n = ctx.claim_loop(claims, max_taps) if claims else 0
     roi = ONCE_ROI.get(route)
+    dots_roi = ITEM_DOTS.get(route)
+    # R1 (13/12): 3 ngay 584 lan "Doc & nhan nhanh" khong doi man (khong con thu nao) va van cong n += 1 -> buoc bao
+    # "co nhan" sai, cham do quet lai. Tuyen co cot cham do dong (thu): khong con dong cham do -> khong bam.
+    if onces and dots_roi and not red_dots(ctx.shot(), dots_roi):
+        return n
     for o in onces:  # nut luon hien (vd "Doc & nhan nhanh") -> bam 1 lan; P10-5: lap lai (toi 3) khi dong thu con cham do
         for k in range(3):
             if not (ctx.tap_tpl(o, wait=1.5, roi=roi) if roi else ctx.tap_tpl(o, wait=1.5)):

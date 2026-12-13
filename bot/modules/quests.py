@@ -316,6 +316,9 @@ def run(ctx):
                     blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.HERO, now, _ttl(ctx))
                     _save_blocks(ctx, blocks)
                     log.info("Nhiem vu: dong tuong khong nang duoc tuong nao -> chan toi khi chu nhiem vu doi")
+            if res in ("hq_cap", "follow_build_hq_cap"):   # nha chinh da toi tran -> khong mo lai dong nay moi luot
+                blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.HQ_CAP, now, _ttl(ctx))
+                _save_blocks(ctx, blocks)
             if res == "blocked":
                 # R2 (C2, chu du an duyet 02/12): bam 'Tang cap' nhung thieu tai nguyen (dong do X; goi trong tui da thu)
                 # -> 130 lan / 3 ngay bam lai moi luot. Chan dong toi khi tai nguyen tang (observe) hoac het nores_retry_h

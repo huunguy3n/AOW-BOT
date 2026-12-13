@@ -44,6 +44,7 @@ def test_expand_hq_done():
 
 def test_busy_legion_tries_next(monkeypatch):
     """Thu that #1 29/11: quan doan 2 dang thu thap -> Xuat chinh khong roi man -> thu quan doan khac."""
+    monkeypatch.setattr(rebels, "pred_win", lambda img: True)      # 08/12: du bao thang -> moi toi buoc Xuat chinh
     from types import SimpleNamespace
     taps, seen = [], {"n": 0}
     rc = {"legion_levels": {"1": 30, "2": 25, "3": 25}, "recommend": False}
@@ -66,6 +67,7 @@ def test_busy_legion_tries_next(monkeypatch):
 
 
 def test_all_legions_busy_returns_zero(monkeypatch):
+    monkeypatch.setattr(rebels, "pred_win", lambda img: True)      # 08/12: du bao thang -> moi toi buoc Xuat chinh
     from types import SimpleNamespace
     monkeypatch.setattr(rebels, "weak_dialog", lambda img: False)
     rc = {"legion_levels": {"1": 30, "2": 25}, "recommend": False}
@@ -107,6 +109,7 @@ def test_weak_dialog_text_ocr_variants():
 
 
 def test_all_legions_weak_tries_lower_level(monkeypatch):
+    monkeypatch.setattr(rebels, "pred_win", lambda img: True)      # 08/12: du bao thang -> moi toi buoc Xuat chinh
     from types import SimpleNamespace
     monkeypatch.setattr(rebels, "weak_dialog", lambda img: True)
     rc = {"legion_levels": {"1": 30, "2": 25}, "recommend": False}

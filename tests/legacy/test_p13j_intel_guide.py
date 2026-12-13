@@ -146,7 +146,7 @@ def test_follow_decide_taps_object(path, at):
     _check_point(path, (x, y), at)
     assert tutorial.guide_visible(V, f).startswith(guide_tile.WHY)
     assert tutorial.guide_visible(V, f, lambda x, y: True) is None
-    assert not tutorial.decide(V, f, state={})[3].startswith(guide_tile.WHY)    # tan thu: luat cu giu nguyen
+    assert tutorial.decide(V, f, state={})[3].startswith(guide_tile.WHY)        # 08/12: ca trong tan thu
 
 
 # ---------------------------------------------------------------- sau "Di"

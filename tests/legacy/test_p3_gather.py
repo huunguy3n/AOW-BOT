@@ -208,6 +208,7 @@ def fake_ocr(monkeypatch):
                          amount=lambda s: int(s) if s and s.isdigit() else None,
                          seconds=lambda s: 1008 if s == "00:16:48" else None)
     monkeypatch.setattr(gather, "ocr", ns)
+    monkeypatch.setattr(gather, "has_heroes", lambda img: True)     # quan doan dang chon co tuong
     monkeypatch.setattr(gather.time, "sleep", lambda s: None)
     return texts
 

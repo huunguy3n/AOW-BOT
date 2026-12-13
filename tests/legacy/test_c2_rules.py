@@ -11,21 +11,6 @@ from bot.modules import daily, play, quests, rebels
 NOW = 1_800_000_000.0
 
 
-# ---------- R3: may farm xuat chinh theo luc chien de xuat ----------
-def test_power_ok_needs_margin_and_numbers():
-    assert rebels.power_ok(413_421, 230_000, 0.1)            # #0 Lv.1: 413k >= 230k x 1,1
-    assert not rebels.power_ok(240_000, 230_000, 0.1)        # du suc nhung khong du bien
-    assert not rebels.power_ok(None, 230_000) and not rebels.power_ok(413_421, None)
-
-
-def test_ladder_skips_levels_known_too_strong():
-    rec = {"pw": {"35": 900_000_000, "30": 200_000_000, "25": 60_000_000, "20": 22_280_000, "1": 230_000},
-           "ours": 413_421}
-    assert rebels.too_strong(rec, 30) and not rebels.too_strong(rec, 1) and not rebels.too_strong(rec, 15)
-    assert rebels.ladder_levels({}, rec, now=NOW) == [15, 10, 5, 1]   # cap chua biet de xuat van thu
-    assert rebels.ladder_levels({}, {}, now=NOW) == [35, 30, 25, 20]  # chua co tri nho: nhu cu
-
-
 # ---------- R4: #1 bo cap khi moi quan doan du cap dang ban / yeu ----------
 I1 = {"legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}}
 
@@ -164,36 +149,19 @@ def _rally_ctx():
     return ctx, calls
 
 
-def test_r3_launch_rally_marches_on_power(monkeypatch):
+def test_farm_rally_marches_without_power_check(monkeypatch):
+    """08/12 (thay R3): man tap ket khong co du bao -> toi uu roi Xuat chinh, khong so luc chien."""
     ctx, _ = _rally_ctx()
     monkeypatch.setattr(rebels, "recommend", lambda c: True)
-    monkeypatch.setattr(rebels, "wait_pred", lambda c, **k: False)
-    monkeypatch.setattr(rebels, "legion_power", lambda img: 413_421)
     monkeypatch.setattr(rebels, "march_out", lambda c, rc, lv: "sent")
     sent = []
     monkeypatch.setattr(rebels, "_rally_sent", lambda c, rec, lv, legion, pw, record: sent.append(lv) or 1)
-    rec = {"fail": {}}
-    assert rebels.launch_rally(ctx, {}, rec, 1, "230000") == 1
-    assert sent == [1] and rec["pw"] == {"1": 230000} and rec["ours"] == 413_421
-
-
-def test_r3_launch_rally_too_weak_or_unreadable(monkeypatch):
-    monkeypatch.setattr(rebels, "recommend", lambda c: True)
-    monkeypatch.setattr(rebels, "wait_pred", lambda c, **k: False)
-    monkeypatch.setattr(rebels, "legion_power", lambda img: 413_421)
-    monkeypatch.setattr(rebels, "march_out", lambda *a: (_ for _ in ()).throw(AssertionError("khong duoc xuat chinh")))
-    for pw in ("22280000", ""):                                 # qua suc / khong doc duoc de xuat -> khong xuat chinh
-        ctx, _ = _rally_ctx()
-        rec = {"fail": {}}
-        assert rebels.launch_rally(ctx, {}, rec, 20, pw) == -1
-        assert "20" in rec["fail"]
+    assert rebels.launch_rally(ctx, {}, {"fail": {}}, 20, "22280000") == 1 and sent == [20]
 
 
 def test_r3_game_weak_dialog_counts_as_loss(monkeypatch):
     ctx, _ = _rally_ctx()
     monkeypatch.setattr(rebels, "recommend", lambda c: True)
-    monkeypatch.setattr(rebels, "wait_pred", lambda c, **k: False)
-    monkeypatch.setattr(rebels, "legion_power", lambda img: 413_421)
     monkeypatch.setattr(rebels, "march_out", lambda c, rc, lv: "weak")
     rec = {"fail": {}}
     assert rebels.launch_rally(ctx, {}, rec, 1, "230000") == -1 and "1" in rec["fail"]

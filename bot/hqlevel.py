@@ -15,6 +15,28 @@ log = logging.getLogger("aow")
 KEY = "hq_level"
 PENDING = "hq_low_pending"          # {"lv", "n", "at", "src"}: cap thap hon da doc duoc, chua du 2 lan
 PENDING_TTL_S = 24 * 3600
+NEWBIE_HQ = 8           # nha chinh 7 -> 8 la het giai doan tan thu (bot/novice_popup.py)
+MAX_HQ = 30             # cap toi da cua game: doc ra so lon hon (411, 2411) = OCR sai
+# P14: thay doi KHONG HOP LY so voi cap dang luu: tut tu >= 8 xuong 1-4 ("11" doc thanh "1"), hoac nhay >= 10 cap
+COLLAPSE_FROM, COLLAPSE_TO = 8, 4
+LEAP_FROM, LEAP = 5, 10
+COLLAPSE_READS = 4      # tut sau chi nhan khi doc lai o dot KHAC van ra y vay (1 dot toi da 3 lan doc)
+
+
+def unfinished(done, hq):
+    """Ham thuan: tai khoan con dang tan thu? Chua biet cap nha chinh, hoac chua xong tan thu va cap < 8."""
+    return hq is None or (not done and hq < NEWBIE_HQ)
+
+
+def collapse(prev, lv):
+    return prev is not None and prev >= COLLAPSE_FROM and lv <= COLLAPSE_TO
+
+
+def sane(prev, lv):
+    """Ham thuan: 1 lan doc `lv` co dung duoc khong (so voi cap dang luu `prev`)? Tut sau xet rieng o record()."""
+    if lv is None or not 1 <= lv <= MAX_HQ:
+        return False
+    return not (prev is not None and prev >= LEAP_FROM and lv - prev >= LEAP)
 
 
 def judge_hq(prev, reads):
@@ -56,7 +78,7 @@ def stored(ctx):
     inst = getattr(getattr(ctx, "store", None), "inst", None)
     if inst is not None:
         vals.append(inst(idx).get(KEY))
-    nums = [int(v) for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    nums = [int(v) for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool) and 1 <= v <= MAX_HQ]
     return max(nums) if nums else None
 
 
@@ -84,6 +106,8 @@ def _commit(ctx, prev, lv):
     if store is not None:
         store.update(idx, hq_level=lv)
     if m is not None:
+        if prev is not None and prev != lv:
+            m.set_fact(idx, "hq_level_changed_at", time.time())   # R4: learngap bo lich su cu khi nha chinh doi cap
         m.set_fact(idx, KEY, lv)
         note_hq(m, idx, prev, lv, (ctx.cfg.get("build") or {}).get("hq_targets"))
 
@@ -96,6 +120,12 @@ def record(ctx, reads, source):
         return None
     idx, m, now = ctx.dev.idx, getattr(ctx, "mem", None), time.time()
     prev = stored(ctx)
+    bad = sorted({lv for lv, _ in got if not sane(prev, lv)})
+    if bad:
+        log.warning("Nha chinh may %d: BO lan doc %s (%s) - vo ly so voi cap dang luu %s", idx, bad, source, prev)
+        got = [(lv, lab) for lv, lab in got if sane(prev, lv)]
+        if not got:
+            return None
     if prev is not None and all(lv < prev for lv, _ in got):
         values = {lv for lv, _ in got}
         if len(values) != 1:
@@ -104,10 +134,11 @@ def record(ctx, reads, source):
             return None
         lv = values.pop()
         total = _pending(m, idx, lv, now) + sum(lab for _, lab in got)
-        if total < 2:
+        need = COLLAPSE_READS if collapse(prev, lv) else 2
+        if total < need:
             _set_pending(m, idx, {"lv": lv, "n": total, "at": now, "src": source} if total else None)
-            log.info("Nha chinh may %d: doc cap %d < cap dang luu %d (%s) - CHUA ghi (%d/2 lan doc chi tiet khop)", idx,
-                     lv, prev, source, total)
+            log.info("Nha chinh may %d: doc cap %d < cap dang luu %d (%s) - CHUA ghi (%d/%d lan doc chi tiet khop)", idx,
+                     lv, prev, source, total, need)
             return None
         _set_pending(m, idx, None)
         log.warning("Nha chinh may %d: HA cap %d -> %d (%d lan doc chi tiet khop nhau, nguon cuoi: %s)", idx, prev, lv,

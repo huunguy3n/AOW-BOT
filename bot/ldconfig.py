@@ -12,6 +12,7 @@ import time
 RES_KEY = "advancedSettings.resolution"
 DPI_KEY = "advancedSettings.resolutionDpi"
 ADB_KEY = "basicSettings.adbDebug"
+ROOT_KEY = "basicSettings.rootMode"
 DEFAULT_DISPLAY = (540, 960, 240)       # rong, cao, DPI (ADR-0003)
 _ADB_RE = re.compile(rb'("basicSettings\.adbDebug"\s*:\s*)(-?\d+|true|false|null|"[^"\r\n]*")')
 

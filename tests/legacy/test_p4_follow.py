@@ -128,10 +128,12 @@ def test_build_mode_gives_up_after_drags():
     assert acts[:3] == ["wait"] * 3 and acts[3] == "build_fail"
 
 
-def test_build_mode_tutorial_never_gives_up():
+def test_build_mode_tutorial_gives_up_only_after_long_wait():
+    """08/12: truoc day tan thu cho mai (#7 281 nhip) -> nay huy sau BUILD_STUCK_WAITS, lau hon follow."""
     v = V({"common/btn_close": (504, 875)})
     st = {"follow": False, "in_build": True, "drags": 8}
-    assert all(tutorial.decide(v, IMG, i, st)[0] == "wait" for i in range(8))
+    acts = [tutorial.decide(v, IMG, i, st)[0] for i in range(tutorial.BUILD_STUCK_WAITS)]
+    assert acts[:-1] == ["wait"] * (tutorial.BUILD_STUCK_WAITS - 1) and acts[-1] == "build_fail"
 
 
 # ---------- hoi quy tren anh that (chi khi co logs/shots local; fixture khong co trong git) ----------

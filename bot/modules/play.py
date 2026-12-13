@@ -5,7 +5,7 @@
                 THUA (khong danh lai trong arena.lost_days ngay). Khong bam "Lam moi" / mua luot (co the ton kim cuong).
 TK farm cap thap chua mo -> khong thay nut "Loi choi" / the -> bo qua.
 """
-import logging, re, time
+import logging, os, re, time
 import cv2, numpy as np
 from bot import ocr
 from bot.modules import campaign
@@ -105,6 +105,34 @@ def is_burning(img, x, y, half=(38, 48)):
     m = (((H <= 8) | (H >= 172)) & (S >= 150) & (V >= 140)).astype(np.uint8)
     n, _, st, _ = cv2.connectedComponentsWithStats(m)
     return any(st[i][2] >= 25 and st[i][3] >= 25 and st[i][4] < 0.35 * st[i][2] * st[i][3] for i in range(1, n))
+
+
+BURN_FRAMES, BURN_GAP_S = 4, 0.3
+
+
+def burning_over_frames(ctx, x, y, frames=BURN_FRAMES, gap=BURN_GAP_S):
+    """Chu du an 08/12 (van co xe dang chay bi lot): lua nhap nhay, co khung chi thay khoi -> nhin vai khung cach nhau
+    gap giay, thay chay o BAT KY khung nao = dang chay. -> (dang chay, khung cuoi). Chi goi cho xe sap duoc chon."""
+    img = None
+    for i in range(max(1, frames)):
+        if i:
+            time.sleep(gap)
+        img = ctx.shot()
+        if is_burning(img, x, y):
+            return True, img
+    return False, img
+
+
+def save_burn_miss(frame, x, y):
+    """Xe qua duoc buoc loc lua nhung popup ban do bao da bi cuop -> luu khung ban do luc chon de do lai nguong."""
+    try:
+        if frame is None or not hasattr(frame, "shape"):
+            return
+        d = os.path.join("logs", "inv", "loot_burn_miss")
+        os.makedirs(d, exist_ok=True)
+        cv2.imwrite(os.path.join(d, f"{time.strftime('%Y%m%d-%H%M%S')}-x{x}-y{y}.png"), frame)
+    except Exception as e:      # noqa: BLE001 - luu anh hong khong duoc lam hong cuop xe
+        log.debug("loot_burn_miss: %s", e)
 
 
 CRYSTAL_ROI = (40, 650, 200, 80)   # hang vat pham van chuyen tren popup xe (duoi dong luc chien y~634)
@@ -245,11 +273,10 @@ def same_target(name, power, rec, tol):
 
 
 def loot_ok(lm, power, name=None, legion=None, margin=0.97, now=None):
-    """Co nen cuop doi thu luc chien 'power' khong (ham thuan). -> (True|False, ly do)
-    - da THUA nguoi nay (ten hoac luc chien +-3 %) trong 14 ngay -> khong
-    - luc chien >= nguong da thua thap nhat x margin -> khong
-    - biet luc chien quan doan minh: ti le doi thu/minh >= ti le da thua -> khong; > max(1, ti le da thang x 1,15) -> khong
-      (chua thang lan nao: chi danh doi thu YEU hon quan doan minh)."""
+    """Co nen cuop doi thu nay khong (ham thuan) -> (True|False, ly do).
+    Chu du an 11/12: luc chien chi de tham khao -> KHONG con bo theo nguong luc chien da thua / ti le luc chien (thua 167M
+    nhung co the thang 200M vi chi so an). Chi con: da THUA dung nguoi nay (theo TEN; luc chien +-3 % chi khi mat ten) trong
+    14 ngay -> khong. Khong doc duoc luc chien ho ve -> khong chon (power_check / pre_check xu ly viec so voi ta)."""
     now = now or time.time()
     if power is None:
         return False, "khong doc duoc luc chien"
@@ -258,15 +285,6 @@ def loot_ok(lm, power, name=None, legion=None, margin=0.97, now=None):
             continue
         if same_target(name, power, x, 0.03):
             return False, f"da thua {x.get('name') or ''} truoc day"
-    if lm.get("lose_min") and power >= lm["lose_min"] * margin:
-        return False, f"luc chien >= nguong da thua {lm['lose_min']:,}"
-    if legion:
-        r = power / legion
-        if lm.get("ratio_bad") and r >= lm["ratio_bad"] * margin:
-            return False, f"ti le {r:.2f} >= ti le da thua {lm['ratio_bad']:.2f}"
-        cap = max(1.0, (lm.get("ratio_ok") or 0) * 1.15)
-        if r > cap:
-            return False, f"ti le {r:.2f} > nguong thang {cap:.2f}"
     return True, "ok"
 
 
@@ -335,31 +353,32 @@ def own_power(img):
     return None
 
 
-def power_check(guard, ours, margin=0.0):
-    """P8-2 (chu du an 2026-11-24, lan cuop xe SR thua: ho ve 243.560.931 > ta 222.749.681). Ham thuan -> (ok, ly do).
-    Chi danh khi DOC DUOC ca hai so, ho ve < ta va ta >= ho ve x (1 + margin). Khong doc duoc -> khong danh mo."""
+LOSE_PCT = 0.10          # chu du an 11/12: chi bo xe khi ho ve manh hon ta tu 10 % tro len
+
+
+def power_check(guard, ours, margin=LOSE_PCT):
+    """Chu du an 11/12: luc chien chi de THAM KHAO (chi so an trong game - tuong, trang bi, ky nang - gop vao thang thua: thua
+    luc chien 167M van thang 200M). Ham thuan -> (ok, ly do). Chi BO XE khi ho ve >= ta x (1 + margin) (mac dinh 10 %);
+    ho ve yeu hon / hon ta < 10 % -> danh. Khong doc duoc luc chien ho ve -> khong chon (khong so sanh duoc);
+    khong doc duoc luc chien ta -> van danh (chi tham khao). (P8-2 cu: danh khi ta >= ho ve x 1,15.)"""
     if not guard:
         return False, "khong doc duoc luc chien ho ve"
     if not ours:
-        return False, "khong doc duoc luc chien ta"
-    if guard >= ours:
-        return False, f"ho ve {guard:,} >= ta {ours:,}"
-    if ours < guard * (1 + (margin or 0.0)):
-        return False, f"ta {ours:,} < ho ve {guard:,} x {1 + margin:.2f}"
+        return True, "khong doc duoc luc chien ta - luc chien chi tham khao, van danh"
+    m = margin if margin is not None else LOSE_PCT
+    if guard >= ours * (1 + m):
+        return False, f"ho ve {guard:,} >= ta {ours:,} x {1 + m:.2f} (thua tu {m:.0%})"
     return True, "ok"
 
 
-def pre_check(guard, legion, account=None, margin=0.0):
-    """P10-1 (live3 15:39:04: ho ve 108.031.985 > TONG luc chien ta 79.829.544 ma log "CHON DUOC" vi chua biet luc
-    doi). Ham thuan, loc o popup xe -> (ok, ly do). Biet luc doi hanh quan (man doi hinh lan truoc) -> power_check.
-    Chua biet: luc doi <= tong luc chien tai khoan -> ho ve >= tong luc chien = chac chan manh hon -> bo; con lai cho qua
-    TAM (kiem lai bang luc doi that sau "Doi hinh de xuat")."""
+def pre_check(guard, legion, account=None, margin=LOSE_PCT):
+    """Loc som o popup xe -> (ok, ly do). Biet luc doi hanh quan (man doi hinh lan truoc) -> power_check (chi bo khi ho ve
+    manh hon >= 10 %). Chua biet luc doi: danh TAM (kiem lai o man doi hinh); luc chien tong tai khoan khong con chan
+    (11/12: chi tham khao)."""
     if not guard:
         return False, "khong doc duoc luc chien ho ve"
     if legion:
         return power_check(guard, legion, margin)
-    if account and guard >= account:
-        return False, f"ho ve {guard:,} >= tong luc chien ta {account:,} (doi hanh quan con yeu hon)"
     return True, "tam (chua biet luc doi - kiem o man doi hinh)"
 
 
@@ -535,9 +554,12 @@ def _loot_once(ctx, lc):
                 ok, why = pre_check(pw, legion, account, pmargin)
             log.info("Cuop boc: xe %s %s '%s' luc chien %s -> %s", col, r, name, pw,
                      ("CHON DUOC" if why == "ok" else f"CHON TAM, {why}") if ok else why)
-            if ok:
-                cands.append((pw, x, y, name))
             ctx.tap(270, 150, wait=0.8)                 # dong popup (cham ra ngoai)
+            if ok:                                      # 08/12: soi lua qua vai khung truoc khi nhan lam ung vien
+                if burning_over_frames(ctx, x, y)[0]:
+                    log.info("Cuop boc: xe '%s' dang chay (lua nhap nhay) - bo", name)
+                else:
+                    cands.append((pw, x, y, name))
         if cands or not refresh_trucks(ctx, lc):        # P7-6: chua co xe SR/SSR pha le -> lam moi
             break
         img = ctx.shot()
@@ -545,7 +567,8 @@ def _loot_once(ctx, lc):
         log.info("Cuop boc: khong co xe SR/SSR cho pha le nao trong nguong luc chien")
         return 0
     pw, x, y, name = min(cands)
-    if is_burning(ctx.shot(), x, y):                    # xe vua bi nguoi khac cuop trong luc doc
+    burning, map_frame = burning_over_frames(ctx, x, y)
+    if burning:                                         # xe vua bi nguoi khac cuop trong luc doc
         log.info("Cuop boc: xe '%s' vua bi cuop (dang chay) - bo", name)
         return "retry"
     ctx.tap(x, y, wait=1.2)
@@ -565,6 +588,7 @@ def _loot_once(ctx, lc):
         rok, rwhy = robbed_ok(rl, lc.get("robbed_need", 2))
         if not rok:
             ctx.save_debug("loot_robbed")
+            save_burn_miss(map_frame, x, y)
             log.info("Cuop boc: xe '%s' - %s - bo, chon xe khac", name, rwhy)
             _mark_skip(lm, name, pw)
             _loot_save(ctx, lm)

@@ -104,6 +104,20 @@ def chest_dot(img, c):
     return any(10 <= st[k][2] <= 26 and 10 <= st[k][3] <= 26 and st[k][4] >= 0.6 * st[k][2] * st[k][3] for k in range(1, n))
 
 
+LABEL_ROI = (0, 328, 130, 30)         # nhan "Mien phi" (chu cam) ngay duoi ruong goc tren-trai
+
+
+def free_chest_by_text(img):
+    """(x, y) tam ruong neu duoi no co nhan chu CAM ("Mien phi"), khong thi None (chua toi gio -> nhan la dong ho trang).
+    OCR doc rong chu cam tren nen dong (anh chu du an 13/12) nen dem diem anh cam: 94 diem tren anh that."""
+    if not isinstance(img, np.ndarray):
+        return None
+    x, y, w, h = LABEL_ROI
+    hsv = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
+    m = (hsv[..., 0] >= 8) & (hsv[..., 0] <= 22) & (hsv[..., 1] >= 140) & (hsv[..., 2] >= 190)
+    return (50, 300) if int(m.sum()) >= 50 else None
+
+
 def free_chest(ctx):
     """Qua ky dieu: ruong goc tren-trai co CHAM DO -> cham (mien phi) -> nhan."""
     if not tplneed.has(ctx.v, "mission/free_chest", "ruong mien phi Qua ky dieu (goc tren-trai, co dong ho)"):
@@ -111,7 +125,10 @@ def free_chest(ctx):
     img = ctx.shot()
     c = ctx.v.find(img, "mission/free_chest", roi=FREE_CHEST_ROI)
     if not c:
-        return 0
+        c = free_chest_by_text(img)     # 13/12: anh mau cu chi 0,49 tren anh that (nen game dong) -> doc chu "Mien phi" duoi ruong
+        if not c:
+            log.info("Su menh: khong thay ruong Qua ky dieu (anh mau / chu 'Mien phi')")
+            return 0
     if not chest_dot(img, c):
         log.info("Su menh: ruong Qua ky dieu chua co cham do (chua toi gio mien phi)")
         return 0

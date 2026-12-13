@@ -10,6 +10,7 @@ from aowbot.domain import rollout
 from aowbot.domain import warday as warday_rules
 from web import auth
 from web.options import MODULES, GROUPS, INSTANCE_OPTIONS
+from bot import accounts
 from bot.vnames import fix_name
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -162,7 +163,7 @@ def create_app(runner, store, ring, password=None):
             mem = getattr(runner, "mem", None)
             bo = [{"step": b[0], "fails": b[1], "until": b[2], "note": b[3]} for b in mem.backoffs(idx)] if mem else []
             rs = s.get("research")
-            if isinstance(rs, dict) and rs.get("name"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
+            if isinstance(rs, dict) and rs.get("name") and not rs.get("vi"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
                 s = {**s, "research": {**rs, "name": fix_name(rs["name"])}}
             inst.append({**s, "idx": idx, "enabled": s.get("enabled", True), "backoff": bo, "rebels": rebels_info(mem, idx, c), "timers": timers_info(mem, idx),
                          "siphon": siphon_info(mem, idx, c, store),
@@ -173,6 +174,9 @@ def create_app(runner, store, ring, password=None):
                          "options": [{**o, "value": opt_value(o, get_path(c, o["key"])),
                                       "own": get_path(own_cfg(idx), o["key"]) is not None} for o in INSTANCE_OPTIONS],
                          "modules": {k: bool(c["modules"].get(k)) for k, _ in MODULES}})
+            code = accounts.members(g).get(idx)
+            if code:   # nhieu tai khoan tren 1 may: ghi ro tren the (khong phai may cung so)
+                inst[-1]["name"] = f"{code} · chạy trên máy #{accounts.vm_of(g, idx)}"
         opts = [{"group": name, "items": [option_row(g, o) for o in items]} for name, items in GROUPS]
         return jsonify(now=time.time(), runner={**snap.get("runner", {}), "alive": runner.running,
                        "queue": list(runner.queue)}, instances=inst, modules=MODULES, options=opts,

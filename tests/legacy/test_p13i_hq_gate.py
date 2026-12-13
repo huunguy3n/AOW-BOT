@@ -8,7 +8,7 @@ import pytest
 
 from bot import build, hqlevel
 from bot.memory import Memory
-from bot.modules import observe, upgrade
+from bot.modules import observe
 from bot.runner import Runner
 
 IMG = np.zeros((960, 540, 3), np.uint8)
@@ -133,12 +133,11 @@ def test_runner_state_copy_never_lowers_memory():
 
 @pytest.mark.parametrize("misread", [33, 70])
 def test_hq_cap_from_misread_does_not_write(tmp_path, monkeypatch, misread):
+    """P14: lan doc vo ly (33, 70) khong duoc ghi VA khong duoc kich hoat "da toi gioi han" (truoc day bo nang)."""
     c = _ctx(tmp_path)
     _upgrade_screen(c, monkeypatch, misread)
-    assert build.upgrade_here(c) == "hq_cap" and _levels(c) == (7, 7)
-    monkeypatch.setattr(upgrade, "goto_hq", lambda *a, **k: (1, 1, 1.0))
-    c.back_out = c.ensure_city = lambda *a: None
-    assert upgrade.hq_chain(c) == (0, "hq_cap") and _levels(c) == (7, 7)     # truoc day ghi 30
+    assert build.hq_capped(c, c.shot(), misread) is False
+    assert build.upgrade_here(c) != "hq_cap" and _levels(c) == (7, 7)
 
 
 def test_read_hq_single_lower_then_equal_keeps_7(tmp_path, monkeypatch):

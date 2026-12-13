@@ -72,15 +72,15 @@ def test_world_popup_waits_for_toast_to_fade(monkeypatch):
 
 def test_pre_check_guard_stronger_than_account():
     ok, why = play.pre_check(108031985, None, 79829544)
-    assert not ok and "tong luc chien" in why
+    assert ok and why.startswith("tam")                   # 11/12: tong luc chien khong con chan (chi tham khao)
     ok, why = play.pre_check(50_000_000, None, 79829544)
     assert ok and why.startswith("tam")                   # chua biet luc doi -> kiem lai o man doi hinh
-    assert not play.pre_check(108031985, 90_000_000, 300_000_000)[0]   # luc doi biet -> so voi doi, khong tong
+    assert not play.pre_check(108031985, 90_000_000, 300_000_000)[0]   # luc doi biet -> ho ve hon doi >= 10 % -> bo
     assert play.pre_check(80_000_000, 90_000_000, 300_000_000)[0]
-    assert not play.pre_check(None, 90_000_000)[0]       # OCR hong -> bo an toan
+    assert not play.pre_check(None, 90_000_000)[0]       # OCR hong ho ve -> bo an toan
 
 
 def test_formation_check_uses_legion_not_account():
     assert not play.power_check(108031985, 79_000_000)[0]
     assert not play.power_check(None, 79_000_000)[0]
-    assert not play.power_check(100, None)[0]
+    assert play.power_check(100, None)[0]                 # khong doc duoc luc chien ta -> van danh

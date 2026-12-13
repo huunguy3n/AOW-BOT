@@ -101,8 +101,8 @@ def _wrap_play_fight(orig):
 
 def _wrap_power_check(orig):
     @functools.wraps(orig)
-    def power_check(guard, ours, margin=0.0):
-        res = orig(guard, ours, margin)
+    def power_check(guard, ours, *a, **kw):        # 11/12: khong dat margin o day - dung mac dinh cua ham goc (LOSE_PCT)
+        res = orig(guard, ours, *a, **kw)
         _tl.loot = (guard, ours)
         ctx = getattr(_tl, "ctx", None)
         if ctx is not None and not res[0]:

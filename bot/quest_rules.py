@@ -32,6 +32,9 @@ RULES: tuple[tuple[str, tuple[str, ...], str | None], ...] = (
     # P9-3 (chu du an 2026-11-24, anh vip_reddot_ruong_moi_ngay): thanh "Co the nhan Ruong moi ngay" = qua MIEN PHI
     # (ruong ngay VIP) -> mainquest cham thanh roi chi nhan nut "Nhan" an toan. Sau nhom CAM (an toan truoc).
     ("chest", ("ruong moi ngay", "co the nhan ruong"), None),
+    # 10/12 (chu du an): thanh nhiem vu chi hien "Nhan thuong" (nhiem vu xong, cho nhan; 8/13 lan 'unknown' 8-10/12 - OCR
+    # doc 'Nhanthuong' / 'Nhan thuéng'). Chi khi chu NGAN (<= CLAIM_MAX_WORDS tu), tranh nuot nhiem vu dai co chu 'nhan thuong'.
+    ("claim", ("nhan thuong",), None),
     ("loot", ("cuop",), "play"),                             # "Cuop boc xe khai thac" - buoc play (so luc chien P8-2)
     ("alliance", ("lien minh",), "alliance"),                # truoc 'rally': "Tham gia lien minh" la viec lien minh
     ("rally", ("tap ket", "tham gia"), "rebels"),            # "Tham gia tap ket tan cong 1 lan phan quan Co giap"
@@ -48,6 +51,7 @@ RULES: tuple[tuple[str, tuple[str, ...], str | None], ...] = (
     ("hero", ("tuong",), None),                              # "Tang 5 Tuong len cap 90" -> follow (man Tuong)
     ("build", ("nang cap", "tang"), None),
 )
+CLAIM_MAX_WORDS = 5     # thanh chi "Nhan thuong" (co the kem rac OCR ngan)
 DELEGATED = {k for k, _, m in RULES if m and k != "campaign"}   # mainquest/quests KHONG tu lam: de buoc phu trach
 
 
@@ -71,11 +75,27 @@ def has_phrase(text: str, phrase: str) -> bool:
     return any(all(_word_ok(ws[i + j], k) for j, k in enumerate(ks)) for i in range(len(ws) - len(ks) + 1))
 
 
+def is_claim(text: str) -> bool:
+    """Thanh chi hien 'Nhan thuong' (ngan, co the dinh chu / sai 1 dau): bo khoang trang roi tim cua so 9-11 ky tu gan 'nhanthuong'."""
+    ws = _words(text)
+    if not ws or len(ws) > CLAIM_MAX_WORDS:
+        return False
+    s = "".join(ws)
+    return any(difflib.SequenceMatcher(None, s[i:i + n], "nhanthuong").ratio() >= 0.85
+               for n in (9, 10, 11) for i in range(max(1, len(s) - n + 1)))
+
+
 def classify(text: str) -> tuple[str, str | None]:
     """-> (loai, buoc phu trach). Khong doc duoc / khong khop -> ('unknown', None)."""
-    if not text or len(_words(text)) < 2:
+    if not text:
         return "unknown", None
+    if len(_words(text)) < 2:
+        return ("claim", None) if is_claim(text) else ("unknown", None)    # 'Nhanthuong' dinh 1 tu
     for kind, phrases, module in RULES:
+        if kind == "claim":
+            if is_claim(text):
+                return kind, module
+            continue
         if any(has_phrase(text, p) for p in phrases):
             return kind, module
     return "unknown", None

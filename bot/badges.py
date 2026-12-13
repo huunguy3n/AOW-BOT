@@ -2,9 +2,10 @@
 import cv2, numpy as np
 
 
-def red_dots(img, roi=None, min_r=4, max_r=14, min_v=190, hue=6):
+def red_dots(img, roi=None, min_r=4, max_r=14, min_v=190, hue=6, min_fill=0.5, min_side=0):
     """Tra ve [(x, y)] tam cac cham do trong vung roi (x, y, w, h).
     min_v: do sang toi thieu; man bi phu toi (lop huong dan tan thu) cham do chi V ~75 -> goi voi min_v=60.
+    min_fill / min_side: do day khoi (dien tich / khung) va canh nho nhat - man tuong (11/12) mang xe do bi nhan nham cham do (11x13, day 0,57; cham that 15x15, day >= 0,72).
     hue: H toi da phia do-cam (mac dinh 6). Cham do tren ruong VIP do-cam sam H ~8, V ~181 (2026-11-28)."""
     ox, oy = 0, 0
     if roi:
@@ -18,8 +19,37 @@ def red_dots(img, roi=None, min_r=4, max_r=14, min_v=190, hue=6):
     for i in range(1, n):
         x, y, w, h, area = stats[i]
         r = max(w, h) / 2
-        if min_r <= r <= max_r and 0.6 <= w / max(h, 1) <= 1.6 and area >= 0.5 * w * h:
+        if min_r <= r <= max_r and 0.6 <= w / max(h, 1) <= 1.6 and area >= min_fill * w * h and min(w, h) >= min_side:
             out.append((int(cent[i][0]) + ox, int(cent[i][1]) + oy))
+    for x, y in stuck_dots(img) if min_r <= BADGE_R <= max_r else []:
+        if not any(abs(x + ox - a) < 12 and abs(y + oy - b) < 12 for a, b in out):
+            out.append((x + ox, y + oy))
+    return out
+
+
+BADGE_R = 8          # ban kinh cham do / so do tren HUD (~16 px)
+
+
+def stuck_dots(img):
+    """Cham do HUD DINH vao vat do phia sau (09/12 #1: so "1" tren hop qua dinh mai nha soc do -> khoi 26x18, do day
+    0,496 < 0,5 -> bi loai, qua khong duoc nhan). Chi mau do tuoi dung cua cham HUD (H ~2, S ~230, V ~250): lap lo chu
+    so, cat phan manh bang phep mo hinh tron, con lai phai la dia tron ~16 px chiem phan lon khoi ban dau."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    m = (((hsv[..., 0] <= 4) | (hsv[..., 0] >= 176)) & (hsv[..., 1] >= 200) & (hsv[..., 2] >= 235)).astype(np.uint8)
+    cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    full = np.zeros_like(m)
+    cv2.drawContours(full, cnts, -1, 1, cv2.FILLED)
+    _, raw, raw_st, _ = cv2.connectedComponentsWithStats(full)
+    disc = cv2.morphologyEx(full, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    n, lab, st, cent = cv2.connectedComponentsWithStats(disc)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if not (13 <= w <= 20 and 13 <= h <= 20 and 0.8 <= w / h <= 1.25 and area >= 0.65 * w * h):
+            continue
+        whole = raw_st[int(np.bincount(raw[lab == i]).argmax()), cv2.CC_STAT_AREA]
+        if area >= 0.6 * whole:
+            out.append((int(cent[i][0]), int(cent[i][1])))
     return out
 
 

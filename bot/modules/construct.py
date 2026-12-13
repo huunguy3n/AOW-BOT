@@ -4,8 +4,10 @@ Chu du an 2026-11-21 (#6: "Xay dung dang co 5 cong trinh can xay").
 Luong (do tay tren #6 2026-11-21):
   icon bua (build/icon_hammer) -> bang "Xay dung" (build/title_construct): 11 nhom (Tai nguyen, Kho, ...),
   nhom co cham do = co cong trinh xay duoc -> cham nhom -> thanh the cong trinh o day man
-  (the bi khoa co o khoa build/card_lock; "x/y" = da xay/toi da) -> KEO the len ban do -> o dat 2x2:
-  DO = cho khong hop le, XANH = dat duoc -> nut tick (build/btn_place_ok) -> man "Cap hien tai 0":
+  (the bi khoa co o khoa build/card_lock; "x/y" = da xay/toi da) -> KEO the len ban do 1 LAN roi THA -> o dat 2x2:
+  DO = cho khong hop le, XANH = dat duoc. Chu du an 08/12: khong giu cong trinh keo khap ban do - tinh o dat trong tren
+  anh roi CHAM vao do (cong trinh nhay toi); man hien tai het cho -> keo BAN DO sang vung khac.
+  XANH -> nut tick (build/btn_place_ok) -> man "Cap hien tai 0":
   nut PHAI "Xay dung" (build/btn_construct). KHONG BAO GIO bam nut trai "Xay dung ngay" (ke ca khi ghi "Mien phi").
 Bo nhom "Con duong" (xay duong khong co ich).
 """
@@ -136,7 +138,7 @@ def cancel_place(ctx):
 # ---- P2 muc 2 (PM 2026-11-23): nho the khong dat duoc (construct_no_spot) -> khong lap vo ich, sang the/nhom khac
 SKIP_FACT = "construct_skip"           # {khoa the: {"until": epoch, "n": so lan hong, "hq": cap nha chinh luc hong}}
 BLOCK_FACT = "construct_block_until"   # moi the co cham do deu dang bi bo qua -> khong mo bang Xay dung toi moc nay
-FAIL_REASONS = ("no_spot", "nofp", "no_tick", "no_confirm", "blocked")
+FAIL_REASONS = ("no_spot", "nofp", "no_tick", "no_confirm", "blocked", "locked")
 
 
 def card_key(g, x):
@@ -159,7 +161,7 @@ def note_fail(entries, key, now, hq=None, reason="no_spot", base_h=2.0, cap_h=24
     Thieu tai nguyen/tho ('blocked') chi bo 1 gio: het nhanh hon cho trong."""
     out = {k: dict(v) for k, v in (entries or {}).items() if now < float(v.get("until") or 0)}
     n = int((out.get(key) or {}).get("n") or 0) + 1
-    hours = 1.0 if reason == "blocked" else min(cap_h, base_h * 2 ** (n - 1))
+    hours = 1.0 if reason == "blocked" else cap_h if reason == "locked" else min(cap_h, base_h * 2 ** (n - 1))
     out[key] = {"until": now + hours * 3600, "n": n, "hq": hq, "why": reason}
     return out
 
@@ -209,49 +211,105 @@ def place(ctx, x, tries=12):
     return res
 
 
+# keo BAN DO (diem dau, diem cuoi) khi man hien tai khong con cho: phai, duoi, trai x2, tren x2
+PANS = (((420, 480), (160, 480)), ((270, 620), (270, 360)), ((120, 480), (380, 480)), ((120, 480), (380, 480)),
+        ((270, 320), (270, 580)), ((270, 320), (270, 580)))
+TAPS_PER_VIEW = 3
+BUTTON_OFF = ((-53, 135), (53, 135))     # nut X (huy) va tick nam duoi o dat - khong duoc cham trung khi tim cho
+LOCK_ROI = (0, 480, 540, 300)            # bang "Yeu cau ... Den" hien khi keo the DANG KHOA
+
+
+def locked_popup(img):
+    """Keo trung the dang khoa -> game hien bang "Yeu cau / Can Xuong kien truc Lv.N" thay vi o dat."""
+    t = (ocr.text(img, LOCK_ROI, psm=6, vi=True) or "").lower()
+    return "yeu cau" in t or "can xuong" in t
+
+
+def pan_points(i, box):
+    """(ham thuan) Cu keo ban do thu i; diem bat dau nam tren o dat thi doi xuong / len (keo trung se keo cong trinh)."""
+    (x1, y1), (x2, y2) = PANS[i]
+    if box:
+        x, y, w, h = box
+        if x - 20 <= x1 <= x + w + 20 and y - 20 <= y1 <= y + h + 20:
+            dy = 180 if y1 + 180 <= 700 else -180
+            y1, y2 = y1 + dy, y2 + dy
+    return x1, y1, x2, y2
+
+
+def next_spot(img, fp, tried):
+    """(ham thuan) O dat trong tiep theo de CHAM -> (x, y) | None. Tranh cho da thu va 2 nut duoi o dat."""
+    box = fp[3] if fp else (0, 0, 0, 0)
+    avoid = list(tried) + ([(fp[1] + dx, fp[2] + dy) for dx, dy in BUTTON_OFF] if fp else [])
+    t = free_spot(img, box, avoid)
+    if t is None:
+        c = spot_candidates(img, box, avoid, n=1)
+        t = c[0][:2] if c else None
+    return t
+
+
+def _confirm(ctx, img, cx, cy):
+    """O dat XANH -> tick -> man xac nhan -> "Xay dung". -> 'ok' | 'no_tick' | 'no_confirm' | 'blocked'."""
+    ok = ctx.v.find(img, "build/btn_place_ok", th=0.8, roi=(0, min(cy + 40, 760), 540, 200))
+    if not ok:
+        ctx.save_debug("construct_no_tick")
+        return "no_tick"
+    ctx.tap(ok[0], ok[1], wait=2.0)
+    if not ctx.wait_for("build/btn_construct", timeout=5, th=0.85, roi=(280, 870, 200, 90)):
+        ctx.save_debug("construct_no_confirm")
+        return "no_confirm"
+    from bot import build
+    bp = ctx.find("build/btn_construct", th=0.85, roi=(280, 870, 200, 90))
+    ctx.last_build_s = build.read_build_time(ctx.shot(), bp[:2]) if bp else None
+    ctx.tap_tpl("build/btn_construct", wait=2.5, th=0.85, roi=(280, 870, 200, 90))   # nut PHAI, khong phai "ngay"
+    resources.retry(ctx, lambda: ctx.tap_tpl("build/btn_construct", wait=2.5, th=0.85,       # P13l: thieu RSS
+                                             roi=(280, 870, 200, 90)))
+    if ctx.find("build/btn_construct", th=0.85, roi=(280, 870, 200, 90)):
+        log.info("Xay moi: bam 'Xay dung' nhung van o man xac nhan (thieu tai nguyen/tho?) - bo")
+        ctx.save_debug("construct_blocked")
+        return "blocked"
+    return "ok"
+
+
 def _place(ctx, x, tries):
-    ctx.dev.swipe(x, CARD_Y - 30, 270, 450, 1500)
+    ctx.dev.swipe(x, CARD_Y - 30, 270, 450, 1500)     # chi keo 1 lan de lay cong trinh ra, roi tha
     time.sleep(1.5)
-    tried, spare = [], list(TARGETS)
-    for _ in range(tries + 1):
+    img = ctx.shot()
+    fp = footprint(img)
+    if not fp:
+        if locked_popup(img):
+            log.info("Xay moi: the dang khoa (bang yeu cau) - bo the nay")
+            return "locked"
+        ctx.save_debug("construct_nofp")
+        return "nofp"
+    tried, here, pans, taps, drag = [], 0, 0, 0, False
+    while True:
+        if fp and fp[0] == "ok":
+            return _confirm(ctx, img, fp[1], fp[2])
+        t = next_spot(img, fp, tried) if taps < tries and here < TAPS_PER_VIEW else None
+        if t is None:
+            if pans >= len(PANS) or taps >= tries:
+                break
+            ctx.dev.swipe(*pan_points(pans, fp[3] if fp else None), 600)
+            time.sleep(1.0)
+            pans, here, tried = pans + 1, 0, []         # man da doi -> toa do cu khong con y nghia
+            img = ctx.shot()
+            fp = footprint(img)
+            continue
+        tried.append(t)
+        taps, here = taps + 1, here + 1
+        before = fp
+        if drag and fp:
+            ctx.dev.swipe(fp[1], fp[2], t[0], t[1], 1200)
+        else:
+            ctx.tap(t[0], t[1], wait=1.0)
+        time.sleep(0.2)
         img = ctx.shot()
         fp = footprint(img)
-        if not fp:
-            ctx.save_debug("construct_nofp")
-            return "nofp"
-        kind, cx, cy, box = fp
-        if kind == "ok":
-            ok = ctx.v.find(img, "build/btn_place_ok", th=0.8, roi=(0, min(cy + 40, 760), 540, 200))
-            if not ok:
-                ctx.save_debug("construct_no_tick")
-                return "no_tick"
-            ctx.tap(ok[0], ok[1], wait=2.0)
-            if not ctx.wait_for("build/btn_construct", timeout=5, th=0.85, roi=(280, 870, 200, 90)):
-                ctx.save_debug("construct_no_confirm")
-                return "no_confirm"
-            from bot import build
-            bp = ctx.find("build/btn_construct", th=0.85, roi=(280, 870, 200, 90))
-            ctx.last_build_s = build.read_build_time(ctx.shot(), bp[:2]) if bp else None
-            ctx.tap_tpl("build/btn_construct", wait=2.5, th=0.85, roi=(280, 870, 200, 90))   # nut PHAI, khong phai "ngay"
-            resources.retry(ctx, lambda: ctx.tap_tpl("build/btn_construct", wait=2.5, th=0.85,       # P13l: thieu RSS
-                                                     roi=(280, 870, 200, 90)))
-            if ctx.find("build/btn_construct", th=0.85, roi=(280, 870, 200, 90)):
-                log.info("Xay moi: bam 'Xay dung' nhung van o man xac nhan (thieu tai nguyen/tho?) - bo")
-                ctx.save_debug("construct_blocked")
-                return "blocked"
-            return "ok"
-        t = free_spot(img, box, tried)
-        if t is None:
-            c = spot_candidates(img, box, tried, n=1)
-            t = c[0][:2] if c else None
-        if t is None:
-            if not spare:
-                break
-            t = spare.pop(0)
-        tried.append(t)
-        ctx.dev.swipe(cx, cy, t[0], t[1], 1200)
-        time.sleep(1.2)
-    log.info("Xay moi: khong tim duoc cho trong de dat")
+        if (not drag and before and fp and fp[0] != "ok" and abs(fp[1] - before[1]) + abs(fp[2] - before[2]) < 25
+                and abs(t[0] - before[1]) + abs(t[1] - before[2]) > 90):
+            log.info("Xay moi: cham o dat khong lam cong trinh chuyen cho - keo nhu cu")
+            drag = True
+    log.info("Xay moi: khong tim duoc cho trong de dat (%d cu cham, %d lan keo ban do)", taps, pans)
     ctx.save_debug("construct_no_spot")
     return "no_spot"
 
@@ -412,7 +470,7 @@ def run(ctx):
                 build.quick_wait(ctx)     # xay nhanh -> cho xong, vong sau xay tiep (chu du an 2026-11-22)
                 log.info("Xay moi: da xay 1 cong trinh (nhom @%d,%d)", g[0], g[1])
             else:
-                fails += 1
+                fails += res != "locked"        # the khoa khong phai loi dat cho -> van thu the khac
                 skips = note_fail(skips, key, time.time(), hq, res, bc.get("nospot_backoff_h", 2),
                                   bc.get("nospot_cap_h", 24))
                 log.info("Xay moi: the %s that bai (%s) -> bo qua %.1f gio, chon the/nhom khac", key, res,

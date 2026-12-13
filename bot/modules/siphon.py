@@ -493,7 +493,7 @@ def camp(ctx, base):
 
 def send_out(ctx, base):
     """07/12 (chu du an: "thay vi chiem cho cam trai thi gui thang di farm"): gui HET quan doan ranh di thu thap (bo
-    de danh cho phan quan) -> can cu trong quan. Gui khong duoc quan doan nao va siphon.camp_fallback -> cam trai nhu cu.
+    de danh cho phan quan) -> can cu trong quan. Gui khong duoc quan doan nao va siphon.camp_fallback (mac dinh TAT, 11/12) -> cam trai.
     -> so quan doan da ra."""
     c = scfg(ctx.cfg)
     sent = 0
@@ -507,9 +507,10 @@ def send_out(ctx, base):
         finally:
             ctx.no_reserve = False
         log.info("Hut tai nguyen: gui %d quan doan di thu thap", sent)
-        if sent or not c.get("camp_fallback", True) or ctx.march_full():
+        if sent or not c.get("camp_fallback", False) or ctx.march_full():
             return sent
         log.info("Hut tai nguyen: khong gui duoc quan doan thu thap nao -> cam trai")
+        return sent + camp(ctx, base)
     return sent + camp(ctx, base)
 
 
@@ -724,7 +725,7 @@ def run(ctx):
             if mem and res["legions"]:
                 mem.set_fact(idx, CAMPED_KEY, int(mem.fact(idx, CAMPED_KEY) or 0) + res["legions"])
             res["result"] = OK if res["legions"] else NO_TILE
-            log.info("Hut tai nguyen may #%d: can cu X:%d Y:%d, %d quan doan cam trai, %d lan dung goi; khong bat "
+            log.info("Hut tai nguyen may #%d: can cu X:%d Y:%d, %d quan doan da gui, %d lan dung goi; khong bat "
                      "khien toi khi bam 'Thu quan ve'", idx, base[0], base[1], res["legions"], res["bag"])
         ctx.ensure_city()
     # 07/12: da chon hut (khong phai tai khoan chinh / ngay chien tranh) -> LUON out toi khi bam "Thu quan ve", ke ca

@@ -7,13 +7,22 @@ import time, logging
 import cv2
 import numpy as np
 
-from bot import guide_tile, map_menu, quest_rules, tapguard, unlock_popup, world_target
+from bot import intel_rules
+from bot import guide_tile, hqlevel, map_menu, quest_rules, tapguard, unlock_popup, world_target
 from bot.modules import expand
 
 log = logging.getLogger("aow")
 
 V_DY = 51          # cham tam vong tron duoi chu V (do tren 14 khung: 37..61)
 HAND_DY = 100      # cham dong do nat duoi ban tay xanh (do: 90..113)
+SMALL_V = "tutorial/marker_v_small"   # chu du an 08/12: mui ten vang NHO (vien trang), mau V to chi khop 0,33
+SMALL_V_DY = 41    # tam mui ten nho -> tam vong tron duoi no
+SMALL_V_TH = 0.8
+QUEST_BAR_Y = 760  # diem chi >= y nay = goi y thanh nhiem vu (luon hien o thanh) -> uu tien thap nhat
+BUILD_STUCK_WAITS = 8     # che do xay khong co gi de lam >= so nhip nay -> huy (X)
+BUILD_LOCKED_WAITS = 2    # ... va thay o khoa mo -> huy som
+BUILD_MAX_CANCELS = 3     # tan thu: huy qua so lan nay -> dung luot
+UNLOCK_TAPS = 3           # bam 1 bong bong o khoa toi da so lan / luot
 CENTER = (270, 600)
 QUEST_TAPS = [(30, 818), (150, 818)]   # icon nhiem vu goc trai duoi (ban ghi #46) / dong chu nhiem vu
 PAD = 40
@@ -431,6 +440,14 @@ def _arrow_defer(v, img):
     return False
 
 
+DIALOG_WHY = "hoi thoai"
+
+
+def _lock_bubble(v, img):
+    """Bong bong o khoa mo theo mau cua buoc expand (nhieu ti le) -> (x, y) | None. Vision gia (test) -> None."""
+    return expand.find_unlock(v, img) if hasattr(v, "_tpls") else None
+
+
 def decide(v, img, idle=0, state=None):
     """-> (action, x, y, reason). action: tap | steer | wait | target | mapmenu | drag | ...
     state: dict giu giua cac vong (vd da bam tu xep doi hinh chua).
@@ -480,6 +497,13 @@ def decide(v, img, idle=0, state=None):
     p = v.find(img, "common/btn_rebuild", th=0.9)
     if p:
         return ("tap", p[0], p[1], "xay dung lai can cu (bi danh)")
+    # 0d. nut "Nhat" (chu du an 08/12): bong bong tron ban tay tren do roi trong thanh, hoac nut xanh "Nhat" cua hom tiep te
+    p = v.find(img, "tutorial/btn_pick_round", th=0.85)
+    if p:
+        return ("tap", p[0], p[1], "nhat do (nut ban tay)")
+    p = v.find(img, "intel/btn_pickup", th=0.92)
+    if p and intel_rules.enabled_button(img, p[0], p[1]):
+        return ("tap", p[0], p[1], "nhat hom tiep te")
     # 1. man ket qua tran
     if v.find(img, "campaign/res_lose"):
         # man thua co chu V chi "Hoan thanh nhiem vu de nhan thuong" -> nut Dong/Bat dau lai bi khoa, phai theo V
@@ -525,7 +549,7 @@ def decide(v, img, idle=0, state=None):
             return ("tap", p[0], p[1], "vong tron vang -> cham tam")
     # 4. hoi thoai nhan vat (khung duoi co dau tam giac)
     if _f(v, img, "tutorial/dialog_next"):
-        return ("tap", CENTER[0], 560, "hoi thoai")
+        return ("tap", CENTER[0], 560, DIALOG_WHY)
     # 5a. man xay / nang cap: nut "... ngay" ghi "Mien phi" -> BAM MIEN PHI (uu tien hon chu V, theo nguoi choi).
     #     Nut "... ngay" ghi so kim cuong -> KHONG bam (khong tieu kim cuong); dung nut "Xay dung" thuong ben duoi.
     #     Ngoai le: lop phu huong dan toi man hinh + chu V chi nut KHAC (vd "Tang cap" ben phai) -> nut Mien phi
@@ -586,10 +610,14 @@ def decide(v, img, idle=0, state=None):
             return ("tap", zone[0] + 52, min(950, zone[1] + 134), "xac nhan xay (dau tick)")
         # P4: follow het keo (56/78 anh follow_maxsteps 18-22/11 ket o day toi het 40 buoc) -> HUY bang nut X do
         # (giong buoc construct: construct_no_spot -> X), de buoc construct dat lai voi luat tim o co trong cua no
-        if state.get("follow"):
-            state["build_waits"] = state.get("build_waits", 0) + 1
-            if quest_rules.build_give_up(state):
-                return ("build_fail", bx[0], bx[1], "che do xay: khong dat duoc -> huy (X)")
+        state["build_waits"] = state.get("build_waits", 0) + 1
+        if state.get("follow") and quest_rules.build_give_up(state):
+            return ("build_fail", bx[0], bx[1], "che do xay: khong dat duoc -> huy (X)")
+        # 08/12 (#9 #7 #10): khong con gi de keo / xac nhan (dau chan do bi cong trinh che, o dat chua mo khoa) -> truoc
+        # day cho mai toi het luot. Thay o khoa mo = dang dat vao dat chua mo -> huy som de bam o khoa
+        locked = state["build_waits"] >= BUILD_LOCKED_WAITS and _lock_bubble(v, img)
+        if locked or state["build_waits"] >= BUILD_STUCK_WAITS:
+            return ("build_fail", bx[0], bx[1], "che do xay: " + ("o dat chua mo khoa" if locked else "ket") + " -> huy (X)")
         return ("wait", 0, 0, "che do xay: cho")        # che do xay -> KHONG BAO GIO roi xuong luat bam X
     # 4b. bong bong "Free" tren cong trinh dang xay = hoan thanh mien phi (chu du an 2026-11-20). Khong ton kim cuong.
     from bot.badges import free_bubbles
@@ -600,7 +628,8 @@ def decide(v, img, idle=0, state=None):
     #    (lan chay 2026-11-18 #49-#51: khong khop -> dung yen)
     #    -> da chuyen len dau decide() (buoc 0c, find_arrow); V bi cam / nhuong thi KHONG cham o day
     # P13j: trong thanh, ban tay TRANG chi xuong + bong bong tron o giua -> bam VAT duoi dau ngon (khong bam bong bong)
-    g = guide_tile.find(v, img, state.get("guide_blocked")) if state.get("follow") else None
+    # 08/12: ca trong tan thu (truoc chi khi follow -> o xanh co hom y te bi bo qua, bot cho roi bam thanh nhiem vu)
+    g = guide_tile.find(v, img, state.get("guide_blocked"))
     if g and g.kind == "hand":
         return ("tap", g.x, g.y, guide_tile.WHY + " (ban tay) -> vat trong o")
     # 2 pha nhap nhay cua ban tay (hand_green2 cat tu man mo thung tiep te, chu du an gui 2026-11-19: mau cu chi khop 0.79)
@@ -722,9 +751,15 @@ def decide(v, img, idle=0, state=None):
     p = _f(v, img, "tutorial/icon_repair")
     if p:
         return ("tap", p[0], p[1], "sua chua cong trinh (co le)")
-    p = _f(v, img, "tutorial/icon_unlock")          # bong bong o khoa mo: "Mo rong lanh tho" (khop nham max 0.74)
+    # bong bong o khoa mo: "Mo rong lanh tho". 08/12: icon kieu moi chi khop 0,74 voi tutorial/icon_unlock (khop nham toi
+    # da 0,74) nhung 0,93 voi mau cua buoc expand -> dung ca hai; toi da UNLOCK_TAPS lan / cho
+    p = _f(v, img, "tutorial/icon_unlock") or _lock_bubble(v, img)
     if p:
-        return ("tap", p[0], p[1], "mo khoa lanh tho")
+        taps = state.setdefault("unlock_taps", {})
+        key = (p[0] // 30, p[1] // 30)
+        if taps.get(key, 0) < UNLOCK_TAPS:
+            taps[key] = taps.get(key, 0) + 1
+            return ("tap", p[0], p[1], "mo khoa lanh tho")
     p = _f(v, img, "tutorial/supply_box")
     if p:
         boxes = state.setdefault("box_taps", {})
@@ -763,6 +798,15 @@ def decide(v, img, idle=0, state=None):
             return r
     # 7. khong nhan ra
     home = v.find(img, "common/btn_to_world")
+    # mui ten vang NHO (chu du an 08/12): khong con huong dan cu the nao -> lam theo, khong cho 3 nhip roi bam mo
+    p = v.find(img, SMALL_V, th=SMALL_V_TH) if idle >= 1 else None
+    if p:
+        tx, ty = p[0], p[1] + SMALL_V_DY
+        if ty >= QUEST_BAR_Y:
+            if home and not state.get("follow"):
+                return ("tap", tx, ty, "dung yen -> cham thanh nhiem vu (mui ten V nho)")
+        elif not arrow_forbidden(v, img, tx, ty):
+            return ("tap", tx, ty, "mui ten V nho")
     if not home and idle >= 5:     # cham giua 3 lan khong qua -> phim Back (dong popup la an toan hon cham mu)
         return ("back", 0, 0, "man la -> phim Back")
     if not home and idle >= 2:     # cho 2 nhip truoc: chu V / ban tay nhap nhay co the hien o khung sau
@@ -851,7 +895,7 @@ def no_follow_screen(v, img):
     return None
 
 
-def guide_visible(v, img, blocked=None):
+def guide_visible(v, img, blocked=None, dialog=False):
     """Man dang co huong dan cua game (ban tay xanh, mui ten V, o do duoi muc tieu) -> ly do, hoac None.
     Chu du an 2026-11-21: huong dan hien ra GIUA cac buoc khac (quet cham do, quan sat) va phai cham tay
     (logs/human/20261121 anh 9-12) -> runner kiem tra sau moi buoc va lam theo."""
@@ -861,9 +905,104 @@ def guide_visible(v, img, blocked=None):
         act, x, y, why = decide(v, img, state={"follow": True, "guide_blocked": blocked})
     except Exception:
         return None
-    if act not in ("tap", "target") or not any(k in why for k in GUIDE_WHY) or (blocked and blocked(x, y)):
+    keys = (*GUIDE_WHY, DIALOG_WHY) if dialog else GUIDE_WHY
+    if act not in ("tap", "target") or not any(k in why for k in keys) or (blocked and blocked(x, y)):
         return None             # P13j: luat cu cung khong duoc cham lai cho da danh sach den
     return why
+
+
+# P15 (#7 08/12: bang Chuong mo -> dong (X) -> mo lai tu #54 toi #440+; #8: o do da danh sach den, 18 lan follow_stuck)
+LOOP_PERIOD_MAX = 8
+LOOP_REPEATS = 4          # > 3 lan bam "Den" moi dong cua bang Chuong: de moi dong duoc thu du truoc khi ket luan lap
+LOOP_MIN_ACTIONS = 16     # chu ky ngan (1-3 hanh dong) can nhieu vong hon (vd tang cap tuong 5 lan la binh thuong)
+LOOP_NEAR = 20            # px: cung muc tieu
+LOOP_SCREEN_DIFF = 14.0   # lech xam trung binh anh thu nho: hoat anh thanh pho nho hon, doi man thi lon hon nhieu
+
+
+class LoopGuard:
+    """Ham thuan: ghi (hanh dong, muc tieu, ly do, anh thu nho) moi vong; add() -> so vong neu CUNG 1 chu ky 1..8 hanh
+    dong lap lai ma man hinh khong doi, nguoc lai 0. Chu ky chi gom cho / hoi thoai khong tinh (do la tien trien)."""
+
+    def __init__(self):
+        self.hist = []
+
+    def reset(self):
+        self.hist.clear()
+
+    def add(self, act, x, y, why, img=None):
+        thumb = None
+        if img is not None:
+            thumb = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (18, 32),
+                               interpolation=cv2.INTER_AREA).astype(np.int16)
+        self.hist.append((act, int(x), int(y), why, thumb))
+        del self.hist[:-LOOP_PERIOD_MAX * LOOP_REPEATS * 2]
+        for period in range(1, LOOP_PERIOD_MAX + 1):
+            reps = max(LOOP_REPEATS, -(-LOOP_MIN_ACTIONS // period))
+            n = period * reps
+            if len(self.hist) < n:
+                continue
+            win = self.hist[-n:]
+            if all(a == "wait" or w == DIALOG_WHY for a, _x, _y, w, _t in win[:period]):
+                continue
+            if not all(self._same_action(win[i], win[i % period]) for i in range(period, n)):
+                continue
+            moved = sum(not self._same_screen(win[i][4], win[i % period][4]) for i in range(period, n))
+            if moved <= n // 10:          # vai khung chup giua luc chuyen canh
+                return reps
+        return 0
+
+    @staticmethod
+    def _same_action(a, b):
+        return a[0] == b[0] and a[3] == b[3] and abs(a[1] - b[1]) <= LOOP_NEAR and abs(a[2] - b[2]) <= LOOP_NEAR
+
+    @staticmethod
+    def _same_screen(a, b):
+        return a is None or b is None or float(np.abs(a - b).mean()) <= LOOP_SCREEN_DIFF
+
+
+def visit_over(ctx, now=None):
+    """Luot ghe co han gio (tai khoan moi, runner.NEWBIE_VISIT_MAX_MIN) va da qua han?"""
+    end = getattr(ctx, "visit_deadline", None)
+    return end is not None and (now or time.time()) >= end
+
+
+def follow_off(ctx):
+    """Het luot ghe nay khong lam theo huong dan nua? (lap vo ich / muc tieu da danh sach den / het gio luot ghe).
+    Co nam tren ctx -> luot ghe sau (Ctx moi) lam lai tu dau."""
+    return bool(getattr(ctx, "tutorial_loop_stuck", False)) or visit_over(ctx)
+
+
+def _stop_following(ctx, follow):
+    ctx.tutorial_loop_stuck = True
+    try:
+        ctx.ensure_city()
+    except Exception as e:
+        log.debug("ve thanh pho sau khi dung huong dan: %s", e)
+    return "stuck" if follow else False
+
+
+SECRETARY_ROI = (140, 766, 260, 44)   # ten nhan vat "Tong thu ky" tren khung hoi thoai
+
+
+def secretary_dialog(img):
+    """Khung hoi thoai Tong thu ky (chu dang go, mui ten chua hien) -> True. OCR that doc 'Tegg thu ky'."""
+    from bot import ocr
+    return "thu ky" in (ocr.text(img, SECRETARY_ROI, psm=7, vi=True) or "").lower()
+
+
+def stuck_tap(v, img, blocked=None):
+    """goto() ket o bang / popup khong dong bang X / Back / cham ngoai (#8 08/12: man thua, nut "Dong" bi khoa 3 phut)
+    -> (x, y, ly do) cua DUY NHAT 2 thu an toan: hoi thoai nhan vat, hoac vat mui ten vang chi vao (qua
+    arrow_forbidden: khong mua / kim cuong / "... ngay"). Khong co -> None."""
+    if v.find(img, "common/btn_cancel_exit", th=0.9) or map_menu.classify(img, v) or unlock_popup.find(img, v) \
+            or no_follow_screen(v, img):
+        return None
+    if _f(v, img, "tutorial/dialog_next") or secretary_dialog(img):
+        return (CENTER[0], 560, DIALOG_WHY)
+    a = find_arrow(v, img)
+    if a and not (blocked and blocked(a[0], a[1])) and not arrow_forbidden(v, img, a[0], a[1]):
+        return a
+    return None
 
 
 def follow(ctx, max_steps=40, no_battle=False):
@@ -881,12 +1020,51 @@ def _power(ctx):
         return None
 
 
+FOLLOW_NEWBIE_STEPS = 600   # tai khoan con tan thu: tran buoc nhu run() (15 buoc bo do giua hoi thoai)
+FOLLOW_STEPS = 15           # da qua tan thu: chi lam theo ngan sau 1 buoc thuong
+
+
+def unfinished(ctx):
+    """Tai khoan dang chay con tan thu / chua biet cap nha chinh? Khong co tri nho / state (cong cu, test) -> False."""
+    st, m = getattr(ctx, "store", None), getattr(ctx, "mem", None)
+    if st is None and m is None:
+        return False
+    idx = ctx.dev.idx
+    done = (st.inst(idx).get("tutorial_done") if st is not None else None) or (
+        m.fact(idx, "tutorial_done") if m is not None else None)
+    return hqlevel.unfinished(done, hqlevel.stored(ctx))
+
+
+def follow_everywhere(ctx):
+    """Chu du an 10/12: tan thu va mo rong lanh tho cung la 'lam theo huong dan cua game' (chu V, mui ten, dau X danh quai,
+    ban tay nhan qua, chua thuong theo cot truyen) - khong tach 2 loai / nhieu buoc ghi nho: thay dau hieu thi lam luon,
+    moi tai khoan. `tutorial.follow_everywhere` false -> chi tai khoan moi / vua doi tai khoan nhu P14-P15."""
+    return bool((getattr(ctx, "cfg", None) or {}).get("tutorial", {}).get("follow_everywhere", True))
+
+
+def guide_wanted(ctx):
+    """Duoc lam theo huong dan tren man la / bang ket nay khong? (vua doi tai khoan, con tan thu, hoac follow_everywhere)."""
+    return bool(getattr(ctx, "after_swap", False)) or unfinished(ctx) or follow_everywhere(ctx)
+
+
+def follow_cap(ctx):
+    return FOLLOW_NEWBIE_STEPS if unfinished(ctx) else FOLLOW_STEPS
+
+
 def weak_wait(ctx):
     """Tran tan thu thua lien tiep (vd "That bai nang ne" khi danh muc tieu, #4 2026-11-19) -> danh lai vo ich.
     Tam dung tan thu toi khi luc chien tang power_gain_pct% (giong mainquest) hoac qua weak_retry_h gio
-    (khong doc duoc luc chien). -> True = bo qua lan nay."""
+    (khong doc duoc luc chien). -> True = bo qua lan nay.
+    P14: tai khoan con tan thu KHONG bi treo nhieu gio - chi nghi het luot ghe nay, lan ghe sau danh lai."""
     st = getattr(ctx, "store", None)
     if not st:
+        return False
+    if unfinished(ctx):
+        if getattr(ctx, "tutorial_lost", False):
+            return True
+        s = st.inst(ctx.dev.idx)
+        if s.get("tutorial_need_power") or s.get("tutorial_wait_until"):
+            st.update(ctx.dev.idx, tutorial_need_power=None, tutorial_wait_until=None)
         return False
     s = st.inst(ctx.dev.idx)
     need, until = s.get("tutorial_need_power"), s.get("tutorial_wait_until")
@@ -901,9 +1079,23 @@ def weak_wait(ctx):
     return True
 
 
+def _rebel_any_pred(ctx, follow):
+    """Chu du an 08/12: trong buoc tan thu cua tai khoan moi (nha chinh chua biet / < 8) danh phien quan mo rong du
+    man doi hinh khong co du doan thang - khong danh thi tan thu dung 6 gio."""
+    if follow:
+        return False
+    hq = hqlevel.stored(ctx)
+    return hq is None or hq < 8
+
+
 def _block_weak(ctx):
+    ctx.tutorial_lost = True          # het luot ghe nay khong vao tran tan thu nua
     st = getattr(ctx, "store", None)
     if not st:
+        return
+    if unfinished(ctx):
+        st.update(ctx.dev.idx, tutorial_need_power=None, tutorial_wait_until=None)
+        log.info("Tan thu: thua / khong danh duoc -> dung luot nay, lan ghe sau thu lai")
         return
     tc = ctx.cfg.get("tutorial", {})
     pct = tc.get("power_gain_pct", ctx.cfg.get("mainquest", {}).get("power_gain_pct", 5))
@@ -915,13 +1107,15 @@ def _block_weak(ctx):
     need = int(p * (1 + pct / 100)) if p else None
     st.update(ctx.dev.idx, tutorial_need_power=need,
               tutorial_wait_until=time.time() + tc.get("weak_retry_h", 6) * 3600)
-    log.info("Tan thu: thua lien -> tam dung, danh lai khi luc chien >= %s hoac sau %s gio",
+    log.info("Tan thu: thua / khong dam danh -> tam dung, danh lai khi luc chien >= %s hoac sau %s gio",
              need, tc.get("weak_retry_h", 6))
 
 
 def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=False):
     """follow=False: qua tan thu (True = xong, False = dung giua chung). follow=True: xem follow()."""
     from bot import steer
+    if follow_off(ctx):
+        return "stuck" if follow else False
     if not follow and weak_wait(ctx):
         return "weak_wait"
     tag = "follow" if follow else "tutorial"
@@ -929,10 +1123,14 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
     state = {"follow": follow, "no_battle": no_battle,
              "world_blocked": lambda x, y: map_menu.blocked(ctx, x, y),
              "rebel_blocked": lambda x, y: tapguard.of(ctx).blocked("guide", x, y)}
-    if follow:      # P13j: toa do huong dan cham khong an (ca o buoc Tinh bao) -> khong cham lai trong luot ghe
-        state["guide_blocked"] = guide_tile.blocked_by(ctx)
+    # P13j: toa do huong dan cham khong an (ca o buoc Tinh bao) -> khong cham lai trong luot ghe
+    state["guide_blocked"] = guide_tile.blocked_by(ctx)
     trace = ctx.cfg.get("tutorial", {}).get("trace_dir")   # luu anh + quyet dinh tung buoc de xem lai
+    guard = LoopGuard()
     for step in range(max_steps):
+        if visit_over(ctx):
+            log.info("tan thu: het gio luot ghe tai khoan moi -> dung, nhuong may")
+            return "max" if follow else False
         img = ctx.shot()
         if follow and no_follow_screen(ctx.v, img):
             log.info("Lam theo huong dan: dang o man %s (khong co huong dan) -> dung", no_follow_screen(ctx.v, img))
@@ -944,6 +1142,10 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
                 from bot import build
                 return "build_" + build.upgrade_here(ctx)
             return finish(ctx, step, why)
+        loops = guard.add(act, x, y, why, img)
+        if loops:
+            log.warning("tan thu: lap vo ich %d vong -> dung lam theo huong dan, sang buoc thuong", loops)
+            return _stop_following(ctx, follow)
         if trace:
             import cv2
             dbg = img.copy()
@@ -958,14 +1160,25 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
                                                                              "tu xep doi hinh")):
             log.info("Follow: dang cho tang luc chien - khong vao tran")
             act = "weak"
+        if follow and act == "tap":      # mui ten huong dan khong duoc vuot tran nha chinh (chu du an 08/12)
+            from bot import build
+            if build.hq_capped(ctx, img):
+                log.info("Follow: nha chinh da toi gioi han - khong bam gi tren man nang cap")
+                ctx.back_out()
+                return "build_hq_cap"
         if act == "exit":   # P4 follow: man biet chac, het viec cua follow -> ra thanh pho, ket qua 'idle'
             if x or y:
                 ctx.tap(x, y, wait=1.0)
             ctx.ensure_city()
             return "idle" if follow else False
-        if act == "build_fail":   # P4 follow: che do xay khong dat duoc -> huy bang X, de buoc construct lam
+        if act == "build_fail":   # che do xay khong dat duoc -> huy bang X
             ctx.tap(x, y, wait=1.0)
-            ctx.ensure_city()
+            if not follow:                      # tan thu: lam tiep (o khoa, nhiem vu); huy nhieu lan -> dung luot nay
+                state["build_cancels"] = state.get("build_cancels", 0) + 1
+                if state["build_cancels"] >= BUILD_MAX_CANCELS:
+                    return False
+                continue
+            ctx.ensure_city()                   # P4 follow: de buoc construct lam
             return "build_no_spot"
         if act == "weak":   # chi follow: de mainquest ghi nhan va doi luc chien tang
             ctx.back_out()
@@ -988,6 +1201,8 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
                                  opts=steer.battle_opts(ctx.cfg.get("battle", {}), ml=ctx.cfg.get("steer_ml"),
                                                         inst=ctx.dev.idx, step="tutorial"))
             log.info("Tan thu - tran: %s", r)
+            if r in ("win", "lose"):      # da danh that 1 tran = co tien trien
+                guard.reset()
             idle = 0
             continue
         if act == "drag":
@@ -1030,18 +1245,18 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
             continue
         if act == "tap" and follow and any(k in why for k in GUIDE_WHY) and state["guide_blocked"](x, y):
             log.info("Follow: (%d,%d) trong danh sach den huong dan -> khong cham lai", x, y)
-            idle += 1
-            if idle > idle_limit:
-                return "stuck"
-            time.sleep(1.5)
-            continue
+            log.warning("tan thu: huong dan chi vao cho da bo trong luot nay -> dung lam theo huong dan, "
+                        "sang buoc thuong")
+            return _stop_following(ctx, follow)
         if act == "tap" and why == expand.REBEL_WHY:       # P13m: mo rong lanh tho - danh qua cong du doan thang
-            r = expand.fight_rebel(ctx, guide_tile.Guide(x, y, "rebel"))
+            r = expand.fight_rebel(ctx, guide_tile.Guide(x, y, "rebel"), any_pred=_rebel_any_pred(ctx, follow))
             if r in ("skip", "lose"):
                 if follow:
                     return "weak" if r == "skip" else "lose"
                 _block_weak(ctx)
                 return False
+            if r in ("win", "sent"):
+                guard.reset()
             idle = 0 if r in ("win", "sent", "opened") else idle + 1
             if idle > idle_limit:
                 return "stuck" if follow else False

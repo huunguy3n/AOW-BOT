@@ -13,7 +13,7 @@ import json, time
 from dataclasses import dataclass, field
 
 from aowbot.domain import builders as builders_dom, marches, rollout, warday
-from bot import stepgate
+from bot import hqlevel, stepgate
 
 TRIGGERS = ("warday", "gather", "upgrade", "mainquest", "quests", "research", "rebels")
 DEFAULTS = {"max_gap_min": 240, "min_gap_min": 10, "batch_window_min": 5, "idle_check_min": 15,
@@ -391,7 +391,8 @@ def plan_step(mem, idx, step, sc, now, enabled, cfg=None):
     if step == "research":
         return plan_research(mem, idx, sc, now)
     if step == "tutorial" and enabled.get("tutorial") and not mem.fact(idx, "tutorial_done"):
-        if mem.fact(idx, "tutorial_need_power") or (mem.fact(idx, "tutorial_wait_until") or 0) > now:
+        newbie = hqlevel.unfinished(None, mem.fact(idx, "hq_level"))     # P14: tan thu khong bi treo nhieu gio
+        if not newbie and (mem.fact(idx, "tutorial_need_power") or (mem.fact(idx, "tutorial_wait_until") or 0) > now):
             return None  # thua lien, dang cho tang luc chien -> khong keo may, chi chay kem (extra_every_min)
         # chu ky rieng: neu khong 4 may dang bat tan thu se duoc ghe moi min_gap phut (ke ca may dang ket, #4 2026-11-19)
         t, _, _ = _last(mem, idx, "tutorial")
@@ -565,6 +566,17 @@ def piggyback_steps(mem, idx, order, enabled, cfg, now):
             out.append(n)
     out = with_build_steps(mem, idx, out, names, order, cfg, now) if out else out
     return with_intel_step(mem, idx, out, names, order, cfg, now)
+
+
+def pick_due(due, ends, newbies, host_of):
+    """Ham thuan P15. due: [Visit] da den han, sap theo at. Dau hang la tai khoan MOI (luot ghe giu may rat lau) ma
+    cung may con tai khoan den han da CHO LAU HON (lan ghe cuoi cu hon) -> chon tai khoan cho lau nhat. Ly do: han
+    'tho ranh' duoc keo ve hien tai (plan_build), nen sap theo at khong phan anh ai cho lau. Con lai: giu due[0]."""
+    first = due[0]
+    if first.idx not in newbies:
+        return first
+    older = [v for v in due if host_of(v.idx) == host_of(first.idx) and ends.get(v.idx, 0) < ends.get(first.idx, 0)]
+    return min(older, key=lambda v: ends.get(v.idx, 0)) if older else first
 
 
 def decide(mem, insts, order, enabled_for, cfg_for, now=None):

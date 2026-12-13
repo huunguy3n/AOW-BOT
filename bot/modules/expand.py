@@ -118,12 +118,16 @@ def _formation(v, img):
                 or campaign.legion_screen(v, img))
 
 
-def _gated_fight(ctx):
-    """Man doi hinh: toi uu doi hinh -> CHI danh khi du doan "Thang toan dien". -> 'win' | 'lose' | 'skip' | 'error'."""
+def _gated_fight(ctx, any_pred=False):
+    """Man doi hinh: toi uu doi hinh -> CHI danh khi du doan "Thang toan dien". -> 'win' | 'lose' | 'skip' | 'error'.
+    any_pred (chu du an 08/12, chi tai khoan con tan thu): danh ca khi khong thay du doan."""
     from bot.modules import campaign
     campaign.auto_formation(ctx)
     if campaign.legion_screen(ctx.v, ctx.shot()):
         ctx.tap_tpl(campaign.LEGION_RECOMMEND, wait=1.5, th=0.85, roi=campaign.LEGION_ROI)
+    if any_pred:
+        log.info("Mo rong lanh tho (tan thu): danh, khong can du doan thang")
+        return campaign.battle(ctx, only_win=False)
     if not campaign.predicted_win(ctx.v, ctx.shot()):
         log.info("Mo rong lanh tho: khong du doan thang -> khong danh")
         ctx.back_out(2)
@@ -131,7 +135,41 @@ def _gated_fight(ctx):
     return campaign.battle(ctx, only_win=True, pre_checked=True)
 
 
-def fight_rebel(ctx, hit):
+def lose_retries(ctx):
+    """Chu du an 11/12: thua phien quan o do -> danh them toi da N lan (game ha do kho sau moi lan thua). 0 = tat."""
+    try:
+        return max(0, int((ctx.cfg.get("expand") or {}).get("lose_retries", 3)))
+    except (TypeError, ValueError):
+        return 0
+
+
+def fight_rebel(ctx, hit, any_pred=False):
+    """Danh phien quan tren o do; THUA -> thu lai toi da `expand.lose_retries` (3) lan: game ha dan do kho nen lan sau de thang hon.
+    Moi lan thu: ve thanh pho, tim lai phien quan (con o gan cho cu), danh lai. Tra ket qua cua lan cuoi."""
+    r = _fight_once(ctx, hit, any_pred)
+    for k in range(lose_retries(ctx)):
+        if r != "lose":
+            break
+        log.info("Mo rong lanh tho: thua phien quan - thu lai %d/%d (game ha do kho)", k + 1, lose_retries(ctx))
+        ctx.ensure_city()
+        time.sleep(1.0)
+        again = None
+        for _ in range(REBEL_LOOKS):
+            again = find_rebel(ctx.v, ctx.shot())
+            if again:
+                break
+            time.sleep(0.8)
+        if not again or abs(again.x - hit.x) > 2 * guide_tile.NEAR or abs(again.y - hit.y) > 2 * guide_tile.NEAR:
+            log.info("Mo rong lanh tho: khong thay lai phien quan o cho cu - dung thu lai")
+            break
+        hit = again
+        r = _fight_once(ctx, hit, any_pred)
+    if r not in ("win", "opened", "sent"):          # chi cam o nay SAU lan cuoi (thua het cac lan thu lai)
+        tapguard.of(ctx).ban("guide", hit.x, hit.y, "phien quan tren o do -> " + r)
+    return r
+
+
+def _fight_once(ctx, hit, any_pred=False):
     """Bam than phien quan tren o do -> danh qua cong du doan thang.
     -> 'win' | 'lose' | 'skip' (luat khong cho danh) | 'error' | 'sent' (man quan doan, da xuat chinh) |
     'opened' (man da doi sang thu khac: de lam theo huong dan game) | 'miss' (cham khong doi man).
@@ -143,7 +181,7 @@ def fight_rebel(ctx, hit):
     for k in range(FIGHT_LOOKS):
         img = ctx.shot()
         if _formation(ctx.v, img):
-            r = _gated_fight(ctx)
+            r = _gated_fight(ctx, any_pred)
             break
         attack = mainquest.find_attack(img, ctx.v)
         if attack and mainquest.is_npc_popup(img):  # bang "Phien quan Lv.N": kiem cap / luc chien / du doan thang
@@ -162,8 +200,6 @@ def fight_rebel(ctx, hit):
     if r is None:
         r = "miss" if still and not pressed else "opened"
     log.info("Mo rong lanh tho: phien quan @%d,%d -> %s", hit.x, hit.y, r)
-    if r not in ("win", "opened", "sent"):
-        tapguard.of(ctx).ban("guide", hit.x, hit.y, "phien quan tren o do -> " + r)
     return r
 
 
@@ -457,11 +493,41 @@ def open_plot(ctx, p):
     return False
 
 
+def follow_guide(ctx):
+    """Game dang hien huong dan (chu V / mui ten / dau X danh quai / ban tay nhan qua / chua thuong) -> lam theo bang
+    chinh bo quyet dinh cua tan thu, khong xet khoang cach lan quet / cap nha chinh / tri nho. -> 1 neu da lam, 0 neu khong thay."""
+    from bot import guide_tile
+    from bot.modules import tutorial
+    try:
+        if tutorial.follow_off(ctx) or not tutorial.follow_everywhere(ctx):
+            return 0
+        ctx.ensure_city()
+        why = tutorial.guide_visible(ctx.v, ctx.shot(), guide_tile.blocked_by(ctx))
+        if not why:
+            return 0
+        from bot.modules import quests as _q
+        log.info("Mo rong thanh pho: game dang hien huong dan (%s) -> lam theo", why)
+        r = tutorial.follow(ctx, max_steps=tutorial.follow_cap(ctx),
+                            no_battle=getattr(ctx, "tutorial_lost", False) or _q._battle_blocked(ctx))
+        log.info("Mo rong thanh pho: lam theo huong dan -> %s", r)
+        ctx.ensure_city()
+        return 1
+    except (Exception,) as e:        # noqa: BLE001 - Stop / Stuck la BaseException, di qua
+        log.warning("Mo rong thanh pho: loi khi lam theo huong dan: %s", e)
+        return 0
+
+
 def run(ctx):
     c = scfg(ctx.cfg)
     if not c["enabled"]:
         return 0
     m, idx, now = getattr(ctx, "mem", None), ctx.dev.idx, time.time()
+    n_guide = follow_guide(ctx)         # 10/12: mo rong lanh tho = lam theo huong dan nhu tan thu - thay dau hieu thi lam luon
+    if n_guide:
+        if m:
+            m.set_fact(idx, "expand_last", now)
+            m.set_fact(idx, "expand_pending", None)
+        return n_guide
     from bot.modules.gather import hq_level
     hq, cap = hq_level(ctx), ctx.cfg.get("build", {}).get("hq_max_level", 30)
     if hq_done(hq, cap):

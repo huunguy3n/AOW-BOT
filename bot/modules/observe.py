@@ -7,7 +7,7 @@ Thoi gian tuyet doi (epoch) de web tu dem nguoc:
 """
 import re, time, logging
 import cv2, numpy as np
-from bot import build, hqlevel, ocr, queues
+from bot import build, gather_dur, hqlevel, ocr, queues
 from bot.modules import heal
 from bot.hqlevel import judge_hq, note_hq  # noqa: F401 - P13i: luat o bot.hqlevel, giu ten cu
 from aowbot.domain import marches
@@ -120,7 +120,7 @@ def _link_dispatches(marches, disp, now):
             d = free[0]
         free.remove(d)
         m.update(depart_at=d["t"], type=d.get("type"), level=d.get("level"), amount=d.get("amount"),
-                 load=d.get("load"), travel=d.get("travel"))
+                 load=d.get("load"), travel=d.get("travel"), tab=d.get("tab"))
         if m["state"] == "marching" and d.get("travel") and not m.get("arrive_at"):
             m["arrive_at"] = d["t"] + d["travel"]
 
@@ -204,6 +204,10 @@ def run(ctx):
     used = used_total[0] if used_total else 0
     rows = ocr.marches(img, used) if used else []
     rows = reread_hidden_rows(ctx, rows, used)
+    try:
+        rows = read_mine_rows(ctx, rows)
+    except Exception as e:      # noqa: BLE001 - doc gio tren mo hong khong duoc lam hong quan sat
+        log.warning("Hanh quan: doc gio tren mo loi %s", e)
     st = ctx.store.inst(ctx.dev.idx) if getattr(ctx, "store", None) else {}
     travel = (getattr(ctx, "last_dispatch", None) or {}).get("travel") or st.get("last_travel")
     marches = []
@@ -221,6 +225,13 @@ def run(ctx):
                 m["return_at"] = now + rem
         marches.append(m)
     _link_dispatches(marches, st.get("dispatches") or [], now)
+    mem_ = getattr(ctx, "mem", None)
+    if mem_ is not None and ctx.cfg.get("gather", {}).get("duration_memory", True):
+        try:          # 11/12: nho thoi gian thu thap theo (loai, cap, tab) -> du doan gio xong cua doi dang di toi mo
+            gather_dur.record(mem_, ctx.dev.idx, marches, now)
+            gather_dur.annotate(mem_, ctx.dev.idx, marches)
+        except Exception as e:      # noqa: BLE001 - tri nho khong duoc lam hong quan sat
+            log.debug("gather_dur: %s", e)
     for m in marches:
         # thoi gian di ve = thoi gian di toi mo (chu du an 2026-11-21) -> dung dung thoi gian di cua CHINH doi do
         if m["state"] == "gathering" and m.get("gather_done") and m.get("travel"):
@@ -385,6 +396,51 @@ def reread_hidden_rows(ctx, rows, used, tries=2):
         log.info("Hanh quan: dong %s khong doc duoc gio (bi che) -> keo ban do, doc lai (lan %d)", miss, k + 1)
         gather.nudge_map(ctx, 120 if k == 0 else -240, back=False)   # lan 2 keo qua phia ben kia
         rows = merge_march_rows(rows, ocr.marches(ctx.shot(), used))
+    return rows
+
+
+MINE_BAR_ROI = (100, 300, 340, 340)   # vung quanh giua ban do noi game nhay toi mo
+MARCH_ROW_TAP_X = 105                 # giua dong; KHONG cham nut ben phai (x ~190 = thu quan ve)
+
+
+def mine_timer(img, roi=MINE_BAR_ROI):
+    """(ham thuan) Thanh xanh co gio "03:27:06" duoi mo dang thu thap (anh chu du an 08/12) -> giay con lai | None.
+    Thu thanh gan giua man truoc."""
+    x0, y0, w0, h0 = roi
+    hsv = cv2.cvtColor(img[y0:y0 + h0, x0:x0 + w0], cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 0] >= 75) & (hsv[..., 0] <= 108) & (hsv[..., 1] >= 90) & (hsv[..., 2] >= 80)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 9), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    bars = [(int(x) + x0, int(y) + y0, int(w), int(h)) for x, y, w, h, a in st[1:n]
+            if 9 <= h <= 17 and 8 <= w <= 130 and a >= 0.6 * w * h]
+    bars.sort(key=lambda b: abs(b[0] + 48 - img.shape[1] // 2) + abs(b[1] - 500))
+    for x, y, w, h in bars[:4]:
+        v = ocr.vote_clock(lambda c: ocr.white_clock(img, x - 3, y - 2 + c[1] - 2, max(w, 100) + 6, h + 4, c[0], c[3]))
+        if v is not None:
+            return v
+    return None
+
+
+def read_mine_rows(ctx, rows):
+    """Chu du an 08/12: dong dang thu thap khong doc duoc gio -> cham dong do trong khung Hanh quan, game nhay toi mo
+    va hien dong ho tren mo -> doc o do."""
+    if not ctx.cfg.get("observe", {}).get("march_tap_mine", True):
+        return rows
+    rows = list(rows)
+    for i, r in enumerate(rows[:len(MARCH_ROWS_Y)]):
+        if r.get("remaining") is not None or r.get("state") not in ("gathering", "unknown"):
+            continue
+        ctx.tap(MARCH_ROW_TAP_X, MARCH_ROWS_Y[i], wait=2.0)
+        left = mine_timer(ctx.shot())
+        if left is None:
+            time.sleep(1.0)
+            left = mine_timer(ctx.shot())
+        if left is None:
+            log.info("Hanh quan: dong %d - nhay toi mo nhung khong doc duoc gio", i + 1)
+            ctx.save_debug("mine_timer_unread")
+            continue
+        log.info("Hanh quan: dong %d - gio thu thap tren mo con %ss", i + 1, left)
+        rows[i] = {**r, "state": "gathering", "remaining": left}
     return rows
 
 

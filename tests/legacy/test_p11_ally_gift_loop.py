@@ -178,8 +178,9 @@ def test_loop_keeps_going_when_gifts_keep_arriving(sim, caplog):
     assert g.n == {"special": 0, "normal": 0}
     assert g.claimed == 8 + 2 + 43 + 5 + 3
     assert "het qua sau" in caplog.text
-    assert re.search(r"Qua lien minh thuong vong 1: con \d+ -> 0 \(Nhan toan bo", caplog.text)
-    assert "Qua lien minh dac biet vong 1: con 8 -> " in caplog.text
+    assert "Qua lien minh thuong vong 1: con 48 -> " in caplog.text      # 13/12: nhan Qua thuong truoc
+    assert "Qua lien minh dac biet vong 1: con " in caplog.text
+    assert caplog.text.index("thuong vong 1") < caplog.text.index("dac biet vong 1")
 
 
 def test_loop_rereads_after_refresh_not_one_page(sim):

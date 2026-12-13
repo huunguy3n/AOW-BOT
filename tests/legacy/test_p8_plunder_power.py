@@ -21,22 +21,22 @@ ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 
 
 @pytest.mark.parametrize(("guard", "ours", "margin", "ok"), [
-    (243560931, 222749681, 0.0, False),     # lan thua that (anh plunder2) -> bo
-    (98565656, 222749681, 0.0, True),       # xe SR anh ADB truck1 -> danh
-    (222749681, 222749681, 0.0, False),     # bang nhau -> bo
-    (210000000, 222749681, 0.1, False),     # margin 10 %: ta < ho ve x 1,1 -> bo
-    (200000000, 222749681, 0.1, True),
-    (None, 222749681, 0.0, False),          # khong doc duoc ho ve -> bo
-    (98565656, None, 0.0, False),           # khong doc duoc ta -> bo
-    (0, 222749681, 0.0, False),
+    (243560931, 222749681, 0.10, True),     # 11/12: ho ve hon ta 9,3 % < 10 % -> van danh (luc chien chi tham khao)
+    (98565656, 222749681, 0.10, True),      # xe SR anh ADB truck1 -> danh
+    (222749681, 222749681, 0.10, True),     # bang nhau -> danh
+    (250000000, 222749681, 0.10, False),    # hon ta >= 10 % -> bo
+    (167000000, 200000000, 0.10, True),     # ho ve yeu hon -> danh
+    (None, 222749681, 0.10, False),         # khong doc duoc ho ve -> bo (khong so sanh duoc)
+    (98565656, None, 0.10, True),           # khong doc duoc ta -> van danh (chi tham khao)
+    (0, 222749681, 0.10, False),
 ])
 def test_power_check(guard, ours, margin, ok):
     assert play.power_check(guard, ours, margin)[0] is ok
 
 
 def test_power_check_reason_text():
-    ok, why = play.power_check(243560931, 222749681)
-    assert not ok and why == "ho ve 243,560,931 >= ta 222,749,681"
+    ok, why = play.power_check(250000000, 222749681)
+    assert not ok and why.startswith("ho ve 250,000,000 >= ta 222,749,681 x 1.10")
 
 
 def test_skip_memory_expires():
@@ -146,11 +146,11 @@ def test_weaker_guard_battles(scene, caplog):
     assert c.mem.d["loot_mem"]["win_max"] == 98565656
 
 
-def test_unreadable_own_power_skips(scene):
-    scene.own = None
+def test_unreadable_own_power_still_fights(scene):
+    scene.own = None                     # 11/12: luc chien chi tham khao - khong doc duoc luc chien ta van danh
     c = Ctx(reopen=False)
-    assert play.loot(c) == 0
-    assert "play/btn_battle" not in c.taps and "loot_own_power" in c.debug
+    c_ret = play.loot(c)
+    assert "play/btn_battle" in c.taps and c_ret != 0
 
 
 def test_skip_then_try_other_truck(scene, monkeypatch):

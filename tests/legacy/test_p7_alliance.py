@@ -118,6 +118,7 @@ def test_run_wires_territory_and_gifts(monkeypatch):
     monkeypatch.setattr(alliance, "main_tab", lambda c: True)
     monkeypatch.setattr(alliance, "gifts_tile", lambda c: calls.append("gifts") or 2)
     monkeypatch.setattr(alliance, "boss", lambda c: 0)
+    monkeypatch.setattr(alliance, "quests_tile", lambda c: 0)
     monkeypatch.setattr(alliance, "ally_mine", lambda c: 0)
     ctx = types.SimpleNamespace(cfg={"alliance": {}}, ensure_city=lambda: None,
                                 help_and_free=lambda **k: None)

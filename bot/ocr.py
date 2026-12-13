@@ -35,6 +35,11 @@ def vi_dir(path=VI_DIR):
     return d if " " not in d and os.path.exists(os.path.join(path, "vie.traineddata")) else None
 
 
+def has_vi():
+    """text(vi=True) dang doc bang goi tieng Viet?"""
+    return _vi is not None
+
+
 def strip_marks(s):
     """'Miễn phí' -> 'Mien phi' (giu hoa / thuong, so, dau cau)."""
     s = unicodedata.normalize("NFKD", (s or "").replace("đ", "d").replace("Đ", "D").replace("ð", "d").replace("Ð", "D"))
@@ -218,24 +223,66 @@ def march_state(s):
     return "unknown"
 
 
-TIMER_CFGS = [(66, 48, None), (66, 56, None), (62, 56, None), (68, 48, None), (68, 48, 140), (68, 48, 170)]   # (x, rong, nguong sang | None = Otsu)
+TIMER_CFGS = [(4, 2, 14, 0), (5, 2, 14, 0), (4, 1, 16, 0), (4, 2, 14, 120), (6, 2, 14, 0)]  # (phong, lech y, cao, nguong | 0=Otsu)
+# (x, rong): o 1 chua ca "hh:mm:ss" (#1 08/12 chu bat dau x=55, o cu x>=62 cat mat gio); o 2 cho khung lech phai / icon
+# chat de len mep trai. Cat thieu chi lam MAT chu so -> parse_clock loai, khong ra gio sai.
+TIMER_ROIS = ((52, 70), (66, 56))
+
+
+def white_clock(img, x, y, w, h, scale=4, thr=0):
+    """Chu trang tren thanh tien do XANH -> chuoi so: lay kenh mau NHO NHAT (chu trang cao ca 3 kenh, nen xanh co kenh
+    do thap) nen phan thanh da day / chua day khong con lam hong nhi phan hoa."""
+    if not _ok:
+        return ""
+    import pytesseract
+    g = img[max(0, y):y + h, max(0, x):x + w].min(axis=2)
+    g = cv2.resize(g, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+    b = cv2.threshold(g, thr, 255, cv2.THRESH_BINARY_INV + (0 if thr else cv2.THRESH_OTSU))[1]
+    b = cv2.copyMakeBorder(b, 8, 8, 8, 8, cv2.BORDER_CONSTANT, value=255)
+    try:
+        with perf.measure("ocr"):
+            return pytesseract.image_to_string(b, config="--psm 7 -c tessedit_char_whitelist=0123456789:").strip()
+    except Exception as e:
+        log.debug("ocr loi: %s", e)
+        return ""
+
+
+def parse_clock(t):
+    """(ham thuan) CHI nhan du 6 chu so hh mm ss (dau ':' co the rot) -> giay | None. Thieu / thua chu so = None."""
+    d = re.sub(r"\D", "", t or "")
+    if len(d) != 6:
+        return None
+    h, mi, se = int(d[:2]), int(d[2:4]), int(d[4:])
+    return h * 3600 + mi * 60 + se if h <= 48 and mi < 60 and se < 60 else None
+
+
+def vote_clock(read, cfgs=TIMER_CFGS, need=2):
+    """read(cfg) -> chuoi. Gia tri dau tien duoc `need` cau hinh cung doc ra -> giay | None (sai gio te hon khong biet)."""
+    from collections import Counter
+    votes = Counter()
+    for c in cfgs:
+        v = parse_clock(read(c))
+        if v is not None:
+            votes[v] += 1
+            if votes[v] >= need:
+                return v
+    return None
 
 
 def read_timer(img, y):
-    """Dong ho cua 1 dong hanh quan -> giay | None. Doc nhieu cau hinh (Otsu / nguong sang) roi BO PHIEU: chap nhan gia tri
-    khi Otsu va nguong sang cung ra 1 gia tri, hoac >= 3 cau hinh Otsu trung nhau; con lai None (sai gio con te
-    hon khong biet: sprite tau de len dong ho lam 2 cach doc cung ra 23:63 thay vi 51:23 tren anh #1 2026-11-22)."""
-    from collections import Counter
-    otsu, bright = Counter(), Counter()
-    for x, w, b in TIMER_CFGS:
-        t = text(img, (x, y, w, 16), "0123456789:", scale=4, bright=b) if b else text(img, (x, y, w, 16), "0123456789:", scale=4)
-        v = seconds(t)
-        if v is not None:
-            (bright if b else otsu)[v] += 1
-    for v, n in otsu.most_common():
-        if n >= 3 or v in bright:
-            return v
-    return None
+    """Dong ho cua 1 dong hanh quan (y = mep tren o MARCH_TIMER) -> giay | None."""
+    def read(roi):
+        x, w = roi
+        return vote_clock(lambda c: white_clock(img, x, y + c[1], w, c[2], c[0], c[3]))
+
+    wide = read(TIMER_ROIS[0])
+    if wide is not None and wide < 36000:
+        return wide
+    near = read(TIMER_ROIS[1])
+    if near is None:
+        return wide
+    # >= 10 h hiem: icon chat de len mep trai them 1 chu so ("20:06:55" cho 00:06:55) -> chi khac hang chuc gio
+    return near if wide is None or wide % 36000 == near % 36000 else None
 
 
 def marches(img, count):

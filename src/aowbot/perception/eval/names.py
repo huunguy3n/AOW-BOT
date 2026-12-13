@@ -17,7 +17,7 @@ GROUPS: Mapping[str, str] = MappingProxyType({
     "common": "Chung", "daily": "Nhiệm vụ hằng ngày", "defense": "Khiên bảo hộ", "event": "Sự kiện",
     "gather": "Thu thập", "hero": "Tướng", "intel": "Tình báo", "notify": "Thông báo", "play": "Lối chơi",
     "quest": "Nhiệm vụ", "rebels": "Phản quân", "recruit": "Chiêu mộ", "research": "Nghiên cứu",
-    "train": "Huấn luyện", "tutorial": "Tân thủ", "welfare": "Phúc lợi", "mission": "Sứ mệnh",
+    "train": "Huấn luyện", "tutorial": "Tân thủ", "welfare": "Phúc lợi", "mission": "Sứ mệnh", "beauty": "Sự kiện cô gái",
     "map": "Bản đồ", "menu": "Menu", "ui": "Giao diện", "steer": "Lái quân trong trận",
 })
 
@@ -87,7 +87,7 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "daily/tab_3_daily": "Thẻ Hằng ngày",
     # --- Khiên bảo hộ
     "defense/btn_shield_icon": "Biểu tượng Khiên", "defense/btn_use_gems": "Nút dùng Kim cương",
-    "defense/row_8h": "Dòng Hiệp ước hòa bình (8 giờ, miễn phí)", "defense/row_12h": "Dòng Khiên 12 giờ", "defense/row_1h": "Dòng Khiên 1 giờ", "defense/row_3d": "Dòng Khiên 3 ngày",
+    "defense/row_8h": "Dòng Hiệp ước hòa bình (8 giờ, miễn phí)", "defense/row_12h": "Dòng Khiên 12 giờ", "defense/row_1h": "Dòng Khiên 1 giờ", "defense/row_3d": "Dòng Khiên 3 ngày", "defense/row_24h": "Dòng Khiên 24 giờ",
     "defense/title": "Tiêu đề Khiên bảo hộ",
     "defense/attack_jets_mask": "Icon bị tấn công (radar 3 máy bay đỏ, mặt nạ)",
     # --- Sự kiện
@@ -127,6 +127,8 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "intel/potion_10": "Hàng Thuốc thể lực 10 điểm", "intel/btn_buy_potion": "Nút Mua thuốc (không bấm)",
     "intel/point_hand": "Bàn tay chỉ xuống (hướng dẫn trong thành)",
     "mission/icon": "Biểu tượng Sứ mệnh", "mission/title": "Tiêu đề Sứ mệnh", "mission/tab_daily": "Thẻ Nhiệm vụ hằng ngày",
+    "beauty/icon": "Hình cô gái sự kiện (góc trái thành phố)", "beauty/btn_towel": "Nút khăn tắm sự kiện",
+    "common/novice_join_title": "Bảng Tân binh gia nhập", "common/novice_join_btn": "Nút Xác nhận Tân binh gia nhập",
     "mission/gift_icon": "Biểu tượng Quà kỳ diệu", "mission/free_chest": "Rương miễn phí Quà kỳ diệu",
     "mission/cart": "Biểu tượng xe đẩy (cửa hàng xúc xắc)", "mission/shop_title": "Tiêu đề Cửa hàng xúc xắc",
     "play/btn_refresh": "Nút làm mới xe khai thác", "play/item_crystal": "Vật phẩm Pha lê xanh",
@@ -167,7 +169,9 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "tutorial/hand_green": "Bàn tay chỉ dẫn xanh", "tutorial/hand_green2": "Bàn tay chỉ dẫn xanh (kiểu 2)",
     "tutorial/icon_explore": "Biểu tượng Thám hiểm", "tutorial/icon_repair": "Biểu tượng Sửa chữa",
     "tutorial/icon_unlock": "Biểu tượng Mở khóa", "tutorial/label_free": "Nhãn Miễn phí",
-    "tutorial/marker_v": "Mũi tên V vàng", "tutorial/marker_v_left": "Mũi tên V vàng (trái)",
+    "tutorial/marker_v": "Mũi tên V vàng", "tutorial/marker_v_small": "Mũi tên vàng nhỏ",
+    "tutorial/btn_pick_round": "Nút Nhặt (bàn tay)",
+    "tutorial/marker_v_left": "Mũi tên V vàng (trái)",
     "tutorial/marker_v_right": "Mũi tên V vàng (phải)", "tutorial/msg_reward_left": "Thông báo nhận thưởng (trái)",
     "tutorial/supply_box": "Hộp tiếp tế",
     # --- Phúc lợi

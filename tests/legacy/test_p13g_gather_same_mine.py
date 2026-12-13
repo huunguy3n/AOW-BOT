@@ -217,6 +217,7 @@ class World:
 
 @pytest.fixture
 def world_ocr(monkeypatch):
+    monkeypatch.setattr(gather, "has_heroes", lambda img: True)     # quan doan dang chon co tuong
     """Cac phep doc man hinh tro vao trang thai World."""
     cur = {}
 
@@ -260,7 +261,7 @@ M7 = (234, 326)
 
 @pytest.mark.parametrize("own_popup", [False, True])
 def test_same_tile_after_taking_metal7_is_never_dispatched_twice(world_ocr, own_popup):
-    """'Tim' metal 7/6/5 deu tra lai dung o metal 7 vua gui -> bo, sau 2 lan chuyen sang food tu cap 8 ha dan."""
+    """'Tim' metal 7/6/5 deu tra lai dung o metal 7 vua gui -> bo, sau 2 lan thoi tim metal."""
     mines = {("metal", lv): M7 for lv in range(1, 8)}             # khong co metal 8
     mines.update({("food", 7): (220, 334), ("alloy", 8): (300, 354)})
     c = world_ocr(World(mines, slots=3, own_popup=own_popup))
@@ -272,20 +273,18 @@ def test_same_tile_after_taking_metal7_is_never_dispatched_twice(world_ocr, own_
     assert gather.run(c) == 3
     tiles = [s[2] for s in c.sent]
     assert len(tiles) == len(set(tiles)) == 3
-    assert [s[:2] for s in c.sent] == [("metal", 7), ("food", 7), ("alloy", 8)]
-    assert c.searches[:2] == [("metal", 8), ("metal", 7)]
-    after = c.searches[2:]
-    assert after.index(("food", 8)) < after.index(("food", 7))
+    assert [s[:2] for s in c.sent] == [("alloy", 8), ("metal", 7), ("food", 7)]      # 08/12: cap truoc, roi loai
+    assert c.searches[:3] == [("metal", 8), ("food", 8), ("alloy", 8)]      # het cap 8 moi loai roi moi xuong cap 7
     assert ("metal", 4) not in c.searches                         # 2 lan trung -> thoi tim metal
 
 
-def test_each_type_searches_8_then_7_then_6_ignoring_old_gather_top(world_ocr):
+def test_search_goes_level_first_then_type_ignoring_old_gather_top(world_ocr):
     c = world_ocr(World({("food", 6): (1, 2)}, slots=1, priority=("metal", "food")))
     c.mem.set_fact(1, "gather_top:metal", 2)                      # tri nho cu (truoc P13g) khong con tac dung
     c.mem.set_fact(1, "gather_top:food", 3)
     c.mem.set_fact(1, "gather_sig", [30, 0])
     assert gather.run(c) == 1
-    assert c.searches == [("metal", lv) for lv in range(8, 0, -1)] + [("food", 8), ("food", 7), ("food", 6)]
+    assert c.searches == [(t, lv) for lv in (8, 7, 6) for t in ("metal", "food")]      # chu du an 08/12
 
 
 def test_second_visit_remembers_tile_even_if_dispatch_list_rolled(world_ocr):

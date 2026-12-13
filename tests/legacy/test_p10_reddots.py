@@ -78,9 +78,16 @@ class MailCtx:
 
 
 def test_read_and_claim_repeats_while_rows_dotted():
-    c = MailCtx([True, False])
+    c = MailCtx([True, True, False])          # R1: khung dau (truoc khi bam) co dong cham do
     assert rewards.claim_tab(c, [], ["rewards/mail/once_1"], 30, "mail") == 2
     assert all(r == rewards.ONCE_ROI["mail"] for _, r in c.taps)     # chi vung phai duoi
+
+
+def test_read_and_claim_skipped_when_no_dotted_rows():
+    """R1 (13/12): khong con dong thu cham do -> khong bam "Doc & nhan nhanh" (truoc day 625/828 lan khong doi man)."""
+    c = MailCtx([False])
+    assert rewards.claim_tab(c, [], ["rewards/mail/once_1"], 30, "mail") == 0
+    assert c.taps == []
 
 
 def test_special_gifts_retry_slow_claim(monkeypatch):

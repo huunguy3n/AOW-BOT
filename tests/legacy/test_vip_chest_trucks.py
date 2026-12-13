@@ -23,11 +23,12 @@ def test_vip_chest_dot_needs_looser_threshold():
     assert red_dots(_dot((30, 255, 220)), (0, 60, 540, 900), min_v=150, hue=10) == []   # vang/cam khong phai cham do
 
 
-def test_loot_margin_rejects_thin_advantage():
+def test_loot_margin_only_rejects_clearly_stronger_guard():
     m = yaml.safe_load(open("config.yaml", encoding="utf-8"))["loot"]["power_margin"]
-    assert m >= 0.1
-    assert not play.power_check(213_291_348, 218_965_035, m)[0]          # tran thua 28/11: ta / ho ve = 1,03
-    assert play.power_check(38_477_304, 218_965_035, m)[0]               # tran thang 28/11
+    assert m == 0.10                                                     # 11/12: chi bo khi ho ve manh hon tu 10 %
+    assert play.power_check(213_291_348, 218_965_035, m)[0]              # 28/11 thua nhung hon ta chi 0 % -> nay van danh (tham khao)
+    assert not play.power_check(245_000_000, 218_965_035, m)[0]          # ho ve manh hon > 10 %
+    assert play.power_check(38_477_304, 218_965_035, m)[0]
 
 
 def test_mine_trucks_rereads_after_return_to_tab():

@@ -67,6 +67,25 @@ def head_color(img, x, y):
     return None
 
 
+LOCKED_RING = {"h_max": 22, "v_max": 95, "s_min": 185}   # chu du an 11/12: hop tiep te bi khoa = vien nau sam (H~20 S~200 V~87); hop thuong vang H~29 S~146 V~104
+
+
+def locked_crate(img, x, y):
+    """Ham thuan: ghim HOP TIEP TE bi khoa (khong an duoc) = vien than ghim nau sam hon han hop vang thuong.
+    Do tren anh chu du an 11/12 + 163 anh luu: hop khoa H 19-20 S 195-204 V 86-94; hop vang thuong H 29-31 S 146-155 V 99-123."""
+    r = RING[1]
+    if not (r <= x < img.shape[1] - r and r <= y < img.shape[0] - r):
+        return False
+    hsv = cv2.cvtColor(img[y - r:y + r + 1, x - r:x + r + 1], cv2.COLOR_BGR2HSV).astype(int)
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    d = np.hypot(xx, yy)
+    px = hsv[(d >= RING[0]) & (d <= r) & ~((hsv[..., 1] < 110) & (hsv[..., 2] > 170))]
+    if len(px) < 100:
+        return False
+    h, sat, val = (float(np.median(px[:, i])) for i in range(3))
+    return h <= LOCKED_RING["h_max"] and val <= LOCKED_RING["v_max"] and sat >= LOCKED_RING["s_min"]
+
+
 def find_pins(img, v, th=ICON_TH):
     """Moi ghim nhin thay bieu tuong (ke ca ghim bi che mat vong chan) -> [Pin] tu tren xuong. Thieu mau -> []."""
     load = getattr(v, "load", None)
@@ -89,6 +108,8 @@ def find_pins(img, v, th=ICON_TH):
         if any(abs(x - p.x) < MIN_DIST and abs(y - p.y) < MIN_DIST for p in out):
             continue
         color = head_color(img, x, y)
+        if color == "gold" and icon == "crate" and locked_crate(img, x, y):
+            continue                        # hop khoa: bo han (khong chon, khong dem vao chu ky tinh bao)
         if color:
             out.append(Pin(x, y, icon, color, round(score, 3)))
     return sorted(out, key=lambda p: (p.y, p.x))

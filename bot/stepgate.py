@@ -140,10 +140,22 @@ def check(mem, idx, step, cfg, now=None, done=None):
     if not p.run or p.must:
         return p
     u = idle_until(mem, idx, step, cfg)
+    if u > now and hq_changed(mem, idx, idle_state(mem, idx, step)):
+        return Gate(True, "nha chinh vua doi cap - bo gian chu ky")
     if u > now:
         z = idle_state(mem, idx, step).get("zeros", 0)
         return Gate(False, f"tra 0 {z} lan lien tiep - gian chu ky toi " + time.strftime("%H:%M", time.localtime(u)))
     return p
+
+
+def hq_changed(mem, idx, st):
+    """R3: cap nha chinh luc bat dau gian khac cap hien tai -> nhiem vu / cong trinh moi co the da mo."""
+    hq, cur = st.get("hq"), mem.fact(idx, "hq_level")
+    return hq is not None and cur is not None and hq != cur
+
+
+def _per_step(g, key, step):
+    return (g.get(f"{key}_by_step") or {}).get(step, g[key])
 
 
 def record(mem, idx, step, res, ret, cfg, now=None):
@@ -159,8 +171,10 @@ def record(mem, idx, step, res, ret, cfg, now=None):
     z = int(idle_state(mem, idx, step).get("zeros", 0)) + 1
     until = 0
     if z >= g["after"]:
-        until = now + min(g["base_min"] * 60 * 2 ** (z - g["after"]), g["cap_h"] * 3600)
-    mem.set_fact(idx, f"idle:{step}", {"zeros": z, "until": until})
+        # R3 (13/12): base / tran rieng tung buoc (quests: 30 phut, toi da 2 gio)
+        base, cap = _per_step(g, "base_min", step), _per_step(g, "cap_h", step)
+        until = now + min(base * 60 * 2 ** (z - g["after"]), cap * 3600)
+    mem.set_fact(idx, f"idle:{step}", {"zeros": z, "until": until, "hq": mem.fact(idx, "hq_level")})
     return until
 
 

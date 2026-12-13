@@ -20,12 +20,15 @@ class BlockReason(StrEnum):
     NO_EFFECT = "no_effect"          # 'Den' khong dan toi man nang cap, khong co thong bao doc duoc
     NO_RES = "no_res"                # R2 (C2): 'Tang cap' khong bat dau vi thieu tai nguyen (goi trong tui khong du)
     HERO = "hero"                    # R1 (C2): 'Den' mo danh sach Tuong, khong nang duoc tuong nao
+    HQ_CAP = "hq_cap"                # dong doi nang nha chinh qua build.hq_max_level
+    LOCKED = "locked"                # "Chua mo khoa ...": tinh nang / phan thuong nay khong dung duoc
 
 
 # thu tu quan trong: thong bao lo dat co ca chu "mo khoa" -> xet truoc PREREQ
 _RULES: tuple[tuple[re.Pattern[str], BlockReason], ...] = (
     (re.compile(r"toa nha nay|chua d\w{0,3}c m\w kh|kh\w{1,2}a l\w dat|\blo dat"), BlockReason.PLOT_LOCKED),
     (re.compile(r"\bm[oe0] kh\w{1,3} cap \d"), BlockReason.PREREQ),
+    (re.compile(r"\bchua m\w{0,2} kh\w{1,3}"), BlockReason.LOCKED),
 )
 
 DEFAULT_TTL_S: Mapping[BlockReason, float] = MappingProxyType({
@@ -34,6 +37,8 @@ DEFAULT_TTL_S: Mapping[BlockReason, float] = MappingProxyType({
     BlockReason.NO_EFFECT: 2 * 3600.0,
     BlockReason.NO_RES: 6 * 3600.0,  # het som khi tai nguyen tang (quests.res_gained)
     BlockReason.HERO: 12 * 3600.0,   # khoa = dau van tay tieu de dong -> chu nhiem vu doi la het chan
+    BlockReason.HQ_CAP: 24 * 3600.0,
+    BlockReason.LOCKED: 12 * 3600.0,
 })
 
 

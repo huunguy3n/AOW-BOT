@@ -484,11 +484,16 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.save_debug(f"no_march_panel_{kind or 'unknown'}")
         ctx.back_out()
         return {"march_full": FULL, "no_troops": NO_TROOPS, "locked": LOCKED, "occupied": OCCUPIED}.get(kind, ERROR)
-    if pick_legion(ctx, g) is None:
+    tab = pick_legion(ctx, g)
+    if tab is None:
         ctx.back_out()
         return NO_TROOPS
     img = ctx.shot()
     load = read_load(img, g)
+    if tab != "recommended":      # 11/12 (chu du an): chi bam "Doi hinh de xuat" khi tai trong tab co tuong CHUA du cho mo
+        load, boosted = boost_if_short(ctx, g, load, amount)
+        if boosted:
+            tab = "recommended"
     travel = ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
     log.info("  mo %s cap %d: con %s (doc %s, %s), tai trong doi %s, di mat %ss", rtype, level, amount, read,
              src or "-", load, travel)
@@ -532,7 +537,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.back_out()
         return OWN
     disp = {"type": rtype, "level": level, "amount": amount, "load": load, "travel": travel, "t": now,
-            "xy": list(xy) if xy else None}
+            "xy": list(xy) if xy else None, "tab": tab}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
     ctx.tap_tpl("gather/btn_march", wait=2.0)
     img = ctx.shot()
     contested = ctx.v.has("gather/dlg_contested") and ctx.v.find(img, "gather/dlg_contested")
@@ -632,13 +637,14 @@ def has_heroes(img):
 
 def pick_legion(ctx, g):
     """Man "Cai dat Quan doan" sau Xuat chinh toi mo. Chu du an 08/12: bam tung tab va chon tab CO TUONG (quan doan dang
-    di / chua lap = 3 o "+"); khong xet luc chien (OCR dinh ca icon, linh khong tuong van co luc chien). Tab dang mo co
-    tuong -> giu nguyen. Khong tab nao co tuong -> "Doi hinh de xuat" (gather.recommend_empty), tru tai khoan trong
+    di / chua lap = 3 o "+"); khong xet luc chien (OCR dinh ca icon, linh khong tuong van co luc chien). 12/12: luon bam chon tab (tu tab 1) roi moi di (gather.always_pick_tab); tat -> tab dang mo co
+    tuong thi giu nguyen. Khong tab nao co tuong -> "Doi hinh de xuat" (gather.recommend_empty), tru tai khoan trong
     gather.keep_formation_accounts (doi hinh chu du an tu xep). -> "keep" | so tab | "recommended" | None."""
     from bot.modules import rebels
-    if has_heroes(ctx.shot()):
+    if not g.get("always_pick_tab", True) and has_heroes(ctx.shot()):
         log.info("  quan doan dang chon co tuong -> giu doi hinh")
         return "keep"
+    # 12/12 (chu du an): LUON bam chon tab truoc roi moi thu thap (tab dang mo mac dinh cua game co the khong phai quan doan ranh)
     tab = ctx.find("rebels/tab_odin", th=0.75)
     ty = tab[1] if tab else 424
     for k, x in rebels.LEGION_TABS.items():
@@ -652,6 +658,27 @@ def pick_legion(ctx, g):
         ctx.tap_tpl("gather/btn_recommended", wait=1.0)
         return "recommended"
     return None
+
+
+def short_load(load, amount):
+    """Ham thuan: tai trong doc duoc nhung < tru luong mo can cho het -> can toi uu doi hinh. Khong doc duoc -> False
+    (khong doan; luat load_ge_mine phia sau van chan)."""
+    return bool(load and amount and load < amount)
+
+
+def boost_if_short(ctx, g, load, amount):
+    """Chu du an 11/12: chon tab CO TUONG truoc (pick_legion); chi khi tai trong tab do < tru luong mo moi bam "Doi hinh de xuat"
+    roi doc lai tai trong. Tai khoan trong gather.keep_formation_accounts (#1, doi hinh tu xep) khong bam.
+    -> (tai trong moi, da bam)"""
+    if not g.get("recommend_when_short", True) or not short_load(load, amount):
+        return load, False
+    if getattr(getattr(ctx, "dev", None), "idx", None) in g.get("keep_formation_accounts", [1]):
+        return load, False
+    if not ctx.tap_tpl("gather/btn_recommended", wait=1.0):
+        return load, False
+    new = read_load(ctx.shot(), g)
+    log.info("  tai trong tab co tuong %s < mo %s -> bam Doi hinh de xuat, tai trong %s", load, amount, new)
+    return (new or load), True
 
 
 def rebels_reserve(ctx):
@@ -789,9 +816,23 @@ def too_big_known(ctx, rtype, lv, min_lv):
     return bool(cap and load and load < cap)
 
 
+def war_blocked(ctx):
+    """12/12 (chu du an: "ngay chien tranh khong gui quan thu thap"): cua so chien tranh dang mo -> KHONG gui quan di thu thap
+    o BAT KY duong nao (runner chi chan buoc gather; day chan ca hut tai nguyen gui lai, so tan, mo lien minh, agent)."""
+    try:
+        from bot import scheduler
+        return bool(scheduler.war_blocks(getattr(ctx, "mem", None), ctx.dev.idx, "gather", ctx.cfg, time.time()))
+    except Exception as e:     # noqa: BLE001 - khong doc duoc lich thi khong chan
+        log.debug("war_blocked loi %s", e)
+        return False
+
+
 def run(ctx, limit=None):
     """limit: gui toi da N doi roi dung (agent gui tung doi, xac minh tung lan - B4); None = toi khi day."""
     g = ctx.cfg["gather"]
+    if war_blocked(ctx):
+        log.info("Thu thap: ngay chien tranh - khong gui quan thu thap")
+        return 0
     if limit is None:                  # P13b: mo lien minh hoan tu buoc lien minh -> gui cuoi luot, ngay truoc thu thap
         try:
             from bot.modules import alliance

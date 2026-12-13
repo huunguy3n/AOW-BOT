@@ -14,12 +14,25 @@ def load(ctx):
     return dom.HqPlan.from_json(d) if d else None
 
 
+RES_KEYS = ("metal", "food", "oil", "alloy", "gold")
+
+
+def res_total(ctx):
+    """R3: tong tai nguyen lan quan sat gan nhat (fact 'resources') | None."""
+    m = getattr(ctx, "mem", None)
+    r = m.fact(ctx.dev.idx, "resources") if m else None
+    if not isinstance(r, dict):
+        return None
+    t = sum(float(r[k]) for k in RES_KEYS if isinstance(r.get(k), (int, float)))
+    return t or None
+
+
 def save(ctx, result, level=None, busy_s=None):
     """Ghi ket qua buoc 'upgrade' vao ke hoach; tra ve HqPlan moi (hoac None neu khong co bo nho)."""
     m = getattr(ctx, "mem", None)
     if not m:
         return None
-    new = dom.record(load(ctx), result, time.time(), level=level, busy_s=busy_s)
+    new = dom.record(load(ctx), result, time.time(), level=level, busy_s=busy_s, res=res_total(ctx))
     m.set_fact(ctx.dev.idx, KEY, new.to_json())
     log.info("Ke hoach nha chinh: %s (thuc day %s, none lien tiep %d)", new.status.value,
              time.strftime("%H:%M", time.localtime(new.wake_at)) if new.wake_at else "-", new.none_streak)
@@ -27,7 +40,15 @@ def save(ctx, result, level=None, busy_s=None):
 
 
 def should_attempt(ctx):
-    return dom.should_attempt(load(ctx), time.time())
+    b = ctx.cfg.get("build", {}) if getattr(ctx, "cfg", None) else {}
+    gain = b.get("nores_wait_gain_pct", 20) if b.get("nores_wait", True) else None
+    return dom.should_attempt(load(ctx), time.time(), res_total(ctx), gain)
+
+
+def waiting_resources(ctx):
+    """R3: ke hoach dang cho tai nguyen (de upgrade.run giu luat 06/12: khong nang nha khac khi bo nha chinh vi thieu)."""
+    p = load(ctx)
+    return bool(p and p.status is dom.Status.WAIT_RESOURCES)
 
 
 def yield_builder(ctx, step, only_hq=False):

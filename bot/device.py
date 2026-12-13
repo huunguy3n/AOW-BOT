@@ -107,6 +107,27 @@ class LDConsole:
         log.info("[#%s] Da sua cau hinh LDPlayer: %dx%d, DPI %d, adbDebug 1", idx, *expected)
         return "fixed"
 
+    def ensure_root(self, idx):
+        """May DUNG CHUNG nhieu tai khoan (accounts.members) can root; LDPlayer co the tu lam mat (#0 07/12). Chu du an
+        cho phep (07/12): bat lai CHI khi may da tat han. -> 'ok' | 'set' | 'running'."""
+        if not self.is_off(idx):
+            return "running"
+        lc = (self.cfg_for(idx) if self.cfg_for else None) or self.cfg
+        path = ldconfig.config_path(lc, idx)
+        try:
+            if ldconfig.wait_quiet(path, float(lc.get("config_settle_s", 5))):
+                if ldconfig.read(path)[1].get(ldconfig.ROOT_KEY) is True:
+                    return "ok"
+        except (OSError, ValueError) as e:
+            log.warning("[#%s] Khong doc duoc cau hinh LDPlayer (%s)", idx, e)
+        log.warning("[#%s] May dung chung chua bat root -> bat (ldconsole modify --root 1)", idx)
+        self.run("modify", "--index", idx, "--root", 1)
+        try:    # cho LDPlayer ghi xong cau hinh roi moi bat may
+            ldconfig.wait_quiet(path, float(lc.get("config_settle_s", 5)))
+        except OSError as e:
+            log.debug("[#%s] cho file cau hinh: %s", idx, e)
+        return "set"
+
     def _preflight(self, idx):
         """check_display khong duoc lam hong viec bat may."""
         try:
@@ -198,12 +219,14 @@ def normalize_frame(img):
 
 
 class Device:
-    """Mot instance LDPlayer qua ADB. Instance N -> emulator-(5554+2N)."""
+    """Mot instance LDPlayer qua ADB. Instance N -> emulator-(5554+2N).
+    idx = so tai khoan (tri nho / log), vm = so may chay no (khac idx khi nhieu tai khoan tren 1 may)."""
 
-    def __init__(self, adb, idx, serial=None):
+    def __init__(self, adb, idx, serial=None, vm=None):
         self.adb = adb
         self.idx = idx
-        self.serial = serial or f"emulator-{5554 + 2 * idx}"
+        self.vm = idx if vm is None else vm
+        self.serial = serial or f"emulator-{5554 + 2 * self.vm}"
 
     perf = None   # bot.perf.Perf cua lan ghe (runner gan) - A-MEAS-1
     scale = 1.0       # P13g-2: toa do may = toa do 540x960 x scale (theo khung doc gan nhat)
@@ -240,7 +263,8 @@ class Device:
         if a and a[0] == "exec-out":
             return "screencap_png" if "-p" in a else "screencap_raw"
         if a and a[0] == "shell" and len(a) > 1:
-            return a[1]
+            # cu cham ghi su kien la nguyen mot lenh printf dai: gom 1 loai (truoc day moi cu cham 1 'kind' rieng)
+            return "tap_event" if a[1].startswith("printf") else a[1][:24]
         return a[0] if a else "?"
 
     def _cmd(self, *args, timeout=30, binary=False):
@@ -253,12 +277,21 @@ class Device:
                 self.perf.add("adb_" + self._kind(args), time.perf_counter() - t0)
         return r.stdout if binary else r.stdout.decode("utf-8", "ignore")
 
+    def reconnect(self):
+        """Bo ket noi TCP cua RIENG may nay (adb giu trang thai 'offline' thi 'connect' khong lam gi). Khong dung vao
+        adb server, khong dung may kia."""
+        for verb in ("disconnect", "connect"):
+            try:
+                subprocess.run([self.adb, verb, f"127.0.0.1:{5555 + 2 * self.vm}"], capture_output=True, timeout=10)
+            except (OSError, subprocess.TimeoutExpired) as e:
+                log.debug("adb %s #%s: %s", verb, self.vm, e)
+
     def wait_ready(self, timeout=120):
         t0 = time.time()
         while time.time() - t0 < timeout:
             # thu ca 2 dia chi: emulator-55xx va 127.0.0.1:55xx (#0 sau khi cau hinh lai 2026-11-20 khong tra loi
             # qua emulator-5554: "ADB khong ket noi duoc" 3 lan) -> dia chi nao tra loi thi dung tiep
-            for ser in dict.fromkeys([self.serial, f"emulator-{5554 + 2 * self.idx}", f"127.0.0.1:{5555 + 2 * self.idx}"]):
+            for ser in dict.fromkeys([self.serial, f"emulator-{5554 + 2 * self.vm}", f"127.0.0.1:{5555 + 2 * self.vm}"]):
                 try:
                     r = subprocess.run([self.adb, "-s", ser, "shell", "getprop", "sys.boot_completed"],
                                        capture_output=True, timeout=min(10, max(3, timeout / 3)))
@@ -271,7 +304,7 @@ class Device:
                     pass
             # LDPlayer doi khi can 'adb connect'; luc may dang khoi dong lenh nay co the treo -> bo qua
             try:
-                subprocess.run([self.adb, "connect", f"127.0.0.1:{5555 + 2 * self.idx}"],
+                subprocess.run([self.adb, "connect", f"127.0.0.1:{5555 + 2 * self.vm}"],
                                capture_output=True, timeout=min(10, max(3, timeout / 3)))
             except subprocess.TimeoutExpired:
                 pass

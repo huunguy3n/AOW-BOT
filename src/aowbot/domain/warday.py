@@ -425,6 +425,11 @@ def shield_plan(now: float, days: list[float], shield_until: float | None, c: Ma
             return ShieldPlan("peace", now, "truoc gio chien tranh: dung Hiep uoc hoa binh (mien phi)")
         if now < w.day - margin:
             return ShieldPlan(None, w.day - margin, "cho sat gio chien tranh moi bat khien tuc thi")
+    # chu du an 12/12 (#9 bat Hiep uoc 8h, con 1h chuan bi): chi can khien 1h che dung phan chuan bi; het Hiep uoc
+    # (man hinh 'off' sau khi chuan bi xong) moi bat khien 12h. KHONG mua 12h trong luc Hiep uoc dang chay.
+    if peace_at and 0 <= now - peace_at < prep:
+        return ShieldPlan("prep_shield", now, "Hiep uoc dang chuan bi: chi bat khien 1h che phan chuan bi",
+                          prep - (now - peace_at))
     # chu du an 2026-11-28: thu tu khien ngay chien tranh = khien MIEN PHI truoc (Hiep uoc 8h, chuan bi 1h) + khien 1h
     # che dung 1h chuan bi; Hiep uoc dang hoi (14h) -> khien 12h (vat pham, het thi MUA bang kim cuong)
     if peace_available(c, peace_at, now):

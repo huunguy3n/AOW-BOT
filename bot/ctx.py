@@ -215,6 +215,7 @@ class Ctx:
             why = reason.value if reason is not None else None
             if why == "locked":
                 self.note_locked(p.get("x"), p.get("y"), before)
+                self._note_pass_screen(text, before)
             EYES.note_msg(p.get("inst"), p.get("step"), why, " ".join(text.split()))
             log.info("Game bao (%s%s): %r", p.get("step"), f", {why}" if why else "", " ".join(text.split())[:80])
         except Exception as e:
@@ -235,12 +236,30 @@ class Ctx:
         self.locked.append((int(x), int(y), self._lock_look(before, int(x), int(y))))
         log.info("Chua mo khoa: khong bam lai @%d,%d trong luot ghe nay (buoc %s)", x, y, getattr(self, "step", None))
 
+    def _note_pass_screen(self, text, before):
+        """Chu du an 13/12: "Chua mo khoa the thong hanh" = tab The thong hanh tra bang $ (khong dung duoc) -> nho DAU man
+        (tieu de + hang tab) de khong bam them hang nao tren man nay trong luot ghe (truoc day thu 5 hang x 6 s)."""
+        try:
+            from bot import vnames
+            if "thonghanh" not in vnames.fold(text):
+                return
+            if getattr(self, "pass_heads", None) is None:
+                self.pass_heads = []
+            self.pass_heads.append(self._lock_look(before, 0, 0)[0])
+            log.info("The thong hanh (tra phi): khong bam them tren man nay trong luot ghe (buoc %s)", getattr(self, "step", None))
+        except Exception as e:
+            log.debug("note_pass_screen: %s", e)
+
     def is_locked(self, x, y, img=None):
         """Cho nay da bao "Chua mo khoa" va man hien tai van la nut do? (man khac cung toa do thi van bam)."""
         img = img if img is not None else getattr(self, "_img", None)
         if img is None:
             return False
         from bot import screens
+        if y >= 200 and getattr(self, "pass_heads", None):          # man The thong hanh: chi cho cham hang tab / thoat (y < 200)
+            h = img[:200]
+            if any(h.shape == ph.shape and screens.same(ph, h, 6) for ph in self.pass_heads):
+                return True
         for lx, ly, (head, patch) in getattr(self, "locked", None) or ():
             if abs(x - lx) <= 12 and abs(y - ly) <= 12:
                 h, p = self._lock_look(img, lx, ly)
@@ -715,10 +734,35 @@ class Ctx:
                 continue
             if self.is_home(img):
                 return
-            if not self.tap_first(["campaign/btn_done", "campaign/btn_done_lose", "common/btn_back", "common/btn_back2"]
-                                  + self.POPUP_CLOSERS, wait=0.8, img=img):
+            if not self.tap_first(self.back_order(img), wait=0.8, img=img):
                 if not self.press_back("back_out", checked=True):
                     return                       # da ve thanh pho / ban do
+
+    def back_dimmed(self, img):
+        """Chu du an 11/12: nut "<" goc tren-trai bi MO (toi hon mau) = con bang / popup khac de len tren (vd "Trang bi doc quyen" co X
+        goc phai) -> phai dong bang do truoc, bam "<" mo la bam xuyen qua. -> True neu nut quay lai thay duoc nhung dang mo."""
+        try:
+            for n in ("common/btn_back", "common/btn_back2"):
+                p = self.v.find(img, n)
+                t = self.v.load(n) if p else None
+                if t is None:
+                    continue
+                h, w = t.shape[:2]
+                x0, y0 = max(0, int(p[0] - w // 2)), max(0, int(p[1] - h // 2))
+                reg = img[y0:y0 + h, x0:x0 + w]
+                if reg.size and reg.max(axis=2).mean() < 0.7 * t.max(axis=2).mean():
+                    return True
+        except Exception as e:      # noqa: BLE001
+            log.debug("back_dimmed: %s", e)
+        return False
+
+    def back_order(self, img):
+        """Thu tu nut thoat cua back_out: nut "<" mo -> cac nut dong (X ...) TRUOC, "<" cuoi cung."""
+        done = ["campaign/btn_done", "campaign/btn_done_lose"]
+        backs = ["common/btn_back", "common/btn_back2"]
+        if self.back_dimmed(img):
+            return done + self.POPUP_CLOSERS + backs
+        return done + backs + self.POPUP_CLOSERS
 
     def safe_back(self):
         """Phim Back CHI khi khong o thanh pho / ban do the gioi: o do Back chi hien hop thoai "Roi tro choi?"
@@ -860,7 +904,7 @@ class Ctx:
         from bot import guide_tile
         from bot.modules import tutorial
         try:
-            if not (getattr(self, "after_swap", False) or tutorial.unfinished(self)):
+            if not tutorial.guide_wanted(self):
                 return False
             hit = tutorial.stuck_tap(self.v, img, guide_tile.blocked_by(self))
         except Exception as e:
@@ -880,7 +924,7 @@ class Ctx:
         from bot import guide_tile
         from bot.modules import quests, tutorial
         try:
-            if tutorial.follow_off(self) or not (getattr(self, "after_swap", False) or tutorial.unfinished(self)):
+            if tutorial.follow_off(self) or not tutorial.guide_wanted(self):
                 return False
             why = tutorial.guide_visible(self.v, img, guide_tile.blocked_by(self), dialog=True)
         except Exception as e:

@@ -240,6 +240,7 @@ def in_alliance(ctx, img=None):
 
 
 def hub(ctx, cards):
+    from bot.modules import champion      # champion import notify (leave) -> import tai cho
     total = 0
     if in_alliance(ctx):
         log.info("Bang Lien minh: khong quet cham do kieu trung tam (tab Lanh tho co nut Den) - de buoc alliance lam")
@@ -261,7 +262,10 @@ def hub(ctx, cards):
                 break
             x, y = dots[0]
             ctx.tap(x - 30, y + 40, wait=1.5)   # cham icon tab (cham do o goc tren-phai)
-            got = claim_content(ctx, cards)
+            bets = champion.from_tab(ctx)       # tab "Quan quan tuan": dat cuoc (chu du an 09/12: cung la cham do)
+            if bets is not None and ctx.is_home():
+                return total + bets             # lo ve thanh pho: khong quet "tab" tren man thanh
+            got = (bets or 0) + claim_content(ctx, cards)
             if not cards:                       # Hoat dong: o/the co cham do trong tab -> chi nhan bang "Nhan"
                 got += event_tiles(ctx, max_taps=8)
             k = x // 40
@@ -329,6 +333,7 @@ def timed_login_chest(ctx, pages=3):
 ENERGY_ROI =(440, 22, 52, 22)   # nang luong tinh bao (goc phai tren man Tinh bao)
 INTEL_COST = 5
 LOST_CLASSES = "intel_lost_classes"   # P13l: fact {lop ghim: {power, at}} - lop ghim Tinh bao da thua
+PRED_CLASSES = "intel_pred_classes"   # R1 (13/12): fact {lop ghim: {power, at, n}} - lop ghim du doan KHONG thang
 
 
 def energy(ctx):
@@ -549,7 +554,62 @@ def blocked_classes(ctx):
             log.info("Tinh bao: thu lai lop %s (thua luc chien %s, nay %s)", cls, (entry or {}).get("power"), p)
     if keep != lost:
         _save_lost(ctx, keep)
+    out.update(pred_blocked(ctx, p, now))
     return out
+
+
+def _pred_classes(ctx):
+    m = getattr(ctx, "mem", None)
+    v = m.fact(ctx.dev.idx, PRED_CLASSES) if m else getattr(ctx, "_intel_pred", None)
+    return dict(v) if isinstance(v, dict) else {}
+
+
+def _save_pred(ctx, pred):
+    ctx._intel_pred = pred
+    m = getattr(ctx, "mem", None)
+    if m:
+        m.set_fact(ctx.dev.idx, PRED_CLASSES, pred)
+
+
+def pred_blocked(ctx, p, now):
+    """R1 (chu du an 13/12 "bot lap lai nhieu"): 3 ngay 1043 lan Tan cong -> Doi hinh de xuat -> du doan khong thang ->
+    quay ra, cung lop ghim lap lai moi luot ghe. Lop du doan khong thang `intel_pred_streak` lan lien tiep -> bo qua toi
+    khi luc chien tang `intel_lose_power_pct` % hoac qua `intel_pred_h` gio (khong danh tran nao, chi bot bam thu)."""
+    pred = _pred_classes(ctx)
+    if not pred:
+        return {}
+    nc = ctx.cfg.get("notify", {})
+    need, out, keep = nc.get("intel_pred_streak", 2), {}, {}
+    for cls, entry in pred.items():
+        if not IR.lose_blocked(entry, need):
+            keep[cls] = entry
+            continue
+        if now - float((entry or {}).get("at") or 0) >= nc.get("intel_pred_h", 6) * 3600:
+            log.info("Tinh bao: thu lai lop %s (du doan khong thang da qua %s gio)", cls, nc.get("intel_pred_h", 6))
+            continue
+        skip, new = IR.lost_gate(entry, p, now, nc.get("intel_lose_power_pct", 5), nc.get("intel_pred_h", 6))
+        if skip:
+            keep[cls] = new
+            out[cls] = (new.get("power"), p)
+        else:
+            log.info("Tinh bao: thu lai lop %s (luc chien tang tu %s len %s)", cls, (entry or {}).get("power"), p)
+    if keep != pred:
+        _save_pred(ctx, keep)
+    return out
+
+
+def note_pred(ctx, r, cls):
+    """R1: ghim mo ra ma du doan khong thang (skip / lose_pred) -> dem theo lop; danh duoc (win/lose/marched) -> quen."""
+    if not cls or not ctx.cfg.get("notify", {}).get("intel_pred_memory", True):
+        return
+    pred = _pred_classes(ctx)
+    if r in ("skip", "lose_pred"):
+        n = int((pred.get(cls) or {}).get("n") or 0) + 1
+        pred[cls] = {"power": _power(ctx), "at": time.time(), "n": n}
+        _save_pred(ctx, pred)
+        log.info("Tinh bao: lop %s du doan khong thang lan %d lien tiep", cls, n)
+    elif r in ("win", "lose", "marched") and pred.pop(cls, None) is not None:
+        _save_pred(ctx, pred)
 
 
 def _power(ctx):
@@ -586,6 +646,42 @@ def note_fight(ctx, r, cls):
         log.info("Tinh bao: thua ghim %s lan %d/%s lien tiep -> van danh lop nay", cls, n, need)
 
 
+def wait_pointless(rows, max_s):
+    """Ham thuan (chu du an 09/12, #6 cho 600 s o buoc observe vi 2 doi vua gui di mo): cho quan doan ve vo ich khi MOI hang
+    deu khong ve kip trong max_s. Doi dang DI toi mo (marching) con phai thu thap nhieu gio -> chac chan lau hon; doi dang thu
+    thap / tro ve thi theo gio con lai; khong doc duoc gio / trang thai la -> chua chac -> van cho."""
+    if not rows:
+        return False
+    for r in rows:
+        st, left = r.get("state"), r.get("remaining")
+        if st == "marching":
+            continue
+        if st in ("gathering", "returning") and left and left > max_s:
+            continue
+        return False
+    return True
+
+
+def rows_from_store(marches, now):
+    """Ham thuan (chu du an 11/12, #1 cho 600 s o 5/5): hang quan doan tu state.json (observe ghi gio TUYET DOI) -> hang cho
+    wait_pointless voi 'remaining' tinh lai theo `now`. Dung khi OCR khung Hanh quan khong doc duoc (state 'unknown' / khong gio)."""
+    out = []
+    for m in marches or []:
+        st = m.get("state")
+        if st == "marching" and m.get("arrive_at"):
+            out.append({"state": "marching", "remaining": max(0, m["arrive_at"] - now)})
+        elif st in ("gathering", "returning") and (m.get("return_at") or m.get("gather_done")):
+            t = m.get("return_at") or m["gather_done"]
+            out.append({"state": st, "remaining": max(0, t - now)})
+        else:
+            return []          # hang khong ro -> khong ket luan
+    return out
+
+
+def rows_unreadable(rows):
+    return not rows or any(r.get("state") == "unknown" or not r.get("remaining") for r in rows)
+
+
 def wait_legion(ctx, max_s=300, every=10):
     """Cho quan doan ranh ("Hanh quan x/y" x < y) toi da max_s giay; giu watchdog (dang cho co chu dich). -> True neu ranh."""
     if not hasattr(ctx, "read_marches") or max_s <= 0:
@@ -602,9 +698,20 @@ def wait_legion(ctx, max_s=300, every=10):
         from bot import ocr as _ocr
         v0 = ctx.read_marches()
         rows = _ocr.marches(ctx.shot(), v0[0]) if v0 and v0[0] else []
-        left = [r["remaining"] for r in rows if r.get("state") == "gathering" and r.get("remaining")]
-        if rows and len(left) == len(rows) and min(left) > max_s:
-            log.info("Tinh bao: quan doan dang thu thap con %d s > %d s - khong cho, de lan ghe sau", min(left), max_s)
+        if rows and rows_unreadable(rows):   # chu du an 11/12: cham hang -> game nhay toi mo -> doc dong ho tren mo (chinh xac nhat)
+            try:
+                from bot.modules import observe as _obs
+                rows = _obs.read_mine_rows(ctx, rows)
+            except Exception as e:      # noqa: BLE001
+                log.debug("doc gio tren mo truoc khi cho: %s", e)
+        if rows_unreadable(rows):         # van khong doc duoc gio -> dung gio tuyet doi observe da luu
+            st = getattr(ctx, "store", None)
+            alt = rows_from_store(st.inst(ctx.dev.idx).get("marches"), time.time()) if st else []
+            if alt:
+                log.info("Tinh bao: khung Hanh quan khong doc duoc gio - dung gio observe da luu (%d doi)", len(alt))
+                rows = alt
+        if rows and wait_pointless(rows, max_s):
+            log.info("Tinh bao: moi quan doan con lau hon %d s moi ve (dang thu thap / dang toi mo) - khong cho, de lan ghe sau", max_s)
             return False
     except Exception as e:      # noqa: BLE001 - doc khung hanh quan loi -> van cho nhu cu
         log.debug("doc hang quan truoc khi cho: %s", e)
@@ -731,6 +838,7 @@ def intel(ctx, max_n):
         if r in ("win", "lose"):
             log.info("Tinh bao: ghim lop %s -> %s", cls or "?", r)
         note_fight(ctx, r, cls)
+        note_pred(ctx, r, cls)
         if IR.dead_pin(r):
             dead.append((x, y))
         if r in IR.DONE:
@@ -785,13 +893,18 @@ def rebels_pin(ctx):
     title = ctx.v.find(img, "rebels/popup_title", th=0.8)
     lv = rebels.popup_level(img, title) if title else None
     _, rec = rebels._mem(ctx)
+    al = rebels.allowed_levels(rc)
+    if al and lv not in al:      # chu du an 08/12 (#1 chi 25 / 30): ghim tinh bao cung theo gioi han cap
+        log.info("Tinh bao: ghim Phan quan Lv.%s - bo (chi duoc danh cap %s)", lv, sorted(al, reverse=True))
+        ctx.back_out()
+        return "skipped"
     if lv is not None and not rebels.target_ok({"fail": rec.get("fail", {})}, lv, rc.get("fail_h", 12)):
         log.info("Tinh bao: ghim Phan quan Lv.%s - bo (vua du doan thua o cap nay)", lv)
         ctx.back_out()
         return "skipped"
     if lv is None:      # P13l: OCR cap hong khong phai ly do bo nhiem vu - du doan "Thang toan dien" van chan tran thua
         log.info("Tinh bao: ghim Phan quan - khong doc duoc cap -> van thu (chi Xuat chinh khi du doan thang)")
-    r = rebels.launch_rally(ctx, rc, rec, lv, record=False)
+    r = rebels.launch_rally(ctx, rc, rec, lv, rebels.popup_power(img, title) if title else "", record=False)
     return "marched" if r == 1 else "skipped"
 
 
@@ -1212,10 +1325,168 @@ def recruit(ctx):
         has_dot, max_per_tab=rc.get("max_per_tab", 6), max_rounds=rc.get("max_rounds", 3))
     if n:
         log.info("Chieu mo: %d lan (%s)", n, ", ".join(f"{t.split('_')[-1]} {k}" for t, k in book if k))
+    try:
+        n += custom_recruit(ctx)       # 10/12: tab "Chieu mo tuy chon" (chon 1 Tuong Cam bang 1 phieu)
+    except (Exception,) as e:          # noqa: BLE001 - Stop / Stuck di qua; loi o day khong lam hong buoc
+        log.warning("Chieu mo tuy chon: loi %s", e)
     if not n and ctx.find("recruit/title"):
         ctx.save_debug("recruit_dot_left")     # vao chieu mo vi cham do ma khong bam duoc gi -> luu anh de doi chieu
         log.info("Chieu mo: co cham do nhung khong thay luot mien phi / 10 lan (luu anh)")
     return n
+
+
+CUSTOM_STRIP = (0, 800, 540, 140)      # hang tab duoi cung man Chieu mo (anh chu du an 10/12: tab "tuy chon" o giua)
+CUSTOM_BTN_ROI = (100, 640, 340, 200)  # nut "Chon Tuong" (teal, X1 phieu) - tren man chieu mo (duoi chu "Chon bat ky 1 Tuong Cam") va tren man danh sach
+CUSTOM_PICK_DEFAULT = 4                # chu du an 10/12: the thu 4 tu trai sang (anh danh sach: Apocalypse Tank)
+CUSTOM_NAME_DEFAULT = "apocalypse"     # ten ky vong cua the do - OCR khong khop -> KHONG chon (danh sach khac thu tu / may khac)
+CARD_BAND_Y = (150, 600)               # hang the tuong tren man danh sach (anh chu du an: y 223-372; anh bi cat nen cho rong)
+
+
+def custom_tab_candidates(dots, known_tab_dots):
+    """Ham thuan: cham do tren hang tab duoi (CUSTOM_STRIP) khong thuoc tab cao cap / thuong -> tab 'tuy chon' co cham do.
+    -> [(x_tam_tab, y_tam_tab)] (cham do goc tren-phai the: tam = cham do - RECRUIT_TAB_DOT)."""
+    x0, y0, w, h = CUSTOM_STRIP
+    out = []
+    for d in dots:
+        if not (x0 <= d[0] < x0 + w and y0 <= d[1] < y0 + h):
+            continue
+        if any(abs(d[0] - k[0]) < 35 and abs(d[1] - k[1]) < 30 for k in known_tab_dots):
+            continue
+        out.append((d[0] - RECRUIT_TAB_DOT[0], d[1] - RECRUIT_TAB_DOT[1]))
+    return out
+
+
+def find_hero_cards(img, band_y=CARD_BAND_Y, min_w=80):
+    """Ham thuan: hang the tuong tren man danh sach 'Chieu mo tuy chon' (the sang tren nen toi, cach nhau vai px) ->
+    [(x0, x1, y0, y1)] tu trai sang phai; [] neu khong thay >= 2 the. Do tren anh chu du an 10/12: 4 the x 22-139 / 148-265 /
+    274-391 / 400-520, y 223-372."""
+    import cv2
+    import numpy as np
+    if not isinstance(img, np.ndarray) or img.ndim != 3:
+        return []
+    v = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[..., 2]
+    ya, yb = band_y[0], min(band_y[1], v.shape[0])
+    rows = (v[ya:yb] > 80).mean(1)
+    ys = [ya + i for i, r in enumerate(rows) if r > 0.45]
+    if not ys:
+        return []
+    y0, y1 = ys[0], ys[-1]
+    # chi lay doan lien tuc dai nhat (tranh tieu de / dong chu phia tren lot vao)
+    runs, st, pv = [], ys[0], ys[0]
+    for y in ys[1:]:
+        if y - pv > 6:
+            runs.append((st, pv))
+            st = y
+        pv = y
+    runs.append((st, pv))
+    y0, y1 = max(runs, key=lambda r: r[1] - r[0])
+    if y1 - y0 < 80:
+        return []
+    cols = (v[y0:y1] > 80).mean(0)
+    xs = [x for x, c in enumerate(cols) if c > 0.4]
+    if not xs:
+        return []
+    out, st, pv = [], xs[0], xs[0]
+    for x in xs[1:]:
+        if x - pv > 3:
+            out.append((st, pv, y0, y1))
+            st = x
+        pv = x
+    out.append((st, pv, y0, y1))
+    # chieu cao the ~ 1,265 x rong (anh chu du an: rong 118, cao 149): hang sang cat ngang o dong "Lv" (dong ten toi hon)
+    out = [(c[0], c[1], c[2], c[2] + int((c[1] - c[0]) * 1.265)) for c in out if c[1] - c[0] >= min_w]
+    return out if len(out) >= 2 else []
+
+
+def name_matches(text, expected):
+    """Ham thuan: ten OCR the tuong khop ten ky vong (khong dau, chu thuong, gan dung tung tu)."""
+    import difflib
+    from bot import buttons
+    t = buttons._norm(text or "")
+    e = (expected or "").lower().strip()
+    if not e:
+        return True
+    return any(difflib.SequenceMatcher(None, w, e).ratio() >= 0.75 for w in t.split() if len(w) >= 4) or e in t.replace(" ", "")
+
+
+def _pick_custom_hero(ctx, rc):
+    """Man danh sach tuong: chon the thu N (rc.custom_pick, tu trai sang), kiem ten (rc.custom_name) + the da doi (duoc chon),
+    roi bam "Chon Tuong" (tieu 1 phieu, khong hoan lai). Moi kiem tra truot -> khong bam, luu anh. -> True neu da bam."""
+    from bot import buttons
+    pick = int(rc.get("custom_pick", CUSTOM_PICK_DEFAULT))
+    want = rc.get("custom_name", CUSTOM_NAME_DEFAULT)
+    img = ctx.shot()
+    cards = find_hero_cards(img)
+    if len(cards) < pick:
+        log.info("Chieu mo tuy chon: thay %d the tuong, can the thu %d - khong chon", len(cards), pick)
+        ctx.save_debug("recruit_custom_nocards")
+        return False
+    x0, x1, y0, y1 = cards[pick - 1]
+    name = ocr.text(img, (x0, y1 - 37, x1 - x0, 38), scale=3, psm=6) or ""
+    if not name_matches(name, want):
+        log.info("Chieu mo tuy chon: the thu %d doc ten %r, can %r - khong chon (danh sach khac thu tu?)", pick, name, want)
+        ctx.save_debug("recruit_custom_name")
+        return False
+    before = img[y0:y1, x0:x1].astype(int)
+    ctx.tap((x0 + x1) // 2, (y0 + y1) // 2, wait=1.2)
+    after_img = ctx.shot()
+    diff = float(abs(after_img[y0:y1, x0:x1].astype(int) - before).mean())
+    log.info("Chieu mo tuy chon: chon the %d (%r), the doi %.1f", pick, name.strip().replace("\n", " "), diff)
+    ctx.save_debug("recruit_custom_picked")
+    if diff < 2.0:
+        log.info("Chieu mo tuy chon: the khong doi sau khi chon - khong bam Chon Tuong")
+        return False
+    btn = buttons.with_text(after_img, r"ch\w{0,2}n\s*tu\w{0,3}", CUSTOM_BTN_ROI)
+    if not btn:
+        log.info("Chieu mo tuy chon: khong thay nut Chon Tuong - khong bam")
+        return False
+    ctx.tap(btn[0].x, btn[0].y, wait=3.0)
+    ctx.save_debug("recruit_custom_done")
+    log.info("Chieu mo tuy chon: da bam Chon Tuong (the %d)", pick)
+    ctx.dismiss_reward()
+    return True
+
+
+def custom_recruit(ctx):
+    """Tab "Chieu mo tuy chon" co cham do (chu du an 10/12: chon 1 Tuong Cam bang 1 phieu, the thu 4 tu trai sang): bam tab ->
+    "Chon Tuong" -> man danh sach -> `_pick_custom_hero`. Thua dieu kien nao -> thoat, KHONG tieu phieu. Mo thu bai moi nhat
+    toi da 1 lan / recruit.custom_probe_h gio / may. Khong dung kim cuong. -> so lan chon duoc."""
+    from bot import buttons
+    rc = ctx.cfg.get("recruit", {})
+    if not rc.get("custom_pick", CUSTOM_PICK_DEFAULT) or not ctx.find("recruit/title"):
+        return 0
+    m, idx, now = getattr(ctx, "mem", None), ctx.dev.idx, time.time()
+    last = m.fact(idx, "recruit_custom_probe") if m else None
+    if last and now - float(last) < rc.get("custom_probe_h", 12) * 3600:
+        return 0
+    img = ctx.shot()
+    known = []
+    for tab in RECRUIT_TABS:
+        p = ctx.v.find(img, tab, th=0.85)
+        if p:
+            known.append((p[0] + RECRUIT_TAB_DOT[0], p[1] + RECRUIT_TAB_DOT[1]))
+    cands = custom_tab_candidates(red_dots(img), known)
+    if not cands:
+        return 0
+    ctx.tap(cands[0][0], cands[0][1], wait=2.5)
+    img = ctx.shot()
+    btn = buttons.with_text(img, r"ch\w{0,2}n\s*tu\w{0,3}", CUSTOM_BTN_ROI)
+    log.info("Chieu mo tuy chon: tab @%d,%d, nut 'Chon Tuong' %s", cands[0][0], cands[0][1], "co" if btn else "KHONG thay")
+    ctx.save_debug("recruit_custom_tab")
+    if not btn:
+        if m:
+            m.set_fact(idx, "recruit_custom_probe", now)
+        return 0
+    ctx.tap(btn[0].x, btn[0].y, wait=2.5)
+    ctx.save_debug("recruit_custom_list")
+    ok = _pick_custom_hero(ctx, rc)
+    if m and not ok:
+        m.set_fact(idx, "recruit_custom_probe", now)      # that bai -> khong thu lai ngay; thanh cong -> con phieu thi lan ghe sau tiep
+    for _ in range(4):                   # ve man Chieu mo (thoat danh sach / dong bang ket qua)
+        if ctx.find("recruit/title"):
+            break
+        ctx.back_out(1)
+    return 1 if ok else 0
 
 
 # ---------- tuong ----------
@@ -1725,7 +1996,7 @@ def heroes(ctx, max_heroes=6):
             break
         from bot.modules import hero_up
         # cham do goc tren-phai the -> tam the (x-55, y+90); P9-8: mui ten xanh LON goc phai duoi the -> tam the
-        cards = [(d[0] - 55, d[1] + 90) for d in red_dots(img, (0, 55, 540, 800))]
+        cards = [(d[0] - 55, d[1] + 90) for d in red_dots(img, (0, 55, 540, 800), min_fill=0.65, min_side=13)]   # 11/12: bo mang do tren hinh xe
         if hero_levelup_on(ctx):                   # mui ten lon = tang cap duoc
             cards += [hero_up.card_center(a) for a in hero_up.big_arrows(img)]
         if hero_upgrade_on(ctx):                   # 04/12: bieu tuong ao giap + mui ten xanh = cuong hoa trang bi duoc
@@ -1791,14 +2062,23 @@ def event_tiles(ctx, max_taps=12):
     n += zone_chests(ctx)                   # P13-9: tab Chien Khu manh nhat - ruong co cham do
     if not ctx.find("recruit/title"):       # trang 'Chieu mo han gio' (Hoat dong) co icon "Qua Chieu Mo" ben phai
         n += 1 if recruit_gift(ctx, ctx.shot()) else 0
+    from bot import deadspots
+    spots = deadspots.Spots(ctx, "event_tiles")     # R1 (13/12): 3 ngay 795 lan cham o su kien khong doi man
     for _ in range(max_taps):
-        dots = [d for d in red_dots(ctx.shot(), EVENT_BODY) if (d[0] // 40, d[1] // 40) not in seen]
+        img = ctx.shot()
+        dots = [d for d in red_dots(img, EVENT_BODY) if (d[0] // 40, d[1] // 40) not in seen]
+        for d in [d for d in dots if spots.dead(img, d[0] - 35, d[1] + 20)]:
+            seen.add((d[0] // 40, d[1] // 40))
+            log.info("Su kien: bo o cham do @%d,%d (cham %d+ lan khong doi man)", d[0], d[1], spots.need)
+        dots = [d for d in dots if (d[0] // 40, d[1] // 40) not in seen]
         if not dots:
             break
         x, y = dots[0]
         seen.add((x // 40, y // 40))
         ctx.tap(x - 35, y + 20, wait=1.5)          # giua o (cham do o goc tren-phai)
-        if ctx.tap_tpl("event/btn_popup_claim", wait=1.5, th=0.9):
+        after = ctx.shot()
+        spots.note(img, x - 35, y + 20, not screens.same(img, after))
+        if ctx.tap_tpl("event/btn_popup_claim", wait=1.5, th=0.9, fresh=False):
             ctx.dismiss_reward()
             n += 1
             log.info("Su kien: nhan thuong o @%d,%d", x, y)

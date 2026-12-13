@@ -30,6 +30,7 @@ markers = [
     "fixtures: can anh trong tests/fixtures/ (khong co trong git) - tu skip khi thieu",
     "ocr: can Tesseract cai tren may",
     "device: can LDPlayer that - khong bao gio chay trong CI",
+    "war_gate: test cong chan thu thap ngay chien tranh - dung gather.war_blocked that",
 ]
 
 # ---------------------------------------------------------------- ruff

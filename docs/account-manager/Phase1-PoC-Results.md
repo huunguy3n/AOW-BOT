@@ -112,3 +112,37 @@ Không thử nghiệm thêm: cùng trần 4 user + chỉ 1 profile/user + cùng 
 - Dữ liệu game: **đã trả về tài khoản gốc `guestA`** (verify khớp). `guestB` là tài khoản khách bỏ đi, chỉ để test. `base7`/`guestA`/`guestB` + 21 slot `_rollback_*` nằm trong `poc/slots` (804 MB). Cần chính sách giữ N rollback gần nhất.
 - #8: root mode **bật**, screen timeout vô hạn, đang chạy, dữ liệu game = tài khoản gốc (`orig8`, verify khớp). Backup VM: `backups/MFarm08-pre-poc.ldbk`.
 - Có thể đưa toàn bộ #7 về trạng thái trước PoC: `ldconsole restore --index 7 --file backups/MFarm07-pre-poc.ldbk`.
+
+## 9. Chỉ đổi file định danh (07/12/2026, #0)
+| Bước | Kết quả [ĐO] |
+|---|---|
+| Sao lưu trước khi thử | `.ldbk` 18,2 GB (`backups/MFarm00-pre-idtest.ldbk`); slot `i0-pre-idtest` + file định danh ở E: và D:, khớp SHA-256 |
+| Xóa riêng `shared_prefs/<pkg>.v2.playerprefs.xml`, mở game | Sau ~13 s game tạo tài khoản khách mới (`JOY_ACCOUNT_ID`, `account_uuid`, `game_uid`, `device_uid` đều khác), vào màn tân thủ |
+| Chép lại riêng file đó (dữ liệu khác giữ nguyên của tài khoản mới) | Đổi file 3 s; danh tính trùng bản gốc; vào đúng tài khoản (VIP 3, lực chiến 2.250.866, 5.335 kim cương) |
+| Trả lại | Root tắt như trước |
+
+**Kết luận:** chỉ cần đổi file định danh. Mới thử 1 vòng đổi, với tài khoản kia là tài khoản vừa tạo; chưa thử đổi qua lại nhiều lần giữa 2 tài khoản đã chơi lâu.
+Lưu ý: lấy file qua `adb exec-out su -c cat` bị đổi LF thành CRLF — lấy từ `slot.tar` (hoặc `adb pull`).
+
+## 10. Bộ đổi tài khoản (07/12/2026)
+Mã: `bot/accounts.py`, lệnh `python tools/accounts.py list|capture|current|switch`. Chạy thật trên #0 với 2 tài khoản đã chơi lâu (`acc00` của #0, `acc02` của #2): **6/6 lần đổi đúng tài khoản** (kiểm danh tính sau khi mở game, đối chiếu ảnh), mỗi lần đổi 2,1–4,4 s. #2 chỉ bị đọc; hai máy có cùng ANDROID_ID.
+- Từ chối ghi đè nếu tài khoản đang có trên máy chưa nằm trong kho; một mã không bao giờ nhận định danh khác.
+- Kho: `backups/accounts/<mã>` và `D:/AOW-account-backups/<mã>` (`config.yaml` → `accounts`), sổ đăng ký `data/accounts.json` chỉ giữ hash.
+- **Chưa làm:** mã hóa kho, tự bật root, nối vào runner / web.
+- **Lưu ý khi nối vào bot:** máy bật root hiện thông báo "Superuser granted to Shell" ở phần dưới màn hình mỗi lần gọi `su`, có thể che nút.
+
+## 11. Nối vào runner (07/12/2026)
+`config.yaml` → `accounts.host`, `accounts.members` (rỗng = tắt, mặc định). Chạy thật `Runner.run_account` trên máy #0 với `acc02` (số 2) và `acc00` (số 0), chỉ bước quan sát: hai lượt liên tiếp đạt, tài nguyên đọc được đúng hai tài khoản khác nhau. Một lượt quan sát mất khoảng 2 phút kể cả bật máy, đổi tài khoản, mở game, tắt máy.
+**Lỗi gặp:** sau lượt đầu, LDPlayer ghi lại `leidian0.config`, mất `rootMode`, độ phân giải và `adbDebug` (giống sự cố #0 ngày 26/11). Lượt sau dừng ở bước đổi tài khoản, **không mở game**. Bot tự sửa độ phân giải nhưng không tự bật root. Bật lại root thì 3 lần tắt máy tiếp theo giữ nguyên.
+
+**Cập nhật (07/12, chủ dự án cho phép):** bot tự bật root cho máy dùng chung khi máy đã tắt hẳn (`LDConsole.ensure_root`). Chạy thật từ trạng thái không root: tự bật, hai tài khoản chạy trọn. LDPlayer lại xóa cấu hình #0 sau lượt cuối — tổng cộng 2/6 lượt ghé, chưa rõ nguyên nhân.
+
+**Lượt đủ các bước (07/12, 23:09–23:45):** `acc02` 23,4 phút, `acc00` 13,1 phút, không bước nào lỗi. Phần nhận quà cuối lượt không bị giới hạn 10 phút (riêng `acc02` mất 11 phút) — đã sửa. **Còn tồn tại:** các bước cuối thứ tự (notify, rewards, mission, collect_city, teams, play, rebels, heal, expand, campaign, daily) bị bỏ ở cả hai lượt vì hết giờ; nếu giữ thứ tự cố định thì chúng gần như không bao giờ chạy.
+
+## 12. 11 tài khoản trên 2 máy (08/12/2026)
+
+- Chia theo chẵn lẻ: máy #0 giữ 0, 2, 4, 6, 8, 10; máy #1 giữ 1 (chính), 3, 5, 7, 9. Máy không tắt sau lượt, bỏ giới hạn 10 phút.
+- Thêm acc07–acc10 (S32). Kho còn bo-1…bo-4: khách trống ở server 141, chưa dùng, chưa xóa.
+- Chạy thật song song, chỉ bước quan sát: #0 chạy 10 → 0, #1 chạy 1 → 3. Đổi định danh đúng trên cả hai máy, hai máy vẫn bật. acc01 = nhà chính 30, 74,8 triệu lực chiến.
+- #1 lần đầu: bot tự bật root, ADB không trả lời 120 s, bot khởi động lại máy rồi chạy tiếp.
+- Chưa kiểm: một vòng đủ bước với 2 máy; phần tân thủ của acc07–acc10 (acc10 đang ở tân thủ nên bước quan sát không về được thành phố).
