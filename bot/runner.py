@@ -432,7 +432,8 @@ class Runner:
                 and not accounts.conflict(shared, i)
                 and not demo.is_manual(self.store.cfg_for(self.base_cfg, i))
                 # 05/12: may dang hut tai nguyen (quan dang cam trai cho #1 danh) tam dung toi khi bam Thu quan ve
-                and not siphon.paused(self.store, getattr(self, "mem", None), self.store.cfg_for(self.base_cfg, i), i)]
+                and not siphon.paused(self.store, getattr(self, "mem", None), self.store.cfg_for(self.base_cfg, i), i)
+                and not self._main_off(i)]
 
     def plan_visits(self, now=None):
         ids = self._auto_ids()
@@ -571,11 +572,38 @@ class Runner:
         self._forced = getattr(self, '_forced', set()) | {idx}
         self.run_now(idx)
 
+    def _main_off(self, idx):
+        """14/12: dang hut -> tai khoan chinh do chu du an dang nhap tren dien thoai -> ly do bot khong ghe | None."""
+        return siphon.main_off(self.store, self.store.cfg_for(self.base_cfg, idx), idx, self.base_cfg.get("instances") or [])
+
     def siphon_start(self, ids):
         """Nut tong 'Hut tai nguyen' (chu du an 05/12): may chon -> go, xep ghe lan luot (gui het quan ra)."""
         go = siphon.start(self.store, self.base_cfg, ids)
+        threading.Thread(target=self._release_main, daemon=True, name="siphon-main").start()
         self.run_many(go)
         return go
+
+    def _release_main(self):
+        """14/12 (chu du an tu dang nhap tai khoan chinh bang dien thoai): may chung dang mo game bang tai khoan chinh
+        (va khong co luot ghe nao tren may do) -> tat game (am force-stop, khong dung du lieu) de khong da phien dien
+        thoai. Luot dang chay tren tai khoan chinh tu dung o buoc ke tiep (run_account)."""
+        cfg = self.store.cfg_for(self.base_cfg)
+        main = siphon.scfg(cfg)["main_idx"]
+        code = accounts.members(cfg).get(main)
+        vm = _vm(self, main)
+        try:
+            if main in self._busy or self._blocked(main) or vm not in self.ld.running():
+                return
+            pkg = cfg["ldplayer"].get("game_package")
+            dev = Device(cfg["ldplayer"]["adb"], main, _serial(cfg, vm), **({} if vm == main else {"vm": vm})).configure(cfg["ldplayer"])
+            if code and accounts.current(accounts.Host(dev, pkg), accounts.store_from(cfg)) != code:
+                return          # may chung dang giu tai khoan khac -> khong dung
+            if pkg and dev.app_alive(pkg):
+                dev.force_stop(pkg)
+                log.info("Hut tai nguyen: tat game tai khoan chinh #%d tren may #%d (chu du an dang nhap bang dien thoai)",
+                         main, vm)
+        except Exception as e:
+            log.warning("Hut tai nguyen: khong tat duoc game tai khoan chinh: %s", e)
 
     def siphon_stop(self):
         """Nut tong lan 2 'Thu quan ve': may out -> back, xep ghe (thu quan ve roi chay du vong)."""
@@ -913,6 +941,9 @@ class Runner:
         vm = _vm(self, idx)
         code = accounts.members(cfg).get(idx)       # tai khoan dung chung may -> doi dinh danh truoc khi mo game
         try:
+            if self._main_off(idx):    # 14/12: dang hut -> chu du an dang nhap tai khoan chinh bang dien thoai
+                log.info("Bo luot #%d: %s", idx, self._main_off(idx))
+                raise Stop()           # 'stopped': khong mo may / game, khong ghi loi, may chung khong bi tat
             why_not = accounts.conflict(cfg, idx)
             if why_not:
                 raise RuntimeError(why_not)
@@ -1213,6 +1244,10 @@ class Runner:
                         log.info("-- Bo buoc %s: %s", name, lg_.why)
                         continue
                 self._check()
+                if self._main_off(idx):      # 14/12: vua bam Hut tai nguyen giua luot tai khoan chinh -> nhuong ngay
+                    log.info("Dung luot #%d: %s", idx, self._main_off(idx))
+                    ctx.dev.force_stop(pkg)
+                    break
                 ctx.human_gate(f"truoc buoc {name}")   # P9-1: chu dang thao tac tay -> cho
                 if not ctx.dev.app_alive(pkg):  # game tu thoat / bi tat giua chung -> mo lai truoc khi lam buoc ke
                     log.warning("Game khong con chay truoc buoc %s -> mo lai", name)

@@ -233,8 +233,12 @@ def test_runner_skips_out_and_queues_selected(monkeypatch):
     monkeypatch.setattr(warday, "window", lambda *a, **k: None)
     st = _RStore()
     r = types.SimpleNamespace(base_cfg={"instances": {0: {}, 1: {}, 2: {}, 3: {}}}, store=st, mem=None, queued=[])
+    r._main_off = lambda i: R.Runner._main_off(r, i)
+    r._release_main = lambda: None
+    assert R.Runner._auto_ids(r) == [0, 1, 2, 3]
     S.set_phase(st, 2, S.OUT)
-    assert R.Runner._auto_ids(r) == [0, 1, 3]                    # may dang hut tam dung vong lap
+    # may dang hut tam dung vong lap; 14/12: tai khoan chinh #1 cung bo (chu du an tu dang nhap bang dien thoai)
+    assert R.Runner._auto_ids(r) == [0, 3]
     r.run_many = lambda ids: r.queued.extend(ids)
     assert R.Runner.siphon_start(r, [1, 3]) == [3] and r.queued == [3]
     assert R.Runner.siphon_stop(r) == [2] and S.phase(st, 2) == S.BACK and S.phase(st, 3) is None

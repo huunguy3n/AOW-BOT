@@ -395,6 +395,11 @@ def _open_dot(ctx, x, y):
     from bot.modules import champion      # P13d-5: icon vua mo la man cuoc Quan quan tuan -> dat cuoc (bar su kien, khong kim cuong)
     if champion.screen_of(ctx, opened):
         return champion.handle(ctx)
+    from bot.modules import mission
+    if mission.gift_screen(ctx, opened):  # 14/12 (chu du an): man "Qua ky dieu" (Le hoi Giang sinh) -> CHI ruong Mien phi
+        n = mission.free_chest(ctx)        # goc tren-trai; khong quet tab / cuon danh sach goi tra phi ben duoi
+        log.info("Cham do @%d,%d: man Qua ky dieu - ruong mien phi %s", x, y, "da nhan" if n else "chua toi gio")
+        return n
     n = notify.heal_event(ctx) + notify.hub(ctx, cards=True) + notify.event_tiles(ctx) + ctx.claim_buttons()
     if not n:
         # chu du an 2026-11-21: tinh nang chua co cach xu ly -> dua vao muc hoc (web "Hoc & Agent", man la) de day

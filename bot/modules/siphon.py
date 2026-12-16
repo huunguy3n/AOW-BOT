@@ -53,6 +53,9 @@ DEFAULTS = {
     # Chu du an 07/12 ("Yes, revisit"): may dang out van duoc ghe lai moi chung nay phut -> quan doan thu thap da ve
     # can cu thi gui di lai (can cu luon trong quan). 0 = tat.
     "resend_min": 60,
+    # Chu du an 14/12: dang hut thi chu du an TU dang nhap tai khoan chinh bang dien thoai de danh farm -> bot KHONG
+    # dang nhap tai khoan chinh tren gia lap (2 noi cung dang nhap se da nhau) toi khi bam "Thu quan ve" xong.
+    "main_hands_off": True,
 }
 WINDOW_KEY = "siphon_until"    # (cu, 03/12) cua so khong khien theo gio - thay bang siphon_phase 05/12
 PHASE_KEY = "siphon_phase"     # state.json theo may: go | out | back (chu du an 05/12, nut tong tren web)
@@ -156,6 +159,20 @@ def stop(store, ids):
             set_phase(store, i, BACK)
             back.append(i)
     return back
+
+
+def any_active(store, ids):
+    """Co may nao dang trong dot hut (go / out / back)? Ham thuan tren store."""
+    return any(phase(store, i) in (GO, OUT, BACK) for i in ids)
+
+
+def main_off(store, cfg, idx, ids):
+    """Chu du an 14/12 ("toi tu login bang dien thoai"): dang hut -> tai khoan chinh do nguoi choi dieu khien tren dien
+    thoai -> bot khong ghe, khong dang nhap no. -> ly do | None."""
+    c = scfg(cfg)
+    if not c.get("main_hands_off", True) or idx != c["main_idx"] or not any_active(store, ids):
+        return None
+    return "dang hut tai nguyen - tai khoan chinh do chu du an tu dang nhap (dien thoai), bot khong dang nhap"
 
 
 def active(mem, idx, now=None):

@@ -439,6 +439,11 @@ def hq_capped(ctx, img, lv=None):
     return bool(known) and max(known) >= ctx.cfg.get("build", {}).get("hq_max_level", 22)
 
 
+def build_allowed(cfg):
+    """(ham thuan) Tai khoan cho phep nang cap cong trinh? = buoc "Xay theo nha chinh" (modules.upgrade) dang bat."""
+    return bool(((cfg or {}).get("modules") or {}).get("upgrade", True))
+
+
 def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     """Dang o menu cong trinh (icon Tang cap) hoac man Tang cap. Tra ve: 'started' | 'hq_cap' |
     'blocked' (thieu dieu kien/tai nguyen/het tho) | 'expanded' (sau 'Nhay' da danh phien quan mo rong lanh tho) |
@@ -484,6 +489,20 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     ctx.last_is_hq = is_hq
     if is_hq and lv is not None:   # nho cap cho huan luyen / web - P13i: qua cong, 1 lan doc khong ha cap
         hqlevel.record(ctx, [(lv, True)], "man nang cap nha chinh (title_hq)")
+    if not build_allowed(ctx.cfg):
+        # chu du an 15/12 (#1 tat "Xay theo nha chinh" ma van xay): lam theo huong dan game / nhiem vu / nghien cuu deu
+        # di qua day -> buoc upgrade tat thi KHONG bam "Tang cap" / "Nhay", dong man nang cap
+        log.info("Buoc xay dung (upgrade) dang tat tren tai khoan nay - khong nang cap, dong man")
+        ctx.back_out()
+        return "blocked"
+    from bot import hqplan
+    hold = hqplan.holding(ctx)
+    if hold:
+        # chu du an 16/12 ("giu dung 1 duong"): nha chinh dang cho DU tai nguyen da biet so can -> moi duong khac (bong
+        # bong co le, nhiem vu, lam theo huong dan, nghien cuu) khong bam Tang cap tieu tai nguyen do
+        log.info("Khong nang cap: %s - dong", hold)
+        ctx.back_out()
+        return "blocked"
     if is_hq and hq_capped(ctx, img, lv):
         log.info("Nha chinh (cap %s) da toi gioi han %d - khong nang", lv if lv is not None else "?", cap)
         return "hq_cap"
@@ -543,6 +562,13 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     if ctx.v.find(img, "build/btn_upgrade") or not ctx.is_home():
         log.info("Khong nang cap duoc (thieu tai nguyen / het tho?) - dong")
         ctx.save_debug("build_blocked")
+        try:      # 16/12: nho tai nguyen CAN (dong do muc Yeu cau) -> ke hoach nha chinh chi mo lai khi du
+            from bot import needres
+            ctx.last_need = needres.need_rows(ctx.shot()) or None
+            if ctx.last_need:
+                log.info("Tai nguyen can de nang cap: %s", ctx.last_need)
+        except Exception as e:      # noqa: BLE001 - doc so can hong khong duoc lam hong buoc xay
+            log.debug("need_rows: %s", e)
         ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8)
         ctx.back_out()
         return "blocked"

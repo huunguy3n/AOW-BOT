@@ -474,15 +474,12 @@ def main_tab(ctx):
 
 def quests_tile(ctx):
     """Chu du an 13/12: o "N.vu lien minh" (trang Lien minh, co cham do) -> bang "Nhiem vu lien minh - Thanh vien":
-    bam moi nut "Nhan" xanh (nhan theo mau + chu), cuon danh sach 2 lan de nhan het. Khong bam gi khac. -> so lan nhan."""
+    bam moi nut "Nhan" xanh (nhan theo mau + chu). Khong bam gi khac. -> so lan nhan.
+    Chu du an 16/12: bang chi co 6 nhiem vu, hien het tren 1 man -> KHONG cuon (truoc day cuon 3 lan vo ich)."""
     if not ctx.tap_tpl("ally/tile_quests", wait=2.0, th=0.8):
         return 0
     n = 0
     try:
-        for page in range(3):
-            n += ctx.claim_buttons(roi=(0, 120, 540, 780), max_taps=10)
-            ctx.dev.swipe(270, 700, 270, 300, 500)
-            time.sleep(0.8)
         n += ctx.claim_buttons(roi=(0, 120, 540, 780), max_taps=10)
     finally:
         ctx.back_out(1)

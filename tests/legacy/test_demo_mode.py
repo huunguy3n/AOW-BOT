@@ -41,5 +41,5 @@ def test_demo_machines_not_in_auto_rotation():
     modes = {0: "smart", 3: "demo"}
     store = types.SimpleNamespace(inst=lambda i: {"enabled": True},
                                   cfg_for=lambda base, i=None: {"schedule": {"mode": modes.get(i)}})
-    r = types.SimpleNamespace(base_cfg={"instances": [0, 3]}, store=store)
+    r = types.SimpleNamespace(base_cfg={"instances": [0, 3]}, store=store, _main_off=lambda i: None)
     assert Runner._auto_ids(r) == [0]

@@ -70,10 +70,11 @@ class _PickCtx:
         return True
 
 
-def _pick(monkeypatch, heroes, cur, idx=0, g=None):
+def _pick(monkeypatch, heroes, cur, idx=0, g=None, loads=None, amount=None):
     monkeypatch.setattr(gather, "has_heroes", lambda img: img in heroes)
+    monkeypatch.setattr(gather, "read_load", lambda img, g=None: (loads or {}).get(img))
     c = _PickCtx(cur, idx)
-    return gather.pick_legion(c, g or {}), c
+    return gather.pick_legion(c, g or {}, amount), c
 
 
 def test_pick_keeps_formation_when_always_pick_off(monkeypatch):
@@ -97,3 +98,21 @@ def test_pick_recommends_only_for_farm_without_heroes(monkeypatch):
     assert r == "recommended" and c.rec == 1
     r, c = _pick(monkeypatch, set(), "1", idx=1)              # TK chinh: khong xep lai doi hinh
     assert r is None and c.rec == 0
+
+
+def test_pick_first_tab_with_enough_load(monkeypatch):
+    """15/12 (chu du an): tab 1..5, chon tab dau tien co tuong VA tai trong >= mo; khong bam de xuat."""
+    r, c = _pick(monkeypatch, {"1", "2", "4"}, "1", loads={"1": 100, "2": 500, "4": 900}, amount=400)
+    assert r == "2" and len(c.taps) == 2 and c.rec == 0
+
+
+def test_pick_recommends_on_best_tab_when_none_enough(monkeypatch):
+    """Khong tab nao du -> chon tab co tuong tai lon nhat roi bam Doi hinh de xuat."""
+    r, c = _pick(monkeypatch, {"1", "3"}, "1", loads={"1": 100, "3": 300}, amount=400)
+    assert r == "recommended" and c.rec == 1 and c.cur == "3" and len(c.taps) == 6
+
+
+def test_pick_main_account_keeps_best_tab_without_recommend(monkeypatch):
+    """#1 (doi hinh tu xep): khong bam de xuat, giu tab tai lon nhat -> luat tai trong quay ra tim mo thap hon."""
+    r, c = _pick(monkeypatch, {"1", "3"}, "1", idx=1, loads={"1": 100, "3": 300}, amount=400)
+    assert r == "3" and c.rec == 0 and c.cur == "3"

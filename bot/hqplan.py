@@ -27,12 +27,24 @@ def res_total(ctx):
     return t or None
 
 
+def have(ctx):
+    """Tai nguyen quan sat gan nhat {loai: so} (fact 'resources') | None."""
+    m = getattr(ctx, "mem", None)
+    r = m.fact(ctx.dev.idx, "resources") if m else None
+    return r if isinstance(r, dict) else None
+
+
 def save(ctx, result, level=None, busy_s=None):
-    """Ghi ket qua buoc 'upgrade' vao ke hoach; tra ve HqPlan moi (hoac None neu khong co bo nho)."""
+    """Ghi ket qua buoc 'upgrade' vao ke hoach; tra ve HqPlan moi (hoac None neu khong co bo nho).
+    16/12: 'blocked' -> nho tai nguyen can (ctx.last_need, doc o build.upgrade_here)."""
     m = getattr(ctx, "mem", None)
     if not m:
         return None
-    new = dom.record(load(ctx), result, time.time(), level=level, busy_s=busy_s, res=res_total(ctx))
+    need = getattr(ctx, "last_need", None) if result == "blocked" else None
+    new = dom.record(load(ctx), result, time.time(), level=level, busy_s=busy_s, res=res_total(ctx), need=need)
+    if need:
+        log.info("Ke hoach nha chinh: nho tai nguyen can %s (dang co %s)", need,
+                 {k: (have(ctx) or {}).get(k) for k in need})
     m.set_fact(ctx.dev.idx, KEY, new.to_json())
     log.info("Ke hoach nha chinh: %s (thuc day %s, none lien tiep %d)", new.status.value,
              time.strftime("%H:%M", time.localtime(new.wake_at)) if new.wake_at else "-", new.none_streak)
@@ -42,7 +54,18 @@ def save(ctx, result, level=None, busy_s=None):
 def should_attempt(ctx):
     b = ctx.cfg.get("build", {}) if getattr(ctx, "cfg", None) else {}
     gain = b.get("nores_wait_gain_pct", 20) if b.get("nores_wait", True) else None
-    return dom.should_attempt(load(ctx), time.time(), res_total(ctx), gain)
+    return dom.should_attempt(load(ctx), time.time(), res_total(ctx), gain, have(ctx))
+
+
+def holding(ctx):
+    """16/12 ("giu dung 1 duong"): ke hoach nha chinh dang cho tai nguyen da biet so can va CHAC CHAN chua du ->
+    ly do (cac duong khac - bong bong co le, nhiem vu, lam theo huong dan - khong duoc bam Tang cap) | None."""
+    p = load(ctx)
+    if not p or p.status is not dom.Status.WAIT_RESOURCES or not p.need:
+        return None
+    if time.time() >= p.at + dom.NEED_MAX_S or dom.need_met(p.need, have(ctx)) is not False:
+        return None
+    return f"giu tai nguyen cho nha chinh (can {p.need})"
 
 
 def waiting_resources(ctx):

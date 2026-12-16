@@ -298,3 +298,32 @@ def _save(img, idx, now, phase, keep, cv2):
         return os.path.relpath(p, BASE)
     except Exception:           # noqa: BLE001
         return None
+
+
+# ---------------------------------------------------------------- 16/12: gio lam moi doc thang tren bang
+def note_next(ctx, img, now=None):
+    """Chu du an 16/12: bang Tinh bao luon hien "Lam moi lan sau: hh:mm:ss" -> doc, ghi fact intel_next_refresh
+    (khong can du doan moc). -> epoch | None."""
+    m = getattr(ctx, "mem", None)
+    secs = read_refresh(img)
+    if secs is None or not m:
+        return None
+    t = int((now or time.time()) + secs)
+    m.set_fact(ctx.dev.idx, "intel_next_refresh", t)
+    return t
+
+
+def empty_until(mem, idx, now):
+    """(ham tren tri nho) Bang da lam het ghim -> giay lam moi ke tiep (> now) | None."""
+    t = mem.fact(idx, "intel_empty_until") if mem else None
+    return t if t and float(t) > now else None
+
+
+def mark_empty(ctx, now=None):
+    """Lam het ghim lam duoc -> khong mo lai Tinh bao toi gio lam moi (doc tren bang). -> epoch | None."""
+    m = getattr(ctx, "mem", None)
+    nxt = m.fact(ctx.dev.idx, "intel_next_refresh") if m else None
+    if not nxt or float(nxt) <= (now or time.time()):
+        return None
+    m.set_fact(ctx.dev.idx, "intel_empty_until", int(nxt) + 30)
+    return int(nxt) + 30

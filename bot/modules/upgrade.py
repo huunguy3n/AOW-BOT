@@ -423,6 +423,7 @@ def hq_chain(ctx):
             hqplan.save(ctx, "none")
             return built, "none"
         ctx.last_busy = None
+        ctx.last_need = None       # 16/12: build.upgrade_here ghi tai nguyen can khi thieu
         res = build.upgrade_here(ctx)
         log.info("Xay theo nha chinh -> %s", res)
         hqplan.save(ctx, res, busy_s=getattr(ctx, "last_busy", None))

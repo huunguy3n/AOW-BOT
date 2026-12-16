@@ -23,6 +23,10 @@ ICONS = {  # ten -> anh mau icon tren thanh pho
 }
 TAB_STRIP = (0, 55, 540, 140)    # hang tab trong cac trung tam (TT phuc loi / Hoat dong)
 CONTENT = (0, 200, 540, 700)
+# 14/12 (chu du an, #0 ket man "Le hoi Giang sinh" 3 phut): nap thung dau do (8-9 px, V ~195) / hop qua do tren ruong
+# bi nhan nham cham do -> cham ra tooltip "20K dau mo", tinh la "lam duoc" -> hub vao lai tab 8 vong. Cham that 15x16,
+# V ~250 -> trong bang chi nhan khoi co canh >= 12 px (khong doi nguong do day: huy hieu so 22x20 day 0,6 van la that).
+BODY_DOT = {"min_side": 12}
 CLAIM = ["daily/claim_1",         # nut "Nhan" xanh ngoc (cung kieu nhiem vu)
          "notify/btn_claim_card"]  # nut "Nhan" lon tren the (Hoat dong > Moc cay so, Ruong ngay VIP...) - 2026-11-20
 
@@ -182,22 +186,37 @@ def dot_tap_points(img, dot):
     return [(min(max(cx, 0), 539), min(max(cy, 0), 959))]
 
 
+def dot_gone(dots_after, d, tol=14):
+    """Ham thuan 14/12: cham do d con o gan cho cu trong anh SAU khi cham (va dong bang thuong / tooltip)? -> False.
+    Day la NHAN "cham co ich" (thay cho "man doi": tooltip vat pham cung lam man doi - #0 Le hoi Giang sinh)."""
+    return not any(abs(x - d[0]) <= tol and abs(y - d[1]) <= tol for x, y in dots_after)
+
+
 def tap_red_dots(ctx, roi, scope, max_n=6):
     """Cham lan luot cac cham do trong roi. Luat chung P13b: cham 1 diem ma man khong doi (screens.same) -> thu diem
     ke tiep cua cham do do; het diem van khong doi -> DANH SACH DEN o cham do (TapGuard, het lan ghe), sang cham khac.
-    Cung diem cham 2 lan khong doi cung vao danh sach den. Khong bao gio lap vo han. -> so cham do co hieu ung."""
-    from bot import tapguard
+    Cung diem cham 2 lan khong doi cung vao danh sach den. Khong bao gio lap vo han. -> so cham do co hieu ung.
+    14/12 (chu du an: "them ML cho reddots"): cham CO ICH = cham do bien mat sau khi cham + dong thuong (dot_gone);
+    con nguyen -> khong tinh la lam duoc (hub khong vao lai tab vo ich) va hoc vao tri nho cho cham theo HINH vat
+    (deadspots "panel_dots": o 40 px + dHash 96x96) - 2 lan vo ich lien tiep -> bo `deadspots.ttl_h` gio, xuyen luot ghe;
+    cham co ich -> quen ngay."""
+    from bot import deadspots, tapguard
     g = tapguard.of(ctx)
+    spots = deadspots.Spots(ctx, "panel_dots")
     n, done = 0, set()
     for _ in range(max_n):
-        dots = [d for d in g.keep(scope, red_dots(ctx.shot(), roi)) if (d[0] // 30, d[1] // 30) not in done]
+        dots = [d for d in g.keep(scope, red_dots(ctx.shot(), roi, **BODY_DOT)) if (d[0] // 30, d[1] // 30) not in done]
         if not dots:
             break
         d = dots[0]
         done.add((d[0] // 30, d[1] // 30))
         moved = False
         shot0 = ctx.shot()
-        for (x, y) in dot_tap_points(shot0, d):
+        pts = dot_tap_points(shot0, d)
+        if pts and spots.dead(shot0, pts[0][0], pts[0][1]):
+            log.info("Cham do @%d,%d: da hoc la vo ich (cham khong mat cham do) - bo qua", d[0], d[1])
+            continue
+        for (x, y) in pts:
             if g.blocked("tap", x, y):
                 continue
             before = shot0
@@ -210,9 +229,17 @@ def tap_red_dots(ctx, roi, scope, max_n=6):
         if not moved:
             g.black[g.key(scope, d[0], d[1])] = "cham do: khong tim thay nut that hoac cham khong doi man"
             log.info("Cham do @%d,%d: cham khong doi man -> danh sach den, sang cho khac", d[0], d[1])
+            if pts:
+                spots.note(shot0, pts[0][0], pts[0][1], False)
             continue
         ctx.dismiss_reward()
-        n += 1
+        useful = dot_gone(red_dots(ctx.shot(), roi, **BODY_DOT), d)
+        spots.note(shot0, x, y, useful)
+        if useful:
+            n += 1
+        else:
+            log.info("Cham do @%d,%d: cham xong cham do van con (chi mo tooltip / bang) - khong tinh, hoc la vo ich",
+                     d[0], d[1])
     return n
 
 
@@ -734,9 +761,15 @@ def intel(ctx, max_n):
     if intel_stopped(ctx):      # moi duong goi (buoc intel, cham do, notify, agent) deu qua day
         log.info("Tinh bao: da het quan doan ranh trong luot ghe nay -> bo qua (khong quet, khong chon ghim)")
         return 0
+    from bot import intel_watch
+    wait = intel_watch.empty_until(getattr(ctx, "mem", None), ctx.dev.idx, time.time())
+    if wait:      # chu du an 16/12: lan truoc da lam het ghim -> cho toi gio "Lam moi lan sau" doc tren bang
+        log.info("Tinh bao: da lam het ghim, cho lam moi luc %s - bo qua", time.strftime("%H:%M", time.localtime(wait)))
+        return 0
     nc = ctx.cfg.get("notify", {})
     only_gold = nc.get("intel_only_gold", False)   # #1 (TK chinh): chi lam ghim vang
     done = 0
+    refresh_read = False
     tried = set()
     done_keys = set()           # P7-4: ghim lam xong (tran thang / nhat) -> o quet lai co the la diem MOI
     rescans, done_scan = 0, 0
@@ -753,6 +786,8 @@ def intel(ctx, max_n):
                 break
         # nhiem vu da xong (dau tick xanh tren ghim) -> cham ghim de nhan thuong. Nhan theo MAU (anh mau cu chi khop
         # 0.61, chu du an 2026-11-20 "nhan het cac hop qua co tick v"); chup lai sau moi lan nhan (ghim bien mat)
+        if not refresh_read:   # 16/12: "Lam moi lan sau: hh:mm:ss" tren dau bang
+            refresh_read = intel_watch.note_next(ctx, ctx.shot()) is not None
         claimed = set()
         for _ in range(12):
             ticks = [t for t in done_ticks(ctx.shot()) if (t[0] // 25, t[1] // 25) not in claimed]
@@ -823,6 +858,11 @@ def intel(ctx, max_n):
                 legion_left = 0
                 said.discard("no_legion")
                 continue
+            if not legion_left:     # 16/12: khong con ghim lam duoc (khong phai vi het quan doan) -> cho lam moi
+                t = intel_watch.mark_empty(ctx)
+                if t:
+                    log.info("Tinh bao: het ghim lam duoc -> khong mo lai toi %s (Lam moi lan sau)",
+                             time.strftime("%H:%M", time.localtime(t)))
             break
         e = energy(ctx)
         if e is not None and e < INTEL_COST and not refill_energy(ctx):
@@ -2066,28 +2106,29 @@ def event_tiles(ctx, max_taps=12):
     spots = deadspots.Spots(ctx, "event_tiles")     # R1 (13/12): 3 ngay 795 lan cham o su kien khong doi man
     for _ in range(max_taps):
         img = ctx.shot()
-        dots = [d for d in red_dots(img, EVENT_BODY) if (d[0] // 40, d[1] // 40) not in seen]
+        dots = [d for d in red_dots(img, EVENT_BODY, **BODY_DOT) if (d[0] // 40, d[1] // 40) not in seen]
         for d in [d for d in dots if spots.dead(img, d[0] - 35, d[1] + 20)]:
             seen.add((d[0] // 40, d[1] // 40))
-            log.info("Su kien: bo o cham do @%d,%d (cham %d+ lan khong doi man)", d[0], d[1], spots.need)
+            log.info("Su kien: bo o cham do @%d,%d (cham %d+ lan khong nhan / khong mat cham do)", d[0], d[1], spots.need)
         dots = [d for d in dots if (d[0] // 40, d[1] // 40) not in seen]
         if not dots:
             break
         x, y = dots[0]
         seen.add((x // 40, y // 40))
         ctx.tap(x - 35, y + 20, wait=1.5)          # giua o (cham do o goc tren-phai)
-        after = ctx.shot()
-        spots.note(img, x - 35, y + 20, not screens.same(img, after))
+        got = False
         if ctx.tap_tpl("event/btn_popup_claim", wait=1.5, th=0.9, fresh=False):
             ctx.dismiss_reward()
-            n += 1
+            n, got = n + 1, True
             log.info("Su kien: nhan thuong o @%d,%d", x, y)
         elif ctx.wait_for("common/btn_confirm_hero", timeout=4, th=0.9) or ctx.find("common/msg_reward", th=0.65):
             # o nhan ngay khi cham (vd Diem danh 7 ngay); thuong la TUONG -> hoat anh mo khoa ~3 s roi "Xac nhan"
             ctx.dismiss_reward()
-            n += 1
+            n, got = n + 1, True
             log.info("Su kien: nhan thuong o @%d,%d (cham truc tiep)", x, y)
         ctx.tap_first(["common/btn_close"], wait=1.0)   # dong bang nhiem vu (neu con)
+        # 14/12: hoc theo KET QUA (nhan duoc / cham do mat), khong theo "man doi" (tooltip cung doi man)
+        spots.note(img, x - 35, y + 20, got or dot_gone(red_dots(ctx.shot(), EVENT_BODY, **BODY_DOT), (x, y)))
     return n
 
 

@@ -27,7 +27,10 @@ class FakeCtx:
             self.cur = np.full_like(self.base, 200)
 
     def dismiss_reward(self):
-        self.cur = self.base
+        # 14/12: nhan xong -> cham do mat (tap_red_dots chi tinh la lam duoc khi cham do bien mat)
+        self.cur = self.base.copy()
+        if any(self.react(x, y) for x, y in self.taps):
+            cv2.circle(self.cur, (346, 862), 14, (0, 0, 0), -1)
 
 
 def _base():

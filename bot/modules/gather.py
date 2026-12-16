@@ -484,16 +484,13 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.save_debug(f"no_march_panel_{kind or 'unknown'}")
         ctx.back_out()
         return {"march_full": FULL, "no_troops": NO_TROOPS, "locked": LOCKED, "occupied": OCCUPIED}.get(kind, ERROR)
-    tab = pick_legion(ctx, g)
+    # 15/12 (chu du an): tab 1..5 du tai -> tab do; khong -> Doi hinh de xuat; van khong du -> TOO_BIG, tim mo cap thap hon
+    tab = pick_legion(ctx, g, amount if g.get("load_ge_mine", True) else None)
     if tab is None:
         ctx.back_out()
         return NO_TROOPS
     img = ctx.shot()
     load = read_load(img, g)
-    if tab != "recommended":      # 11/12 (chu du an): chi bam "Doi hinh de xuat" khi tai trong tab co tuong CHUA du cho mo
-        load, boosted = boost_if_short(ctx, g, load, amount)
-        if boosted:
-            tab = "recommended"
     travel = ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
     log.info("  mo %s cap %d: con %s (doc %s, %s), tai trong doi %s, di mat %ss", rtype, level, amount, read,
              src or "-", load, travel)
@@ -635,50 +632,67 @@ def has_heroes(img):
     return False
 
 
-def pick_legion(ctx, g):
-    """Man "Cai dat Quan doan" sau Xuat chinh toi mo. Chu du an 08/12: bam tung tab va chon tab CO TUONG (quan doan dang
-    di / chua lap = 3 o "+"); khong xet luc chien (OCR dinh ca icon, linh khong tuong van co luc chien). 12/12: luon bam chon tab (tu tab 1) roi moi di (gather.always_pick_tab); tat -> tab dang mo co
-    tuong thi giu nguyen. Khong tab nao co tuong -> "Doi hinh de xuat" (gather.recommend_empty), tru tai khoan trong
-    gather.keep_formation_accounts (doi hinh chu du an tu xep). -> "keep" | so tab | "recommended" | None."""
+def pick_legion(ctx, g, amount=None):
+    """Man "Cai dat Quan doan" sau Xuat chinh toi mo. -> "keep" | so tab | "recommended" | None (khong tab nao co tuong).
+    Chu du an 15/12 (thu tu dung): bam lan luot tab 1..5, chon tab DAU TIEN co tuong (quan doan ranh; dang di / chua lap =
+    3 o "+") ma tai trong >= tru luong mo `amount`. Khong tab nao du -> bam "Doi hinh de xuat" (tren tab co tuong tai
+    trong lon nhat, de de xuat dung quan doan ranh); de xuat van khong du thi buoc sau (luat load_ge_mine) quay ra tim mo
+    cap thap hon. Tai khoan trong gather.keep_formation_accounts (#1, doi hinh tu xep) khong bam de xuat: giu tab co tuong
+    tai trong lon nhat. amount None (mo lien minh, khong doc duoc tru luong) -> tab dau tien co tuong nhu cu (08/12).
+    gather.always_pick_tab false: tab dang mo co tuong (va du tai) thi giu nguyen."""
     from bot.modules import rebels
-    if not g.get("always_pick_tab", True) and has_heroes(ctx.shot()):
+    keep = getattr(getattr(ctx, "dev", None), "idx", None) in g.get("keep_formation_accounts", [1])
+
+    def enough(img):
+        if not has_heroes(img):
+            return False, None
+        if not amount:
+            return True, None
+        load = read_load(img, g)
+        return bool(load and load >= amount), load
+
+    if not g.get("always_pick_tab", True) and enough(ctx.shot())[0]:
         log.info("  quan doan dang chon co tuong -> giu doi hinh")
         return "keep"
-    # 12/12 (chu du an): LUON bam chon tab truoc roi moi thu thap (tab dang mo mac dinh cua game co the khong phai quan doan ranh)
     tab = ctx.find("rebels/tab_odin", th=0.75)
     ty = tab[1] if tab else 424
+    best = None                       # (tai trong, tab) tab co tuong tai lon nhat
     for k, x in rebels.LEGION_TABS.items():
         ctx.tap(x, ty, wait=1.2)
-        if has_heroes(ctx.shot()):
-            log.info("  chon tab quan doan %s (co tuong)", k)
+        ok, load = enough(ctx.shot())
+        if ok:
+            log.info("  chon tab quan doan %s (co tuong%s)", k, f", tai trong {load} >= mo {amount}" if amount else "")
             return k
-    log.info("  khong tab quan doan nao co tuong")
-    keep = g.get("keep_formation_accounts", [1])
-    if g.get("recommend_empty", True) and getattr(getattr(ctx, "dev", None), "idx", None) not in keep:
-        ctx.tap_tpl("gather/btn_recommended", wait=1.0)
-        return "recommended"
-    return None
+        if load is not None:
+            log.info("  tab quan doan %s: tai trong %s < mo %s", k, load, amount)
+            if best is None or load > best[0]:
+                best = (load, k)
+        elif amount and has_heroes(ctx.shot()):
+            best = best or (0, k)     # co tuong nhung khong doc duoc tai trong
+    if best is None:
+        log.info("  khong tab quan doan nao co tuong")
+    if keep:
+        if best is None:
+            return None
+        ctx.tap(rebels.LEGION_TABS[best[1]], ty, wait=1.2)
+        log.info("  tai khoan tu xep doi hinh: giu tab %s (tai %s) - khong bam Doi hinh de xuat", best[1], best[0])
+        return best[1]
+    if not g.get("recommend_empty", True):
+        if best is None:
+            return None
+        ctx.tap(rebels.LEGION_TABS[best[1]], ty, wait=1.2)
+        return best[1]
+    if best is not None:
+        ctx.tap(rebels.LEGION_TABS[best[1]], ty, wait=1.2)
+    ctx.tap_tpl("gather/btn_recommended", wait=1.0)
+    log.info("  khong tab nao du tai -> bam Doi hinh de xuat%s", f" (tren tab {best[1]})" if best else "")
+    return "recommended"
 
 
 def short_load(load, amount):
     """Ham thuan: tai trong doc duoc nhung < tru luong mo can cho het -> can toi uu doi hinh. Khong doc duoc -> False
     (khong doan; luat load_ge_mine phia sau van chan)."""
     return bool(load and amount and load < amount)
-
-
-def boost_if_short(ctx, g, load, amount):
-    """Chu du an 11/12: chon tab CO TUONG truoc (pick_legion); chi khi tai trong tab do < tru luong mo moi bam "Doi hinh de xuat"
-    roi doc lai tai trong. Tai khoan trong gather.keep_formation_accounts (#1, doi hinh tu xep) khong bam.
-    -> (tai trong moi, da bam)"""
-    if not g.get("recommend_when_short", True) or not short_load(load, amount):
-        return load, False
-    if getattr(getattr(ctx, "dev", None), "idx", None) in g.get("keep_formation_accounts", [1]):
-        return load, False
-    if not ctx.tap_tpl("gather/btn_recommended", wait=1.0):
-        return load, False
-    new = read_load(ctx.shot(), g)
-    log.info("  tai trong tab co tuong %s < mo %s -> bam Doi hinh de xuat, tai trong %s", load, amount, new)
-    return (new or load), True
 
 
 def rebels_reserve(ctx):

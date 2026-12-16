@@ -9,7 +9,10 @@ LL = {"rebels": {"levels": [35, 30, 25, 20, 15, 10, 5, 1], "legion_levels": {"1"
 def test_ladder_ignores_old_prediction_fails_with_legion_levels():
     now = time.time()
     rec = {"best": 20, "fail": {"30": now - 600, "25": now - 600}}
-    assert rebels.ladder_levels(LL["rebels"], rec, 12, 4, now) == [30, 25, 20, 15]
+    old = {**LL["rebels"], "pick_tab": True}       # luat cu (chon tab theo legion_levels)
+    assert rebels.ladder_levels(old, rec, 12, 4, now) == [30, 25, 20, 15]
+    # 16/12 mac dinh: khong chon tab -> cap vua khong du luc chien (fail) bi bo, xuong cap thap hon
+    assert rebels.ladder_levels(LL["rebels"], rec, 12, 4, now) == [20, 15, 10, 5]
 
 
 def test_ladder_without_legion_levels_still_skips_fails():
@@ -47,7 +50,7 @@ def test_busy_legion_tries_next(monkeypatch):
     monkeypatch.setattr(rebels, "pred_win", lambda img: True)      # 08/12: du bao thang -> moi toi buoc Xuat chinh
     from types import SimpleNamespace
     taps, seen = [], {"n": 0}
-    rc = {"legion_levels": {"1": 30, "2": 25, "3": 25}, "recommend": False}
+    rc = {"legion_levels": {"1": 30, "2": 25, "3": 25}, "recommend": False, "pick_tab": True}
 
     def wait_for(name, timeout=0):
         if name == "rebels/legion_title":
@@ -118,3 +121,31 @@ def test_all_legions_weak_tries_lower_level(monkeypatch):
                           save_debug=lambda *a: None, back_out=lambda n=1: None, ensure_world=lambda: None,
                           march_sent=lambda: None, mem=None, dev=SimpleNamespace(idx=1), cfg={})
     assert rebels.launch_rally(ctx, rc, {"lvmax": 30}, 25) == -1
+
+
+def _plain_ctx(taps):
+    from types import SimpleNamespace
+    return SimpleNamespace(tap_tpl=lambda n, **k: taps.append(n) or True, wait_for=lambda n, timeout=0: n == "rebels/legion_title" and not taps.count("rebels/btn_march_out"),
+                           find=lambda n, **k: n == "common/btn_to_city", shot=lambda: None,
+                           tap=lambda x, y, wait=0: taps.append((x, y)),
+                           save_debug=lambda *a: None, back_out=lambda n=1: None, ensure_world=lambda: None,
+                           march_sent=lambda: None, mem=None, dev=SimpleNamespace(idx=1), cfg={})
+
+
+def test_plain_rally_no_tab_no_recommend(monkeypatch):
+    """16/12 (chu du an): tap ket khong chon tab, khong bam de xuat - Xuat chinh ngay."""
+    taps = []
+    monkeypatch.setattr(rebels, "rally_started", lambda ctx: True)
+    monkeypatch.setattr(rebels, "weak_dialog", lambda img: False)
+    rc = {"legion_levels": {"1": 30, "2": 25}}
+    assert rebels.launch_rally(_plain_ctx(taps), rc, {}, 25) == 1
+    assert "gather/btn_recommended" not in taps and not any(isinstance(t, tuple) for t in taps)
+
+
+def test_plain_rally_weak_lowers_level(monkeypatch):
+    """Game bao khong du luc chien -> Huy, nho cap nay -> -1 (thang cap thu cap thap hon)."""
+    taps = []
+    monkeypatch.setattr(rebels, "weak_dialog", lambda img: True)
+    rec = {}
+    assert rebels.launch_rally(_plain_ctx(taps), {}, rec, 30) == -1
+    assert "30" in rec["fail"] and rebels.WEAK_CANCEL in taps

@@ -118,6 +118,17 @@ def free_chest_by_text(img):
     return (50, 300) if int(m.sum()) >= 50 else None
 
 
+def gift_screen(ctx, img):
+    """14/12: man dang mo la "Qua ky dieu" (ruong nho goc tren-trai, vd Le hoi Giang sinh mo qua cham do)? Anh mau ruong,
+    hoac chu cam "Mien phi" duoi ruong KEM cham do ruong (chu cam mot minh de nham man khac)."""
+    if ctx.v.find(img, "mission/free_chest", roi=FREE_CHEST_ROI):
+        return True
+    c = free_chest_by_text(img)
+    # duong chu cam: man thanh pho #2 11/12 cung khop (icon cam goc trai) -> chi tin khi KHONG o thanh pho
+    home = getattr(ctx, "is_home", None)
+    return bool(c and chest_dot(img, c) and not (home and home()))
+
+
 def free_chest(ctx):
     """Qua ky dieu: ruong goc tren-trai co CHAM DO -> cham (mien phi) -> nhan."""
     if not tplneed.has(ctx.v, "mission/free_chest", "ruong mien phi Qua ky dieu (goc tren-trai, co dong ho)"):

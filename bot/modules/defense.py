@@ -507,11 +507,15 @@ def attack_shield(ctx):
 
 
 def evacuate(ctx):
-    """Gui moi doi hanh quan ranh di thu thap (khong ken mo) de quan khong o trong thanh."""
+    """Gui moi doi hanh quan ranh di thu thap de quan khong o trong thanh.
+    14/12 (chu du an, #6 so tan doi tai 327.687 toi mo kim loai cap 8 con 1.320.000, di 24 phut): so tan VAN giu luat
+    tai trong doi >= tru luong mo; chi tim mo cap thap (defense.evacuate_max_level, mac dinh 2) -> gan, nhanh, it cap
+    phai do (truoc day do cap 8 -> 2, mat 7 phut ngay luc bi danh)."""
     from bot.modules import gather
     g = ctx.cfg["gather"]
     saved = dict(g)
-    g.update(load_ge_mine=False, only_full=False, min_level=1)
+    top = int((ctx.cfg.get("defense") or {}).get("evacuate_max_level", 2))
+    g.update(load_ge_mine=True, only_full=False, min_level=1, max_level=max(1, min(top, int(g.get("max_level", 8)))))
     try:
         return gather.run(ctx)
     finally:

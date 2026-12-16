@@ -120,7 +120,7 @@ def test_launch_rally_recommend_then_march(monkeypatch):
     monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
     monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
     c = RallyCtx()
-    assert rebels.launch_rally(c, {}, {}, 30) == 1
+    assert rebels.launch_rally(c, OLD, {}, 30) == 1
     i_rec = c.seq.index("play/btn_arena_recommend")
     i_out = c.seq.index("rebels/btn_march_out")
     assert c.seq.index("rebels/btn_rally") < c.seq.index("rebels/btn_rally_confirm") < i_rec < i_out
@@ -132,7 +132,9 @@ def test_hq_below_15_never_joins_mech_rally():
     assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda i, k: 30), 1, {"min_hq_level": 15})
 
 
-I1 = {"legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}, "recommend": False}   # recommend: khoa cu, bo qua
+I1 = {"legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}, "recommend": False,
+      "pick_tab": True}   # recommend: khoa cu, bo qua; pick_tab: luat cu (truoc 16/12) chon tab + de xuat
+OLD = {"pick_tab": True}
 
 
 def test_legion_levels_march_without_prediction(monkeypatch):

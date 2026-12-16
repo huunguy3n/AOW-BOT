@@ -150,8 +150,8 @@ def run(ctx):
     if bub:
         log.info("Benh vien: thay bong bong chua tri @%d,%d - cham", bub[0], bub[1])
         ctx.tap(bub[0], bub[1], wait=1.8)
-        img = ctx.settle()
-        btns = heal_buttons(img)
+        img = open_panel(ctx, ctx.settle())
+        btns = heal_buttons(img) if img is not None else []
         if btns:
             return press_heal(ctx, btns[-1])
         log.info("Benh vien: cham bong bong khong mo bang chua tri - thu cach cu")
@@ -184,8 +184,8 @@ def run(ctx):
         ctx.back_out()
         return 0
     ctx.tap(up[0] + RING_HEAL[0], up[1] + RING_HEAL[1], wait=1.5)
-    img = ctx.settle()
-    btns = heal_buttons(img)                          # 'Hoi phuc ngay' / gia kim cuong khong lot
+    img = open_panel(ctx, ctx.settle())
+    btns = heal_buttons(img) if img is not None else []                          # 'Hoi phuc ngay' / gia kim cuong khong lot
     if not btns:
         log.info("Benh vien: khong co thuong binh (hoac chua nhan ra bang chua tri)")
         build.inv_capture(ctx, "heal_panel")
@@ -195,15 +195,75 @@ def run(ctx):
     return press_heal(ctx, btns[-1])
 
 
+WOUNDED_ROI = (125, 76, 260, 38)   # dong "Quan bi thuong:N/M" dau bang chua tri (anh #1 14/12)
+NOW_ROI = (195, 884, 150, 22)       # dong tren nut giua "Hoi phuc ngay" - chi co tren bang chua tri (KHONG bam)
+
+
+def wounded(text):
+    """Ham thuan: chu OCR dong "Quan bi thuong:12,345/327,350" -> 12345 | None (khong doc duoc)."""
+    m = re.search(r"(\d[\d.,]*)\s*/\s*\d", text or "")
+    if not m:
+        return None
+    digits = re.sub(r"\D", "", m.group(1))
+    return int(digits) if digits else None
+
+
+def heal_verdict(before, after, still_panel):
+    """Ham thuan 14/12 (chu du an: "chua tri thuong binh khong hoat dong" - truoc day man doi = bao da chua):
+    'ok' so quan bi thuong giam / bang da dong | 'none' van con tren bang, so khong doi | 'unknown' khong doc duoc."""
+    if before is not None and after is not None:
+        return "ok" if after < before else "none"
+    return "unknown" if still_panel else "ok"
+
+
+def is_panel_text(text):
+    """Ham thuan: chu OCR dong dau bang chua tri ("Quan bi thuong:N/M") -> dang o bang chua tri."""
+    t = (text or "").lower()
+    return wounded(t) is not None and bool(re.search(r"th\w{1,4}ng", t))
+
+
+def open_panel(ctx, img, steps=2):
+    """14/12 (chu du an): cham bong bong chua tri co khi chi hien NUT "Hoi phuc" (chua phai bang) -> bam tiep nut do
+    moi ra bang chua tri. Truoc day nut trung gian bi coi la nut chua (heal_buttons doc chu "Hoi phuc") -> bam,
+    man doi, Back -> khong chua gi. -> anh bang chua tri | None."""
+    for _ in range(steps + 1):
+        if is_panel_text(ocr.text(img, WOUNDED_ROI)) or re.search(r"ngay", ocr.text(img, NOW_ROI).lower()):
+            return img
+        btns = heal_buttons(img)
+        if not btns:
+            return None
+        b = btns[-1]
+        log.info("Benh vien: nut '%s' @%d,%d chua phai bang chua tri - bam tiep", b.text, b.x, b.y)
+        ctx.tap(b.x, b.y, wait=1.5, tpl="btn:hoi_phuc_open")
+        img = ctx.settle()
+    return None
+
+
 def press_heal(ctx, b):
-    """Bang chua ttri: bam nut "Hoi phuc" (tai nguyen); KHONG BAO GIO "Hoi phuc ngay" (buttons chan, ADR-0008)."""
+    """Bang chua ttri: bam nut "Hoi phuc" (tai nguyen); KHONG BAO GIO "Hoi phuc ngay" (buttons chan, ADR-0008).
+    14/12: doc "Quan bi thuong" truoc / sau khi bam -> chi bao da chua khi so giam; luu anh sau cu bam
+    (logs/inv/heal_after) de xem man game hien gi."""
+    n0 = wounded(ocr.text(ctx.shot(), WOUNDED_ROI))
+    if n0 == 0:
+        log.info("Benh vien: bang chua tri - khong co quan bi thuong")
+        ctx.back_out()
+        ctx.ensure_city()
+        return 0
     ctx.tap(b.x, b.y, wait=1.5, tpl="btn:hoi_phuc")
+    build.inv_capture(ctx, "heal_after")
     if ctx.find("common/msg_insufficient"):
         log.info("Benh vien: thieu tai nguyen de chua")
         ctx.close_popups()
         ctx.back_out()
         return 0
-    log.info("Benh vien: chua thuong binh (nut '%s')", b.text)
+    img = ctx.shot()
+    still = bool(heal_buttons(img))
+    n1 = wounded(ocr.text(img, WOUNDED_ROI)) if still else None
+    v = heal_verdict(n0, n1, still)
     ctx.back_out()
     ctx.ensure_city()
+    if v == "none":
+        log.warning("Benh vien: bam '%s' KHONG an - quan bi thuong van %s (anh logs/inv/heal_after)", b.text, n1)
+        return 0
+    log.info("Benh vien: chua thuong binh (nut '%s', quan bi thuong %s -> %s)", b.text, n0, n1 if still else "bang da dong")
     return 1

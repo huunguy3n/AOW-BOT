@@ -16,6 +16,7 @@ from typing import Any
 CHAIN_GRACE_S = 15 * 60        # tho vua ranh: nha chinh duoc chon truoc trong ngan nay
 WAIT_RES_S = 60 * 60           # thieu tai nguyen: thu lai sau
 RESERVE_RES_S = 2 * 3600       # ...va giu tai nguyen cho nha chinh toi da bay nhieu (tranh deadlock)
+NEED_MAX_S = 12 * 3600         # 16/12: biet so can ma van thieu -> toi da chua nay thi van thu lai (so quan sat sai)
 NONE_BASE_S = 5 * 60           # P13-1: 'none' lan 1: 5 phut, nhan doi, tran 1h
 NONE_CAP_S = 3600
 BUSY_DEFAULT_S = 30 * 60       # dang xay ma khong doc duoc thoi gian con lai
@@ -39,6 +40,7 @@ class HqPlan:
     last_level: int | None = None
     last_note: str = ""
     res_mark: float = 0.0              # R3: tong tai nguyen luc thieu (WAIT_RESOURCES) - tang du thi thu som
+    need: dict | None = None           # 16/12: {loai: so can} doc tren man Tang cap (dong do) - du moi mo lai
 
     def to_json(self) -> dict[str, Any]:
         d = asdict(self)
@@ -51,13 +53,29 @@ class HqPlan:
             return HqPlan(status=Status(d["status"]), at=float(d["at"]), wake_at=float(d.get("wake_at", 0)),
                           reserve_until=float(d.get("reserve_until", 0)), none_streak=int(d.get("none_streak", 0)),
                           last_level=d.get("last_level"), last_note=str(d.get("last_note", "")),
-                          res_mark=float(d.get("res_mark") or 0))
+                          res_mark=float(d.get("res_mark") or 0),
+                          need={str(k): int(v) for k, v in (d.get("need") or {}).items()} or None)
         except (KeyError, TypeError, ValueError):
             return None
 
 
+def need_met(need: dict | None, have: Any) -> bool | None:
+    """16/12: True = du moi loai can, False = chac chan thieu 1 loai, None = khong biet (khong co need / thieu so)."""
+    if not need or not isinstance(have, dict):
+        return None
+    unknown = False
+    for k, v in need.items():
+        h = have.get(k)
+        if not isinstance(h, (int, float)):
+            unknown = True
+            continue
+        if h < v:
+            return False
+    return None if unknown else True
+
+
 def record(prev: HqPlan | None, result: str, now: float, level: int | None = None,  # noqa: PLR0913, PLR0917
-           busy_s: float | None = None, res: float | None = None) -> HqPlan:
+           busy_s: float | None = None, res: float | None = None, need: dict | None = None) -> HqPlan:
     """Cap nhat ke hoach sau mot lan buoc 'upgrade'. result: ket qua cua build.upgrade_here / goto_hq
     ('started' | 'busy' | 'no_builder' | 'blocked' | 'expanded' | 'none' | 'hq_cap' | 'maxed' | 'no_hq')."""
     streak = prev.none_streak if prev else 0
@@ -77,15 +95,15 @@ def record(prev: HqPlan | None, result: str, now: float, level: int | None = Non
                       last_level=lv, last_note=result)
     if result == "blocked":
         return HqPlan(Status.WAIT_RESOURCES, now, wake_at=now + WAIT_RES_S, reserve_until=now + RESERVE_RES_S,
-                      last_level=lv, last_note=result, res_mark=float(res or 0))
+                      last_level=lv, last_note=result, res_mark=float(res or 0), need=need or None)
     # 'none' / 'no_hq' / ket qua la: khong toi duoc man nang cap
     streak += 1
     delay = min(NONE_BASE_S * 2 ** (streak - 1), NONE_CAP_S)
     return HqPlan(Status.UNREACHED, now, wake_at=now + delay, none_streak=streak, last_level=lv, last_note=result)
 
 
-def should_attempt(plan: HqPlan | None, now: float, res: float | None = None,
-                   gain_pct: float | None = None) -> tuple[bool, str]:
+def should_attempt(plan: HqPlan | None, now: float, res: float | None = None,  # noqa: PLR0911
+                   gain_pct: float | None = None, have: Any = None) -> tuple[bool, str]:
     """Buoc 'upgrade' co nen chay luc nay? Chan khi da biet chac chua den luc (UNREACHED dang lui lich).
     R3 (chu du an 13/12; 11-13/12 #3 #4: 'Thieu tai nguyen' ~60 s moi lan, mo lai nha chinh 3-4 lan / gio du ke hoach
     ghi 'thuc day' sau 1 gio): gain_pct dat -> WAIT_RESOURCES chua toi wake_at cung chan, tru khi tong tai nguyen `res`
@@ -94,6 +112,15 @@ def should_attempt(plan: HqPlan | None, now: float, res: float | None = None,
         return True, "chua co ke hoach"
     if plan.status is Status.MAXED:
         return False, "nha chinh da toi gioi han"
+    if plan.status is Status.WAIT_RESOURCES and plan.need:
+        # chu du an 16/12: nho tai nguyen can -> chi mo lai man nang cap khi DU (khong mo lai moi gio de gap "thieu")
+        met = need_met(plan.need, have)
+        if met:
+            return True, "du tai nguyen can " + ", ".join(f"{k} {v}" for k, v in plan.need.items())
+        if met is False and now < plan.at + NEED_MAX_S:
+            short = {k: v - int(have.get(k) or 0) for k, v in plan.need.items()
+                     if isinstance(have.get(k), (int, float)) and have[k] < v}
+            return False, "cho du tai nguyen (con thieu " + ", ".join(f"{k} {v}" for k, v in short.items()) + ")"
     if gain_pct is not None and plan.status is Status.WAIT_RESOURCES and now < plan.wake_at:
         if res and plan.res_mark and res >= plan.res_mark * (1 + gain_pct / 100):
             return True, f"tai nguyen tang {plan.res_mark:.0f} -> {res:.0f}"

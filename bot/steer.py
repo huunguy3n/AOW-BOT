@@ -332,6 +332,14 @@ def off_gates(bolts, buffs):
             if not any(abs(b.cx - cx) <= w / 2 + 15 and abs(b.cy - cy) <= 60 for cx, cy, w in buffs)]
 
 
+BLOCK_SEEN_MIN = 2       # rao phai thay >= 2 khung moi duoc nho (1 khung nham khong ep ne 8 s)
+BLOCK_TTL_S = 8.0        # nho toi da tu lan thay cuoi
+BLOCK_END_Y = SQUAD_Y - 20   # rao du doan qua dau doi quan -> bo
+BLOCK_V_MIN, BLOCK_V_MAX = 40.0, 220.0   # px/s (do 14/12: 43-60 px/s o xa)
+BLOCK_PERSP = 1.4        # vat troi nhanh dan khi toi gan (phoi canh)
+BLOCK_MATCH_DX = 70
+
+
 class BoltTrack:
     """Nho diem den cua cac tia vua thay BOLT_HOLD_S giay. Tia da qua doi quan thi bo. Ham thuan (thoi gian truyen vao)."""
 
@@ -344,6 +352,56 @@ class BoltTrack:
         self.seen += [(t, b.hit) for b in bolts
                       if b.cy <= SQUAD_Y + 60 and X_MIN - SQUAD_HALF <= b.hit <= X_MAX + SQUAD_HALF]
         return [x for _, x in self.seen]
+
+
+class BlockTrack:
+    """14/12 (chu du an: "Tinh bao van con ui vao chuong ngai vat"): hang rao gai thay o XA (khung 44-48 tran #1
+    1797253077) roi MAT DAU khi toi gan (linh dich / so sat thuong do / khoi / may bay che -> _barricade loai) ->
+    choose() quen vat can, lai thang vao lan cua rao. -> nho rao da thay >= BLOCK_SEEN_MIN lan, du doan no troi
+    xuong (toc do do duoc, phoi canh nhanh dan BLOCK_PERSP) toi khi qua doi quan (BLOCK_END_Y) / BLOCK_TTL_S.
+    Ham thuan (thoi gian truyen vao)."""
+
+    def __init__(self):
+        self.tracks = []          # dict(cx, cy, w, t, v, n)
+
+    def update(self, blocks, t):
+        """blocks: [(cx, cy, w)] thay o khung nay -> danh sach + rao du doan (khong thay lai)."""
+        seen = set()
+        for cx, cy, w in blocks:
+            best = None
+            for k, tr in enumerate(self.tracks):
+                if k in seen or abs(cx - tr["cx"]) > BLOCK_MATCH_DX:
+                    continue
+                py = self._pred(tr, t)
+                if -60 <= cy - py <= 140 and (best is None or abs(cy - py) < abs(cy - self._pred(self.tracks[best], t))):
+                    best = k
+            if best is None:
+                self.tracks.append({"cx": cx, "cy": cy, "w": w, "t": t, "v": BLOCK_V_MIN, "n": 1})
+                seen.add(len(self.tracks) - 1)
+                continue
+            tr = self.tracks[best]
+            dt = t - tr["t"]
+            if dt > 0.05 and cy > tr["cy"]:
+                tr["v"] = min(BLOCK_V_MAX, max(BLOCK_V_MIN, 0.5 * tr["v"] + 0.5 * (cy - tr["cy"]) / dt))
+            tr.update(cx=cx, cy=cy, w=max(w, tr["w"]), t=t, n=tr["n"] + 1)
+            seen.add(best)
+        out, keep = list(blocks), []
+        for k, tr in enumerate(self.tracks):
+            if k in seen:
+                keep.append(tr)
+                continue
+            py = self._pred(tr, t)
+            if t - tr["t"] > BLOCK_TTL_S or py > BLOCK_END_Y:
+                continue
+            keep.append(tr)
+            if tr["n"] >= BLOCK_SEEN_MIN:
+                out.append((tr["cx"], int(py), tr["w"]))
+        self.tracks = keep
+        return out
+
+    @staticmethod
+    def _pred(tr, t):
+        return tr["cy"] + tr["v"] * BLOCK_PERSP * max(0.0, t - tr["t"])
 
 
 def threatened(hits, x):
@@ -751,6 +809,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     rec = None
     gates = GateTrack()
     bolts = BoltTrack()
+    btrack = BlockTrack()
     watch = DragWatch(need=8 if opts.get("async_drag", True) else 4)   # S0: ~2,3 khung/s -> can nhieu khung hon
     pos = SquadEstimate(270.0)
     hud = None
@@ -827,6 +886,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
                 merge_buffs(det, template_buffs(vision, img, tbuffs))
             if tblocks:
                 merge_blocks(det, template_blocks(vision, img, tblocks))
+            det["block"] = btrack.update(det["block"], t_new)   # 14/12: rao mat dau khi toi gan -> van ne
             det["buff_loose"] = steerml.loose_buffs(img, det) if rec or ver else []   # S2b: ung vien nong (ghi / loc)
             vs = ver.apply(img, det) if ver else None         # S2: loai ung vien lop da du tin (con lai: chi cham diem)
             if det["nerf"]:

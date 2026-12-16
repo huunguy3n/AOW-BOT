@@ -101,6 +101,7 @@ daily:
 # khien -> khong lam.
 siphon:
   main_idx: 1          # tai khoan chinh - khong bao gio hut
+  main_hands_off: true # chu du an 14/12: dang hut (co may go/out/back) -> bot KHONG dang nhap tai khoan chinh (chu du an tu dang nhap bang dien thoai), tat game tai khoan chinh neu dang mo tren may chung
   mode: gather         # chu du an 07/12: gui HET quan doan di thu thap (can cu trong quan); camp = chiem o cam trai nhu cu
   camp_fallback: false # chu du an 11/12: KHONG cam trai nua - gui thu thap duoc 0 quan doan thi thoi (true = cam trai du phong)
   ignore_shield: true  # 07/12: can cu dang co khien van hut (khong bat them khien; khien cu tu het han)
@@ -120,8 +121,7 @@ siphon:
 
 gather:
   always_pick_tab: true   # chu du an 12/12: luon bam chon tab quan doan (co tuong) truoc khi thu thap, khong tin tab dang mo
-  recommend_empty: true    # chu du an 08/12: bam tung tab, chon tab CO TUONG; khong tab nao co tuong -> bam "Doi hinh de xuat"
-  recommend_when_short: true   # chu du an 11/12: tab co tuong van chua du tai trong cho mo -> moi bam "Doi hinh de xuat" roi doc lai tai trong
+  recommend_empty: true    # chu du an 15/12: bam tab 1..5, chon tab dau tien CO TUONG va tai trong >= mo; khong tab nao du -> bam "Doi hinh de xuat"; van khong du -> tim mo cap thap hon
   duration_memory: true   # chu du an 11/12: nho thoi gian thu thap theo (loai mo, cap, tab quan doan) -> du doan gio xong, hen ghe luc doi ve (bot/gather_dur.py)
   keep_formation_accounts: [1]   # ... tru cac tai khoan nay (doi hinh tu xep: khong co tab nao co tuong thi khong gui)
   # alloy = Xuong Hop Kim, metal = Xuong Luyen Kim, oil = Xuong Loc Dau, food = Xuong Thuc Pham
@@ -340,7 +340,7 @@ expand:
   follow_wall: true       # chu du an 07/12: men camera theo vien tuong thanh (khong thay tuong -> vong camera cu)
   wall_steps: 28          # so buoc men tuong toi da
 intel_watch:               # 10/12: tim MOC LAM MOI Tinh bao - so anh ghim cuoi luot truoc / dau luot sau (bot/intel_watch.py, tools/intel_reset.py)
-  enabled: true
+  enabled: false           # chu du an 16/12: bang Tinh bao hien san "Lam moi lan sau" -> khong can du doan, khong chup dau/cuoi luot
   min_hq: 6                # nha chinh < N hoac chua biet cap -> khong chup
   max_days: 7              # tu lan chup dau tien: het N ngay thi thoi (du lieu da du, tiet kiem ~15 s / luot)
   keep_shots: 300          # giu N anh chup moi nhat trong data/intel_snap (de chu du an xem)
@@ -587,6 +587,7 @@ teams:                     # bot/modules/teams.py (chu du an 2026-11-29)
   max_legions: 5
 rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (tap ket / phan quan / thu thap / mo
                             # lien minh) - lam theo tien do game; tinh nang chua mo thi game tu chan
+  pick_tab: false          # chu du an 16/12: tap ket KHONG chon tab quan doan, KHONG bam Doi hinh de xuat - Xuat chinh ngay; game bao khong du luc chien -> Huy, ha cap phan quan (true = luat cu legion_levels + de xuat)
   start_level: 1         # chu du an 02/12: farm bat dau tu rb1. Q6: chua thang cap nao -> tim Co giap cap nay qua o tim kiem; thang N -> lan sau N+1, du doan thua -> lui
   type_level: true       # P7-10: tim Co giap: go so truc tiep vao o "Cap" (khong doc lai dung -> bam +/-)
   join_mech_rally: false  # THAM GIA tap ket Co giap cua lien minh - TAT mac dinh (PM 2026-11-23: chu du an chua quyet);
@@ -656,6 +657,7 @@ defense:
   shield_buy_gems: true   # chu du an 02/12 (ghi de P13-4 khi BI TAN CONG, moi may): vat pham khien san co -> het thi mua dong shield_hours trong tran gem_cap_daily -> cuoi cung Hiep uoc. Khien som (khong bi danh) van chi Hiep uoc
   gem_cap_daily: 2000     # tran kim cuong moi ngay moi tai khoan
   evacuate_troops: false  # gui toan bo quan ra khoi tru so di thu thap
+  evacuate_max_level: 2   # chu du an 14/12: so tan chi tim mo cap 1..N, van giu luat tai trong doi >= tru luong mo
   red_flash: true         # mep man hinh nhay do o thanh pho/ban do = dang bi tan cong (chua co anh mau canh bao)
                           # 02/12: mep do + icon radar 3 may bay do (templates/defense/attack_jets_mask.png) -> tin ngay 1 khung; icon mot minh KHONG du
   watch_every_shot: true  # 04/12 (chu du an: bi danh chi co ~3 s): kiem mep do + icon tren MOI khung chup, giua buoc thay -> ngat buoc, bat khien ngay

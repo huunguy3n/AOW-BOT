@@ -234,6 +234,8 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         ctx.save_debug("rebels_no_legion")
         ctx.back_out(3)
         return 0
+    if not rc.get("pick_tab", False):
+        return plain_march(ctx, rc, rec, lv, rec_pw, record)
     tab = ctx.find("rebels/tab_odin", th=0.75)                 # hang tab quan doan (y theo anh mau)
     ty = tab[1] if tab else 424
     won = False
@@ -329,6 +331,29 @@ def launch_rally(ctx, rc, rec, lv, rec_pw="", record=True):
         ctx.back_out(3)
         return 0
     return _rally_sent(ctx, rec, lv, legion, rec_pw, record)
+
+
+def plain_march(ctx, rc, rec, lv, rec_pw="", record=True):
+    """Chu du an 16/12 (ghi de 08/12 "luon bam de xuat" va chon tab theo legion_levels): man quan doan tap ket -> KHONG
+    chon tab, KHONG bam "Doi hinh de xuat", bam Xuat chinh ngay. Du luc chien -> di; game bao luc chien khong du -> Huy,
+    nho cap nay (fail) va tra -1 de thang cap thu cap THAP hon."""
+    legion = legion_no(rc.get("legion", 1))
+    r = march_out(ctx, rc, lv)
+    if r == "sent":
+        return _rally_sent(ctx, rec, lv, legion, rec_pw, record)
+    if r == "weak":
+        rec.setdefault("fail", {})[str(lv)] = time.time()
+        _save(ctx, rec)
+        log.info("Phan quan Lv.%d: khong du luc chien -> Huy, ha cap phan quan", lv)
+        ctx.back_out(3)
+        ctx.ensure_world()
+        return -1
+    if r in ("none", "unknown", "busy"):
+        log.info("Phan quan Lv.%d: Xuat chinh khong di (%s) - bo luot", lv, r)
+        ctx.save_debug(f"rebels_plain_{r}")
+    ctx.back_out(3)
+    ctx.ensure_world()
+    return 0
 
 
 def stamina_refill(ctx, rc):
@@ -506,8 +531,9 @@ def ladder_levels(rc, rec, fail_h=12, tries=4, now=None):
             continue
         if top is not None and level_blocked(rc, rec, lv, now, rc.get("busy_ttl_min", 30)):
             continue                # R4: moi quan doan du cap nay vua ban / yeu -> khong ton luot tim
-        if top is not None or target_ok({"fail": rec.get("fail", {})}, lv, fail_h, now):
-            out.append(lv)          # co legion_levels: tri nho quyet dinh, khong loc 'du doan thua' cu
+        memo = top is not None and rc.get("pick_tab", False)    # 16/12: khong chon tab -> cap vua khong du luc chien bo fail_h
+        if memo or target_ok({"fail": rec.get("fail", {})}, lv, fail_h, now):
+            out.append(lv)          # co legion_levels + chon tab: tri nho quyet dinh, khong loc 'du doan thua' cu
         if len(out) >= max(1, tries):
             break
     return out
