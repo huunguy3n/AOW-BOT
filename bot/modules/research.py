@@ -5,7 +5,7 @@
 Mo bang: cham icon hang cho nghien cuu (research/icon_queue) -> "So Cong Nghe" (research/title).
 KHONG BAO GIO bam nut tang toc / nghien cuu ngay bang kim cuong.
 """
-import re, time, logging
+import os, re, time, logging
 import cv2
 from bot import ocr, resources
 from bot.vnames import fix_name
@@ -290,6 +290,12 @@ def node(ctx, depth=0, max_depth=4):
         return "capped"
     if go:
         x, y, text = go[0]                           # nut hanh dong o day bang
+        ctx.last_research_panel = img                # 16/12: dong 'Yeu cau' do (thieu) doc TRUOC khi bam (sau do hop thoai che)
+        try:
+            from bot import needres
+            ctx.last_research_need = needres.need_rows(img) or None
+        except Exception:                            # noqa: BLE001 - doc that bai -> luat gian chu ky cu
+            ctx.last_research_need = None
         ctx.tap(x, y, wait=1.5, tpl="btn:nghien_cuu")
 
         def again():
@@ -333,19 +339,36 @@ def build_inv(ctx):
     build.inv_capture(ctx, "research_node")            # chua nhan ra bang node -> 1 anh/ngay de bo sung
 
 
-def nores_until(entry, now):
-    """Fact research_nores -> epoch con chan | None (ham thuan)."""
+NEED_MAX_S = 12 * 3600       # 16/12: nho tai nguyen can toi da 12 gio (so doc sai / tai nguyen khong bao gio du -> luat cu)
+
+
+def nores_until(entry, now, have=None):
+    """Fact research_nores -> epoch con chan | None (ham thuan).
+    Chu du an 16/12: lan thieu tai nguyen co ghi so CAN tung loai ('need') -> tai nguyen quan sat (have) du moi loai thi
+    het chan ngay; chua du -> chan toi khi du (toi da NEED_MAX_S); khong co so quan sat -> gian chu ky cu ('until')."""
+    from aowbot.domain.hqplan import need_met
     try:
         t = float((entry or {}).get("until") or 0)
     except (TypeError, ValueError, AttributeError):
         return None
+    need = entry.get("need") if isinstance(entry, dict) else None
+    if need:
+        met = need_met(need, have)
+        at = float(entry.get("at") or 0)
+        if met is True:
+            return None
+        if met is False and now < at + NEED_MAX_S:
+            return at + NEED_MAX_S
     return t if t > now else None
 
 
-def note_nores(entry, now, base_min=60, cap_h=6):
-    """Them 1 lan het tai nguyen (ham thuan): chan base_min * 2^(n-1) phut, toi da cap_h gio."""
+def note_nores(entry, now, base_min=60, cap_h=6, need=None):
+    """Them 1 lan het tai nguyen (ham thuan): chan base_min * 2^(n-1) phut, toi da cap_h gio; need {loai: so} -> nho kem."""
     n = int((entry or {}).get("n") or 0) + 1
-    return {"until": now + min(cap_h * 3600, base_min * 60 * 2 ** (n - 1)), "n": n}
+    e = {"until": now + min(cap_h * 3600, base_min * 60 * 2 ** (n - 1)), "n": n}
+    if need:
+        e.update(need=dict(need), at=now)
+    return e
 
 
 def node_key(tab, page, x, y):
@@ -441,10 +464,31 @@ def set_nores(ctx, rc):
     m = getattr(ctx, "mem", None)
     if not m:
         return
-    e = note_nores(m.fact(ctx.dev.idx, NORES_FACT), time.time(), rc.get("nores_backoff_min", 60), rc.get("nores_cap_h", 6))
+    need = getattr(ctx, "last_research_need", None)
+    e = note_nores(m.fact(ctx.dev.idx, NORES_FACT), time.time(), rc.get("nores_backoff_min", 60), rc.get("nores_cap_h", 6),
+                   need=need)
     m.set_fact(ctx.dev.idx, NORES_FACT, e)
-    log.info("Nghien cuu: thieu tai nguyen lan %d lien tiep -> thu lai luc %s", e["n"],
-             time.strftime("%H:%M", time.localtime(e["until"])))
+    if need:
+        log.info("Nghien cuu: thieu tai nguyen, can %s -> cho du moi mo lai (toi da %d gio)", need, NEED_MAX_S // 3600)
+    else:
+        log.info("Nghien cuu: thieu tai nguyen lan %d lien tiep -> thu lai luc %s", e["n"],
+                 time.strftime("%H:%M", time.localtime(e["until"])))
+        _keep_panel(ctx)
+
+
+def _keep_panel(ctx):
+    """Khong doc duoc dong 'Yeu cau' do -> luu anh bang node TRUOC khi bam (1 anh / may / ngay) de can chinh needres."""
+    img = getattr(ctx, "last_research_panel", None)
+    if img is None:
+        return
+    try:
+        d = os.path.join("logs", "inv", "research_nores")
+        os.makedirs(d, exist_ok=True)
+        f = os.path.join(d, time.strftime("%Y%m%d") + f"-i{ctx.dev.idx}.png")
+        if not os.path.exists(f):
+            cv2.imwrite(f, img)
+    except Exception:                    # noqa: BLE001 - chi la anh can chinh
+        pass
 
 
 def clear_nores(ctx):
@@ -559,9 +603,13 @@ def run(ctx):
         log.info("Nghien cuu: dang cho nang cap Vien nghien cuu xong - bo qua")
         return 0
     m = getattr(ctx, "mem", None)
-    nr = nores_until(m.fact(ctx.dev.idx, NORES_FACT) if m else None, time.time())
+    from bot import hqplan
+    entry = m.fact(ctx.dev.idx, NORES_FACT) if m else None
+    nr = nores_until(entry, time.time(), hqplan.have(ctx))
     if nr:
-        log.info("Nghien cuu: lan truoc thieu tai nguyen - bo toi %s", time.strftime("%H:%M", time.localtime(nr)))
+        need = (entry or {}).get("need")
+        log.info("Nghien cuu: lan truoc thieu tai nguyen%s - bo toi %s", f" (can {need})" if need else "",
+                 time.strftime("%H:%M", time.localtime(nr)))
         return 0
     st = ctx.store.inst(ctx.dev.idx) if getattr(ctx, "store", None) else {}
     hq = st.get("hq_level")

@@ -65,10 +65,21 @@ def find(img, roi=None, min_w=60, max_w=320, min_h=28, max_h=90):
     return sorted(out, key=lambda b: (b.y, b.x))
 
 
+TWO_LINE_H = 44     # nut cao tu day = 2 dong (chu + chi phi / phieu)
+
+
 def read_text(img, b):
     pad = 4
     roi = (b.x - b.w // 2 + pad, b.y - b.h // 2 + pad, b.w - 2 * pad, b.h - 2 * pad)
-    return _norm(ocr.text(img, roi, scale=3, psm=7, bright=170))
+    t = _norm(ocr.text(img, roi, scale=3, psm=7, bright=170))
+    if b.h >= TWO_LINE_H:
+        # 16/12 (#6 "Chon Tuong" + icon phieu "X1"): nut 2 dong -> doc ca nut ra rac ("ch vat"); doc them rieng dong chu
+        # phia tren roi GHEP (kiem tra tra phi van xet ca hai)
+        top = (b.x - b.w // 2 + pad, b.y - b.h // 2 + 2, b.w - 2 * pad, b.h // 2)
+        t2 = _norm(ocr.text(img, top, scale=3, psm=7, bright=170))
+        if t2 and t2 not in t:
+            t = f"{t2} {t}".strip()
+    return t
 
 
 def is_danger(text):

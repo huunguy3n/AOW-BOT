@@ -219,11 +219,9 @@ def plan_research(mem, idx, sc, now):
         lab = None
     if lab and lab > now:
         return Plan(False, lab, f"cho nang cap Vien nghien cuu xong {_hhmm(lab)}")
-    nores = mem.fact(idx, "research_nores")              # P2: lan truoc thieu tai nguyen -> gian chu ky (research.py)
-    try:
-        nores = float((nores or {}).get("until") or 0)
-    except (TypeError, ValueError, AttributeError):
-        nores = 0
+    from bot.modules.research import nores_until          # P2 + 16/12: thieu tai nguyen -> gian chu ky / cho du so CAN
+    res = mem.fact(idx, "resources")
+    nores = nores_until(mem.fact(idx, "research_nores"), now, res if isinstance(res, dict) else None) or 0
     if nores > now:
         return Plan(False, nores, f"nghien cuu thieu tai nguyen, thu lai {_hhmm(nores)}")
     tm = mem.timers(idx, "research")

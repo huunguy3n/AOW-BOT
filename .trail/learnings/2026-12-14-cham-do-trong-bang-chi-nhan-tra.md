@@ -3,7 +3,7 @@ title: "Cham do trong bang chi nhan khoi tu 12 px: vat do nho trong man su kien 
 author: Trần
 date: 2026-12-14
 branch: bot-bam-it-hon-r1-r4
-cost: { minutes: 60, tokens: 824996 }
+cost: { minutes: 66, tokens: 982451 }
 id: l-2260dee9
 scope: repo
 status: active
@@ -36,11 +36,14 @@ Chu du an 16/12/2026: (1) "Giu dung 1 duong": tho ranh, nha chinh (hoac cong tri
 (2) Tinh bao: bang luon hien "Lam moi lan sau: hh:mm:ss" -> khong can du doan moc bang so anh ghim (intel_watch 10/12 tat). Lam het ghim -> khong mo lai toi gio do.
 Chu du an 16/12/2026: "Khi tan cong phan quan, khong can chon tab, khong can bam de xuat. Neu du luc chien thi tan cong, khong du thi giam cap do phan quan." Ghi de 08/12 (luon bam Doi hinh de xuat) va 29/11 (chon tab theo legion_levels). Man quan doan tap ket -> bam Xuat chinh ngay; hop thoai "luc chien khong du ... mien cuong" -> Huy, ghi fail cap do, tra -1 -> thang cap thu cap thap hon. ladder_levels gio loc cap vua fail ca khi co legion_levels (truoc day tri nho legion_levels bo qua fail -> se thu lai cap cao moi lan).
 Cung ngay: bang "Nhiem vu lien minh-Thanh vien" chi 6 nhiem vu -> khong cuon.
+16/12/2026 (#6, chu du an: "co chieu mo tuy chon nhung chua thuc hien duoc"): tab "Chieu mo tuy chon" mo dung, nut teal "Chon Tuong" (dong duoi: icon phieu + "X1") duoc tim thay theo mau, nhung OCR ca nut (psm 7) ra "ch vat" -> regex "chon tuong" truot -> bo, 4 lan lien. Doc rieng nua tren nut ra "Chon Tuong" chinh xac. Nut cao tu 44 px: doc them dong tren va GHEP vao chu ca nut (khong thay the), de kiem tra tra phi (DANGER) van thay ca chu dong duoi.
+Chu du an 16/12/2026: "Nghien cuu cung thuc hien luu lai tai nguyen req". Bang node nghien cuu: doc dong do muc Yeu cau TRUOC khi bam "Nghien cuu" (sau khi bam, hop thoai thieu tai nguyen / goi trong tui che bang). Ghi kem vao fact research_nores (need, at). Lich va buoc research: tai nguyen quan sat du moi loai -> mo lai ngay, chua du -> cho toi da 12 gio, khong co so quan sat -> gian chu ky cu.
 
 ## Tried and ruled out
 Them nguong do day 0,65 (nhu ban sua 11/12 cho mang do tren hinh xe): bo, vi tren anh da luu co huy hieu so do 22x20 do day 0,6 van la that. Khong siet nguong mau chung: cham do ruong Qua ky dieu toi hon cham thuong (learning 24/11).
 Noi loi _barricade (cho lan mau do / khoi cao hon): khong lam - dung luat do de loai mech dich va dam linh, noi ra se them vat can gia.
 Bot tu dang nhap #1 tren gia lap roi nhuong may cho chu du an: chu du an bac ("Khong dang nhap #1", "Toi tu login bang dien thoai").
+Chi doc dong tren khi chu ca nut rong: khong chay vi ket qua la rac chu khong rong.
 
 ## Watch out
 "Man doi sau khi cham" khong chung minh da nhan qua: tooltip vat pham cung lam man doi. Chua chay that.
@@ -73,3 +76,9 @@ In the code: bot/needres.py, aowbot.domain.hqplan need_met/should_attempt/NEED_M
 Quan doan mac dinh khi mo man tap ket dang di (thu thap) -> Xuat chinh khong roi man ('busy') -> bo luot, khong thu tab khac. Chua chay that. rebels.pick_tab true tra lai luat cu.
 
 In the code: bot/modules/rebels.py plain_march, launch_rally, ladder_levels; config rebels.pick_tab; bot/modules/alliance.py quests_tile. Tests test_rebels_memory_mode.py, test_p9_rally.py (OLD/I1 pick_tab True), test_ally_quests_no_scroll.py.
+Man danh sach chon the (the thu 4, ten Apocalypse) chua tung chay toi, chua co anh that; co the con loi o buoc do (find_hero_cards, OCR ten). Nut "Tang cap"/"Kich hoat" 2 dong o notify dung ham rieng theo vi tri, khong qua read_text.
+
+In the code: bot/buttons.py read_text, TWO_LINE_H; bot/modules/notify.py custom_recruit, _pick_custom_hero, CUSTOM_BTN_ROI; anh logs/shots/*i6-recruit_custom_tab.png; tests/legacy/test_recruit_custom.py.
+needres do vi tri dong (cot dau X x 325-365, y 420-900) tren man nang cap cong trinh; bang node nghien cuu chua co anh that, co the lech -> doc ra rong -> luat cu. Khi doc rong bot luu anh bang node logs/inv/research_nores/ (1 anh/may/ngay) de can chinh. Khong giu tai nguyen cho nghien cuu (khac nha chinh: hqplan.holding).
+
+In the code: bot/modules/research.py nores_until, note_nores, set_nores, _keep_panel, node; bot/scheduler.py; tests/legacy/test_research_need.py.
