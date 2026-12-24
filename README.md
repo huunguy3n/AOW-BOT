@@ -14,9 +14,9 @@ mo game -> chay cac buoc -> tat may -> sang may ke tiep. Moi tai khoan chay theo
 Bat/tat tung buoc trong `config.yaml` -> `modules`, hoac tam thoi: `python main.py --modules research,train`.
 
 ## Cai dat (Windows)
-1. Cai Python 3.10+ tu python.org (tick "Add to PATH"; tat alias "App execution aliases" cua Microsoft Store neu lenh `python` mo Store).
+1. Cai Python 3.12+ tu python.org (tick "Add to PATH"; tat alias "App execution aliases" cua Microsoft Store neu lenh `python` mo Store).
    Trong LDPlayer: Cai dat -> Khac -> "Go loi ADB" = "Mo ket noi cuc bo" cho moi instance.
-2. `pip install -r requirements.txt`
+2. `pip install -e .` (trong thu muc du an; danh sach goi o `pyproject.toml`)
 3. (Khuyen nghi) Cai Tesseract OCR de doc "Hanh quan x/y".
 4. Sua `config.yaml`: duong dan `ldconsole.exe`/`adb.exe`, danh sach instance, cap mo toi da.
 5. Cat anh mau theo `templates/README.md` (`python main.py --capture 0` de chup man hinh), kiem tra `python main.py --check`.

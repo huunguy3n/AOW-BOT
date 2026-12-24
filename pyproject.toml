@@ -11,7 +11,7 @@ name = "aowbot"
 version = "0.1.0"
 description = "Bot farm Age of Warpath tren LDPlayer (ADB + OpenCV + Tesseract)"
 requires-python = ">=3.12"
-# Giu dong bo voi requirements.txt (nguon cu, van dung duoc)
+# Goi can de chay bot: pip install -e .
 dependencies = ["opencv-python", "numpy", "pyyaml", "pytesseract", "flask"]
 
 [project.optional-dependencies]

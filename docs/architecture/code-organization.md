@@ -80,7 +80,7 @@ tests/
 ## 4. Đóng gói và cùng tồn tại với mã cũ
 - Thêm `pyproject.toml` (setuptools, `src` layout). Package `aowbot` từ `src/`, giữ `bot`/`web` là package phẳng ở gốc như hiện nay. Cài `pip install -e .[dev]`.
 - `python main.py …` và `run.bat` phải chạy y như cũ. Nếu chưa cài editable, `main.py` thêm `src` vào `sys.path` (một dòng, có comment lý do). Đây là `sys.path` hack duy nhất được phép, và được xóa khi mọi môi trường đã cài editable.
-- `requirements.txt` giữ nguyên cho người đang dùng; nguồn sự thật mới là `pyproject.toml`.
+- `requirements.txt` đã xóa (chủ dự án 24/12); cài bằng `pip install -e .`, danh sách gói ở `pyproject.toml`.
 
 ## 5. Ngôn ngữ trong code
 - Định danh (tên hàm/lớp/biến) trong `src/aowbot`: **tiếng Anh**, vì tên phải nói lên ý định và khớp thuật ngữ kiến trúc (port, event, outcome). Mã cũ không đổi tên.
