@@ -99,6 +99,14 @@ class Store:
             if f.read() != data:
                 raise AccountError(f"ghi sao luu hong: {path}")
 
+    def park(self, data, tag="_chua_luu"):
+        """File dinh danh CHUA dang ky (huy luong them tai khoan) -> chep vao <dir>/_chua_luu/<gio>-<hash>/ o MOI dir
+        truoc khi may bi ghi de. Khong vao so dang ky (khong phai tai khoan cua bot). -> ten thu muc."""
+        name = f"{time.strftime('%Y%m%d-%H%M%S')}-{sha(data)[:8]}"
+        for d in self.dirs:
+            self._write(os.path.join(d, tag, name), data)
+        return name
+
     def load(self, acc):
         """Ban dung checksum dau tien trong cac thu muc."""
         info = self.accounts().get(acc)
@@ -279,6 +287,51 @@ def create(host, store, acc, launch, settle=30):
     capture(host, store, acc)
 
 
+def clear_for_new(host, store):
+    """Them tai khoan khach moi (web): luu tai khoan dang co (phai co trong kho) roi xoa file dinh danh -> lan mo game
+    sau game tu tao khach moi. -> ma tai khoan vua cat (None = may chua co file)."""
+    with host.locked():
+        cur = host.read()
+        if cur is None:
+            return None
+        ident = identity(cur)
+        cur_acc = store.find(ident) if ident else None
+        if cur_acc is None:
+            raise AccountError("tai khoan tren may CHUA co trong kho - capture truoc, khong xoa")
+        store.save(cur_acc, cur)
+        host.remove()
+        return cur_acc
+
+
+def put_back(host, store, prev):
+    """Huy them tai khoan (web). Dinh danh tren may da co trong kho -> chi luu ban moi nhat ('registered').
+    Chua co -> chep vao kho cach ly truoc ('parked'), roi nap lai `prev` (None -> xoa file, game tao khach khi mo).
+    Khong bao gio ghi de file chua duoc chep ra 2 o dia."""
+    data = store.load(prev) if prev else None     # doc truoc: kho hong thi khong dung vao may
+    with host.locked() as state:
+        cur = host.read()
+        ident = identity(cur) if cur else None
+        acc = store.find(ident) if ident else None
+        if acc is not None:
+            store.save(acc, cur)
+            return "registered"
+        if cur is not None:
+            store.park(cur)
+        if data is None:
+            host.remove()
+            return "parked" if cur is not None else "empty"
+        try:
+            host.write(data)
+        except Exception:
+            if cur is not None:
+                try:
+                    host.write(cur)
+                except Exception:  # noqa: BLE001 - giu khoa, khoi phuc tay
+                    state["keep"] = True
+            raise
+        return "parked" if cur is not None else "restored"
+
+
 def current(host, store):
     """Ma tai khoan dang co tren may (chi doc). None = chua co file / chua dang ky."""
     host.require_root()
@@ -288,9 +341,9 @@ def current(host, store):
 
 
 # ---------- nhieu tai khoan tren 1 may (runner) ----------
-# "So tai khoan" = so trong config `instances` (tri nho, tuy chon, web giu nguyen). Tai khoan co trong
-# accounts.members chay tren may hosts[so % len(hosts)] (2 may: chan -> may dau, le -> may sau); khong co thi chay
-# tren may cung so nhu cu.
+# "So tai khoan" = so trong config `instances` (tri nho, tuy chon, web giu nguyen). Chu du an 24/12: tai khoan co trong
+# accounts.members KHONG gan co dinh may nao - toi luot thi lay 1 may ranh trong accounts.hosts (pick_vm); khong co trong
+# members thi chay tren may cung so nhu cu.
 
 def members(cfg):
     """{so tai khoan: ma trong kho}. Rong = tinh nang tat. Ham thuan."""
@@ -303,8 +356,24 @@ def hosts(cfg):
     return [int(x) for x in (cfg.get("accounts") or {}).get("hosts") or [0]]
 
 
+def pick_vm(pool, idx, holding, unavailable=(), running=(), slots=None):
+    """May cho tai khoan `idx` -> so may | None (khong may nao ranh). Ham thuan.
+    holding: {may: tai khoan dang nam tren may do}. May dang giu san tai khoan nay duoc uu tien (khoi doi dinh danh, va
+    khong bao gio co hai may ranh cung mo mot tai khoan); roi toi may dang bat; may chua giu tai khoan nao; so nho."""
+    free = [v for v in pool if v not in unavailable]
+    if not free:
+        return None
+    mine = next((v for v in free if holding.get(v) == idx), None)
+    if mine is not None and (mine in running or slots is None or len(running) < slots):
+        return mine
+    on = [v for v in free if v in running]
+    if on:
+        return min(on, key=lambda v: (v in holding, v))
+    return mine if mine is not None else min(free, key=lambda v: (v in holding, v))
+
+
 def vm_of(cfg, idx):
-    """So may LDPlayer chay tai khoan `idx`. Ham thuan."""
+    """May MAC DINH cua tai khoan `idx` khi chua ai chia may (chay thu / cong cu dong lenh). Ham thuan."""
     h = hosts(cfg)
     return h[idx % len(h)] if idx in members(cfg) else idx
 

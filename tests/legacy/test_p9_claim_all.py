@@ -146,3 +146,9 @@ def test_vip_and_shop_never_tap_paid_text():
     for t in ("Mua goi VIP", "d25000", "₫125000", "Nap the", "Mo khoa"):
         assert not buttons.is_claim_text(t), t
     assert buttons.is_claim_text("Nhan") and buttons.is_claim_text("Mien phi")
+
+
+@pytest.fixture(autouse=True)
+def _plain_close(monkeypatch):
+    """23/12: ctx gia khong co find -> dong bang qua theo duong cu (test_gift_popup_close kiem rieng)."""
+    monkeypatch.setattr(alliance, "close_gift_popup", lambda ctx: ctx.dismiss_reward())

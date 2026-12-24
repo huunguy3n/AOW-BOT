@@ -3,7 +3,7 @@ import os, subprocess, time, logging, threading
 import cv2, numpy as np
 
 from aowbot.domain import rollout
-from bot import hang, ldconfig
+from bot import hang, ldconfig, ldshot
 
 log = logging.getLogger("aow")
 
@@ -20,7 +20,7 @@ class LDConsole:
         self.cfg, self.cfg_for = cfg, cfg_for
         self.exe = cfg["ldconsole"]
         self.boot_timeout = cfg.get("boot_timeout", 120)
-        self.max_running = rollout.max_running(cfg.get("max_running", 2))   # P6: tran cung 2 may
+        self.max_running = rollout.max_running(cfg.get("max_running", 2))
         self.wait_slot = cfg.get("wait_slot_min", 60) * 60
 
     def run(self, *args, timeout=60):
@@ -139,7 +139,11 @@ class LDConsole:
         if self.is_running(idx):
             self._preflight(idx)     # may dang chay: chi canh bao neu sai
             return True
-        # gioi han so may chay cung luc (chu du an: toi da 2) - tinh ca may do tien trinh/nguoi khac bat
+        # gioi han so may chay cung luc (schedule.parallel tren web) - tinh ca may do tien trinh/nguoi khac bat
+        if self.cfg_for:                 # doc lai moi lan: doi tren web co hieu luc ngay
+            own = self.cfg_for(idx) or {}
+            if own.get("max_running") is not None:
+                self.max_running = rollout.max_running(own["max_running"])
         t0 = time.time()
         while True:
             with LDConsole._slot:
@@ -331,6 +335,7 @@ class Device:
         self.shot_budget = float(sc.get("budget_s", self.shot_budget))
         self.shot_max_timeouts = int(sc.get("max_timeouts", self.shot_max_timeouts))
         self.reconnect_wait = float(sc.get("reconnect_wait_s", self.reconnect_wait))
+        self.fast = ldshot.get((lc or {}).get("ldconsole"), self.vm, sc)
         self.tap_mode = str((lc or {}).get("tap_mode", self.tap_mode))
         self.tap_hold_s = float((lc or {}).get("tap_hold_s", self.tap_hold_s))
         return self
@@ -347,7 +352,7 @@ class Device:
         ok = False
         try:
             try:
-                img = self._screencap(tries)
+                img = self._shot_any(tries)
             except ScreencapError as e:
                 if not _reconnect or tries < 3:
                     raise
@@ -371,6 +376,20 @@ class Device:
         finally:
             if self.perf is not None:   # tong thoi gian 1 lan chup, ke ca thu lai (do 'duoi dai' khi may treo)
                 self.perf.add("screencap" if ok else "screencap_fail", time.perf_counter() - t0)
+
+    fast = None          # 20/12: bot.ldshot.FastShot - chup truc tiep tu LDPlayer (~5 ms); None = chi dung ADB
+    _shot_seq = None     # act_seq luc chup lan truoc -> biet khung nay la khung dau sau thao tac
+
+    def _shot_any(self, tries):
+        """Chup nhanh neu dung duoc, khong thi ADB. Loi ADB (ca khi doi chieu dinh ky) nem len nhu truoc."""
+        if self.fast is not None:
+            seq = getattr(self, "act_seq", None)
+            acted, self._shot_seq = seq != self._shot_seq, seq
+            img = self.fast.shot(lambda: self._screencap(tries), after_action=acted)
+            if img is not None:
+                self.scale = 1.0
+                return img
+        return self._screencap(tries)
 
     def _screencap(self, tries):
         t0 = time.monotonic()

@@ -13,13 +13,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 CONFIG = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
 
 APPROVED = {
-    "gather.priority", "train.tier", "train.troops_per_march",
+    "gather.priority",
     "rebels.daily_target", "rebels.join_mech_rally", "campaign.only_predicted_win",
     "notify.intel_use_potions", "notify.intel_max_potions",
     "recruit.use_tickets", "rewards.use_vip_items",
     "defense.shield_on_attack", "defense.shield_hours", "defense.shield_buy_gems", "defense.gem_cap_daily",
     "defense.evacuate_troops", "warday.mode", "warday.buy_gems", "warday.renew_before_min",
-    "schedule.mode", "schedule.max_gap_min", "schedule.gather_retry_min", "speed.wait_scale",
+    "schedule.mode", "schedule.parallel", "schedule.max_gap_min", "schedule.gather_retry_min", "speed.wait_scale",
 }
 
 
@@ -53,7 +53,7 @@ def _client(store, base):
 
 def test_page_lists_exactly_the_approved_options():
     keys = [o["key"] for o in _items()]
-    assert len(keys) == len(set(keys)) == 22 and set(keys) == APPROVED
+    assert len(keys) == len(set(keys)) == 21 and set(keys) == APPROVED
 
 
 def test_every_shown_key_has_a_config_default():
@@ -107,4 +107,5 @@ def test_per_instance_override_of_a_shown_option_is_reported():
     # trang Tuy chon chi hien gia tri chung: may nao ghi de rieng thi phai thay
     base = {"instances": [2], "rebels": {"daily_target": 5}}
     got = server.hidden_saved({"global": {}, "instances": {"2": {"rebels": {"daily_target": 1}}}}, base)
-    assert got == [{"scope": 2, "key": "rebels.daily_target", "value": 1, "default": 5}]
+    assert got == [{"scope": 2, "key": "rebels.daily_target", "value": 1, "default": 5,
+                    "label": "rebels.daily_target", "choices": None}]

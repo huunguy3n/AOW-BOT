@@ -53,6 +53,30 @@ class Finger:
                    (3, 53, int(x * self.sx)), (3, 54, int(y * self.sy)), (0, 0, 0))
         self.down_ = True
 
+    def regrip(self, x, y):
+        """19/12: nhac moi ngon + dat lai bang 1 lenh adb, ghi thang su kien (printf, nhu Device.tap_script). Truoc day
+        release_all + down = ~35 tien trinh sendevent = 1,2-1,8 s bot dung hinh giua tran. Ghi hong -> cach cu."""
+        from bot.device import Device
+        up = []
+        for k in range(self.NSLOTS):
+            up += [(3, 47, k), (3, 57, 4294967295)]
+        up += [(1, 330, 0), (1, 325, 0), (0, 0, 0)]
+        self.tid += 1
+        dn = [(3, 47, self.SLOT), (3, 57, self.tid), (3, 58, self.PRESSURE), (1, 330, 1), (1, 325, 1),
+              (3, 53, int(x * self.sx)), (3, 54, int(y * self.sy)), (0, 0, 0)]
+        esc = lambda evs: "".join("\\%03o" % c for c in Device.event_bytes(evs))      # noqa: E731
+        cmd = (f"printf '{esc(up)}' > {self.dev} && sleep 0.03 && printf '{esc(dn)}' > {self.dev} && echo OK")
+        try:
+            r = subprocess.run([self.adb, "-s", self.serial, "shell", cmd], capture_output=True, timeout=10)
+            ok = b"OK" in (r.stdout or b"")
+        except (OSError, subprocess.SubprocessError):
+            ok = False
+        if not ok:
+            self.release_all()
+            time.sleep(0.03)
+            self.down(x, y)
+        self.x, self.y, self.down_ = x, y, True
+
     def move(self, x, y=None, step=6):
         """Truot tu vi tri hien tai toi x (nhieu buoc nho nhu ngon tay that)."""
         if not self.down_:
@@ -213,12 +237,15 @@ class DragWorker:
         with self._st:
             self.target = None
         with self._io:
-            if hasattr(self.fg, "release_all"):
-                self.fg.release_all()        # nhac ca ngon ket o khe khac (khong chi ngon cua minh)
+            if hasattr(self.fg, "regrip"):
+                self.fg.regrip(x, y)         # 1 lenh ghi thang su kien (~0,15 s)
             else:
-                self.fg.up()
-            time.sleep(0.03)
-            self.fg.down(x, y)
+                if hasattr(self.fg, "release_all"):
+                    self.fg.release_all()    # nhac ca ngon ket o khe khac (khong chi ngon cua minh)
+                else:
+                    self.fg.up()
+                time.sleep(0.03)
+                self.fg.down(x, y)
             with self._st:
                 self.x = self.fg.x
 

@@ -268,7 +268,11 @@ def run(ctx):
                 for k, p in todo:
                     titles[k] = row_title(img, p)
                     go, kind, module = row_plan(titles[k])
-                    if go and full and kind == "build":
+                    if go and kind == "build" and build.finished(ctx):     # chu du an 19/12: dung xay
+                        tried.add(k)
+                        log.info("Nhiem vu %s dong %d: dong xay, nha chinh da toi gioi han -> khong bam Den",
+                                 (tab or "chuong").split("/")[-1], k + 1)
+                    elif go and full and kind == "build":
                         tried.add(k)
                         log.info("Nhiem vu %s dong %d: dong xay, het tho ranh -> khong bam Den",
                                  (tab or "chuong").split("/")[-1], k + 1)
@@ -316,6 +320,10 @@ def run(ctx):
                     blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.HERO, now, _ttl(ctx))
                     _save_blocks(ctx, blocks)
                     log.info("Nhiem vu: dong tuong khong nang duoc tuong nao -> chan toi khi chu nhiem vu doi")
+            if res == "follow_idle":     # 20/12 (43/50 lan 'Den' dong Chuong -> khong co gi de lam, ~14 s / lan, lap moi lan chay)
+                blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.NO_EFFECT, now, _ttl(ctx))
+                _save_blocks(ctx, blocks)
+                log.info("Nhiem vu: dong chuong khong co huong dan lam tiep -> tam chan")
             if res in ("hq_cap", "follow_build_hq_cap"):   # nha chinh da toi tran -> khong mo lai dong nay moi luot
                 blocks[keys[k]] = blockers.block(keys[k], blockers.BlockReason.HQ_CAP, now, _ttl(ctx))
                 _save_blocks(ctx, blocks)

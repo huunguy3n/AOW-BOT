@@ -51,7 +51,6 @@ def test_skip_does_not_call_ensure_city(monkeypatch):
     monkeypatch.setattr(notify, "done_ticks", lambda img: [])
     monkeypatch.setattr(notify, "energy", lambda c: 99)
     monkeypatch.setattr(notify, "intel_mission", lambda c: next(results))
-    monkeypatch.setattr(notify, "_pickups", lambda c: types.SimpleNamespace(done=lambda p: False))
     monkeypatch.setattr(notify.time, "sleep", lambda s: None)
     # moi lan ghim cach nhau de khong bi 'tried'
     pins = iter([[(100 + 40 * i, 300, 0.9)] for i in range(10)])

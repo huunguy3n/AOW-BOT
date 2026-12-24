@@ -105,7 +105,7 @@ def check_import_paths(base=BASE, environ=None, module_file=None):
 
 def launch_web(runner, store, ring, port, auto_all=False, serve_fn=None, lan=False):
     """Mo web; auto_all -> runner.start() TRUOC serve() (serve chan luong) de vong auto chay ngay.
-    Van tuan thu max_running/HARD_MAX_RUNNING (runner lo). Nut Bat dau/Dung tren web van dung binh thuong."""
+    Van tuan thu gioi han so may chay cung luc (runner lo). Nut Bat dau/Dung tren web van dung binh thuong."""
     if serve_fn is None:
         from web.server import serve as serve_fn
     if auto_all:

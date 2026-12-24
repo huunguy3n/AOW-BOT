@@ -121,3 +121,21 @@ def class_at(pins, bx, by, dx=16, dy=16):
     if not near:
         return None
     return min(near, key=lambda p: abs(p.x - bx) + abs(p.y + BASE_DY - by)).cls
+
+
+AWAY = 10                   # ghim bi che: cham lech ve phia KHONG bi ghim khac che (px)
+
+
+def covered_pins(heads, bases):
+    """(ham thuan) Ghim thay ro BIEU TUONG nhung vong chan bi ghim khac de len nen khong co trong `bases` (moi diem
+    intel/pin_base tho, ke ca da thu / ghim mo). Chu du an 20/12: #1 bo sot ghim Chien dich vang / tim - ghim xanh
+    (khong lam) nam de len vong chan. -> [(x, y, diem, Pin)], (x, y) theo quy uoc vong chan (cham tai y - 35)."""
+    out = []
+    for h in heads:
+        if h.color == "grey" or any(abs(b[0] - h.x) <= 16 and abs(b[1] - BASE_DY - h.y) <= 16 for b in bases):
+            continue
+        near = [(np.hypot(o.x - h.x, o.y - h.y), o) for o in heads if o is not h]
+        d, o = min(near, key=lambda t: t[0], default=(999, None))
+        dx, dy = ((h.x - o.x) * AWAY / d, (h.y - o.y) * AWAY / d) if o and 0 < d < 75 else (0, 0)
+        out.append((int(round(h.x + dx)), int(round(h.y + dy)) + 35, h.score, h))
+    return out

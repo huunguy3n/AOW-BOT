@@ -103,6 +103,22 @@ def test_loot_counter_zero_skips(monkeypatch):
     assert play.loot(c) == 0
 
 
+def test_loot_ignores_march_full(monkeypatch, tmp_path):
+    # chu du an 17/12: cuop xe khong dung quan doan -> hanh quan day van tim xe
+    c = types.SimpleNamespace(cfg={"loot": {}}, v=V(seen={"play/tab_others"}), shot=lambda: None,
+                              tap_tpl=lambda *a, **k: True, tap=lambda *a, **k: None, idx=1,
+                              march_full=lambda: (_ for _ in ()).throw(AssertionError("khong kiem hanh quan")))
+    seen = []
+    monkeypatch.setattr(play, "loot_left", lambda img: 4)
+    monkeypatch.setattr(play, "_note_left", lambda ctx, left: None)
+    monkeypatch.setattr(play, "_loot_mem", lambda ctx: {})
+    monkeypatch.setattr(play, "_account_power", lambda ctx: None)
+    monkeypatch.setattr(play, "loot_trucks", lambda img: seen.append(1) or [])
+    monkeypatch.setattr(play, "refresh_trucks", lambda ctx, lc: False)
+    assert play.loot(c) == 0
+    assert seen                                         # da quet xe tren duong
+
+
 # ---- P13b: xe co lua/khoi tren ban do -> bo, khong mo popup ----
 def _truck_img(fire):
     img = _bg()

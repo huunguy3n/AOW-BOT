@@ -1199,7 +1199,7 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
                                  debug_dir=ctx.cfg.get("battle", {}).get("debug_dir"),
                                  scale=getattr(ctx.dev, "scale", 1.0),
                                  opts=steer.battle_opts(ctx.cfg.get("battle", {}), ml=ctx.cfg.get("steer_ml"),
-                                                        inst=ctx.dev.idx, step="tutorial"))
+                                                        fast=getattr(ctx.dev, "fast", None), inst=ctx.dev.idx, step="tutorial"))
             log.info("Tan thu - tran: %s", r)
             if r in ("win", "lose"):      # da danh that 1 tran = co tien trien
                 guard.reset()

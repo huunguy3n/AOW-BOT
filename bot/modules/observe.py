@@ -7,10 +7,11 @@ Thoi gian tuyet doi (epoch) de web tu dem nguoc:
 """
 import re, time, logging
 import cv2, numpy as np
-from bot import build, gather_dur, hqlevel, ocr, queues
+from bot import build, gather_dur, hqlevel, mapwait, ocr, queues
 from bot.modules import heal
 from bot.hqlevel import judge_hq, note_hq  # noqa: F401 - P13i: luat o bot.hqlevel, giu ten cu
 from aowbot.domain import marches
+from aowbot.domain.marches import link_dispatches
 
 log = logging.getLogger("aow")
 
@@ -107,20 +108,15 @@ def read_builders(v, img):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def _link_dispatches(marches, disp, now):
-    """Gan moi doi doc duoc voi lan gui tuong ung (loai/cap/tru luong mo, luc xuat phat) de web ve timeline.
-    Doi dang di: lan gui co (t + travel) gan arrive_at nhat. Con lai: lan gui moi nhat chua gan, xep theo thu tu."""
-    free = sorted([d for d in disp if now - d.get("t", 0) < 86400], key=lambda d: d["t"])
-    for m in marches:
-        if not free:
-            break
-        if m.get("arrive_at"):
-            d = min(free, key=lambda d: abs(d["t"] + (d.get("travel") or 0) - m["arrive_at"]))
-        else:
-            d = free[0]
-        free.remove(d)
+def _link_dispatches(marches, disp, now, prev=()):
+    """Gan moi doi doc duoc voi lan gui cua no (luat thuan aowbot.domain.marches.link_dispatches) de web ve timeline va
+    gather_dur hoc thoi gian. link 'sure' | 'guess'."""
+    for m, hit in zip(marches, link_dispatches(marches, disp, prev, now)):
+        if not hit:
+            continue
+        d, sure = hit
         m.update(depart_at=d["t"], type=d.get("type"), level=d.get("level"), amount=d.get("amount"),
-                 load=d.get("load"), travel=d.get("travel"), tab=d.get("tab"))
+                 load=d.get("load"), travel=d.get("travel"), tab=d.get("tab"), link="sure" if sure else "guess")
         if m["state"] == "marching" and d.get("travel") and not m.get("arrive_at"):
             m["arrive_at"] = d["t"] + d["travel"]
 
@@ -162,6 +158,11 @@ def run(ctx):
             log.warning("Doc cap nha chinh loi: %s", e)
     ctx.ensure_city()
     cimg = ctx.shot()
+    try:
+        if build.probe_slots(ctx, cimg):
+            cimg = ctx.shot()
+    except Exception as e:      # noqa: BLE001 - doc so o tho hong khong duoc lam hong quan sat
+        log.warning("Doc so o tho xay loi: %s", e)
     qs = queues.read(ctx.v, cimg, known_totals(ctx))   # Q0/P2: tho xay / nghien cuu / huan luyen tu cot icon trai
     b = qs.get("build") or read_builders(ctx.v, cimg)
     if qs:
@@ -189,6 +190,18 @@ def run(ctx):
         ctx.ensure_city()           # ban do the gioi chua mo: chi doc tai nguyen o thanh pho, khong doc hanh quan
     img = ctx.shot()
     res = ocr.topbar(img)
+    _prev = (ctx.mem.fact(ctx.dev.idx, "resources") or {}) if getattr(ctx, "mem", None) else {}
+    _pp = _prev.get("power") if isinstance(_prev, dict) else None
+    if res.get("power") is not None and ocr.sane_power(res["power"], _pp) is None:
+        _rj = ctx.mem.fact(ctx.dev.idx, "power_reject") if getattr(ctx, "mem", None) else None
+        if ocr.reject_confirmed(res["power"], _rj):        # 2 lan doc lien nhau cung so -> so that (hoac moc cu sai)
+            log.warning("Luc chien %s (truoc %s): doc lai van vay -> nhan", res["power"], _pp)
+            ctx.mem.set_fact(ctx.dev.idx, "power_reject", None)
+        else:
+            log.warning("Luc chien doc %s lech qua xa lan truoc %s -> bo lan doc", res["power"], _pp)
+            if getattr(ctx, "mem", None):
+                ctx.mem.set_fact(ctx.dev.idx, "power_reject", res["power"])
+            res["power"] = _pp
     now = time.time()
     used_total = ctx.read_marches() if world else None
     reserve = 0
@@ -224,7 +237,7 @@ def run(ctx):
             elif r["state"] == "returning":
                 m["return_at"] = now + rem
         marches.append(m)
-    _link_dispatches(marches, st.get("dispatches") or [], now)
+    _link_dispatches(marches, st.get("dispatches") or [], now, st.get("marches") or [])
     mem_ = getattr(ctx, "mem", None)
     if mem_ is not None and ctx.cfg.get("gather", {}).get("duration_memory", True):
         try:          # 11/12: nho thoi gian thu thap theo (loai, cap, tab) -> du doan gio xong cua doi dang di toi mo
@@ -417,7 +430,7 @@ def mine_timer(img, roi=MINE_BAR_ROI):
     for x, y, w, h in bars[:4]:
         v = ocr.vote_clock(lambda c: ocr.white_clock(img, x - 3, y - 2 + c[1] - 2, max(w, 100) + 6, h + 4, c[0], c[3]))
         if v is not None:
-            return v
+            return ocr.fix_tens_hour(v)
     return None
 
 
@@ -431,10 +444,7 @@ def read_mine_rows(ctx, rows):
         if r.get("remaining") is not None or r.get("state") not in ("gathering", "unknown"):
             continue
         ctx.tap(MARCH_ROW_TAP_X, MARCH_ROWS_Y[i], wait=2.0)
-        left = mine_timer(ctx.shot())
-        if left is None:
-            time.sleep(1.0)
-            left = mine_timer(ctx.shot())
+        left = mine_timer(mapwait.wait(ctx, done=lambda im: mine_timer(im) is not None, timeout=4))
         if left is None:
             log.info("Hanh quan: dong %d - nhay toi mo nhung khong doc duoc gio", i + 1)
             ctx.save_debug("mine_timer_unread")

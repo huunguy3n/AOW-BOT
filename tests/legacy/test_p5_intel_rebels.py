@@ -114,6 +114,7 @@ class Ctx:
 @pytest.fixture(autouse=True)
 def _no_sleep(monkeypatch):
     monkeypatch.setattr(notify.time, "sleep", lambda s: None)
+    monkeypatch.setattr(notify.mapwait, "wait", lambda ctx, **kw: ctx.shot())     # khung gia la chuoi; luat cho: test_mapwait
     monkeypatch.setattr(notify, "special_pins", lambda img, **kw: [])
     monkeypatch.setattr("bot.build.inv_capture", lambda ctx, tag: ctx.caps.append(tag))
 

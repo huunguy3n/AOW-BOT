@@ -12,7 +12,8 @@ lan tuong tang cap] thay doi.
 """
 import collections, re, time, logging
 import cv2
-from bot import gather_rules, ocr, screens, tplneed
+import numpy as np
+from bot import gather_rules, mapwait, ocr, screens, tplneed
 
 log = logging.getLogger("aow")
 
@@ -39,6 +40,15 @@ def _ev(ctx, kind, rtype=None, level=None, note=None):
     m = _mem(ctx)
     if m and hasattr(m, "log_gather"):
         m.log_gather(ctx.dev.idx, kind, rtype, level, note)
+
+
+NO_SOLDIER_ROI = (0, 580, 540, 60)      # man "Cai dat Quan doan": dong chu thay cho danh sach linh khi het linh
+
+
+def no_soldiers(img):
+    """Man quan doan ghi "... thanh pho cua ngai hien khong co binh linh kha dung, vui long den huan luyen!"? 20/12 (#6 hut tai
+    nguyen): khong nhan ra -> tim lai 9 mo trong 3 phut, mo nao cung hong."""
+    return gather_rules.classify_msg(ocr.text(img, NO_SOLDIER_ROI, scale=2, psm=6, vi=True)) == "no_troops"
 
 
 def _msg(img, band=MSG_BAND):
@@ -377,6 +387,56 @@ def nudge_map(ctx, px=None, back=True):
         time.sleep(1.2)
 
 
+# Chu du an 24/12 (anh): duong mui ten xanh chay toi mo = can cu khac dang keo quan toi mo do
+LINE_NEAR = 60          # px: cham mui ten gan tam mo nhat
+LINE_AIM = 35           # px: duong keo dai phai di sat tam mo
+LINE_MIN = 5            # so mui ten thang hang toi thieu
+
+
+def march_line_to(img, center=(270, 452)):
+    """Co duong hanh quan (day tam giac xanh nho) KET THUC o mo giua man? Duong chi di ngang qua (mui ten ca 2 phia)
+    khong tinh. Mui ten tim kiem cua game to hon nhieu nen khong lot."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    mask = ((hsv[..., 0] >= 90) & (hsv[..., 0] <= 104) & (hsv[..., 1] >= 200) & (hsv[..., 2] >= 200)).astype(np.uint8)
+    n, _, st, cen = cv2.connectedComponentsWithStats(mask)
+    pts = [cen[i] for i in range(1, n) if 6 <= st[i, 4] <= 45 and st[i, 2] <= 11 and st[i, 3] <= 11]
+    if len(pts) < LINE_MIN:
+        return False
+    c = np.array(center, float)
+    pts = np.array(pts)
+    pts = pts[np.linalg.norm(pts - c, axis=1) <= 220]
+    for e in pts[np.linalg.norm(pts - c, axis=1) <= LINE_NEAR]:
+        for j in pts:
+            d = np.linalg.norm(j - e)
+            if not 25 <= d <= 130:
+                continue
+            u = (j - e) / d
+            rel = pts - e
+            t = rel @ u
+            off = np.abs(rel[:, 0] * u[1] - rel[:, 1] * u[0])
+            on = off <= 4
+            ahead = np.sort(t[on & (t >= 0) & (t <= 150)])
+            if len(ahead) < LINE_MIN or np.diff(ahead[:LINE_MIN]).max() > 30:
+                continue
+            if abs((c - e)[0] * u[1] - (c - e)[1] * u[0]) > LINE_AIM:
+                continue
+            if int((on & (t <= -25) & (t >= -150)).sum()) >= 3:
+                continue
+            return True
+    return False
+
+
+def wait_search(ctx):
+    """Da bam "Tim kiem" (mo / Co giap): cho toi khi muc tieu hien ra giua man. Thong bao 'khong tim thay' / o tim kiem van
+    mo sau 2 giay -> thoi cho. -> khung cuoi."""
+    t0 = time.time()
+
+    def done(img):
+        return bool((ctx.v.has("gather/msg_not_found") and ctx.v.find(img, "gather/msg_not_found"))
+                    or (time.time() - t0 >= 2 and ctx.v.find(img, "gather/btn_search_go")))
+    return mapwait.wait(ctx, done=done)
+
+
 def try_dispatch(ctx, rtype, level, max_level):
     if not ctx.tap_tpl("gather/btn_search", wait=1.5):
         ctx.ensure_world()
@@ -404,27 +464,35 @@ def try_dispatch(ctx, rtype, level, max_level):
     if ctx.cfg["gather"].get("only_full", True):  # o "Chi tim kiem tai nguyen o diem tai nguyen day"
         ctx.tap_tpl("gather/chk_full_off", wait=0.6)
     ctx.tap_tpl("gather/btn_search_go", wait=3.0)
-    img = ctx.shot()
+    img = wait_search(ctx)                 # 18/12: cho ban do toi noi VA mo hien ra
     if (_has_msg(ctx, img, "gather/msg_not_found", "thong bao khong tim thay mo")
             or ctx.v.find(img, "gather/btn_search_go")):
         ctx.back_out()
         return NOT_FOUND
+    if march_line_to(img, tuple(ctx.cfg["gather"].get("node_xy", [ctx.W // 2, 452]))):
+        log.info("  mo %s cap %d co duong quan cua nguoi khac dang toi - doi mo khac", rtype, level)
+        _ev(ctx, "march_line", rtype, level)
+        return OCCUPIED
     # Ban do can giua mo vao 1 diem co dinh (~270,452 tren man 540x960). KHONG tinh theo mui ten xanh:
     # mui ten nhun len xuong nen lech ~25px -> cham trung o dat trong (menu Chuyen thanh/Chiem linh).
     cx, cy = ctx.cfg["gather"].get("node_xy", [ctx.W // 2, 452])
-    occupied = False
+    occupied = tried = found = False
     taps = ((0, 0), (0, 12), (0, -12))
     if ctx.cfg["gather"].get("nudge_map", True):
         taps += (None, (0, 0), (0, 12))      # None = keo nhe ban do roi cham lai (ban do chua tai vat)
     for t in taps:
+        if tried and not ctx.find("common/btn_to_city"):
+            break                          # 18/12: khong con o ban do (da ve thanh pho) -> khong cham mu
+        tried = True
         if t is None:
             nudge_map(ctx)
+            mapwait.wait(ctx, timeout=3)
             continue
         dx, dy = t
         before = ctx.shot()
         menus = getattr(ctx, "_menu_closed", 0)
         ctx.tap(cx + dx, cy + dy, wait=1.2)
-        found = ctx.find("gather/btn_gather")
+        found = mapwait.wait_popup(ctx, ("gather/btn_gather",), timeout=1.5)
         if getattr(ctx, "_menu_closed", 0) != menus and getattr(ctx, "last_menu", None) == "city":
             return OCCUPIED       # P13l: can cu / quan nguoi choi (menu da dong) -> doi mo khac, khong thu lech
         xy = read_mine_xy(ctx._img)
@@ -442,7 +510,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         if occupied:
             log.info("  mo %s cap %d dang bi chiem - doi mo khac", rtype, level)
             return OCCUPIED
-    else:
+    if not found:
         ctx.save_debug(f"no_gather_btn_{rtype}{level}")
         return NOT_FOUND
     g = ctx.cfg["gather"]
@@ -479,7 +547,11 @@ def try_dispatch(ctx, rtype, level, max_level):
     if _has_msg(ctx, img, "gather/msg_no_troops", "thong bao het linh"):
         ctx.back_out()
         return NO_TROOPS
-    if not ctx.wait_for("gather/btn_march", timeout=5):
+    if not ctx.wait_for("gather/btn_march", timeout=1.5) and no_soldiers(ctx.shot()):
+        log.info("  thanh pho khong con linh kha dung -> dung gui quan (can huan luyen / cho quan ve)")
+        ctx.back_out()
+        return NO_TROOPS
+    if not ctx.wait_for("gather/btn_march", timeout=3.5):
         kind = _msg(ctx.shot())          # thieu anh mau msg_* -> doc thong bao bang OCR
         ctx.save_debug(f"no_march_panel_{kind or 'unknown'}")
         ctx.back_out()
@@ -641,7 +713,10 @@ def pick_legion(ctx, g, amount=None):
     tai trong lon nhat. amount None (mo lien minh, khong doc duoc tru luong) -> tab dau tien co tuong nhu cu (08/12).
     gather.always_pick_tab false: tab dang mo co tuong (va du tai) thi giu nguyen."""
     from bot.modules import rebels
-    keep = getattr(getattr(ctx, "dev", None), "idx", None) in g.get("keep_formation_accounts", [1])
+    idx = getattr(getattr(ctx, "dev", None), "idx", None)
+    cfg = getattr(ctx, "cfg", None) or {}
+    keep = idx in cfg.get("main_accounts", []) or (       # tick tai khoan chinh 24/12
+        idx in g.get("keep_formation_accounts", [1]) and (cfg.get("account") or {}).get("main") is not False)
 
     def enough(img):
         if not has_heroes(img):
@@ -656,10 +731,28 @@ def pick_legion(ctx, g, amount=None):
         return "keep"
     tab = ctx.find("rebels/tab_odin", th=0.75)
     ty = tab[1] if tab else 424
+    cap_y = int(ty) + 21              # dong "dang xep/suc chua" ngay duoi hang tab
     best = None                       # (tai trong, tab) tab co tuong tai lon nhat
+    held = getattr(ctx, "reserved_legion", None)
+    if held and getattr(ctx, "reserve_probe", False):
+        # 23/12 (chu du an "gui not di"): chi con 1 quan doan ranh. Doi de danh dang o nha -> chinh no la doi ranh, giu;
+        # dang di ngoai -> doi con lai khong giu duoc gi cho phan quan -> gui di
+        ctx.tap(rebels.LEGION_TABS[held], ty, wait=1.2)
+        if has_heroes(ctx.shot()):
+            log.info("  quan doan %s (de danh cho phan quan) la doi ranh cuoi cung - giu lai", held)
+            ctx._reserve_home = True
+            return None
+        log.info("  quan doan %s dang di ngoai - gui not quan doan con lai di thu thap", held)
+        held = None
     for k, x in rebels.LEGION_TABS.items():
+        if k == held:
+            log.info("  quan doan %s de danh cho phan quan - khong gui thu thap", k)
+            continue
         ctx.tap(x, ty, wait=1.2)
-        ok, load = enough(ctx.shot())
+        img = ctx.shot()
+        if _mem(ctx) and has_heroes(img):
+            note_caps(ctx, read_caps(img, cap_y))
+        ok, load = enough(img)
         if ok:
             log.info("  chon tab quan doan %s (co tuong%s)", k, f", tai trong {load} >= mo {amount}" if amount else "")
             return k
@@ -695,6 +788,10 @@ def short_load(load, amount):
     return bool(load and amount and load < amount)
 
 
+def cfg_rebels(ctx):
+    return ctx.cfg.get("rebels") or {}
+
+
 def rebels_reserve(ctx):
     """So quan doan DE DANH cho buoc phan quan (0|1): phan quan can 1 quan doan ranh nhung thu thap lap day ca 5/5 truoc nen buoc
     rebels luon 'het quan doan ranh' (#1 2026-11-22: 4 lan ghe lien tiep). Chi de khi phan quan con den han (nha chinh >=
@@ -715,7 +812,10 @@ def rebels_reserve(ctx):
         # doan ranh (fact rebels_starved, ghi o rebels.attack) - phan quan chua bao gio thieu quan doan -> gui het.
         starved = m.fact(ctx.dev.idx, "rebels_starved")
         since = scheduler.last_reset(time.time(), scheduler.sched_cfg(cfg)["daily_reset_utc"])
-        r = 1 if (scheduler.rebels_ready(m, ctx.dev.idx, cfg)[0] and starved and float(starved) >= since) else 0
+        # 19/12 (#1 22:17 thu thap gui luon quan doan 1 khi phan quan moi 2/10 luot -> Lv.30 va Lv.25 deu thieu luc
+        # chien ca dem): may co bang legion_levels -> de danh doi manh nhat toi khi DU luot ngay, khong cho thieu moi de
+        need = bool(rc.get("legion_levels")) or (starved and float(starved) >= since)
+        r = 1 if (need and scheduler.rebels_ready(m, ctx.dev.idx, cfg)[0]) else 0
     if m:
         m.set_fact(ctx.dev.idx, "rebels_reserve", r)
     return r
@@ -781,6 +881,37 @@ def parse_load(s):
 def read_load(img, g=None):
     roi = tuple((g or {}).get("load_roi") or LOAD_ROI)
     return parse_load(ocr.text(img, roi))
+
+
+CAP_FACT = "legion_cap"       # {"cap": [tank, xe, linh], "at": [..]}: suc chua lon nhat 1 quan doan theo loai quan
+CAP_ROIS = ((30, 150), (215, 150), (390, 145))     # (x, w) 3 o "dang xep/suc chua" tren man quan doan
+CAP_MIN, CAP_MAX = 200, 500000
+
+
+def parse_cap(s):
+    """Ham thuan: '5111398/111,398' -> 111398 (so SAU dau '/'; phia truoc co the dinh icon). Ngoai khoang -> None."""
+    m = re.search(r"/\s*(\d{3,})\s*$", (s or "").replace(",", "").replace(".", "").strip())
+    v = int(m.group(1)) if m else 0
+    return v if CAP_MIN <= v <= CAP_MAX else None
+
+
+def read_caps(img, y):
+    """Suc chua [tank, xe tang, quan linh] cua quan doan dang chon; o nao khong doc duoc -> None."""
+    return [parse_cap(ocr.text(img, (x, y, w, 24), "0123456789/,")) for x, w in CAP_ROIS]
+
+
+def note_caps(ctx, caps, now=None):
+    """Chu du an 23/12: muc luyen theo quan doan CHINH -> nho suc chua LON NHAT tung loai (qua LOAD_WINDOW_S thi thay)."""
+    m = _mem(ctx)
+    if not m or not any(caps):
+        return
+    now = now or time.time()
+    cur = m.fact(ctx.dev.idx, CAP_FACT) or {}
+    cap, at = list(cur.get("cap") or [None] * 3), list(cur.get("at") or [0] * 3)
+    for k, v in enumerate(caps):
+        if v and (not cap[k] or v >= cap[k] or now - at[k] > LOAD_WINDOW_S):
+            cap[k], at[k] = v, now
+    m.set_fact(ctx.dev.idx, CAP_FACT, {"cap": cap, "at": at})
 
 
 LOAD_WINDOW_S = 3 * 86400     # tai trong lon nhat cua cac quan doan duoc nho toi da 3 ngay
@@ -864,6 +995,9 @@ def run(ctx, limit=None):
     sync_memory(ctx)
     mem, idx = _mem(ctx), ctx.dev.idx
     reserve = rebels_reserve(ctx)
+    from bot.modules import rebels
+    ctx.reserved_legion = rebels.top_legion(cfg_rebels(ctx)) if reserve else None   # 18/12: de danh DUNG doi manh nhat (#1)
+    ctx.reserve_probe = ctx._reserve_home = False
     exhausted = set()
     ctx._gather_exhausted = exhausted
     ctx._gather_under_done = set()       # (loai, cap) da quay ra 1 lan vi doi cho duoc cap cao hon
@@ -878,8 +1012,11 @@ def run(ctx, limit=None):
                 log.info("Da day doi hanh quan %d/%d - xong", used, total)
                 break
             if reserve and used >= total - reserve:
-                log.info("Hanh quan %d/%d: de %d quan doan cho phan quan - dung gui thu thap", used, total, reserve)
-                break
+                if ctx.reserved_legion and not ctx._reserve_home:      # xem doi de danh co dang o nha khong (pick_legion)
+                    ctx.reserve_probe = True
+                else:
+                    log.info("Hanh quan %d/%d: de %d quan doan cho phan quan - dung gui thu thap", used, total, reserve)
+                    break
         else:
             unknown_reads += 1
             if sent >= g.get("fallback_march_slots", 1):
@@ -951,7 +1088,9 @@ def run(ctx, limit=None):
                 break
             time.sleep(1.0)
             continue
-        if result == FULL:
+        if ctx._reserve_home:
+            log.info("Thu thap: giu doi manh nhat cho phan quan")
+        elif result == FULL:
             log.info("Game bao het doi hanh quan - xong")
         elif result == NO_SEARCH:
             log.error("Khong thay nut tim kiem (kinh lup) - kiem tra anh mau gather/btn_search.png")

@@ -95,3 +95,82 @@ def timers_from_rows(rows: Sequence[Mapping[str, Any]]) -> list[MarchTimer]:
         elif m.get("gather_done"):
             out.append(MarchTimer(i, "march", float(m["gather_done"]), "ocr", 0.4))
     return out
+
+
+ARRIVE_TOL_S = 180.0     # lech toi da giua luc toi mo doc duoc va (luc gui + thoi gian di) cua dung lan gui do
+SAME_CLOCK_S = 120.0     # cung 1 doi qua 2 lan quan sat: gio thu thap xong chi lech vai giay
+DISPATCH_KEEP_S = 86400.0
+
+
+def _arrival(d: Mapping[str, Any]) -> float:
+    return float(d["t"]) + float(d.get("travel") or 0)
+
+
+def _active_dispatches(disp: Sequence[Mapping[str, Any]], now: float) -> list[Mapping[str, Any]]:
+    """Lan gui con co the dang o ngoai, MOI -> CU: 1 tab quan doan chi co 1 doi ngoai ban do nen lan gui sau cua
+    cung tab chung to doi truoc da ve."""
+    out: list[Mapping[str, Any]] = []
+    tabs: set[str] = set()
+    for d in sorted((d for d in disp if now - d.get("t", 0) < DISPATCH_KEEP_S), key=lambda d: -d["t"]):
+        tab = str(d.get("tab"))
+        if tab.isdigit():
+            if tab in tabs:
+                continue
+            tabs.add(tab)
+        out.append(d)
+    return out
+
+
+def _kept_link(m: Mapping[str, Any], old: Sequence[Mapping[str, Any]],
+               free: Sequence[Mapping[str, Any]]) -> tuple[Mapping[str, Any], bool] | None:
+    """Lan gui da gan cho chinh doi nay o lan quan sat truoc (gio xong / gio ve trung nhau)."""
+    key, tol = {"gathering": ("gather_done", SAME_CLOCK_S),
+                "returning": ("return_at", ARRIVE_TOL_S)}.get(str(m.get("state")), ("", 0.0))
+    if not m.get(key):
+        return None
+    hits = [p for p in old if p.get(key) and abs(p[key] - m[key]) <= tol]
+    for p in sorted(hits, key=lambda p: abs(p[key] - m[key])):
+        for d in free:
+            if d["t"] == p["depart_at"]:
+                return d, p["link"] == "sure"
+    return None
+
+
+def link_dispatches(  # noqa: C901 - 4 luot gan theo thu tu tin cay
+        rows: Sequence[Mapping[str, Any]], disp: Sequence[Mapping[str, Any]],
+        prev: Sequence[Mapping[str, Any]], now: float) -> list[tuple[Mapping[str, Any], bool] | None]:
+    """Moi dong 'Hanh quan' -> (lan gui, chac chan?) | None.
+
+    19/12: truoc day doi DANG THU THAP lay lan gui CU NHAT trong 24 gio (#4 gui 23:10 bi gan lan gui 17:38) -> gio xuat
+    phat / loai mo / gio ve tren web sai va mau thoi gian thu thap phinh thanh 6-7 gio. Thu tu dung: (1) dang di: khop
+    luc toi; (2) giu lien ket cua lan quan sat truoc khi gio xong trung nhau; (3) con lai: cac lan gui MOI NHAT da toi
+    noi, toi truoc xong truoc. 'chac chan' = False khi phai doan giua nhieu doi -> khong hoc thoi gian tu do."""
+    free = _active_dispatches(disp, now)
+    out: list[tuple[Mapping[str, Any], bool] | None] = [None] * len(rows)
+
+    def take(i: int, d: Mapping[str, Any], sure: bool) -> None:
+        out[i] = (d, sure)
+        free.remove(d)
+
+    for i, m in enumerate(rows):
+        if m.get("state") == "marching" and m.get("arrive_at") and free:
+            d = min(free, key=lambda d: abs(_arrival(d) - m["arrive_at"]))
+            if abs(_arrival(d) - m["arrive_at"]) <= ARRIVE_TOL_S:
+                take(i, d, True)
+    old = [p for p in prev if p.get("link") and p.get("depart_at") and p.get("gather_done")]
+    for i, m in enumerate(rows):
+        kept = _kept_link(m, old, free) if out[i] is None else None
+        if kept is not None:
+            take(i, *kept)
+    gone = {p["depart_at"] for p in old if p["gather_done"] + SAME_CLOCK_S < now}      # da xong tu lau -> dang / da ve
+    left = [i for i, m in enumerate(rows) if out[i] is None and m.get("state") == "gathering"]
+    ready = [d for d in free if d["t"] not in gone and _arrival(d) <= now + 60]
+    pick = sorted(ready[:len(left)], key=_arrival)
+    for i, d in zip(sorted(left, key=lambda i: rows[i].get("gather_done") or float("inf")), pick, strict=False):
+        take(i, d, len(left) == 1)
+    for i, m in enumerate(rows):                          # dang ve / khong doc duoc gio: doan lan gui moi nhat con lai
+        if out[i] is None and free and m.get("state") in ("returning", "marching") and not m.get("arrive_at"):
+            waiting = [d for d in free if (_arrival(d) > now) == (m["state"] == "marching")]
+            if waiting:
+                take(i, waiting[0], False)
+    return out

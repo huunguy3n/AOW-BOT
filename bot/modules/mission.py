@@ -10,11 +10,12 @@ Thieu anh mau -> bo qua em (log "thieu anh mau", bot/tplneed.py).
 """
 import logging
 import re
+import time
 
 import cv2
 import numpy as np
 
-from bot import buttons, tplneed, visit
+from bot import ocr, buttons, digits, tplneed, visit
 from bot.badges import red_dots
 
 log = logging.getLogger("aow")
@@ -38,6 +39,24 @@ ALLOW = {
     "hunt": [CART_ROI],                 # P9-4: CHI icon xe day - khong bao gio ban xuc xac / nut "+" xuc xac / tab
     "shop": [SHOP_ROI],                 # P9-4: trong cua hang: chi nut "Mien phi" CO cham do (free_with_dot)
 }
+# Chu du an 23/12 (3 anh): tung XUC XAC THUONG dang co (khong mat gi). KHONG BAO GIO nut "+" canh so (x >= 487: mua
+# bang kim cuong). Vung: hinh xuc xac phai, o tich "Bo qua hoat anh", cho dong bang qua, tab con "San kho bau".
+DICE = (420, 862)
+DICE_COUNT_ROI = (432, 900, 52, 28)
+DICE_SKIP_BOX = (202, 931, 14, 13)    # o tich: den = chua tich
+DICE_SKIP = (209, 938)
+DICE_DISMISS = (265, 506)             # duoi bang "Chuc mung nhan duoc" (chu du an khoanh do)
+HUNT_TAB = (103, 212)
+# Chu du an 23/12 (anh "Tran chien nguoi tuyet"): nem het bong tuyet dang co (nut "Tan cong" ton 1). KHONG nut "+"
+# (mua them, goc tren-phai) / "Tu dong tan cong" / ruong.
+SNOW_ATTACK = (272, 892)
+SNOW_STALL = 8                   # so lan bam lien tiep ma so bong tuyet khong giam moi bo
+SNOW_DISMISS = (270, 600)
+SNOW_COUNT_ROI = (450, 226, 42, 21)     # 23/12: o cu dinh vach xanh duoi o so -> "29" doc rong, nem 1-2 qua roi bo
+# Do tren anh that da luu (260 anh xuc xac, 316 anh bong tuyet): nguong sang + vien trang doc duoc het; Otsu mac dinh
+# tra rong voi hau het so xuc xac ("41") va so bong tuyet ("29", "25").
+ALLOW["snow"] = [(55, 75, 70, 100), (200, 870, 145, 60), (60, 560, 420, 80)]
+ALLOW["dice"] = [(385, 835, 70, 55), (195, 925, 30, 28), (195, 490, 140, 32), (30, 192, 150, 40)]
 # Chu du an 06/12 (anh "nghe thuat chi huy"): man Su menh co the la BANG GHEP HINH 3x5 thay cho tab Nhiem vu hang ngay
 # -> manh co cham do = nhiem vu da xong, cham de nhan (truoc day bot mo man roi thoat, 0 lan nhan). Ruong cot phai /
 # hang duoi (hang / cot xong) chi cham khi CO cham do. Nut "Nhan" ruong toi thuong duoi cung: chi nut xanh (claims).
@@ -116,6 +135,57 @@ def free_chest_by_text(img):
     hsv = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
     m = (hsv[..., 0] >= 8) & (hsv[..., 0] <= 22) & (hsv[..., 1] >= 140) & (hsv[..., 2] >= 190)
     return (50, 300) if int(m.sum()) >= 50 else None
+
+
+def snow_count(img):
+    return digits.read(img, SNOW_COUNT_ROI, 120)     # 23/12: OCR doc rong so mot chu so ("5")
+
+
+def snowman(ctx):
+    """Dang o man su kien co icon nguoi tuyet o hang tren -> mo "Tran chien nguoi tuyet" -> danh toi het bong tuyet.
+    -> so lan danh."""
+    mc = ctx.cfg.get("mission", {})
+    if not mc.get("snowman", True) or visit.seen(ctx, "festival_snow"):
+        return 0
+    img = ctx.shot()
+    if not ctx.v.find(img, "mission/snow_title"):
+        p = ctx.v.find(img, "mission/snow_icon", roi=GIFT_ROI, th=0.8)
+        if not p or not _tap(ctx, "snow", p, wait=2.0):
+            return 0
+    visit.mark(ctx, "festival_snow")          # 24/12: toi da 1 lan / luot ghe
+    cap, t_end = mc.get("snow_max", 100), time.time() + mc.get("snow_max_s", 300)
+    n = stall = pop = miss = 0
+    last = None
+    while n < cap and time.time() < t_end:
+        img = ctx.shot()
+        if reward_popup(ctx, img) and pop < 6:
+            _tap(ctx, "snow", SNOW_DISMISS, wait=0.8)
+            pop += 1
+            continue
+        if not (ctx.v.find(img, "mission/snow_title") and ctx.v.find(img, "mission/snow_attack")):
+            if n and miss < 2:          # bang qua hien cham / khung chuyen canh: nhin lai truoc khi bo
+                miss += 1
+                time.sleep(1.0)
+                continue
+            if n:
+                ctx.save_debug("snow_unknown")
+            break
+        left = snow_count(img)
+        if left is None:
+            ctx.save_debug("snow_unreadable")
+        if not left:
+            break
+        pop = miss = 0
+        stall = 0 if last is None or left < last else stall + 1
+        if stall >= SNOW_STALL:         # don "Mien phi" / lien hoan khong tru bong tuyet: kien nhan hon
+            ctx.save_debug("snow_stall")
+            break
+        last = left
+        if not _tap(ctx, "snow", SNOW_ATTACK, wait=3.0 if stall else 1.5):
+            break
+        n += 1
+    log.info("Le hoi: nem bong tuyet %d lan (so doc truoc lan cuoi: %s)", n, last)
+    return n
 
 
 def gift_screen(ctx, img):
@@ -202,6 +272,67 @@ def hunt_shop(ctx):
         return 0
     n = dice_shop_free(ctx)
     ctx.back_out(1)
+    return n
+
+
+def dice_count(img):
+    """So xuc xac thuong con lai | None (khong doc duoc)."""
+    return digits.read(img, DICE_COUNT_ROI, 150)     # 24/12: OCR doc rong so "8" -> anh mau chu so
+
+
+def skip_unchecked(img):
+    x, y, w, h = DICE_SKIP_BOX
+    return float(img[y:y + h, x:x + w].max(axis=2).mean()) < 45
+
+
+def reward_popup(ctx, img):
+    """Bang "Chuc mung nhan duoc". 23/12 chay that #6: hieu ung loe sang che dong chu (msg_reward 0,61) -> tung 1 lan roi
+    bo -> them anh mau vien duoi bang (reward_frame, khong bi loe: >= 0,94; man khac <= 0,66)."""
+    return bool(ctx.v.find(img, "common/msg_reward", th=0.75) or ctx.v.find(img, "mission/reward_frame", th=0.85))
+
+
+def roll_dice(ctx):
+    """Tung het xuc xac thuong dang co. Dung khi: het, khong doc duoc so, so khong giam 3 lan lien, roi khoi man San kho
+    bau, qua tran `mission.dice_max` / `mission.dice_max_s`. -> so lan tung."""
+    mc = ctx.cfg.get("mission", {})
+    cap, t_end = mc.get("dice_max", 150), time.time() + mc.get("dice_max_s", 420)
+    img = ctx.shot()
+    if not ctx.v.find(img, "mission/cart", roi=CART_ROI):
+        return 0
+    if dice_count(img) and skip_unchecked(img):
+        _tap(ctx, "dice", DICE_SKIP, wait=0.8)
+    n = stall = miss = 0
+    last = None
+    while n < cap and time.time() < t_end:
+        img = ctx.shot()
+        if reward_popup(ctx, img):
+            _tap(ctx, "dice", DICE_DISMISS, wait=0.8)
+            stall += 1
+            if stall > 6:
+                break
+            continue
+        if not ctx.v.find(img, "mission/cart", roi=CART_ROI):
+            if miss < 2:                # bang qua dang hien dan: nhin lai truoc khi coi la man la
+                miss += 1
+                time.sleep(1.0)
+                continue
+            ctx.save_debug("dice_unknown")
+            break
+        miss = 0
+        left = dice_count(img)
+        if left is None:
+            ctx.save_debug("dice_unreadable")
+        if not left:
+            break
+        stall = 0 if last is None or left < last else stall + 1
+        if stall >= 3:
+            ctx.save_debug("dice_stall")
+            break
+        last = left
+        if not _tap(ctx, "dice", DICE, wait=1.2):
+            break
+        n += 1
+    log.info("Le hoi: tung xuc xac %d lan (so doc truoc lan cuoi: %s)", n, last)
     return n
 
 
@@ -300,3 +431,101 @@ def run(ctx):
         ctx.back_out()
         ctx.ensure_city()
     return n
+
+
+DAILY_TAB_TH = 0.7      # tab "Nhiem vu hang ngay" dang chon (nen xanh) khop mau 0,78 tren anh chu du an 21/12
+GIFT_ICON_TH = 0.7      # icon Qua ky dieu khop 0,83 tren anh chu du an - sat nguong chung 0,82
+
+
+# 24/12 (chu du an: "bot dang con ket rat nhieu"): cham do "The thong hanh" (tra phi) khong bao gio tat -> moi vong quet
+# lai vao su kien (trung binh 6 lan / luot ghe, nhieu nhat 14). Nay: moi luot ghe 1 lan; vao ma khong nhan duoc gi thi
+# `mission.festival_idle_min` phut sau moi vao lai (theo tai khoan); reddots khong cham lai icon su kien do.
+IDLE_KEY, DOT_KEY = "festival_idle_at", "festival_dot"
+
+
+def _fact(ctx, key):
+    m = getattr(ctx, "mem", None)
+    return m.fact(ctx.dev.idx, key) if m else None
+
+
+def _set_fact(ctx, key, value):
+    m = getattr(ctx, "mem", None)
+    if m:
+        m.set_fact(ctx.dev.idx, key, value)
+
+
+def festival_idle(ctx):
+    try:
+        at = float(_fact(ctx, IDLE_KEY) or 0)
+    except (TypeError, ValueError):
+        return False
+    return time.time() - at < ctx.cfg.get("mission", {}).get("festival_idle_min", 60) * 60
+
+
+def festival_at(ctx, x, y):
+    """Cham do @x,y mo ra su kien nay."""
+    _set_fact(ctx, DOT_KEY, f"{int(x)},{int(y)}")
+
+
+def festival_skip(ctx, x, y, tol=12):
+    """Cham do @x,y la icon su kien da lam trong luot ghe (hoac vua vao ma khong co gi) -> khong mo lai."""
+    try:
+        ax, ay = (int(v) for v in str(_fact(ctx, DOT_KEY) or "").split(","))
+    except ValueError:
+        return False
+    if abs(ax - x) > tol or abs(ay - y) > tol:
+        return False
+    return visit.seen(ctx, "festival") or visit.seen(ctx, "festival_gift") or festival_idle(ctx)
+
+
+def festival_tab(ctx, tab_x=None):
+    """Chu du an 21/12 (anh Le hoi Giang sinh): man su kien mo qua cham do (notify.hub) cung la Su menh nhung icon khac,
+    truoc day quet chung -> cham thung dau "20K" tren goi TRA PHI (tuong la cham do, 9 lan / luot) va khong bao gio nhan
+    ruong Mien phi / nhiem vu hang ngay.
+      * tab "Qua ky dieu" (vua cham tab o tab_x, hoac thay ruong) -> CHI ruong Mien phi goc tren-trai.
+      * tab co hang tab con "San kho bau | The thong hanh | Nhiem vu hang ngay" -> CHI tab Nhiem vu hang ngay: nut
+        "Nhan" xanh (khong co ruong moc). Khong cham ban xuc xac / The thong hanh / goi gia tien.
+      * tab khac CUA SU KIEN NAY (24/12): 0, khong quet chung (truoc day bam vao muc tra phi / bi khoa).
+    -> so lan nhan | None (khong phai man su kien: de hub quet nhu cu)."""
+    img = ctx.shot()
+    g = ctx.v.find(img, "mission/gift_icon", roi=GIFT_ROI, th=GIFT_ICON_TH)
+    if gift_screen(ctx, img) or (g and tab_x is not None and abs(g[0] - tab_x) <= 45):
+        if visit.seen(ctx, "festival_gift"):
+            return 0
+        visit.mark(ctx, "festival_gift")
+        log.info("Le hoi: tab Qua ky dieu -> chi ruong Mien phi")
+        return free_chest(ctx) + snowman(ctx)
+    t = ctx.v.find(img, "mission/tab_daily", roi=TAB_ROI, th=DAILY_TAB_TH)
+    if not t or not g:          # hang tab con o man su kien khac: chi tin khi hang icon tren cung co "Qua ky dieu"
+        if g or ctx.v.find(img, "mission/snow_title"):
+            return snowman(ctx)
+        return None
+    if visit.seen(ctx, "festival") or festival_idle(ctx):
+        return 0
+    visit.mark(ctx, "festival")
+    if not _tap(ctx, "main", t):
+        return 0
+    mc = ctx.cfg.get("mission", {})
+    # 23/12: tab nay KHONG co ruong moc diem - o thuong xuc xac (tim) bi nhan la ruong va bi cham moi lan ghe
+    got = claim_safe(ctx, "daily", DAILY_ROI, mc.get("max_claims", 12))
+    log.info("Le hoi: tab Nhiem vu hang ngay -> nhan %d", got)
+    if mc.get("dice_roll", True):          # chu du an 23/12: nhan nhiem vu truoc (co the duoc them xuc xac) roi tung
+        got += treasure(ctx)
+    got += snowman(ctx)
+    _set_fact(ctx, IDLE_KEY, 0 if got else time.time())
+    return got
+
+
+def treasure(ctx):
+    """Tab con "San kho bau": qua mien phi trong gio hang (cham do) roi tung het xuc xac thuong."""
+    if not _tap(ctx, "dice", HUNT_TAB, wait=1.5):
+        return 0
+    img = ctx.shot()
+    c = ctx.v.find(img, "mission/cart", roi=CART_ROI)
+    if not c:
+        return 0
+    n = 0
+    if cart_dot(img, c) and _tap(ctx, "hunt", c, wait=2.0):
+        n = dice_shop_free(ctx)
+        ctx.back_out(1)
+    return n + roll_dice(ctx)

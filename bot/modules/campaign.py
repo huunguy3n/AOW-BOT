@@ -60,6 +60,41 @@ def predicted_win(v, img):
     return int(g.sum()) >= 60
 
 
+PRED_BAND = (862, 896, 150, 390)     # y0, y1, x0, x1: dong chu du doan ngay tren nut "Chien dau"
+PRED_MIN_PX = 60
+
+
+def pred_color(img):
+    """(ham thuan) Mau dong chu du doan tren nut "Chien dau": 'red' | 'yellow' ("The luc can bang") | 'green' ("Thang toan
+    dien") | None (chua hien / khong ro)."""
+    y0, y1, x0, x1 = PRED_BAND
+    hsv = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2HSV)
+    h, on = hsv[..., 0], (hsv[..., 1] >= 130) & (hsv[..., 2] >= 150)
+    n = {"red": int((on & ((h <= 12) | (h >= 170))).sum()), "yellow": int((on & (h >= 18) & (h <= 38)).sum()),
+         "green": int((on & (h >= 45) & (h <= 75)).sum())}
+    best = max(n, key=n.get)
+    return best if n[best] >= PRED_MIN_PX else None
+
+
+def battle_unless_red(ctx):
+    """Tinh bao -> tran kieu Chien dich. Chu du an 19/12 (anh "The luc can bang" chu vang): CHI bo khi dong chu du doan mau
+    DO; xanh / vang / khong ro mau -> van danh. -> 'win' | 'lose' | 'skip' | 'error'"""
+    auto_formation(ctx)              # du doan tinh theo doi hinh da toi uu
+    color = None
+    for _ in range(3):               # chu hien cham hon nut
+        color = pred_color(ctx.shot())
+        if color:
+            break
+        time.sleep(0.5)
+    if color == "red":
+        log.info("Tinh bao: du doan chu DO - khong danh")
+        ctx.save_debug("intel_pred_red")
+        ctx.back_out(2)
+        return "skip"
+    log.info("Tinh bao: du doan chu %s -> danh", {"yellow": "vang", "green": "xanh"}.get(color, "khong ro mau"))
+    return battle(ctx, only_win=False)
+
+
 def auto_formation(ctx):
     """Bam "Tu xep doi hinh" (goc duoi phai) neu co -> True."""
     if ctx.tap_tpl("tutorial/btn_auto_formation", wait=1.5, th=0.8, roi=(440, 860, 100, 100)):
@@ -174,7 +209,7 @@ def battle(ctx, only_win=True, pre_checked=False):
         r = steer.run_battle(ctx.dev.adb, ctx.dev.serial, ctx.v, debug_dir=bc.get("debug_dir"),
                              is_battle=steer.campaign_battle, enter_wait=bc.get("enter_wait_s", steer.ENTER_WAIT_S),
                              scale=getattr(ctx.dev, "scale", 1.0),
-                             opts=steer.battle_opts(bc, ml=ctx.cfg.get("steer_ml"), inst=ctx.dev.idx,
+                             opts=steer.battle_opts(bc, ml=ctx.cfg.get("steer_ml"), fast=getattr(ctx.dev, "fast", None), inst=ctx.dev.idx,
                                                     step=getattr(ctx, "step", None)))
         if r in ("win", "lose"):
             if r == "lose":
@@ -214,6 +249,10 @@ def run(ctx):
         # chu du an 2026-11-29 (anh "Chien dich 365 - Kho danh thang loi"): man kho VAN danh (lai quan + ML sua sai),
         # chi chap nhan thua khi thua LIEN TIEP `hard_retry_losses` lan -> sau do moi quay ve luat du doan thang
         only_win = only_win_now(cc, streak, hard)
+        need, p = power_need(m, idx, streak, hard)
+        if need and not only_win:    # 20/12 (#0 thua 5/3 roi 6/3 trong CUNG luot ghe): tat only_predicted_win tren web khong
+            only_win = True          # duoc lam mat luat "thua du `hard` lan -> cho luc chien, chi danh khi du doan thang"
+            log.info("Chien dich: thua lien tiep %d lan, luc chien %.0f < %.0f - chi danh khi du doan thang", streak, p, need)
         if not only_win:
             log.info("Chien dich: danh ca khi khong du doan thang (thua lien tiep %d/%d)", streak, hard)
         r = fight_one(ctx, only_win)
@@ -230,6 +269,16 @@ def run(ctx):
     ctx.back_out()
     ctx.ensure_city()
     return wins + claimed
+
+
+def power_need(m, idx, streak, hard):
+    """(luc chien can, luc chien dang co) khi da thua lien tiep du `hard` lan va luc chien CHUA tang du -> chi
+    danh khi du doan thang; (None, None) = duoc danh ca man kho. Dung ca khi campaign.only_predicted_win tat tren web."""
+    if not m or hard <= 0 or streak < hard:
+        return None, None
+    need, r = m.fact(idx, "campaign_need_power"), m.fact(idx, "resources")
+    p = r.get("power") if isinstance(r, dict) else None
+    return (need, p) if need and p and p < need else (None, None)
 
 
 def only_win_now(cc, streak, hard):

@@ -445,6 +445,13 @@ def run(ctx):
     cap = ctx.cfg.get("build", {}).get("hq_max_level", 30)
     m = getattr(ctx, "mem", None)
     hq = m.fact(ctx.dev.idx, "hq_level") if m else None
+    if build.finished(ctx):       # chu du an 19/12: farm toi gioi han nha chinh -> dung xay ca cong trinh phu
+        log.info("Nha chinh cap %s da toi gioi han %d - dung xay", hq, cap)
+        return 0
+    hold = hqplan.holding(ctx)    # 20/12 (330/370 lan chay / ngay khong lam gi, ~15 s / lan): biet chac chua du tai nguyen
+    if hold:                      # -> moi duong xay deu bi chan (build.upgrade_here) -> khong ra ban do tim bong bong
+        log.info("Xay theo nha chinh: %s - bo qua", hold)
+        return 0
     ctx.ensure_city()
     ok, why = builder_idle(ctx)
     if not ok:
@@ -471,6 +478,6 @@ def run(ctx):
     # khong nang nha khac (build.other_when_nores false). Chi nang nha khac khi khong tim duoc viec cho nha chinh.
     if res == "blocked" and not ctx.cfg.get("build", {}).get("other_when_nores", False):
         log.info("Xay theo nha chinh: thieu tai nguyen -> cho tai nguyen, KHONG nang nha khac (giu tai nguyen cho nha chinh)")
-    elif res not in ("started", "no_builder"):   # het viec / khong tim duoc nha chinh -> tho ranh lam nha khac
+    elif res not in ("started", "no_builder") and not build.finished(ctx):   # het viec / khong tim duoc nha chinh -> tho ranh lam nha khac
         built += other_buildings(ctx)
     return wbuilt + built

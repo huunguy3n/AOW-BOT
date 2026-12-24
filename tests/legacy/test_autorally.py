@@ -1,0 +1,79 @@
+"""24/12 (4 anh chu du an): tu dong gia nhap tap ket + dung thuoc the luc. Anh mau chi co tren may chu du an."""
+from pathlib import Path
+
+import cv2
+import pytest
+
+from bot import ocr
+from bot.modules import autorally
+from bot.vision import Vision
+
+ROOT = Path(__file__).resolve().parents[2]
+FIX = ROOT / "tests" / "fixtures" / "rally"
+TESS = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+
+
+def _img(name):
+    f = FIX / f"{name}.png"
+    if not f.exists() or not TESS.exists():
+        pytest.skip("anh / Tesseract chi co tren may chu du an")
+    ocr.init(str(TESS))
+    return cv2.imread(str(f))
+
+
+def test_dialog_off_needs_every_level_and_toggle():
+    img = _img("auto_off")
+    t = autorally.find_toggle(img)
+    assert t and t[2] is False
+    assert autorally.checked(img, t[0] + autorally.FORMATION[0], t[1] + autorally.FORMATION[1])
+    assert len(autorally.wanted_taps(img, t)) == 6          # 1..25 chua tick, 30 de trong
+    assert autorally.remaining(img, t[1]) is None           # "Chua mo"
+    assert "gia nhap" in autorally._norm_text(img, (100, t[1] + autorally.TITLE_DY - 22, 340, 44))
+
+
+def test_dialog_on_is_already_right():
+    img = _img("auto_on")
+    t = autorally.find_toggle(img)
+    assert t and t[2] is True
+    assert autorally.wanted_taps(img, t) == []
+    left = autorally.remaining(img, t[1])
+    assert left and 7 * 3600 + 3500 < left <= 8 * 3600
+
+
+def test_war_screen_and_button():
+    img = _img("war")
+    assert autorally.on_war_screen(img)
+    x, y = autorally.auto_button(img)
+    assert 170 <= x <= 370 and 885 <= y <= 945
+    assert autorally.find_toggle(img) is None
+
+
+def test_potion_dialog_bulk_and_energy():
+    img = _img("potion")
+    v = Vision(str(ROOT / "templates"))
+    title = v.find(img, "intel/potion_title")
+    assert title and autorally.dialog_energy(img, title) == (13, 200)
+    ctx = type("C", (), {"v": v})()
+    use = autorally._use_button(ctx, img)
+    assert use
+    bulk = autorally.bubble_count(img, use)
+    assert bulk and bulk[2] == 18 and bulk[0] < use[0]
+
+
+class Mem(dict):
+    def fact(self, idx, k, d=None):
+        return self.get(k, d)
+
+
+def test_due_after_expiry_and_retry_backoff():
+    cfg = {"alliance": {"auto_rally": True}}
+    assert autorally.due(Mem(), 1, cfg, 1_000_000)
+    assert not autorally.due(Mem(autorally_until=1_000_000 + 3600), 1, cfg, 1_000_000)
+    assert not autorally.due(Mem(autorally_try=1_000_000 - 60), 1, cfg, 1_000_000)
+    assert not autorally.due(Mem(), 1, {"alliance": {}}, 1_000_000)
+
+
+def test_blurred_button_behind_dialog_is_not_the_toggle():
+    """24/12 (#10): nut xanh mo phia sau tung bi nhan la cong tac dang BAT trong khi cong tac that dang TAT."""
+    t = autorally.find_toggle(_img("auto_off_live"))
+    assert t and not t[2] and abs(t[1] - 748) <= 8

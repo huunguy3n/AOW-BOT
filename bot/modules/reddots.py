@@ -14,7 +14,7 @@ import logging, os, re, time
 import cv2
 from bot.badges import red_dots
 from aowbot.domain import drain
-from bot import scheduler, screens, stepgate, tapguard, visit
+from bot import deadspots, scheduler, screens, stepgate, tapguard, visit
 from bot.modules import notify, rewards, intel, campaign, daily, alliance, play, rebels, research, train, upgrade, chat
 
 log = logging.getLogger("aow")
@@ -388,6 +388,9 @@ SHOP_TAB_SWIPES = 3
 def _open_dot(ctx, x, y):
     """Mo icon mang cham do (cham do o goc tren-phai icon) -> chi nhan bang cac ham an toan cua notify
     (nut "Nhan" xanh / o qua phat sang / o co cham do). Khong bam nut nao khac. -> so lan nhan."""
+    from bot.modules import mission
+    if mission.festival_skip(ctx, x, y):       # 24/12: cham do su kien khong tat - khong mo lai
+        return 0
     ctx.tap(x - 16, y + 17, wait=2.5)
     if ctx.is_home():                          # cham trung cho trong / icon khong mo man -> khong co gi de nhan
         return 0
@@ -395,11 +398,14 @@ def _open_dot(ctx, x, y):
     from bot.modules import champion      # P13d-5: icon vua mo la man cuoc Quan quan tuan -> dat cuoc (bar su kien, khong kim cuong)
     if champion.screen_of(ctx, opened):
         return champion.handle(ctx)
-    from bot.modules import mission
     if mission.gift_screen(ctx, opened):  # 14/12 (chu du an): man "Qua ky dieu" (Le hoi Giang sinh) -> CHI ruong Mien phi
         n = mission.free_chest(ctx)        # goc tren-trai; khong quet tab / cuon danh sach goi tra phi ben duoi
         log.info("Cham do @%d,%d: man Qua ky dieu - ruong mien phi %s", x, y, "da nhan" if n else "chua toi gio")
         return n
+    fest = mission.festival_tab(ctx)       # 21/12: Le hoi Giang sinh mo o tab San kho bau -> Nhiem vu hang ngay
+    if fest is not None:                   # roi hub vao cac tab co cham do (Qua ky dieu -> ruong), khong quet the
+        mission.festival_at(ctx, x, y)
+        return fest + notify.hub(ctx, cards=True)
     n = notify.heal_event(ctx) + notify.hub(ctx, cards=True) + notify.event_tiles(ctx) + ctx.claim_buttons()
     if not n:
         # chu du an 2026-11-21: tinh nang chua co cach xu ly -> dua vao muc hoc (web "Hoc & Agent", man la) de day
@@ -576,6 +582,7 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
     temp = set()                    # R2: bo TAM (het quan, gather vua gui, de buoc rieng) -> lan ghe sau van tinh la moi
     use_notify = ctx.cfg.get("modules", {}).get("notify", True)
     left, timed_out, img = [], False, None
+    spots = deadspots.Spots(ctx, "reddots")
     guard = tapguard.of(ctx)       # P12-2: toa do 2 lan vo hieu (ca o buoc khac trong lan ghe) -> bo qua
 
     def over():
@@ -643,6 +650,16 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
                 log.info("Cham do %s @%d,%d: buoc rieng vua chay xong khong lam duoc gi - bo qua", kind, x, y)
                 continue
             step = KIND_STEP.get(kind)
+            if step and visit.ran_lately(ctx, step, time.time())[0]:     # 20/12: vua lam trong luot ghe nay -> khong mo lai
+                dead.add(k)
+                ignored.add(k)
+                log.info("Cham do %s @%d,%d: da lam buoc %s trong luot ghe nay - bo qua", kind, x, y, step)
+                continue
+            if kind == "generic" and spots.dead(img, x, y):              # 20/12: vo ich 2 lan lien o CAC LUOT GHE truoc
+                dead.add(k)
+                ignored.add(k)
+                log.info("Cham do %s @%d,%d: da mo 2 lan vo ich (tri nho xuyen luot ghe) - bo qua", kind, x, y)
+                continue
             if m and step and not must_open(kind):
                 g = stepgate.check(m, idx, step, ctx.cfg, time.time(), getattr(ctx, "visit_done", None))
                 if not g.run:   # P1: buoc rieng dang gian chu ky / chua du dieu kien -> mo icon cung vo ich
@@ -654,6 +671,10 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
             n = _handle(ctx, kind, x, y)
             n = n if isinstance(n, int) else 0
             spent[k] = spent.get(k, 0) + (time.time() - t_dot)
+            if step:
+                visit.note_ran(ctx, step, n, time.time())
+            if kind == "generic":
+                spots.note(img, x, y, n > 0)
             visit.mark(ctx, kind)       # P13-2: buoc sau (rewards / mission) khong mo lai cung icon trong lan ghe nay
             guard.record("reddot", x, y, n > 0, f"{kind} khong lam duoc gi")
             handled[k] = handled.get(k, 0) + 1

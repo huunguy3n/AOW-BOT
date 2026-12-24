@@ -113,7 +113,9 @@ class Ctx:
 def test_flow_server_change_skips_truck_and_tries_another(monkeypatch):
     kinds = [("server_change", None), ("loot", (346, 575))]
     guards = [98565656, 98000000]
-    monkeypatch.setattr(play, "loot_left", lambda img: 3)
+    c = Ctx()
+    # 17/12: cuop toi khi het luot -> sau tran thang game con 0/4 thi dung
+    monkeypatch.setattr(play, "loot_left", lambda img: 0 if "play/btn_battle" in c.taps else 3)
     monkeypatch.setattr(play, "loot_trucks", lambda img: [("purple", 300, 400)])
     monkeypatch.setattr(play, "is_burning", lambda img, x, y: False)
     monkeypatch.setattr(play, "popup_rarity", lambda img: "SR")
@@ -125,7 +127,6 @@ def test_flow_server_change_skips_truck_and_tries_another(monkeypatch):
     monkeypatch.setattr(play, "world_popup", lambda ctx, rar, timeout=6.0: kinds.pop(0))
     names = iter(["(BoS)blackmam!", "(X)Other"] * 4)
     monkeypatch.setattr(ocr, "text", lambda *a, **k: next(names))
-    c = Ctx()
 
     def mark(lm, name, pw, now=None):
         guards.pop(0)                                 # xe vua bo -> lan sau doc xe khac

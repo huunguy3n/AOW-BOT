@@ -9,13 +9,18 @@ ldplayer:
   game_package: 'com.ageofwarpath.globalwarzone.vn'  # vd 'com.xxx.ageofwarpath' - de trong thi bot tu do bang ldconsole/adb
   launch_wait: 45          # giay cho game vao thanh pho (toi da)
   launch_min_wait: 15      # cho toi thieu roi xem man hinh: thay thanh pho/popup la lam ngay
-  max_running: 2           # toi da so may LDPlayer chay cung luc (ke ca may khong do bot bat)
+  max_running: 2           # bi schedule.parallel de len (chu du an 24/12: khong con tran); tinh ca may bat tay
   wait_slot_min: 60        # cho toi da N phut de co cho trong, qua thi bo qua may do
   screencap:               # A-OPT-3 (P1): phat hien may treo som - truoc day 1 lan chup hong mat ~190 s
     timeout_s: 5           # giay / 1 lenh screencap (binh thuong ~0,5 s). P9-1: 8 -> 5
     tries: 3               # so lan thu mac dinh moi lan chup
     budget_s: 15           # tong thoi gian toi da 1 lan chup (ke ca thu lai). P9-1: 30 -> 15
     max_timeouts: 2        # timeout lien tiep = may treo -> thoi thu
+    fast: true             # 20/12: chup truc tiep tu LDPlayer (bot/ldshot.py, ~5 ms thay ~350 ms; chi doc hinh). Hong / khac anh
+                           # ADB -> tu ve ADB. false = chi ADB
+    fast_min_gap_s: 0.2    # 2 khung cach nhau it nhat N giay (vong cho trong code dem theo so khung)
+    fast_pad_s: 0.15       # khung dau sau moi thao tac: cho them N giay cho game ve xong
+    fast_check_s: 120      # N giay doi chieu voi ADB 1 lan (anh dung + phat hien may treo)
     reconnect_wait_s: 10   # do lai dia chi adb 1 lan; van hong -> cuu may (recover). P9-1: 15 -> 10
   recover: true            # P9-1: may treo (screencap hong sau do lai dia chi) -> ldconsole list2, khoi dong lai MAY + game
                            # (chi quit/launch/runapp - KHONG pm clear / uninstall / xoa du lieu) roi chay tiep buoc KE TIEP
@@ -29,7 +34,7 @@ ldplayer:
 
 # adb_serials: {0: '127.0.0.1:5555'}   # (tuy chon) dia chi adb rieng cho may; mac dinh emulator-(5554 + 2 x idx)
 guide_follow: true         # sau moi buoc: game dang hien huong dan (ban tay / V) -> lam theo ngay
-instances: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]   # so tai khoan (07/12: 11 tai khoan tren 2 may, xem accounts). #1 = TAI KHOAN CHINH (cf30, them 2026-11-21; #7, #8 da xoa 2026-11-17)
+instances: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]   # so tai khoan (19/12: 13 tai khoan tren 2 may, xem accounts; #11 #12 = tai khoan lien ket email, chien khu 48). #1 = TAI KHOAN CHINH (cf30, them 2026-11-21; #7, #8 da xoa 2026-11-17)
 screen: {width: 540, height: 960}   # game chay doc (portrait) - phai khop do phan giai LDPlayer
 match_threshold: 0.82
 
@@ -62,8 +67,11 @@ modules:
   gather: true       # gui quan di mo - lap day moi doi hanh quan
 
 # chu du an 09/12: cac buoc nay LUON chay (cfg_for ep true, bo khoi web). Con cong tac: warday, shield, tutorial, teams, play,
-# heal, upgrade, expand, construct, quests, gather - #1 tat rieng quests/teams/upgrade/expand/construct/tutorial nen giu la tuy chon
+# heal, upgrade (gom construct + quests, xem modules_merged), expand, gather - #1 tat rieng quests/teams/upgrade/expand/construct/tutorial nen giu la tuy chon
 modules_required: [notify, reddots, rewards, mission, collect_city, champion, intel, alliance, train, research, campaign, rebels, mainquest, daily]
+# chu du an 20/12: gop 3 cong tac xay thanh 1 cong tac "Xay dung" (= upgrade): buoc con bat / tat theo buoc cha. Van la cac
+# buoc rieng khi chay (upgrade -> construct -> quests); quests tat = van chi nhan thuong (quests.claim_when_off)
+modules_merged: {upgrade: [construct, quests]}
 
 # G2 (docs/strategy/session-drain-proposal.md): sau luot ORDER, buoc lam duoc viec (nhan qua, xay moi...) mo khoa buoc da chay truoc
 # no -> chay lai truoc observe thay vi doi lan ghe sau
@@ -177,22 +185,22 @@ research:
   pages_per_branch: 4     # so lan cuon xuong moi nhanh
   max_nodes_per_run: 3    # toi da so node bam thu ma khong bat dau duoc trong 1 luot
   node_skip_h: 6          # node bam vao khong lam duoc gi (khong nhan ra bang / chuoi qua dai) -> bo qua N gio
-  capped_skip_h: 12       # chu du an 2026-11-29: node cham moc So Cong Nghe (dieu kien do + nut "Nhay") -> bo N gio, lui ve
+  capped_skip_h: 48       # chu du an 2026-11-29: node cham moc So Cong Nghe (dieu kien do + nut "Nhay") -> bo N gio, lui ve
                           # node cu (tren -> duoi), het node thi doi tab (branch_order); khong tinh vao max_nodes_per_run
   capped_per_branch: 4    # chu du an 2026-11-30: gap N node cham moc trong 1 nhanh -> sang nhanh ke (Dao tao, Quan su)
   nores_backoff_min: 60   # thieu tai nguyen -> khong mo lai 60 phut, lap lai thi gap doi
   nores_cap_h: 6          # ... toi da 6 gio
   max_s: 150              # toi da N giay cho phan chon node moi luot
-  tree_ttl_h: 3           # chu du an 09/12: ban do cay (fact research_tree, tung may): nhanh vua quet xong ma khong co node lam duoc
+  tree_ttl_h: 6           # chu du an 09/12: ban do cay (fact research_tree, tung may): nhanh vua quet xong ma khong co node lam duoc
                           # -> khong cuon / chuyen tab lai trong N gio (doi cap nha chinh thi quet lai)
 
 train:
   # vao nha linh qua bang "Doi ngu huan luyen" (nut Den) -> tu dong ca 1..3 nha linh dang ranh
   tier: 3               # cap muon huan luyen; chua mo khoa thi tu ha cap (bo qua khi auto_tier)
-  auto_tier: true       # chu du an 13/12: game tu focus bac linh cao nhat -> luyen thang (T4,5,6,7...) toi du marches x troops_per_march, khong chon the; false = chi T3, tim bang keo/cham
-  only_for_gather: true # chi luyen T3 toi khi co >= so doi hanh quan x troops_per_march
-  troops_per_march: 1200 # so linh T3 can cho 1 doi thu thap
+  auto_tier: true       # chu du an 13/12: game tu focus bac linh cao nhat -> luyen thang, khong chon the; false = chi T3, tim bang keo/cham
+  only_for_gather: true # dung khi du quan: T3 = so quan doan x suc chua quan doan chinh, T4+ = 1 quan doan; chua doc duoc suc chua -> khong gioi han
   t3_recheck_min: 20    # T3 da du -> 20 phut sau moi keo/cham kiem lai
+  full_recheck_min: 60  # 18/12: moi loai linh ranh deu da du quan -> N phut sau moi mo lai
   min_tier: 1           # khong huan luyen thap hon cap nay
   card_x: [100, 205, 308, 410]   # toa do x the cap I..IV tren man 540x960
   card_y: 695
@@ -252,9 +260,10 @@ build:
   nores_wait: true         # R3 (13/12): nha chinh thieu tai nguyen -> khong mo lai toi gio thuc day (1 gio) ...
   nores_wait_gain_pct: 20  # ... tru khi tong tai nguyen tang >= N % (do 11-13/12: #3 #4 mo lai ~60 s, 3-4 lan / gio)
   hq_targets: [9, 15]  # P4: muc tieu nha chinh farm (9 = du 3 nha linh/thu thap, 15 = phan quan); duoi muc tieu -> dong NV "Xuong kien truc" lam truoc
-  hq_max_level: 19     # khong nang nha chinh qua cap nay. Chu du an 08/12: farm DUNG o 19 (du 3 quan doan);
+  hq_max_level: 19     # khong nang nha chinh qua cap nay. Chu du an 08/12: farm DUNG o 19 (du 3 quan doan); 19/12: toi cap nay thi DUNG XAY HAN, ke ca cong trinh phu (tran 30 thi khong)
+  hq_max_level_main: 30            # tran cua tai khoan co tick "Tai khoan chinh" tren web (chua khai rieng o duoi)
   hq_max_level_by_account: {1: 30}   # rieng tung tai khoan (so -> tran); #1 = tai khoan chinh
-  max_builders: 1      # P13f-1: so tho xay DUNG DUOC cua may. Farm 1 (game bao x/2 nhung o thu 2 phai mua bang tien that); #1 = 2
+  max_builders: 1      # mac dinh; bot tu doc so o tho tren bang "Tao doi ngu" cua tung tai khoan (24/12). P13f-1: so tho xay DUNG DUOC cua may. Farm 1 (game bao x/2 nhung o thu 2 phai mua bang tien that); #1 = 2
                        # (data/settings.json instances.1.build.max_builders). Farm 1/2 = DAY. Bot khong thue / mua tho.
   fill_idle: true      # P13f-2: sau MOI buoc doc lai tho xay; ranh -> chay NGAY upgrade/construct/mainquest/quests truoc buoc ke
   fill_rounds: 8       # so lan chen toi da moi luot ghe
@@ -286,7 +295,7 @@ notify:
   bubble: true
   activity: true
   intel: true
-  intel_max: 20           # so nhiem vu tinh bao toi da / luot (lam het neu du nang luong + thuoc)
+  intel_max: 60           # so ghim tinh bao bam toi da / luot (20/12: lam toi khi het ghim, 60 chi la tran an toan)
   intel_max_potions: 20   # so Thuoc The Luc toi da / luot (dung tung vien khi thieu)
   intel_use_potions: true  # het nang luong tinh bao -> dung Thuoc The Luc (khong bao gio Mua bang kim cuong)
   intel_only_gold: false   # chi lam ghim tinh bao VANG + TIM (moi bieu tuong) + hop tiep te; dat THEO MAY tren web (panel may); #1 bat
@@ -295,12 +304,14 @@ notify:
   intel_pickup_max: 2      # P7-4: hop qua tinh bao (moi mau) toi da 2 hop dang nhat cung luc; cho nhat xong moi nhat tiep
   intel_pickup_s: 90       # P7-4: uoc luong giay nhat 1 hop (tick xanh som hon -> giai phong cho som)
   intel_pickup_wait_max_s: 120  # P7-4: day 2 hop -> cho toi da N giay, lau hon thi bo ghim hop nay (lan sau)
-  intel_rescans: 3         # P7-4: lam xong nhiem vu co the sinh diem moi -> quet lai ban do toi da N lan
+  intel_rescans: 20        # chu du an 20/12: lam xong co ghim moi thi lam tiep toi khi het (N = tran an toan; truoc 3)
   intel_wait_march_s: 0    # chu du an 11/12: KHONG cho quan doan ve - het quan doan ranh thi bo ghim, lam het nhiem vu roi doi may (10 may x N phut cho = qua nhieu); 0 = tat. (truoc 600: chu du an 2026-11-29 (lam het 1 lan; thu #2: 1 chuyen phan quan di-danh-ve > 5 phut): con ghim phan quan ma quan doan dang di -> cho quan ve toi da N giay roi lam
   intel_wait_march_rounds: 3 # ... toi da N lan cho / buoc
   intel_rescan_wait_s: 3   # P7-4: cho diem moi hien truoc khi quet lai
   intel_lose_power_pct: 5  # P13l: thua 1 lop ghim (bieu tuong + mau) -> bo qua lop do toi khi luc chien tang >= N %
   intel_lose_streak: 3     # chu du an 2026-11-29: chi bo lop ghim khi thua LIEN TIEP N lan (thang -> dat lai); 1 = luat cu
+  intel_guns_lose_streak: 1 # chu du an 20/12: ghim Chien dich (guns) cung mau = cung cap do -> thua / du doan chu do 1 lan la bo mau do
+  intel_locked_h: 24       # chu du an 20/12: nho MAU tiep te bi khoa (nut "Den" xam), khong bam xem lai; quen khi nha chinh len cap / sau N gio
   intel_lose_h: 24         # P13l: luc thua khong bao gio doc duoc luc chien -> quen lop do sau N gio
   intel_pred_memory: true # R1 (13/12): nho lop ghim du doan KHONG thang -> khong bam Tan cong / Doi hinh lai moi luot ghe
   intel_pred_streak: 2     # R1: du doan khong thang N lan lien tiep -> bo qua lop do
@@ -399,8 +410,8 @@ world:
 # May o che do agent: hanh quan do agent quyet dinh (doi ve -> chon mo -> gui 1 doi -> xac minh x/y -> hen su kien ke);
 # cac viec khac van theo lich smart cu. Xem quyet dinh: python -m aowbot plan <idx> / shadow <idx>.
 agent:
-  enabled: false             # P6 CONG TAC CHUNG: false = khong may nao chay agent (may chon 'Agent' tren web chay lich chung).
-                             # Chi chu du an bat (web: tab Hoc & Agent). Tat = dung khan cap agent tren moi may.
+  enabled: true              # chu du an 24/12: agent mac dinh BAT (chay cuoi luot ghe, sau cac buoc cu).
+                             # false = dung khan cap agent tren moi may.
   ttl_min: {default: 30, hq_level: 360, march_used: 20, march_total: 1440, world_open: 360}  # qua TTL = du lieu cu
   weights: {goal: 1.0, time: 0.5, risk: 0.5}   # utility = (muc tieu - thoi gian - rui ro) x do tin
   idle_recheck_min: 60       # khong biet bao gio co viec -> danh gia lai sau N phut
@@ -408,6 +419,9 @@ agent:
 perf:                      # A-MEAS-1: dem so lan + thoi gian lenh adb / chup anh / OCR / nhan dien man theo buoc -> bang perf (memory.db)
   enabled: true            # false = tat (khong anh huong thao tac)
   sleep_probe: true        # 09/12: do tung cho cho co dinh (time.sleep >= 0,2 s) theo file:dong -> perf kind 'sleep:*' (chi do)
+map_wait:                  # 18/12: sau Tim kiem mo / Co giap / phien quan, "Di" Tinh bao... cho ban do TAI XONG roi moi cham
+  enabled: true
+  timeout_s: 6             # toi da N giay (mui ten xanh giua man + co vat ngay duoi -> cham ngay, khong cho het)
 speed:
   retry_near: true        # giai doan A: anh mau "gan khop" khi dinh bam -> cho mot nhip, chup lai, tim 1 lan nua
   retry_near_s: 0.35
@@ -506,7 +520,10 @@ battle:
   squad_step: 120     # tran buoc linh moi nhip thuong (truoc 100); dodge_step: nhip ne gap (truoc 150). Quay lai 120/100/150 neu ngon tay chay truoc
   dodge_step: 180     # doi quan / nhac tay dat lai nhieu (xem: python tools/steer_data.py summary -> regrips, lose)
   drag_chunk_px: 90   # S0: moi lenh adb keo toi da N px ngon tay (6 buoc x 15 px) roi doc lai dich moi -> doi huong nhanh
+  world_view: true    # chu du an 19/12 ("Chien dich chua bao gio biet ne"): lai theo LAN THAT tren duong (phoi canh + camera chay theo doi
+                      # quan, bot/steerview.py), con lan nhan bang anh mau dung ti le. false = cach cu (x tren man = lan duong)
   reach: [205, 360]   # chu du an cho thu #2 2026-11-29 (tools/drag_probe.py): tam doi hinh chi di duoc ~213-356 -> bot chi chon dich trong vung nay (truoc 90-450: 43 % dich khong toi duoc, quan ket bien)
+  stream_fps: 3       # 20/12: khung / giay cua bo lai khi chup truc tiep (bot/ldshot.py); luong ADB cu ~1,6-2,3
   rec_dir: 'logs/steer_rec'  # S1: moi tran 1 thu muc: khung THO + trace.jsonl (nhan dien, hanh dong, tre, tien do) + meta.json;
                       # '' = tat. Xem: python tools/steer_data.py summary
   rec_keep: 400       # S1: giu N tran moi nhat (~2 MB / tran)
@@ -536,6 +553,10 @@ beauty:                # chu du an 13/12: su kien hinh co gai goc trai thanh pho
 
 alliance:
   donate_max: 10       # so lan quyen gop (VANG) moi luot
+  auto_rally: true     # chu du an 24/12: bat "Tu dong gia nhap tap ket" Phan quan Co giap (game giu 8 gio, het thi bat lai)
+  auto_rally_levels: [1, 5, 10, 15, 20, 25]   # cac cap duoc tick (30 va "quai vat tap hop dac biet" de trong)
+  auto_rally_refill_below: 30    # the luc duoi muc nay -> dung thuoc DA CO bom day (khong bao gio mua)
+  auto_rally_energy_check_min: 60
   quests_tile: true    # chu du an 13/12: o "N.vu lien minh" (cham do) -> nhan cac nut "Nhan" nhiem vu lien minh
   boss: true           # BOSS lien minh: nhan ruong muc sat thuong (cham do), khong khieu chien
   mine: true           # Mo lien minh "Den thu thap": gui 1 doi neu con doi ranh
@@ -547,6 +568,14 @@ alliance:
 mission:                  # P7-7 su kien "Su menh" (icon ben phai man thanh pho) - anh mau templates/mission/
   max_claims: 12          # so nut Nhan toi da o tab Nhiem vu hang ngay
   free_gift: true         # Qua ky dieu: ruong nho goc tren-trai (co dong ho) nhan MIEN PHI khi co cham do
+  dice_roll: true         # chu du an 23/12: San kho bau -> qua mien phi trong gio hang + tung het xuc xac THUONG dang co
+                          # (khong bao gio nut "+" mua them)
+  dice_max: 150           # tran so lan tung / lan vao
+  dice_max_s: 420         # tran giay / lan vao
+  snowman: true           # chu du an 23/12: "Tran chien nguoi tuyet" - nem het bong tuyet dang co (khong mua them "+")
+  snow_max: 100
+  snow_max_s: 300
+  festival_idle_min: 60   # 24/12: vao su kien ma khong nhan duoc gi -> bao nhieu phut sau moi vao lai (moi tai khoan)
 loot:                     # Cuop boc xe khai thac (Mo khoang san) - chu du an lam mau 2026-11-21
   enabled: true
   rarity: [SSR, SR]       # chi xe CAM (SSR) va TIM (SR)
@@ -562,10 +591,14 @@ loot:                     # Cuop boc xe khai thac (Mo khoang san) - chu du an la
   refresh_wait_s: 10
   every_visit: true       # con luot cuop -> buoc play vao MOI luot ghe (khong chi lan dau sau reset ngay)
   power_margin: 0.10      # 11/12 (chu du an: luc chien chi tham khao, chi so an gop vao thang thua): CHI bo xe khi ho ve >= ta x (1 + N), tuc ho ve manh hon tu 10 %. Truoc (P8-2): chi danh khi ta >= ho ve x 1,15; bo cung 'da thua o nguong luc chien / ti le' - nay chi bo theo TEN da thua
+  max_fights: 12          # chu du an 17/12: cuop toi khi het luot X/4 hoac du refresh_max lan lam moi; tran an toan so tran / luot ghe (thua khong mat luot)
   max_attempts: 10        # P8-2: bo xe o man doi hinh (ho ve manh hon) -> ve Mo khoang san thu xe khac, toi da N lan / luot
 mine_trucks:              # P9-6 (chu du an 2026-11-24): Mo khoang san > "Xe khai thac cua toi" - dua xe cua minh di toi het X/4
   enabled: true
-  min_support_power: 400000000   # xe SR/SSR co tinh the: chi moi ho tro lien minh luc chien > 400M; khong ai -> de xe trong
+  min_support_power: 400000000   # xe SR/SSR co tinh the: chi thue ho tro lien minh luc chien > N (doi rieng tung tai khoan tren web)
+  min_support_power_main: 500000000   # tai khoan chinh (24/12)
+  busy_retry_min: 30      # nguoi du luc chien deu ban -> de xe lai, N phut sau thu lai
+  busy_tries: {SSR: 5, SR: 3}   # qua N lan van ban -> tu di, khong thue
   refresh_max: 3          # lam moi (vong vang) toi da N lan / xe, CHI khi "Mien phi" hoac con luot (a/b, a < b); "1/0" = het
   max_trucks: 4
   support_pages: 4        # so trang luot danh sach Doi quan ho tro lien minh
@@ -587,7 +620,11 @@ teams:                     # bot/modules/teams.py (chu du an 2026-11-29)
   max_legions: 5
 rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (tap ket / phan quan / thu thap / mo
                             # lien minh) - lam theo tien do game; tinh nang chua mo thi game tu chan
-  pick_tab: false          # chu du an 16/12: tap ket KHONG chon tab quan doan, KHONG bam Doi hinh de xuat - Xuat chinh ngay; game bao khong du luc chien -> Huy, ha cap phan quan (true = luat cu legion_levels + de xuat)
+  table_retry_min: 60      # 18/12: may chon tab: cap ma moi quan doan du cap vua ban / yeu -> thu lai sau N phut (thay khoa fail_h 12 gio)
+  target_wait_s: 5         # 18/12: sau Tim kiem cho toi N giay toi khi thay nhan Co giap giua man roi moi cham (ban do con dang bay)
+  miss_retries: 2          # 18/12: cham trung o dat trong -> ve ban do, tim lai toi da N lan / cap
+  plain_recommend: null    # chu du an 18/12: pick_tab false van bam 'Doi hinh de xuat' truoc Xuat chinh? null = chi may co legion_levels (#1 - doi mac dinh thua ca Lv.25/30); true/false de ep
+  pick_tab: null           # chu du an 18/12: null = chi may co legion_levels (#1) chon tab theo bang + Doi hinh de xuat; farm theo luat 16/12: tap ket KHONG chon tab quan doan, KHONG bam Doi hinh de xuat - Xuat chinh ngay; game bao khong du luc chien -> Huy, ha cap phan quan (true = luat cu legion_levels + de xuat)
   start_level: 1         # chu du an 02/12: farm bat dau tu rb1. Q6: chua thang cap nao -> tim Co giap cap nay qua o tim kiem; thang N -> lan sau N+1, du doan thua -> lui
   type_level: true       # P7-10: tim Co giap: go so truc tiep vao o "Cap" (khong doc lai dung -> bam +/-)
   join_mech_rally: false  # THAM GIA tap ket Co giap cua lien minh - TAT mac dinh (PM 2026-11-23: chu du an chua quyet);
@@ -595,6 +632,7 @@ rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (t
   min_stamina: 0
   daily_target: 5         # hoan thanh 5 luot moi ngay (reset 0h UTC) -> du thi bo buoc
   every_min: 60           # chua du 5 luot -> keo may len toi da moi N phut
+  idle_cap_min: 240       # 16/12: luot ghe truoc khong mo duoc tap ket -> gian every_min x2 moi lan, toi da N phut
   attack: true            # TU MO tap ket danh Phan quan Co giap (3 phut, quan doan -> Xuat chinh khi du doan thang)
   legion: 1               # quan doan mac dinh 1..5 (tab tren man Cai dat Quan doan; game khong dat ten); bot nho quan doan da thang
   fail_h: 12              # cap du doan khong thang -> khong thu lai cap do trong N gio (lui ve cap da thang)
@@ -649,6 +687,7 @@ warday:
 shield:                   # P9-2 (chu du an 2026-11-24): khien som ngay thuong, doc lap voi warday (thu 7 warday lo)
   buy_gems: false         # P13-4: ngay thuong KHONG vat pham, KHONG kim cuong - chi Hiep uoc 8h mien phi
   peace_prep_min: 60      # Hiep uoc vua dung (chuan bi 1h) -> khong bat/mua khien khac trong N phut
+  retry_min: 180          # 18/12: buoc shield duoc hen dung luc Hiep uoc hoi xong (23 h sau khi bam); chua dung duoc -> kiem lai moi N phut
   renew_below_min: 60     # P10-7: dau + cuoi luot, khien con < N phut -> gia han (vat pham > kim cuong trong tran);
                           # Hiep uoc chi khi khien con >= peace_prep_min (khong ho luc chuan bi); con >= N -> khong chong
 defense:
@@ -674,6 +713,12 @@ resources:
 ocr:
   vietnamese: true
 
+# Tu don anh log cu (bot/prune.py, chu du an 20/12): 5 phut sau khi bat bot roi moi ngay 1 lan. Chi xoa logs/human
+# (*_after, *_mark) va logs/shots; giu anh "truoc khi cham" (bot hoc), anh test / tai lieu nhac toi.
+log_prune:
+  enabled: true
+  days: 7          # giu N ngay (it nhat 2)
+
 # Doi tai khoan tren 1 instance (bot/accounts.py, tools/accounts.py): chi doi file dinh danh playerprefs.
 # File nay chua mat khau tai khoan khach va CHUA ma hoa - khong chep di noi khac.
 accounts:
@@ -683,4 +728,7 @@ accounts:
   # (chan -> may dau, le -> may sau). May dung chung de bat lien tuc; bot tu bat root khi may da tat. So ben trai = so trong `instances`; neu co members thi
   # tai khoan cung so voi may host cung phai nam trong do.
   hosts: [0, 1]
-  members: {0: acc00, 1: acc01, 2: acc02, 3: acc03, 4: acc04, 5: acc05, 6: acc06, 7: acc07, 8: acc08, 9: acc09, 10: acc10}   # rong = tat (ma = python tools/accounts.py list)
+  members: {0: acc00, 1: acc01, 2: acc02, 3: acc03, 4: acc04, 5: acc05, 6: acc06, 7: acc07, 8: acc08, 9: acc09, 10: acc10, 11: acc11, 12: acc12}   # rong = tat (ma = python tools/accounts.py list)
+  # 21/12 nut web "Them tai khoan": tai khoan them tu web ghi vao data/settings.json (global.accounts.members), khong sua
+  # file nay; so tai khoan = instances + members do. draft = khach nhap nap truoc khi doi sang tai khoan lien ket email
+  draft: bo-1

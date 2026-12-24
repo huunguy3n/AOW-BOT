@@ -146,3 +146,9 @@ Mã: `bot/accounts.py`, lệnh `python tools/accounts.py list|capture|current|sw
 - Chạy thật song song, chỉ bước quan sát: #0 chạy 10 → 0, #1 chạy 1 → 3. Đổi định danh đúng trên cả hai máy, hai máy vẫn bật. acc01 = nhà chính 30, 74,8 triệu lực chiến.
 - #1 lần đầu: bot tự bật root, ADB không trả lời 120 s, bot khởi động lại máy rồi chạy tiếp.
 - Chưa kiểm: một vòng đủ bước với 2 máy; phần tân thủ của acc07–acc10 (acc10 đang ở tân thủ nên bước quan sát không về được thành phố).
+
+## 13. Nạp 2 tài khoản từ điện thoại (19/12/2026)
+
+- Tài khoản đã liên kết email nạp được mà không cần root điện thoại: nạp một khách trống (`bo-1`) lên máy #0 → ảnh đại diện → "Đổi tài khoản" → chủ dự án tự nhập email + mã xác thực → `capture`.
+- Khách trống phải qua phần mở đầu thì mới có ảnh đại diện / menu tài khoản (`tools/run_tutorial.py --idx 0 --max-steps 60`, không ghi trí nhớ). `bo-1` đã qua, dùng lại được cho lần sau.
+- `acc11` (máy #1) và `acc12` (máy #0) đã lưu 2 bản sao, nạp lại và mở game đúng định danh trên máy sẽ chạy.

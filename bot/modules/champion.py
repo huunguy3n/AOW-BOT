@@ -30,6 +30,9 @@ RETRY_MIN = 60             # 09/12: vao ma khong dat duoc tran nao -> N phut sau
 END_MIN_DX = 80                            # nut keo cach tam >= px nay = da o dau thanh truot
 AMOUNT_DX, AMOUNT_W = (-190, 138), 52      # so diem hai dau: lech x so voi tam nut keo luc chua keo
 SUGGEST_Y = 0.7                            # "Goi y cuoc" o 30% duoi popup "Cuoc cua toi"
+COUNTDOWN_ROI = (40, 270, 100, 30)         # "13:13:10  Se mo tran dau sau" o dau tab Quan quan tuan
+MAX_COUNTDOWN = 48 * 3600                  # lon hon = doc sai
+SKIP = -1                                  # from_tab: dung dung toi tab nay (cham do cua game khong tat)
 SCHEDULE_TABS = 5                          # so tab duoi man lich thi dau
 SCHEDULE_LABEL = (925, 30)                 # (y, cao) dong CHU cua tab duoi (cao hon thi lan icon: "ko cua toi")
 
@@ -139,6 +142,18 @@ def schedule_button(img):
     return None
 
 
+def countdown(img):
+    """Dong ho "Se mo tran dau sau hh:mm:ss" -> giay | None."""
+    s = ocr.seconds(ocr.text(img, COUNTDOWN_ROI, "0123456789:"))
+    return s if s and s <= MAX_COUNTDOWN else None
+
+
+def skipping(ctx):
+    """Da xu ly cuoc cua dot nay, chua toi gio mo tran."""
+    m = getattr(ctx, "mem", None)
+    return bool(m) and time.time() < float(m.fact(ctx.dev.idx, "champion_until") or 0)
+
+
 def has_owned_label(text):
     return "huu" in _norm(text)
 
@@ -226,6 +241,7 @@ def handle(ctx, max_bets=MAX_BETS):
     het diem. max_bets chi la tran an toan.
     -> so tran da dat."""
     done, just_bet, tab_taps = 0, False, 0
+    ctx._champion_done = False      # True = dot nay khong con gi de cuoc (het cham do / het diem / het goi y)
     # moi tran 5 man: lich -> cuoc cua toi -> tran -> hop cuoc -> tran (quay ra); 4n+2 cu chi dat 4/5 (#0 08/12)
     for _ in range(6 * max_bets + 4):
         img = ctx.shot()
@@ -237,10 +253,12 @@ def handle(ctx, max_bets=MAX_BETS):
                 break
             if parse_amounts(owned)[-1:] == [0]:
                 log.info("Quan quan: het diem su kien")
+                ctx._champion_done = True
                 break
             btns = bet_buttons(img, roi=(0, int(img.shape[0] * SUGGEST_Y), img.shape[1], int(img.shape[0] * 0.22)))
             if not btns:
                 log.info("Quan quan: khong con goi y cuoc")
+                ctx._champion_done = True
                 break
             ctx.tap(btns[0].x, btns[0].y, wait=2.0)
         elif scr == "schedule":
@@ -248,6 +266,7 @@ def handle(ctx, max_bets=MAX_BETS):
             tab = my_bets_tab(ctx, img)
             if tab and not bet_dot(img, tab):
                 log.info("Quan quan: het cham do - xong (%d tran lan nay)", done)
+                ctx._champion_done = True
                 break
             if tab_taps <= done and tap_my_bets(ctx, img):     # 1 lan mo "Cuoc cua toi" cho moi tran
                 tab_taps += 1
@@ -304,13 +323,18 @@ def from_tab(ctx):
     trung tam. -> so tran da dat | None (khong phai tab cuoc / dang tat modules.champion)."""
     if not ctx.cfg.get("modules", {}).get("champion", True):
         return None
-    go = schedule_button(ctx.shot())
+    img = ctx.shot()
+    go = schedule_button(img)
     if not go:
         return None
+    if skipping(ctx):               # 23/12 chu du an: cuoc xong game van de cham do -> bo qua toi gio mo tran
+        log.info("Quan quan: da cuoc dot nay - bo qua toi gio mo tran")
+        return SKIP
+    wait = countdown(img)
     m, idx = getattr(ctx, "mem", None), ctx.dev.idx
     wait_min = float(ctx.cfg.get("champion", {}).get("retry_min", RETRY_MIN))
     if m and wait_min > 0 and time.time() - float(m.fact(idx, "champion_none_at") or 0) < wait_min * 60:
-        return None                 # 09/12: lan truoc khong dat duoc tran nao -> khong vao lai (217 lan keo hong / 2 ngay)
+        return SKIP                 # 09/12: lan truoc khong dat duoc tran nao -> khong vao lai (217 lan keo hong / 2 ngay)
     ctx.tap(go.x, go.y, wait=2.5)
     n = 0
     if screen_of(ctx, ctx.shot()):
@@ -320,6 +344,10 @@ def from_tab(ctx):
         ctx.save_debug("champion_schedule")
     if m:
         m.set_fact(idx, "champion_none_at", None if n else time.time())
+        if wait and getattr(ctx, "_champion_done", False):
+            m.set_fact(idx, "champion_until", time.time() + wait)
+            m.set_fact(idx, "champion_none_at", None)
+            log.info("Quan quan: tran mo sau %d phut - toi do moi vao lai", wait // 60)
     for _ in range(4):
         if ctx.is_home() or schedule_button(ctx.shot()):
             break

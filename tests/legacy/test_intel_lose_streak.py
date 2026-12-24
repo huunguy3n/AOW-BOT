@@ -12,11 +12,11 @@ def _ctx():
 
 def test_ba_lan_thua_lien_tiep_moi_bo_lop():
     c = _ctx()
-    notify.note_fight(c, "lose", "guns-purple")
-    notify.note_fight(c, "lose", "guns-purple")
+    notify.note_fight(c, "lose", "crate-purple")
+    notify.note_fight(c, "lose", "crate-purple")
     assert notify.blocked_classes(c) == {}
-    notify.note_fight(c, "lose", "guns-purple")
-    assert list(notify.blocked_classes(c)) == ["guns-purple"]
+    notify.note_fight(c, "lose", "crate-purple")
+    assert list(notify.blocked_classes(c)) == ["crate-purple"]
 
 
 def test_thang_dat_lai_chuoi_thua():

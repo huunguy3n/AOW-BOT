@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from types import MappingProxyType
 from typing import Any
 
 from aowbot.application.execute import ActionResult, Status
@@ -17,6 +18,9 @@ class LegacyActionRunner:
 
     def run(self, action: ActionName) -> ActionResult:
         log.info("Agent: %s", action.value)
+        off = self._off(action)
+        if off:                             # cong tac tung buoc theo tai khoan cung ap dung cho agent
+            return ActionResult(Status.FAILED, off)
         if action is ActionName.OBSERVE_MARCHES:
             return self._observe()
         if action is ActionName.DISPATCH_GATHER:
@@ -26,6 +30,17 @@ class LegacyActionRunner:
         if action is ActionName.LEGACY_RESEARCH:
             return self._step(research.run, "bat dau nghien cuu")
         return self._build()
+
+    _NEEDS = MappingProxyType({
+        ActionName.DISPATCH_GATHER: ("gather",), ActionName.LEGACY_TRAIN: ("train",),
+        ActionName.LEGACY_RESEARCH: ("research",), ActionName.LEGACY_BUILD: ("upgrade", "mainquest", "quests")})
+
+    def _on(self, name: str) -> bool:
+        return bool(((getattr(self._ctx, "cfg", None) or {}).get("modules") or {}).get(name, True))
+
+    def _off(self, action: ActionName) -> str | None:
+        need = self._NEEDS.get(action, ())
+        return f"buoc {', '.join(need)} dang tat" if need and not any(map(self._on, need)) else None
 
     def _step(self, run: Any, what: str) -> ActionResult:
         n = run(self._ctx) or 0
@@ -65,5 +80,6 @@ class LegacyActionRunner:
 
     def _build(self) -> ActionResult:
         # Q2: nha chinh truoc (thieu dieu kien -> 'Nhay' sang cong trinh do), roi nhiem vu cho tho con lai
-        started = (upgrade.run(self._ctx) or 0) + (mainquest.run(self._ctx) or 0) + (quests.run(self._ctx) or 0)
+        steps = (("upgrade", upgrade), ("mainquest", mainquest), ("quests", quests))
+        started = sum(m.run(self._ctx) or 0 for n, m in steps if self._on(n))
         return ActionResult(Status.OK if started else Status.FAILED, f"bat dau {started} nang cap")

@@ -8,9 +8,15 @@ Luong (giao dien that, man 540x960):
 KHONG BAO GIO bam "Huan luyen ngay" (nut trai, ton kim cuong).
 Cap bi khoa: man hinh hien "Khi Xuong ... dat cap N se mo khoa" va KHONG co nut Huan luyen
 -> bot thu cap thap hon.
+Doi loai linh (chu du an 18/12): dang o man huan luyen -> cham TAB co cham do goc tren-phai (Tank / Xe tang / Quan linh),
+khong thoat ra bam lai icon.
 """
 import logging
+import re
 import time
+
+import cv2
+import numpy as np
 
 from bot import ocr, queues, resources, tplneed
 
@@ -42,9 +48,31 @@ def limits(ctx, tc):
         low = max(low, tc.get("tier", 3))  # nha chinh da toi gioi han -> chi luyen cap muc tieu (T3)
     target = None
     if tc.get("only_for_gather"):
-        marches = st.get("march_total") or 1
-        target = marches * tc.get("troops_per_march", 1200)
+        target = target_for(ctx, tc, tc.get("tier", 3))
     return low, target
+
+
+def corps(st):
+    """So quan doan: chu du an 23/12 - nha chinh < 19 chi co 2, tu 19 co 3; khung "Hanh quan" doc duoc nhieu hon (#1: 5)
+    thi lay so do."""
+    hq = st.get("hq_level")
+    by_hq = 0 if not hq else (3 if hq >= 19 else 2)
+    return max(st.get("march_total") or 0, by_hq) or 1
+
+
+def target_for(ctx, tc, tier):
+    """Chu du an 23/12 (bo gioi han T3 co dinh 1200 linh / doi): T3 tro xuong = so quan doan x suc chua quan doan chinh
+    (di thu thap); T4+ = suc chua 1 quan doan chinh. Suc chua theo dung loai linh cua tab (gather.note_caps doc tren man
+    quan doan); chua doc duoc -> None = khong gioi han (chu du an bo moc co dinh)."""
+    st = ctx.store.inst(ctx.dev.idx) if getattr(ctx, "store", None) else {}
+    m = getattr(ctx, "mem", None)
+    v = (m.fact(ctx.dev.idx, "legion_cap") if m else None) or {}
+    caps = list(v.get("cap") or [None] * 3)
+    k = getattr(ctx, "_train_tab", None)
+    cap = caps[k] if k is not None else min((c for c in caps if c), default=None)
+    if not cap:
+        return None
+    return cap if tier > tc.get("tier", 3) else corps(st) * cap
 
 
 def pick_tier(ctx, tc, low):
@@ -65,11 +93,49 @@ TIER_ROI = (20, 170, 160, 60)   # tieu de "Quan linh bac 9" (chu 'bac N') cua ca
 def read_tier(ctx):
     """Cap dang chon doc tu tieu de 'bac N' (1..12) hoac None."""
     try:
-        v = ocr.amount(ocr.text(ctx.shot(), TIER_ROI, "0123456789"))
+        t = ocr.text(ctx.shot(), TIER_ROI, psm=6, vi=True)      # tieu de 2 dong ("Xe tang bac" / "4") -> doc ca khoi
     except Exception as e:
         log.debug("train read_tier: %s", e)
         return None
-    return int(v) if v and 1 <= v <= 12 else None
+    return parse_tier(t)
+
+
+def parse_tier(t):
+    """(ham thuan) 'Xe tang bac\\n4' / 'Quan linh\\nbac 1' -> cap 1..12 | None."""
+    m = re.search(r"(\d{1,2})\W*$", t or "")
+    v = int(m.group(1)) if m else 0
+    return v if 1 <= v <= 12 else None
+
+
+TAB_X, TAB_Y = (361, 432, 503), 92     # tam 3 tab Tank / Xe tang / Quan linh
+FULL_FACT = "train_full"               # epoch: moi loai da du quan -> khong mo lai truoc moc nay
+
+
+def tabs(img):
+    """(ham thuan) Man huan luyen -> (tab dang chon 0..2 | None, [tab co cham do = nha linh ranh]). Tab dang chon nen
+    xanh ngoc sang; cham do o goc tren-phai tab (do tren anh chu du an 18/12: 96-178 diem do, khong co: 0)."""
+    if not isinstance(img, np.ndarray) or img.ndim != 3:
+        return None, []
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    sel, dots = None, []
+    for k, x in enumerate(TAB_X):
+        c = hsv[66:90, x + 10:x + 34]
+        if int((((c[..., 0] <= 12) | (c[..., 0] >= 174)) & (c[..., 1] >= 180) & (c[..., 2] >= 140)).sum()) >= 40:
+            dots.append(k)
+        t = hsv[84:106, x - 28:x + 10]
+        if ((t[..., 0] >= 75) & (t[..., 0] <= 95) & (t[..., 1] >= 90) & (t[..., 2] >= 110)).mean() >= 0.4:
+            sel = k
+    return sel, dots
+
+
+def wait_tab(ctx, want=None, timeout=2.5):
+    """Cho thay tab dang chon (want: dung tab do) -> (tab | None, [tab co cham do])."""
+    t_end = time.time() + timeout
+    while True:
+        sel, dots = tabs(ctx.shot())
+        if (sel is not None and want in (None, sel)) or time.time() >= t_end:
+            return sel, dots
+        time.sleep(0.4)
 
 
 def pick_tier_auto(ctx, tc, low):
@@ -92,9 +158,14 @@ def pick_tier_auto(ctx, tc, low):
 T3_FACT = "train_t3_full"      # {"at": epoch}: T3 da du quan -> bo qua buoc keo/cham tim T3 trong t3_recheck_min phut
 
 
+def t3_key(ctx):
+    k = getattr(ctx, "_train_tab", None)        # nho rieng tung loai linh (Tank du T3 khong co nghia Quan linh du)
+    return T3_FACT if k is None else f"{T3_FACT}:{k}"
+
+
 def t3_full_recent(ctx, tc):
     m = getattr(ctx, "mem", None)
-    v = m.fact(ctx.dev.idx, T3_FACT) if m else None
+    v = m.fact(ctx.dev.idx, t3_key(ctx)) if m else None
     try:
         return time.time() - float((v or {}).get("at") or 0) < tc.get("t3_recheck_min", 20) * 60
     except (TypeError, ValueError, AttributeError):
@@ -104,7 +175,7 @@ def t3_full_recent(ctx, tc):
 def note_t3_full(ctx, flag):
     m = getattr(ctx, "mem", None)
     if m:
-        m.set_fact(ctx.dev.idx, T3_FACT, {"at": time.time()} if flag else None)
+        m.set_fact(ctx.dev.idx, t3_key(ctx), {"at": time.time()} if flag else None)
 
 
 def select_t3(ctx, tc):
@@ -118,10 +189,45 @@ def select_t3(ctx, tc):
     return bool(ctx.find("train/btn_train")) and read_tier(ctx) == 3
 
 
+def back_to_focus(ctx, tc, focus):
+    """Chu du an 20/12: "chi can vao 1 lan roi bam tab". Vua xem T3 xong -> chon lai bac cao nhat `focus` NGAY TREN MAN
+    (truoc day thoat ra mo lai bang de game tu focus). Cham the (bac > so the dang thay: keo hang the roi cham, lech thi
+    chinh theo cap doc duoc); khong duoc thi doi sang tab khac roi ve. -> True khi tieu de dung cap + co nut Huan luyen."""
+    xs, y = tc.get("card_x", [100, 205, 308, 410]), tc.get("card_y", 695)
+    gap = (xs[-1] - xs[0]) / (len(xs) - 1)
+
+    def there():
+        return bool(ctx.find("train/btn_train")) and read_tier(ctx) == focus
+
+    if focus <= len(xs):
+        ctx.tap(xs[focus - 1], y, wait=0.8)
+    else:
+        for _ in range(focus - len(xs)):
+            ctx.dev.swipe(xs[-1], y, int(xs[-1] - gap), y, 700)
+            time.sleep(0.4)
+        ctx.tap(xs[-1], y, wait=0.8)
+        t = read_tier(ctx)
+        x = xs[-1] + gap * (focus - t) if t else 0
+        if t and t != focus and xs[0] - 10 <= x <= 480:
+            ctx.tap(int(x), y, wait=0.8)
+    if there():
+        return True
+    cur = wait_tab(ctx)[0]
+    if cur is not None:
+        other = 1 if cur != 1 else 0
+        ctx.tap(TAB_X[other], TAB_Y, wait=0.6)
+        wait_tab(ctx, want=other)
+        ctx.tap(TAB_X[cur], TAB_Y, wait=0.6)
+        if wait_tab(ctx, want=cur)[0] == cur and there():
+            return True
+    log.info("Huan luyen: khong chon lai duoc T%d tren man - mo lai bang", focus)
+    return False
+
+
 def pick_auto(ctx, tc, low, target):
-    """T3 quan trong nhat (chu du an 13/12): luon luyen T3 toi du marches x troops_per_march; T3 du roi moi luyen bac
-    dang focus (cao nhat mo khoa) cung toi so do. Tra cap, None (khong luyen duoc) hoac 't3_full' (T3 vua du -> vao lai
-    man huan luyen de game focus lai bac cao nhat)."""
+    """T3 quan trong nhat (chu du an 13/12): luon luyen T3 toi du muc (target_for); T3 du roi moi luyen bac
+    dang focus (cao nhat mo khoa) cung toi so do. Tra cap, None (khong luyen duoc) hoac 't3_full' (T3 vua du ma khong
+    chon lai duoc bac cao nhat tren man -> vao lai man huan luyen de game focus lai)."""
     focus = pick_tier_auto(ctx, tc, low)
     t3 = tc.get("tier", 3)
     if not focus or focus == t3 or not target or t3_full_recent(ctx, tc):
@@ -129,12 +235,12 @@ def pick_auto(ctx, tc, low, target):
     if not select_t3(ctx, tc):
         log.info("Huan luyen: khong chon duoc T%d (keo/cham) - bo qua T%d lan nay", t3, t3)
         note_t3_full(ctx, True)
-        return "t3_full"
+        return focus if back_to_focus(ctx, tc, focus) else "t3_full"
     owned = ocr.amount(ocr.text(ctx.shot(), OWNED_ROI, "0123456789,"))
     if owned is not None and owned >= target:
         log.info("T%d da du: co %d >= %d - chuyen sang bac cao nhat", t3, owned, target)
         note_t3_full(ctx, True)
-        return "t3_full"
+        return focus if back_to_focus(ctx, tc, focus) else "t3_full"
     log.info("T%d chua du (%s / %d) - luyen T%d truoc", t3, owned, target, t3)
     return t3
 
@@ -151,6 +257,14 @@ def train_once(ctx, tc):
         log.info("Khong vao duoc man huan luyen")
         ctx.save_debug("train_no_panel")
         return False
+    ctx._train_tab = wait_tab(ctx)[0]
+    if ctx._train_tab is not None and ctx._train_tab in getattr(ctx, "_train_done", ()):
+        return "done"                # nut "Den" mo lai loai da xem trong luot nay
+    return train_here(ctx, tc)
+
+
+def train_here(ctx, tc):
+    """Dang o man huan luyen cua 1 loai linh -> True (da luyen) | 't3_full' | 'full' (du quan) | 'no_res' | False."""
     low, target = limits(ctx, tc)
     auto = bool(tc.get("auto_tier", False))
     tier = pick_auto(ctx, tc, low, target) if auto else pick_tier(ctx, tc, low)
@@ -160,10 +274,11 @@ def train_once(ctx, tc):
         log.warning("Khong co cap linh nao mo khoa trong khoang T%d..T%d", low, tc.get("tier", 3))
         return False
     if target and (auto or tier == tc.get("tier", 3)):
+        target = target_for(ctx, tc, tier)
         owned = ocr.amount(ocr.text(ctx._img, OWNED_ROI, "0123456789,"))
         if owned is not None and owned >= target:
             log.info("Da du T%d: co %d >= %d (doi x linh moi doi) - khong luyen them", tier, owned, target)
-            return False
+            return "full"
     use_max(ctx, tc)
     ctx.tap_tpl("train/btn_train", wait=1.5)
     # P13l: popup "Thieu tai nguyen" -> bo sung bang goi trong tui ("Dung") roi bam Huan luyen lai; khong kim cuong
@@ -245,6 +360,38 @@ def queue_full(ctx):
         return None
 
 
+def train_tabs(ctx, tc, ok):
+    """Vua xu ly xong 1 loai (ket qua `ok`) -> doi sang tab CON CHAM DO, luyen tiep, khong thoat ra. -> ([ket qua tung
+    loai], con can mo lai bang "Doi ngu huan luyen"?)."""
+    out = [ok]
+    while ok not in ("no_res", "t3_full"):
+        cur, dots = wait_tab(ctx)
+        if cur is None:                              # khong thay hang tab -> cach cu: thoat ra, mo lai bang
+            return out, ok is True
+        ctx._train_done.add(getattr(ctx, "_train_tab", None) if ok is True else cur)
+        ctx._train_done.discard(None)
+        rest = [k for k in dots if k not in ctx._train_done]
+        if not rest and len(ctx._train_done) < len(TAB_X):
+            time.sleep(1.0)                          # 20/12 (#5: luyen 2 loai roi thoat, lat sau vao lai cho loai 3):
+            dots = wait_tab(ctx)[1]                  # man vua doi, cham do chua ve xong -> nhin lai 1 lan
+            rest = [k for k in dots if k not in ctx._train_done]
+        if not rest:
+            log.info("Huan luyen: khong con tab co cham do (da xem %s)", sorted(k + 1 for k in ctx._train_done))
+            return out, False
+        k = rest[0]
+        log.info("Huan luyen: doi sang tab %d (co cham do)", k + 1)
+        ctx.tap(TAB_X[k], TAB_Y, wait=1.0)
+        if wait_tab(ctx, want=k)[0] != k:
+            log.info("Huan luyen: tab %d khong mo duoc - bo", k + 1)
+            ctx._train_done.add(k)
+            ok = False
+            continue
+        ctx._train_tab = k
+        ok = train_here(ctx, tc)
+        out.append(ok)
+    return out, ok == "t3_full"                      # t3_full: vao lai de game focus lai bac cao nhat
+
+
 def run(ctx):
     tc = ctx.cfg["train"]
     n = 0
@@ -252,22 +399,30 @@ def run(ctx):
     if nr:
         log.info("Huan luyen: lan truoc thieu tai nguyen - bo toi %s", time.strftime("%H:%M", time.localtime(nr)))
         return 0
+    m = getattr(ctx, "mem", None)
+    fu = m.fact(ctx.dev.idx, FULL_FACT) if m else None
+    if fu and time.time() < float(fu):
+        log.info("Huan luyen: moi loai linh da du quan - bo toi %s", time.strftime("%H:%M", time.localtime(float(fu))))
+        return 0
     ctx.ensure_city()
     if queue_full(ctx):
         log.info("Huan luyen: moi nha linh dang luyen (icon cot trai x/x) - bo qua")
         return 0
-    for _ in range(tc.get("max_queues", 4) + 1):  # moi lan 1 nha linh; het nha ranh thi dung (+1: lan 't3_full' khong tinh)
+    ctx._train_done, seen = set(), []
+    for _ in range(tc.get("max_queues", 4) + 1):  # moi lan mo bang 1 lan; trong man thi doi loai bang tab co cham do
         try:
             ok = train_once(ctx, tc)
+            got, more = train_tabs(ctx, tc, ok)
         finally:
             ctx.back_out()
-        if ok == "t3_full":
-            continue
-        if ok is not True:
+        seen += got
+        n = seen.count(True)
+        if not more or n >= tc.get("max_queues", 4):
             break
-        n += 1
-        if tc.get("auto_tier") and n >= tc.get("max_queues", 4):
-            break
+    if seen and set(seen) <= {"full", "done"} and getattr(ctx, "mem", None) and ctx._train_done:
+        mins = tc.get("full_recheck_min", 60)
+        ctx.mem.set_fact(ctx.dev.idx, FULL_FACT, time.time() + mins * 60)
+        log.info("Huan luyen: moi loai linh ranh da du quan - %d phut sau xem lai", mins)
     if n:
         m = getattr(ctx, "mem", None)
         if m and m.fact(ctx.dev.idx, NORES_FACT):

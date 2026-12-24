@@ -151,3 +151,22 @@ def record(ctx, reads, source):
     if lv is not None:
         _commit(ctx, prev, lv)
     return lv
+
+
+HQ_CHECKED = "hq_checked"
+
+
+def check_hq_once(ctx):
+    """19/12 (#11 nha chinh 25 luu thanh 2 vi OCR roi chu so): moi tai khoan doc lai cap nha chinh o bang Thong tin Chi huy
+    truong 1 lan, TRUOC cac buoc xay. Doc khong duoc -> lan ghe sau thu lai."""
+    m = getattr(ctx, "mem", None)
+    if m is None or not ctx.cfg.get("observe", {}).get("read_hq", True) or m.fact(ctx.dev.idx, HQ_CHECKED):
+        return
+    try:
+        from bot.modules import observe
+        before = stored(ctx)
+        lv = observe.read_hq(ctx, every_h=0)
+        if lv and (lv != before or lv >= 5):      # giu nguyen cap qua thap = chua chac, lan sau doc lai
+            m.set_fact(ctx.dev.idx, HQ_CHECKED, time.time())
+    except Exception as e:      # noqa: BLE001 - khong de viec doc lai lam hong luot ghe
+        log.warning("Kiem lai cap nha chinh: loi %s", e)

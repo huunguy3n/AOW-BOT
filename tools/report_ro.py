@@ -278,16 +278,29 @@ def gem_metrics(q, cond, args):
     return {"by_src": by_src, "outside_shield": outside, "drops": drops, "unexplained": unexplained}
 
 
-def concurrency_metrics(q, cond, args):
+LIMIT = 2      # so may chay cung luc nguoi dung dat (schedule.parallel); main() doc lai tu cau hinh
+
+
+def configured_limit():
+    import yaml
+    from bot.state import Store
+    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config.yaml"),
+              encoding="utf-8") as f:
+        cfg = Store().cfg_for(yaml.safe_load(f))
+    return rollout.max_running((cfg.get("ldplayer") or {}).get("max_running", 2))
+
+
+def concurrency_metrics(q, cond, args, limit=None):
     """P6: so may chay cung luc tu visits (bat -> tat). Lan ghe chua dong (ended NULL) coi nhu dai 0."""
     pairs = [(st, en or st) for st, en in q(f"SELECT started, ended FROM visits WHERE {cond}", args)]
+    limit = limit or LIMIT
     peak, at = rollout.peak_concurrency(pairs)
     hourly = {}
     for h in sorted({int(s // 3600) for s, _ in pairs}):
         lo, hi = h * 3600, (h + 1) * 3600
         hourly[time.strftime("%d/%m %H:00", time.localtime(lo))] = rollout.peak_concurrency(
             [(max(s, lo), min(e, hi)) for s, e in pairs if s < hi and e > lo])[0]
-    return {"peak": peak, "peak_at": at, "over_limit_s": round(rollout.time_over(pairs, rollout.HARD_MAX_RUNNING), 1),
+    return {"peak": peak, "peak_at": at, "limit": limit, "over_limit_s": round(rollout.time_over(pairs, limit), 1),
             "hourly": hourly}
 
 
@@ -308,7 +321,7 @@ def p6_metrics(q, cond, args, m):
     verdict = {
         "buoc_khong_loi": health["ok_pct"] is not None and health["ok_pct"] >= OK_MIN_PCT,
         "kim_cuong_ngoai_khien": gems["outside_shield"] == 0,
-        "toi_da_2_may": conc["peak"] <= rollout.HARD_MAX_RUNNING,
+        "trong_gioi_han_may": conc["peak"] <= conc["limit"],
     }
     return {"steps": health, "gems": gems, "concurrency": conc, "indices": indices, "verdict": verdict}
 
@@ -329,8 +342,8 @@ def show_p6(p):
     if g["unexplained"]:
         print(f"     CAN XEM: kim cuong giam ma so khong ghi (may: so) {g['unexplained']} "
               "(co the OCR doc sai - xem anh/log cua may do)")
-    print(f"   may chay cung luc toi da {c['peak']} (tran {rollout.HARD_MAX_RUNNING}), qua tran {c['over_limit_s']} s"
-          f" -> {_ok(v['toi_da_2_may'])}")
+    print(f"   may chay cung luc toi da {c['peak']} (gioi han {c['limit']}), qua gioi han {c['over_limit_s']} s"
+          f" -> {_ok(v['trong_gioi_han_may'])}")
     if 0 < len(c["hourly"]) <= 26:
         print("     theo gio: " + ", ".join(f"{k} {n}" for k, n in c["hourly"].items()))
     elif c["hourly"]:
@@ -503,6 +516,8 @@ def show_ml(mem, days, as_json=False):
 
 
 def main():
+    global LIMIT
+    LIMIT = configured_limit()
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=DB)
     ap.add_argument("--since", help="N gio truoc, hoac 'YYYY-mm-dd HH:MM'")

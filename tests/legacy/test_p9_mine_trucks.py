@@ -98,6 +98,9 @@ class Ctx:
     def back_out(self, n=1):
         self.taps.append("back")
 
+    def save_debug(self, tag):
+        pass
+
     def find(self, *a, **k):
         return (1, 1, 1.0)
 
@@ -119,20 +122,23 @@ def test_normal_truck_recommend_save_depart_confirm(monkeypatch):
     assert c.taps == [M.GEAR, (150, 925), (380, 925), (268, 780), (400, 485)]
 
 
-def test_support_no_one_over_400m_does_not_depart(monkeypatch):
+def test_support_no_one_over_400m_reports_none(monkeypatch):
+    monkeypatch.setattr(M, "support_open", lambda img: True)
+    monkeypatch.setattr(M, "busy_rows", lambda img: [])
     monkeypatch.setattr(M, "support_rows", lambda img: [(132587832, (430, 297)), (159676080, (430, 471))])
     monkeypatch.setattr(buttons, "with_text", _with_text({"li\\w{0,2}n\\s*minh": (360, 115)}))
     c = Ctx({})
-    assert M.support_depart(c, 400_000_000, pages=2) is False
+    assert M.support_depart(c, 400_000_000, pages=2) == "none"
     assert (268, 780) not in c.taps and c.taps[-1] == "back"       # KHONG Xuat phat, dong bang
     assert (430, 297) not in c.taps and (430, 471) not in c.taps   # khong moi nguoi < 400M
 
 
 def test_support_invites_over_400m(monkeypatch):
+    monkeypatch.setattr(M, "support_open", lambda img: True)
     monkeypatch.setattr(M, "support_rows", lambda img: [(375966435, (403, 581)), (410936678, (403, 411))])
     monkeypatch.setattr(buttons, "with_text", _with_text({}))
     c = Ctx({})
-    assert M.support_depart(c, 400_000_000)
+    assert M.support_depart(c, 400_000_000) == "hired"
     assert (403, 411) in c.taps and (403, 581) not in c.taps
 
 
@@ -142,9 +148,19 @@ def test_run_stops_refresh_on_1_0_and_when_counter_zero(monkeypatch):
     monkeypatch.setattr(ocr, "text", lambda img, roi, *a, **k: next(labels, "0/4") if roi in rois else "")
     monkeypatch.setattr(M, "plus_marks", lambda img: [(153, 478)])
     monkeypatch.setattr(M, "rarity_letter", lambda img: "N")
+    monkeypatch.setattr(__import__("bot.modules.play", fromlist=["x"]), "has_crystal", lambda ctx, img, roi: False)
     monkeypatch.setattr(M, "normal_depart", lambda ctx: ctx.taps.append("depart") or True)
     c = Ctx({})
     c.cfg = {"mine_trucks": {"max_trucks": 1}}
     assert M.run(c) == 1
     assert M.REFRESH not in c.taps                          # "1/0" -> khong lam moi
     assert "depart" in c.taps
+
+
+def test_no_crystal_on_real_n_truck():
+    """24/12: xe N that (hom vang, tang toc, the xanh) tung bi doc la co tinh the vi nhan theo mau xanh."""
+    from bot import vision
+    from bot.modules import play
+    img = _img(f"{FB}/xe_mo_1_lam_moi_mien_phi.png")
+    ctx = types.SimpleNamespace(v=vision.Vision("templates"))
+    assert not play.has_crystal(ctx, img, M.CARGO_ROI)

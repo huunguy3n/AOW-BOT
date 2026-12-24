@@ -16,16 +16,12 @@ def sched_cfg(switch, mode="agent"):
     return {"schedule": {"mode": mode}, "stepgate": {}, "warday": {"enabled": False}, "agent": {"enabled": switch}}
 
 
-def test_switch_off_machine_keeps_gather_in_legacy_schedule():
-    """Cong tac tat: may chon Agent chay nhu may thuong - gather KHONG bi bo (truoc P6 bi bo -> khong ai gui quan)."""
+def test_agent_never_removes_gather_from_the_schedule():
+    """Chu du an 24/12: agent mac dinh bat, chay cuoi luot - lich van giu buoc thu thap."""
     now = time.time()
-    v = scheduler.decide_one(SchedMem(), 0, ORDER, ON, sched_cfg(False), now)
-    assert "gather" in v.steps
-    assert "gather" in scheduler.piggyback_steps(SchedMem(), 0, ORDER, ON, sched_cfg(False), now)
-    steps_on = scheduler.piggyback_steps(SchedMem(), 0, ORDER, ON, sched_cfg(True), now)
-    assert "gather" not in steps_on
-    v_on = scheduler.decide_one(SchedMem(), 0, ORDER, ON, sched_cfg(True), now)
-    assert "gather" not in v_on.steps
+    for switch in (False, True):
+        assert "gather" in scheduler.decide_one(SchedMem(), 0, ORDER, ON, sched_cfg(switch), now).steps
+        assert "gather" in scheduler.piggyback_steps(SchedMem(), 0, ORDER, ON, sched_cfg(switch), now)
 
 
 class Store:
@@ -43,11 +39,11 @@ def runner_with(parallel, max_running):
     return r
 
 
-def test_runner_never_more_than_two_threads():
+def test_runner_threads_follow_config():
     assert runner_with(2, 2)._parallel() == 2
-    assert runner_with(5, 5)._parallel() == 2         # config sai van chi 2
+    assert runner_with(5, 5)._parallel() == 5         # chu du an 24/12: khong con tran 2
     assert runner_with(3, 1)._parallel() == 1
-    assert runner_with(2, 9).effective_settings()["max_running"] == 2
+    assert runner_with(0, 2)._parallel() == 1
 
 
 class FakeConsole(device.LDConsole):
@@ -71,9 +67,9 @@ class FakeConsole(device.LDConsole):
         return list(self.on)
 
 
-def test_ldconsole_refuses_third_machine(monkeypatch):
+def test_ldconsole_respects_configured_limit(monkeypatch):
     monkeypatch.setattr(device.time, "sleep", lambda s: None)
-    c = FakeConsole([0, 1], max_running=5)            # cau hinh 5 -> van cat ve 2
+    c = FakeConsole([0, 1], max_running=2)
     assert c.max_running == 2
     assert c.launch(3) is False and c.launched == []
     c2 = FakeConsole([0], max_running=2)
@@ -122,8 +118,17 @@ def test_web_switch_status_and_validation():
     assert c.get("/api/agent").get_json()["status"]["1"] == "blocked"
 
 
-def test_config_yaml_default_switch_off():
+def test_config_yaml_default_switch_on():
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
-    assert cfg["agent"]["enabled"] is False
+    assert cfg["agent"]["enabled"] is True
     assert cfg["ldplayer"]["max_running"] <= 2 and cfg["schedule"]["parallel"] <= 2
+
+
+def test_web_parallel_overrides_max_running():
+    """schedule.parallel tren web de ldplayer.max_running -> bat duoc may thu 3 khi nguoi dung dat 3."""
+    from bot.state import Store as RealStore
+    s = RealStore.__new__(RealStore)
+    s.settings = {"global": {"schedule": {"parallel": 3}}}
+    cfg = s.cfg_for({"ldplayer": {"max_running": 2}, "schedule": {"parallel": 2}})
+    assert cfg["ldplayer"]["max_running"] == 3

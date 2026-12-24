@@ -74,6 +74,28 @@ def loot_trucks(img):
     return out
 
 
+COLOR_RAR = {"orange": "SSR", "purple": "SR", "blue": "R", "green": "N"}
+# xe R (xanh duong) / N (xanh la dam) - do tren 8 khung ban do that 21-23/12 (logs/inv/loot_burn_miss)
+LOW_TRUCKS = (("blue", 95, 118, 90, 60), ("green", 60, 95, 40, 40))
+
+
+def road_trucks(img, rar):
+    """Xe tren duong dung loai `rar` (tuy chon loot.rarity theo tai khoan). -> [(mau, x, y)]"""
+    out = [t for t in loot_trucks(img) if COLOR_RAR[t[0]] in rar]
+    low = [c for c in LOW_TRUCKS if COLOR_RAR[c[0]] in rar]
+    if not low:
+        return out
+    H, S, V = cv2.split(cv2.cvtColor(img, cv2.COLOR_BGR2HSV))
+    for name, lo, hi, smin, vmin in low:
+        m = ((H >= lo) & (H <= hi) & (S >= smin) & (V >= vmin)).astype(np.uint8)
+        m[:240], m[760:], m[:, :70], m[:, 470:] = 0, 0, 0, 0          # co hai ben duong
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
+        n, _, st, c = cv2.connectedComponentsWithStats(m)
+        out += [(name, int(c[i][0]), int(c[i][1])) for i in range(1, n)
+                if st[i][4] >= 250 and 20 <= st[i][2] <= 90 and 30 <= st[i][3] <= 120]
+    return out
+
+
 def has_fire(img, x, y, box=(45, 40, 85), min_px=40):
     """P13b: xe co LUA / khoi (da bi cuop, anh chu du an xe_co_lua_bo_qua.png 2026-11-25): ngon lua vang-cam rat sang
     (H 12-32, S >= 150, V >= 215) o PHIA SAU xe (lech xuong ~55 px so voi tam than xe cam/tim), thanh phan >= min_px
@@ -147,12 +169,12 @@ def crystal_item(img, roi=CRYSTAL_ROI, min_px=120):
     return int(((H >= 85) & (H <= 110) & (S >= 60) & (S <= 210) & (V >= 170)).sum()) >= min_px
 
 
-def has_crystal(ctx, img):
+def has_crystal(ctx, img, roi=CRYSTAL_ROI):
     """Anh mau play/item_crystal (neu da cat) truoc, khong co thi theo mau."""
     from bot import tplneed
     if tplneed.has(ctx.v, "play/item_crystal", "vat pham pha le xanh tren popup xe"):
-        return bool(ctx.v.find(img, "play/item_crystal", th=0.8, roi=CRYSTAL_ROI))
-    return crystal_item(img)
+        return bool(ctx.v.find(img, "play/item_crystal", th=0.8, roi=roi))
+    return crystal_item(img, roi)
 
 
 REFRESH_MAX = 50           # chu du an 2026-11-27: moi luot ghe lam moi toi khi cuop duoc 1 xe hoac 50 lan
@@ -207,13 +229,14 @@ def refresh_trucks(ctx, lc):
 
 
 def popup_rarity(img):
-    """Chu SSR (vang H~21) / SR (tim H~135) o goc trai tren popup xe."""
+    """Chu SSR (vang H~21) / SR (tim H~135) / R (xanh duong) / N (xanh la) o goc trai tren popup xe."""
     hsv = cv2.cvtColor(img[520:560, 65:165], cv2.COLOR_BGR2HSV).reshape(-1, 3)
     r = hsv[(hsv[:, 1] > 120) & (hsv[:, 2] > 150)]
     if len(r) < 200:
         return None
     h = float(np.median(r[:, 0]))
-    return "SSR" if 10 <= h <= 35 else "SR" if 120 <= h <= 165 else None
+    return "SSR" if 10 <= h <= 35 else "SR" if 120 <= h <= 165 else "R" if 90 <= h <= 118 else \
+        "N" if 40 <= h <= 85 else None
 
 
 def _digits(img, roi):
@@ -422,7 +445,8 @@ def world_rarity(img):
     if len(r) < 200:
         return None
     hue = float(np.median(r[:, 0]))
-    return "SSR" if 10 <= hue <= 35 else "SR" if 120 <= hue <= 165 else "N" if 40 <= hue <= 85 else None
+    return "SSR" if 10 <= hue <= 35 else "SR" if 120 <= hue <= 165 else "N" if 40 <= hue <= 85 else \
+        "R" if 90 <= hue <= 118 else None
 
 
 def server_toast(img):
@@ -493,15 +517,28 @@ def loot(ctx):
     lc = ctx.cfg.get("loot", {})
     if not lc.get("enabled", True):
         return 0
+    # chu du an 17/12: cuop TOI KHI het luot (X/4 = 0) hoac du loot.refresh_max (50) lan lam moi trong luot ghe -
+    # truoc day danh 1 tran la dung. Thua khong mat luot (game van ghi 4/4) -> tran thua cung danh tiep xe khac
+    # (xe da thua nho theo ten); max_fights la tran an toan.
     tries = max(1, lc.get("max_attempts", 10))
-    for k in range(tries):
+    fights_cap = max(1, lc.get("max_fights", 12))
+    cap = lc.get("refresh_max", REFRESH_MAX)
+    fights = k = 0
+    while True:
         r = _loot_once(ctx, lc)
-        if r != "retry":
-            return r
-        if k + 1 >= tries or not _reopen_mine(ctx):
+        if r == "retry":
+            k += 1
+        elif r:
+            fights += 1
+        else:
+            return fights                               # het luot / khong con xe sau khi lam moi / loi man
+        if cap and getattr(ctx, "_loot_refresh", 0) >= cap:
+            log.info("Cuop boc: da lam moi du %d lan trong luot ghe - dung", cap)
+            break
+        if k >= tries or fights >= fights_cap or not _reopen_mine(ctx):
             break
     ctx.ensure_city()
-    return 0
+    return fights
 
 
 def _loot_once(ctx, lc):
@@ -516,22 +553,21 @@ def _loot_once(ctx, lc):
         return 0
     left = loot_left(img)
     _note_left(ctx, left)
-    log.info("Cuop boc: con %s/4 luot, %d xe cam/tim tren duong", left, len(loot_trucks(img)))
+    rar = tuple(lc.get("rarity") or ["SSR", "SR"])
+    log.info("Cuop boc: con %s/4 luot, %d xe %s tren duong", left, len(road_trucks(img, rar)), "/".join(rar))
     if left == 0:
         log.info("Cuop boc: het luot hom nay (reset %dh UTC)", lc.get("reset_utc", 4))
         return 0
-    if ctx.march_full():
-        log.info("Cuop boc: het quan doan ranh (hanh quan day) - de lan sau")
-        return 0
+    # chu du an 17/12: cuop xe va quan doan khong anh huong toi nhau (doi hinh rieng, khong hanh quan) ->
+    # KHONG kiem "Hanh quan x/y" (truoc day 11/15 luot ghe #1 bo vi het quan doan ranh)
     lm = _loot_mem(ctx)
     legion = lm.get("legion")
     pmargin = lc.get("power_margin", 0.0)
     account = _account_power(ctx)
-    rar = tuple(lc.get("rarity", ["SSR", "SR"]))
     crystal_only = lc.get("crystal_only", True)
     cands = []                                          # doc tung xe cam/tim -> chon doi thu YEU NHAT dat nguong
     for _round in range(1 + lc.get("refresh_max", REFRESH_MAX)):
-        for col, x, y in loot_trucks(img)[:8]:
+        for col, x, y in road_trucks(img, rar)[:8]:
             if is_burning(img, x, y):                   # P7-6: xe dang chay (da bi cuop) -> KHONG BAO GIO danh
                 log.info("Cuop boc: xe %s @%d,%d co lua/khoi hoac dau X (da bi cuop) - bo, khong mo popup", col, x, y)
                 continue
@@ -564,7 +600,8 @@ def _loot_once(ctx, lc):
             break
         img = ctx.shot()
     if not cands:
-        log.info("Cuop boc: khong co xe SR/SSR cho pha le nao trong nguong luc chien")
+        log.info("Cuop boc: khong co xe %s%s nao trong nguong luc chien", "/".join(rar),
+                 " cho pha le" if crystal_only else "")
         return 0
     pw, x, y, name = min(cands)
     burning, map_frame = burning_over_frames(ctx, x, y)
@@ -625,6 +662,7 @@ def _loot_once(ctx, lc):
         if ratio:
             lm["ratio_bad"] = min(lm.get("ratio_bad") or ratio, ratio)
     elif r == "win":
+        _mark_skip(lm, name, pw)                        # 17/12: cuop tiep trong luot ghe -> khong chon lai xe vua cuop
         lm["win_max"] = max(lm.get("win_max") or 0, pw)
         if ratio:
             lm["ratio_ok"] = max(lm.get("ratio_ok") or 0, ratio)

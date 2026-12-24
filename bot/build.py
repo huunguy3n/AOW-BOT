@@ -32,17 +32,82 @@ def builders(ctx, img=None):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+SLOTS_KEY, SLOTS_AT = "builder_slots", "builder_slots_at"
+SLOTS_TTL_S = 24 * 3600      # doc lai so o tho moi ngay (o thue tam co the het han)
+
+
+def builder_slots(v, img):
+    """Bang "Tao doi ngu" (chu du an 24/12): so o tho DUNG DUOC. O thu 2 khoa ("Thue them ky su" / "Mo khoa" / "Dung
+    thu") -> 1; hai o deu co nut lam viec -> 2; khong phai bang nay / khong chac -> None. Ham thuan."""
+    from bot import buttons
+    if not v.has("build/msg_no_builder"):
+        return None
+    t = v.find(img, "build/msg_no_builder")
+    if not t:
+        return None
+    tx, ty = t[0], t[1]
+    x, y = max(0, tx - 230), ty + 40
+    w, h = min(460, img.shape[1] - x), min(240, img.shape[0] - y)
+    text = buttons._norm(ocr.text(img, (x, y, w, h), psm=6, scale=2) or "")
+    if re.search(r"thue|mo\s*khoa|dung\s*thu", text):
+        return 1
+    rows = sorted(b.y for b in buttons.find(img, (tx + 110, y, min(150, img.shape[1] - tx - 110), h)))
+    return 2 if len(rows) >= 2 and rows[-1] - rows[0] > 60 else None
+
+
+def note_slots(ctx, img):
+    """Dang thay bang tho xay -> nho so o cho tai khoan nay. -> 1 | 2 | None."""
+    n, m = builder_slots(ctx.v, img), getattr(ctx, "mem", None)
+    if n and m:
+        m.set_fact(ctx.dev.idx, SLOTS_KEY, n)
+        log.info("Tho xay: tai khoan co %d o tho dung duoc", n)
+    return n
+
+
+def probe_slots(ctx, img):
+    """Dang o thanh pho: moi ngay 1 lan cham icon bua o cot trai de mo bang tho xay, doc so o roi dong. KHONG bam nut
+    nao trong bang (Tang toc / Dung thu / Mo khoa). -> 1 | 2 | None."""
+    from bot import queues
+    m = getattr(ctx, "mem", None)
+    if not m or not ctx.v.has("build/msg_no_builder"):
+        return None
+    try:
+        if time.time() - float(m.fact(ctx.dev.idx, SLOTS_AT) or 0) < SLOTS_TTL_S:
+            return None
+    except (TypeError, ValueError):
+        pass
+    p = ctx.v.find(img, queues.ICONS["build"], th=0.8, roi=queues.COLUMN)
+    if not p:
+        return None
+    m.set_fact(ctx.dev.idx, SLOTS_AT, time.time())
+    ctx.tap(p[0], p[1], wait=2.0)
+    shot = ctx.shot()
+    n = note_slots(ctx, shot)
+    if ctx.v.find(shot, "build/msg_no_builder"):
+        ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8)
+    elif n is None:
+        ctx.save_debug("builder_panel_unknown")
+    ctx.ensure_city()
+    return n
+
+
 def max_builders(ctx, total=None):
     """P13f-1: so tho xay dung duoc = build.max_builders cua may (farm 1, #1 = 2), kep xuong theo y game bao neu it hon.
     KHONG lay y lam so tho (farm game bao 1/2 nhung o thu 2 chua mua). Khong bao gio thue / mua tho."""
     from aowbot.domain import builders as dom
+    m = getattr(ctx, "mem", None)
+    cfg_max = ctx.cfg.get("build", {}).get("max_builders", 1)
+    try:
+        seen = m.fact(ctx.dev.idx, SLOTS_KEY) if m else None
+    except Exception:  # noqa: BLE001
+        seen = None
+    cfg_max = seen if seen in (1, 2) else cfg_max      # doc duoc tren bang tho xay thi tin so doc
     if total is None:
-        m = getattr(ctx, "mem", None)
         try:
             total = m.fact(ctx.dev.idx, "builders_total") if m else None
         except Exception:  # noqa: BLE001
             total = None
-    return dom.effective_max(ctx.cfg.get("build", {}).get("max_builders", 1), total)
+    return dom.effective_max(cfg_max, total)
 
 
 def builder_state(ctx, img=None):
@@ -60,10 +125,42 @@ def note_started(ctx):
     return "started"
 
 
+def level_glyphs(img):
+    """(ham thuan) Cac chu so sau "Cap hien tai" = cum chu trang ben phai nhat -> [(x, y, w, h), ...] trong LEVEL_ROI."""
+    import cv2
+    import numpy as np
+    if not hasattr(img, "shape"):
+        return []
+    x, y, w, h = LEVEL_ROI
+    mask = (img[y:y + h, x:x + w].min(2) > 150).astype(np.uint8)
+    _, _, st, _ = cv2.connectedComponentsWithStats(mask, 8)
+    b = sorted(tuple(int(v) for v in s[:4]) for s in st[1:] if s[3] >= 9 and 3 <= s[2] <= 16)
+    if not b:
+        return []
+    run = [b[-1]]
+    for c in b[-2::-1]:
+        if run[0][0] - (c[0] + c[2]) > 4:      # khe rong hon khe giua 2 chu so = dau cach truoc so
+            break
+        run.insert(0, c)
+    return run
+
+
 def screen_level(img):
+    """Cap cong trinh tren man Tang cap. Chu du an 19/12 (#11 nha chinh 25 doc thanh 2 -> xay tiep nhu tai khoan moi; "10"
+    luon doc thanh "1"): dem so chu so bang hinh, cat sat roi OCR; OCR ra IT chu so hon hinh -> None (khong doan)."""
     import re
+    g = level_glyphs(img)
+    if g:
+        x, y, _, h = LEVEL_ROI
+        x0, x1 = g[0][0] - 5, g[-1][0] + g[-1][2] + 5
+        t = ocr.text(img, (x + x0, y, x1 - x0, h), "0123456789", scale=4, pad=20)
+        if t.isdigit() and len(t) == len(g) and 1 <= int(t) <= MAX_LEVEL:
+            return int(t)
     m = re.search(r"(\d+)", ocr.text(img, LEVEL_ROI, "0123456789"))
     lv = int(m.group(1)) if m else None
+    if lv is not None and len(g) == 2 and lv < 10:
+        log.info("Doc cap cong trinh ra %d nhung tren man co 2 chu so - bo", lv)
+        return None
     if lv is not None and not 1 <= lv <= MAX_LEVEL:
         log.info("Doc cap cong trinh ra %d (ngoai 1..%d) - bo", lv, MAX_LEVEL)
         return None
@@ -444,6 +541,19 @@ def build_allowed(cfg):
     return bool(((cfg or {}).get("modules") or {}).get("upgrade", True))
 
 
+def cap_done(cfg, hq):
+    """(ham thuan) Chu du an 19/12: nha chinh da toi gioi han cua farm (build.hq_max_level) -> DUNG xay han, ke ca cong trinh
+    phu. Gioi han = cap toi da cua game (tai khoan chinh, 30) thi khong ap dung: cong trinh phu van nang."""
+    cap = ((cfg or {}).get("build") or {}).get("hq_max_level", MAX_LEVEL)
+    return hq is not None and cap < MAX_LEVEL and int(hq) >= cap
+
+
+def finished(ctx):
+    """Tai khoan da xay xong theo gioi han nha chinh? (cap nha chinh lay tu tri nho)"""
+    cfg = getattr(ctx, "cfg", None)
+    return cap_done(cfg, hqlevel.stored(ctx)) if cfg and getattr(ctx, "dev", None) is not None else False
+
+
 def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     """Dang o menu cong trinh (icon Tang cap) hoac man Tang cap. Tra ve: 'started' | 'hq_cap' |
     'blocked' (thieu dieu kien/tai nguyen/het tho) | 'expanded' (sau 'Nhay' da danh phien quan mo rong lanh tho) |
@@ -451,6 +561,10 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     cap = ctx.cfg.get("build", {}).get("hq_max_level", 22)
     ctx.settle()   # S1: camera con truot sau 'Den'/'Nhay' -> doc man khi da dung yen (A-INV-1: nut hien ngay sau do)
     ic = ctx.find("build/btn_upgrade_icon", fresh=False)
+    if ic and finished(ctx):
+        log.info("Nha chinh da toi gioi han %d - dung xay, khong nang cong trinh nao", cap)
+        ctx.back_out(1)
+        return "hq_cap"
     if ic:
         # chu du an 2026-11-21: cong trinh DANG XAY -> ghi nhan, khong lam lai toi khi xong; Lv.30 = toi da -> bo
         busy = menu_busy(ctx._img, ic[0], ic[1])
@@ -506,6 +620,10 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     if is_hq and hq_capped(ctx, img, lv):
         log.info("Nha chinh (cap %s) da toi gioi han %d - khong nang", lv if lv is not None else "?", cap)
         return "hq_cap"
+    if finished(ctx):
+        log.info("Nha chinh da toi gioi han %d - dung xay, khong nang cong trinh nao", cap)
+        ctx.back_out()
+        return "hq_cap"
     jump = first_jump(ctx.v, img)
     if jump:
         if depth >= max_depth:
@@ -543,6 +661,7 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     if ctx.v.find(img, "build/msg_no_builder"):
         # bang "Tao doi ngu": het tho ranh (tho thu 2 la tho thue chua mo). Co nut "Tang toc"/"Dung thu" -> KHONG bam
         log.info("Het tho xay ranh - dong bang, dung xay")
+        note_slots(ctx, img)
         ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8)
         ctx.back_out()
         return "no_builder"

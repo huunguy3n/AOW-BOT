@@ -68,7 +68,7 @@ def test_normal_truck_departs_and_logs_result(monkeypatch, caplog):
     plus = [[(153, 478)], []]
     monkeypatch.setattr(M, "plus_marks", lambda img: plus[0] if plus else [])
     monkeypatch.setattr(M, "rarity_letter", lambda img: "N")
-    monkeypatch.setattr(play, "crystal_item", lambda img, roi: False)
+    monkeypatch.setattr(play, "has_crystal", lambda ctx, img, roi: False)
 
     def depart(ctx):
         plus.pop(0)

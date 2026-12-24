@@ -116,3 +116,34 @@ def test_pick_main_account_keeps_best_tab_without_recommend(monkeypatch):
     """#1 (doi hinh tu xep): khong bam de xuat, giu tab tai lon nhat -> luat tai trong quay ra tim mo thap hon."""
     r, c = _pick(monkeypatch, {"1", "3"}, "1", idx=1, loads={"1": 100, "3": 300}, amount=400)
     assert r == "3" and c.rec == 0 and c.cur == "3"
+
+
+# ---------- 18/12: #1 bo buoc phan quan vi so quan doan cu ----------
+def _idle_ctx(reads):
+    from types import SimpleNamespace
+    facts, moves = {}, []
+    return SimpleNamespace(march_full=lambda: reads.pop(0), ensure_world=lambda: moves.append("world"),
+                           dev=SimpleNamespace(idx=1), facts=facts, moves=moves,
+                           mem=SimpleNamespace(set_fact=lambda i, k, v: facts.__setitem__(k, v)))
+
+
+def test_no_idle_rechecks_on_world_map():
+    from bot.modules import rebels
+    c = _idle_ctx([False])                             # doc tren BAN DO (so trong tri nho sai ca 2 chieu: 19/12)
+    assert not rebels.no_idle(c) and c.moves == ["world"] and not c.facts
+    c = _idle_ctx([True])                              # day that -> thu thap phai de danh
+    assert rebels.no_idle(c) and "rebels_starved" in c.facts
+
+
+def test_reserve_top_legion_until_daily_target(monkeypatch):
+    """19/12: #1 (co legion_levels) de danh ca khi phan quan chua tung thieu quan doan; du luot -> gui het."""
+    monkeypatch.setattr(warday, "gather_day", lambda cfg, now=None: False)
+    rc = {"rebels": {"min_hq_level": 15, "daily_target": 5, "legion_levels": {"1": 30, "2": 25}}}
+    assert gather.rebels_reserve(ctx(cfg=rc)) == 1
+    assert gather.rebels_reserve(ctx(done=5, cfg=rc)) == 0
+
+
+def test_top_legion_from_table():
+    from bot.modules import rebels
+    assert rebels.top_legion({"legion_levels": {"2": 25, "1": 30, "3": 25}}) == "1"
+    assert rebels.top_legion({"legion_levels": {"2": 25, "4": 30}}) == "4" and rebels.top_legion({}) is None

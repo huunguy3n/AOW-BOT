@@ -292,13 +292,13 @@ def test_no_march_only_drops_rebel_pins(monkeypatch):
              notify.intel_pins.Pin(300, 500 - dy, "skull", "gold", 0.9),
              notify.intel_pins.Pin(200, 700 - dy, "crate", "green", 0.9)]
     monkeypatch.setattr(notify.intel_pins, "find_pins", lambda img, v: heads)
-    results = iter(["no_march", "skipped"])
+    results = iter(["skipped", "no_march"])
     monkeypatch.setattr(notify, "done_ticks", lambda img: [])
     monkeypatch.setattr(notify, "energy", lambda c: 99)
     monkeypatch.setattr(notify, "intel_mission", lambda c: next(results))
     monkeypatch.setattr(notify.time, "sleep", lambda s: None)
     notify.intel(ctx, 6)
-    assert ctx.pins == [(100, 265), (200, 665)]          # phan quan 1 -> no_march; phan quan 2 bo; hop tiep te van lam
+    assert ctx.pins == [(200, 665), (100, 265)]          # 20/12: tiep te truoc; phan quan 1 -> no_march; phan quan 2 bo
     assert notify.intel_no_legion(ctx) and notify.intel_stopped(ctx) is None
     assert not notify.intel_no_legion(Visit())           # luot ghe sau (ctx moi) lam binh thuong
 

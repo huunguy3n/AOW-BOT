@@ -28,13 +28,13 @@ def test_default_config_is_off():
     assert not R.agent_switch({"agent": None})
 
 
-@pytest.mark.parametrize("v, want", [(2, 2), (1, 1), (3, 2), (99, 2), (0, 1), (-5, 1), (None, 1), ("x", 1),
+@pytest.mark.parametrize("v, want", [(2, 2), (1, 1), (3, 3), (99, 99), (0, 1), (-5, 1), (None, 1), ("x", 1),
                                      ("2", 2)])
-def test_max_running_hard_cap(v, want):
+def test_max_running_min_one(v, want):
     assert R.max_running(v) == want
 
 
-@pytest.mark.parametrize("par, mx, want", [(2, 2, 2), (5, 5, 2), (1, 2, 1), (2, 1, 1), (None, 2, 1), (3, None, 1)])
+@pytest.mark.parametrize("par, mx, want", [(2, 2, 2), (5, 5, 5), (1, 2, 1), (2, 1, 1), (None, 2, 1), (3, None, 1)])
 def test_parallel_slots(par, mx, want):
     assert R.parallel_slots(par, mx) == want
 

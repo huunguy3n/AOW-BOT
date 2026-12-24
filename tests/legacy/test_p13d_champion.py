@@ -341,7 +341,7 @@ def test_from_tab_backs_off_after_fruitless_visit(monkeypatch):
     ctx.mem = _Mem()
     assert C.from_tab(ctx) == 0 and ctx.mem.f["champion_none_at"]
     ctx.taps.clear()
-    assert C.from_tab(ctx) is None and not ctx.taps                 # con trong thoi gian cho
+    assert C.from_tab(ctx) == C.SKIP and not ctx.taps               # con trong thoi gian cho
     ctx.mem.f["champion_none_at"] = time.time() - 61 * 60
     monkeypatch.setattr(C, "handle", lambda ctx, max_bets: 3)
     assert C.from_tab(ctx) == 3 and ctx.mem.f["champion_none_at"] is None

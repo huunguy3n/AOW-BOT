@@ -69,6 +69,10 @@ CREATE TABLE IF NOT EXISTS gather_dur (
   id INTEGER PRIMARY KEY, inst INTEGER NOT NULL, at REAL NOT NULL, depart INTEGER NOT NULL, rtype TEXT NOT NULL,
   level INTEGER NOT NULL, tab TEXT, load INTEGER, secs INTEGER NOT NULL, UNIQUE(inst, depart));
 CREATE INDEX IF NOT EXISTS gather_dur_k ON gather_dur(inst, rtype, level);
+CREATE TABLE IF NOT EXISTS gather_secs (
+  id INTEGER PRIMARY KEY, inst INTEGER NOT NULL, at REAL NOT NULL, depart INTEGER NOT NULL, rtype TEXT NOT NULL,
+  level INTEGER NOT NULL, tab TEXT, load INTEGER, secs INTEGER NOT NULL, UNIQUE(inst, depart));
+CREATE INDEX IF NOT EXISTS gather_secs_k ON gather_secs(inst, rtype, level);
 CREATE INDEX IF NOT EXISTS exp_tpl ON exp(tpl, x, y);
 CREATE INDEX IF NOT EXISTS runs_inst_t ON runs(inst, started);
 CREATE INDEX IF NOT EXISTS visits_inst_t ON visits(inst, started);

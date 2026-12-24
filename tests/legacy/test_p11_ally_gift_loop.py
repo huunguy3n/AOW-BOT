@@ -250,3 +250,9 @@ def test_all_entry_points_use_gift_loop(monkeypatch):
     assert calls == ["loop"] * 3
     src = "".join(Path(m.__file__).read_text(encoding="utf-8") for m in (reddots, rewards))
     assert "btn_gift_claim_all" not in src                  # khong con nhanh nhan 1 trang rieng
+
+
+@pytest.fixture(autouse=True)
+def _plain_close(monkeypatch):
+    """23/12: ctx gia khong co find -> dong bang qua theo duong cu (test_gift_popup_close kiem rieng)."""
+    monkeypatch.setattr(alliance, "close_gift_popup", lambda ctx: ctx.dismiss_reward())

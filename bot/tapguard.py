@@ -44,6 +44,12 @@ class TapGuard:
         self.black[self.key(scope, x, y)] = why
         log.info("Danh sach den (%s) @%d,%d: %s - bo qua toi het lan ghe", scope, x, y, why)
 
+    def forget(self, scope):
+        """Bo moi muc da cam cua 1 pham vi (toa do man hinh khong con nghia khi camera ban do bay sang cho khac)."""
+        self.fails = {k: v for k, v in self.fails.items() if k[0] != scope}
+        self.black = {k: v for k, v in self.black.items() if k[0] != scope}
+        self.zones = [z for z in self.zones if z[0] != scope]
+
     def keep(self, scope, pts):
         """Loc toa do chua bi danh sach den."""
         return [p for p in pts if not self.blocked(scope, p[0], p[1])]

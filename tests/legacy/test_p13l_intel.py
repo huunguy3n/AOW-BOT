@@ -145,7 +145,7 @@ def test_losing_blocks_only_that_class(monkeypatch, caplog):
     mem = Mem(100000)
     first = _run(monkeypatch, IntelCtx(mem), lambda cls: "lose" if cls == "guns-purple" else "win")
     assert first.count("guns-purple") == 1                       # ghim sung tim thu 2 bi bo ngay trong luot
-    assert set(first) == set(EXPECTED.values()) - {"crate-gold"}   # hom cam bi che chan -> khong co pin_base
+    assert set(first) == set(EXPECTED.values())   # 20/12: hom cam bi che chan van lam (covered_pins)
     assert mem.facts[notify.LOST_CLASSES]["guns-purple"]["power"] == 100000
 
     mem.facts["resources"] = {"power": 104000}                  # luot ghe sau, tang chua du

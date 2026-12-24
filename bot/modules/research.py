@@ -200,6 +200,7 @@ def btn_roi(panel):
     top = max(0, int(panel[1]) - 60)
     return (200, top, 340, 960 - top)
 NORES_FACT = "research_nores"          # {"until": epoch, "n": so lan lien tiep}: het tai nguyen -> khong mo lai toi moc
+SIG_FACT = "research_capped_sig"      # [cap nha chinh, lan nang Vien nghien cuu xong] luc ghi SKIP_FACT
 SKIP_FACT = "research_skip"            # {khoa node: epoch}: node bam vao khong lam duoc gi -> bo qua toi moc
 
 
@@ -318,6 +319,11 @@ def node(ctx, depth=0, max_depth=4):
         after = ctx.settle()
         if ctx.v.find(after, "build/btn_upgrade") or ctx.v.find(after, "build/title_hq")                 or ctx.v.find(after, "build/btn_upgrade_icon"):
             kind = "hq" if ctx.v.find(after, "build/title_hq") else classify_building(building_title(after))
+            from bot import build
+            if build.finished(ctx):       # chu du an 19/12: dung xay -> node can nang cong trinh coi nhu cham moc
+                log.info("Nghien cuu can nang cong trinh nhung nha chinh da toi gioi han -> bo node, tim node khac")
+                ctx.back_out()
+                return "capped"
             if kind == "lab":
                 log.info("Nghien cuu can Vien nghien cuu len cap -> nang cap no truoc")
                 return upgrade_lab(ctx)
@@ -451,6 +457,38 @@ def live_skips(entries, now):
     return {k: v for k, v in (entries or {}).items() if isinstance(v, (int, float)) and v > now}
 
 
+def capped_sig(hq, lab_until, now):
+    """Dau hieu "co the mo khoa node moi": cap nha chinh + lan nang Vien nghien cuu gan nhat DA XONG. Ham thuan."""
+    try:
+        lab = int(float(lab_until)) if lab_until is not None and float(lab_until) <= now else None
+    except (TypeError, ValueError):
+        lab = None
+    return [hq, lab]
+
+
+def all_idle(tree, skips, branches, now, ttl_s, hq):
+    """Moi nhanh deu vua quet xong va khong con node lam duoc -> khong can mo Vien nghien cuu. Ham thuan."""
+    return bool(branches) and all(tree_branch_idle(tree, b, skips, now, ttl_s, hq) for b in branches)
+
+
+def fresh_skips(ctx, now):
+    """Node dang bi bo qua; nha chinh / Vien nghien cuu vua len cap -> quen het (node cham moc co the da mo)."""
+    m = getattr(ctx, "mem", None)
+    if not m:
+        return {}
+    i = ctx.dev.idx
+    sig, old = capped_sig(m.fact(i, "hq_level"), m.fact(i, "research_wait_lab_until"), now), m.fact(i, SIG_FACT)
+    skips = live_skips(m.fact(i, SKIP_FACT), now)
+    if old != sig:
+        m.set_fact(i, SIG_FACT, sig)
+        if old is not None and skips:
+            log.info("Nghien cuu: nha chinh / Vien nghien cuu doi cap -> thu lai %d node da bo qua", len(skips))
+            m.set_fact(i, SKIP_FACT, {})
+            m.set_fact(i, TREE_FACT, {})
+            return {}
+    return skips
+
+
 def pick_node(cands, skips, tab, page, now):
     """Node con nghien cuu duoc (a < b) theo uu tien tren -> duoi, trai -> phai, bo node dang bi bo qua (ham thuan).
     cands = [(x, y, a, b)] -> (x, y, a, b) | None."""
@@ -525,7 +563,7 @@ def pick_and_start(ctx, rc):
     Thieu tai nguyen -> ghi research_nores (gian chu ky) va dung. -> so nghien cuu da bat dau (0/1)."""
     m = getattr(ctx, "mem", None)
     now = time.time()
-    skips = live_skips(m.fact(ctx.dev.idx, SKIP_FACT) if m else None, now)
+    skips = fresh_skips(ctx, now)
     tree = m.fact(ctx.dev.idx, TREE_FACT) if m else None
     tree = tree if isinstance(tree, dict) else {}
     hq = m.fact(ctx.dev.idx, "hq_level") if m else None
@@ -615,6 +653,11 @@ def run(ctx):
     hq = st.get("hq_level")
     if hq is not None and hq < rc.get("min_hq", 7):
         log.info("Xuong kien truc cap %d < %d - chua co Vien nghien cuu, bo qua", hq, rc.get("min_hq", 7))
+        return 0
+    now = time.time()
+    if m and all_idle(m.fact(ctx.dev.idx, TREE_FACT), fresh_skips(ctx, now), rc.get("branch_order", [0, 1, 2]), now,
+                      rc.get("tree_ttl_h", 3) * 3600, m.fact(ctx.dev.idx, "hq_level")):
+        log.info("Nghien cuu: moi nhanh vua quet xong, khong con node lam duoc - khong mo Vien nghien cuu")
         return 0
     if not open_research(ctx):
         return 0

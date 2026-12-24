@@ -7,9 +7,9 @@ import collections, contextlib, json, logging, threading, time, traceback
 
 from bot.device import LDConsole, Device
 from bot.ctx import Ctx, Stuck, UnderAttack
-from bot import accounts, build, guide_tile, learngap, ocr
+from bot import accounts, build, guide_tile, learngap, ocr, prune
 from bot.memory import Memory
-from bot import hang, hqlevel, intel_watch, perf, quest_rules, queues, scheduler, stepgate, tapguard
+from bot import hang, hqlevel, hqplan, visit as visitlib, intel_watch, perf, quest_rules, queues, scheduler, stepgate, tapguard
 from aowbot.domain import builders as builders_dom, drain, rollout
 from aowbot.domain import warday as W
 from bot.modules import expand, tutorial, mainquest, construct, city, rewards, alliance, quests, campaign, notify, research, train, rebels, gather, daily, observe, defense, intel, reddots, play, upgrade, heal, warday, mission, shield, teams, siphon
@@ -63,7 +63,22 @@ def lost_plan(lost, rescues, rescue_max):
 def _vm(runner, idx):
     """So may LDPlayer chay tai khoan `idx` (bot/accounts.py). Runner gia khong co cau hinh -> idx."""
     cfg_for = getattr(getattr(runner, "store", None), "cfg_for", None)
-    return idx if cfg_for is None else accounts.vm_of(cfg_for(getattr(runner, "base_cfg", {})), idx)
+    if cfg_for is None:
+        return idx
+    cfg = cfg_for(getattr(runner, "base_cfg", {}))
+    if idx not in accounts.members(cfg):
+        return idx
+    got = getattr(runner, "_assigned", {}).get(idx)          # dang co luot: may da chia
+    if got is None:
+        got = _pick(runner, cfg, idx)
+    return accounts.vm_of(cfg, idx) if got is None else got
+
+
+def _pick(runner, cfg, idx, running=(), slots=None):
+    """May ranh cho tai khoan `idx` (accounts.pick_vm) | None."""
+    taken = set(getattr(runner, "_assigned", {}).values()) | set(getattr(runner, "_held", {}))
+    holding = getattr(getattr(runner, "store", None), "holding", None) or {}
+    return accounts.pick_vm(accounts.hosts(cfg), idx, holding, taken, running, slots)
 
 
 class Stop(Exception):
@@ -136,8 +151,9 @@ class Runner:
         self.ld = LDConsole(base_cfg["ldplayer"], lambda i: store.cfg_for(base_cfg, i).get("ldplayer"))
         self._stop = threading.Event()
         self._wake = threading.Event()
-        self.queue = collections.deque()  # instance bam "Chay ngay"
+        self.queue = collections.deque()  # instance bam "Dua len uu tien"
         self._busy = {}                   # idx -> luong dang chay may do (chay song song)
+        self._held = {}                   # 21/12: may -> ly do (them tai khoan tu web) - bot khong dung may nay
         self.mem = Memory()  # tri nho lau dai (A0: chi ghi de do moc chuan)
         self.thread = None
         ocr.init(base_cfg.get("gather", {}).get("tesseract_cmd"),
@@ -148,6 +164,12 @@ class Runner:
             if st.get("status") in ("running", "starting", "stopped") or st.get("last_error") == LEFTOVER_ERR:
                 self.store.update(int(k), status="idle", step=None, last_error=None)
         self.store.runner(state="stopped")
+        # 21/12: tai khoan them tu web nam trong settings.json (accounts.members) -> them vao so tai khoan (TAI CHO:
+        # web dung chung list nay)
+        for n in accounts.members(store.cfg_for(base_cfg)):
+            if n not in base_cfg["instances"]:
+                base_cfg["instances"].append(n)
+        base_cfg["instances"].sort()
         try:
             for idx, name in instance_names(self.ld).items():
                 if idx in base_cfg["instances"]:
@@ -176,6 +198,7 @@ class Runner:
                     self.ld.quit(i)
             except Exception as e:
                 log.warning("Khong tat duoc may con sot: %s", e)
+        self._quiet_unknown_hosts()
         self._t_started = time.time()
         self.thread = threading.Thread(target=self._loop, daemon=True, name="runner")
         self.thread.start()
@@ -187,10 +210,11 @@ class Runner:
         self.store.runner(state="stopping")
 
     def run_now(self, idx):
-        """Auto dang chay: chen may nay len dau hang doi. Auto dang tat: chay RIENG may nay 1 luot."""
+        """Auto dang chay: chen may nay len DAU hang doi. Auto dang tat: chay RIENG may nay 1 luot."""
         if self.running:
-            if idx not in self.queue:
-                self.queue.append(idx)
+            if idx in self.queue:
+                self.queue.remove(idx)
+            self.queue.appendleft(idx)
             self._wake.set()
             return
         self._stop.clear()
@@ -213,13 +237,99 @@ class Runner:
     # so luong = schedule.parallel, khong vuot ldplayer.max_running (LDConsole.launch giu khoa khi bat may).
     def _parallel(self):
         cfg = self.store.cfg_for(self.base_cfg)
-        # P6: tran cung 2 may (rollout.HARD_MAX_RUNNING) - config ghi lon hon cung chi 2
         return rollout.parallel_slots((cfg.get("schedule") or {}).get("parallel", 2), cfg["ldplayer"].get("max_running", 2))
 
     # ---------- nhieu tai khoan tren 1 may (bot/accounts.py) ----------
     def _blocked(self, idx):
-        """Tai khoan nay (hoac tai khoan khac tren CUNG may) dang chay."""
-        return idx in self._busy or any(_vm(self, b) == _vm(self, idx) for b in list(self._busy))
+        """Tai khoan nay dang chay, hoac khong may nao ranh cho no (may ban / dang duoc giu de them tai khoan)."""
+        cfg_for = getattr(getattr(self, "store", None), "cfg_for", None)
+        cfg = cfg_for(getattr(self, "base_cfg", {})) if cfg_for else {}
+        if idx in accounts.members(cfg):
+            return idx in self._busy or _pick(self, cfg, idx) is None
+        return (idx in self._busy or _vm(self, idx) in getattr(self, "_held", {})
+                or any(_vm(self, b) == _vm(self, idx) for b in list(self._busy)))
+
+    # 21/12 (chu du an): "Them tai khoan" tren web giu 1 may - moi tai khoan cua may do bo qua toi khi tra may
+    def hold_vm(self, vm, why):
+        self.__dict__.setdefault("_held", {})[vm] = why
+        self._holding(vm, None)          # luong them tai khoan se doi dinh danh tren may nay
+
+    def _holding(self, vm, idx):
+        save = getattr(getattr(self, "store", None), "set_holding", None)
+        if save:
+            save(vm, idx)
+
+    def _assign(self, idx):
+        """Chia may cho tai khoan dung chung `idx` truoc khi chay (giu toi het luot). -> True neu vua chia."""
+        cfg = self.store.cfg_for(self.base_cfg)
+        done = self.__dict__.setdefault("_assigned", {})
+        if idx not in accounts.members(cfg) or idx in done:
+            return False
+        try:
+            running = self.ld.running()
+        except Exception:  # noqa: BLE001 - ldconsole loi: chia theo may dang giu tai khoan / so nho
+            running = []
+        lc = cfg.get("ldplayer") or {}
+        vm = _pick(self, cfg, idx, running, lc.get("max_running"))
+        if vm is None:
+            return False
+        done[idx] = vm
+        log.info("Tai khoan #%d -> may #%d", idx, vm)
+        return True
+
+    def vm_now(self, idx):
+        """May dang chay / dang giu tai khoan `idx` | None (chua nap vao may nao)."""
+        got = getattr(self, "_assigned", {}).get(idx)
+        holding = getattr(self.store, "holding", None) or {}
+        return got if got is not None else next((v for v, i in holding.items() if i == idx), None)
+
+    def _quiet_unknown_hosts(self):
+        """May dung chung dang bat ma khong biet dang giu tai khoan nao (lan dau sau nang cap): tat game (force-stop,
+        khong dung du lieu) de phien cu khong da tai khoan vua nap o may khac."""
+        try:
+            cfg = self.store.cfg_for(self.base_cfg)
+            if not accounts.members(cfg):
+                return
+            lc, holding = cfg["ldplayer"], getattr(self.store, "holding", None) or {}
+            for vm in sorted(set(accounts.hosts(cfg)) & set(self.ld.running()) - set(holding)):
+                dev = Device(lc["adb"], vm, _serial(cfg, vm)).configure(lc)
+                if lc.get("game_package") and dev.app_alive(lc["game_package"]):
+                    dev.force_stop(lc["game_package"])
+                    log.info("May #%d: tat game cu (chua biet dang giu tai khoan nao)", vm)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Khong tat duoc game cu tren may dung chung: %s", e)
+
+    def release_vm(self, vm):
+        getattr(self, "_held", {}).pop(vm, None)
+        self._wake.set()
+
+    def held(self, idx):
+        """Ly do may cua tai khoan `idx` dang bi giu | None."""
+        held = getattr(self, "_held", None)
+        return held.get(_vm(self, idx)) if held else None
+
+    def busy_vms(self):
+        return {_vm(self, b) for b in list(self._busy)}
+
+    def busy_on(self, vm):
+        return vm in self.busy_vms()
+
+    def open_vm(self, vm, cfg):
+        """Bat may dung chung (neu tat, giu max_running), dam bao root, cho ADB -> Device cua may. Khong mo game."""
+        lc = cfg["ldplayer"]
+        self.ld.ensure_root(vm)
+        if not self.ld.launch(vm):
+            raise RuntimeError(f"Khong bat duoc may #{vm} (da du {lc.get('max_running', 2)} may chay?)")
+        dev = Device(lc["adb"], vm, _serial(cfg, vm)).configure(lc)
+        if not dev.wait_ready(lc.get("boot_timeout", 120)):
+            raise RuntimeError(f"May #{vm}: ADB khong tra loi")
+        if not self._has_root(accounts.Host(dev, lc.get("game_package")), dev):
+            log.warning("May #%d dang chay khong co root -> tat va bat lai", vm)
+            self.ld.quit(vm)
+            self.ld.ensure_root(vm)
+            if not (self.ld.launch(vm) and dev.wait_ready(lc.get("boot_timeout", 120))):
+                raise RuntimeError("Khong bat lai duoc may sau khi bat root")
+        return dev
 
     def _take(self):
         """Lay may "Chay ngay" dau hang doi co may ranh (dang chay roi thi bo). -> idx | None."""
@@ -232,12 +342,15 @@ class Runner:
         return None
 
     def _spawn(self, idx, **kw):
+        self._assign(idx)
+
         def work():
             try:
                 self.run_account(idx, **kw)
             except Exception:
                 log.error("Luong may %d loi: %s", idx, traceback.format_exc())
             finally:
+                getattr(self, "_assigned", {}).pop(idx, None)
                 self._busy.pop(idx, None)
                 self._wake.set()
         th = threading.Thread(target=work, daemon=True, name=f"#{idx}")   # ten luong hien trong log
@@ -377,6 +490,7 @@ class Runner:
 
     def _loop(self):
         log.info("Runner bat dau (%d may song song)", self._parallel())
+        prune.start(lambda: self.store.cfg_for(self.base_cfg))      # 20/12: tu don anh log cu
         self._log_settings()
         if self.store.cfg_for(self.base_cfg).get("schedule", {}).get("mode", "fixed") in ("smart", "agent"):
             return self._loop_smart()
@@ -532,7 +646,8 @@ class Runner:
         ends = {v.idx: scheduler.last_visit_end(self.mem, v.idx) or 0 for v in due}
         new = {v.idx for v in due
                if hqlevel.unfinished(self.mem.fact(v.idx, "tutorial_done"), self.mem.fact(v.idx, "hq_level"))}
-        return scheduler.pick_due(due, ends, new, lambda i: _vm(self, i))
+        shared = accounts.members(self.store.cfg_for(self.base_cfg))
+        return scheduler.pick_due(due, ends, new, lambda i: "chung" if i in shared else i)
 
     def _builder_idle_now(self, ctx):
         """So tho dung duoc dang ranh (doc hang cho xay tren thanh pho) -> (ranh, (dang xay, tong)) | (None, None)."""
@@ -549,6 +664,10 @@ class Runner:
     def _fill_builders(self, ctx, cfg, allowed, fs, t_visit, after, ret):
         """P13f-2: sau buoc `after` (tra `ret`) - tho RANH -> ten cac buoc xay can chay NGAY truoc buoc ke (hoac [])."""
         if time.time() - t_visit > (cfg.get("drain") or {}).get("max_visit_min", 30) * 60 + 600:
+            return []
+        if build.finished(ctx):      # chu du an 19/12: farm toi gioi han nha chinh -> tho ranh cung khong xay
+            return []
+        if hqplan.holding(ctx):      # 20/12: nha chinh cho tai nguyen (da biet so can, chua du) -> chen xay cung khong bam duoc
             return []
         try:
             idle, b = self._builder_idle_now(ctx)
@@ -578,7 +697,7 @@ class Runner:
 
     def siphon_start(self, ids):
         """Nut tong 'Hut tai nguyen' (chu du an 05/12): may chon -> go, xep ghe lan luot (gui het quan ra)."""
-        go = siphon.start(self.store, self.base_cfg, ids)
+        go = siphon.start(self.store, self.store.cfg_for(self.base_cfg), ids)
         threading.Thread(target=self._release_main, daemon=True, name="siphon-main").start()
         self.run_many(go)
         return go
@@ -588,22 +707,24 @@ class Runner:
         (va khong co luot ghe nao tren may do) -> tat game (am force-stop, khong dung du lieu) de khong da phien dien
         thoai. Luot dang chay tren tai khoan chinh tu dung o buoc ke tiep (run_account)."""
         cfg = self.store.cfg_for(self.base_cfg)
-        main = siphon.scfg(cfg)["main_idx"]
-        code = accounts.members(cfg).get(main)
-        vm = _vm(self, main)
-        try:
-            if main in self._busy or self._blocked(main) or vm not in self.ld.running():
-                return
-            pkg = cfg["ldplayer"].get("game_package")
-            dev = Device(cfg["ldplayer"]["adb"], main, _serial(cfg, vm), **({} if vm == main else {"vm": vm})).configure(cfg["ldplayer"])
-            if code and accounts.current(accounts.Host(dev, pkg), accounts.store_from(cfg)) != code:
-                return          # may chung dang giu tai khoan khac -> khong dung
-            if pkg and dev.app_alive(pkg):
-                dev.force_stop(pkg)
-                log.info("Hut tai nguyen: tat game tai khoan chinh #%d tren may #%d (chu du an dang nhap bang dien thoai)",
-                         main, vm)
-        except Exception as e:
-            log.warning("Hut tai nguyen: khong tat duoc game tai khoan chinh: %s", e)
+        for main in siphon.mains(cfg):
+            code = accounts.members(cfg).get(main)
+            vm = self.vm_now(main) if code else main          # 24/12: may dang giu tai khoan chinh
+            if vm is None:
+                continue
+            try:
+                if main in self._busy or vm not in self.ld.running() or vm in self.busy_vms():
+                    continue
+                pkg = cfg["ldplayer"].get("game_package")
+                dev = Device(cfg["ldplayer"]["adb"], main, _serial(cfg, vm), **({} if vm == main else {"vm": vm})).configure(cfg["ldplayer"])
+                if code and accounts.current(accounts.Host(dev, pkg), accounts.store_from(cfg)) != code:
+                    continue        # may chung dang giu tai khoan khac -> khong dung
+                if pkg and dev.app_alive(pkg):
+                    dev.force_stop(pkg)
+                    log.info("Hut tai nguyen: tat game tai khoan chinh #%d tren may #%d (chu du an dang nhap bang dien thoai)",
+                             main, vm)
+            except Exception as e:
+                log.warning("Hut tai nguyen: khong tat duoc game tai khoan chinh: %s", e)
 
     def siphon_stop(self):
         """Nut tong lan 2 'Thu quan ve': may out -> back, xep ghe (thu quan ve roi chay du vong)."""
@@ -922,8 +1043,6 @@ class Runner:
             enabled = {k: (k in modules) for k, _ in ORDER}
         # --modules tren dong lenh (why None) = chu du an muon chay dung buoc do -> khong qua stepgate
         explicit = modules is not None and why is None
-        if mode in ("smart", "agent") and rollout.agent_active(cfg):
-            enabled["gather"] = False   # SCH-X: hanh quan may agent do agent lo (ke ca lan ghe 'tran an toan' du buoc)
         short = mode == "timed"         # P8-3: luot NGAN trong khung Dang nhap hen gio
         tcfg = W.wcfg(cfg.get("warday"))
         t_visit0 = time.time()
@@ -938,12 +1057,19 @@ class Runner:
             perf.install_sleep_probe()          # 09/12: do cho CO DINH (time.sleep >= 0,2 s) theo file:dong
         perf.bind(pf)
         span = pf.span if pf else (lambda _k: contextlib.nullcontext())
+        own = self._assign(idx)          # chay don (khong qua _spawn): tu chia may, tra o cuoi luot
         vm = _vm(self, idx)
         code = accounts.members(cfg).get(idx)       # tai khoan dung chung may -> doi dinh danh truoc khi mo game
         try:
             if self._main_off(idx):    # 14/12: dang hut -> chu du an dang nhap tai khoan chinh bang dien thoai
                 log.info("Bo luot #%d: %s", idx, self._main_off(idx))
                 raise Stop()           # 'stopped': khong mo may / game, khong ghi loi, may chung khong bi tat
+            if self.held(idx):         # 21/12: may dang duoc giu de them tai khoan tu web
+                log.info("Bo luot #%d: may #%d dang %s", idx, vm, self.held(idx))
+                raise Stop()
+            if code and idx not in getattr(self, "_assigned", {}):
+                log.info("Bo luot #%d: khong co may ranh", idx)
+                raise Stop()           # khong dung may mac dinh: may do co the dang chay tai khoan khac
             why_not = accounts.conflict(cfg, idx)
             if why_not:
                 raise RuntimeError(why_not)
@@ -989,8 +1115,10 @@ class Runner:
             pkg = cfg["ldplayer"].get("game_package") or dev.find_package("warpath")
             if code:   # loi o day -> bo luot, KHONG mo game bang tai khoan khac
                 st.update(idx, status="running", step="doi tai khoan")
+                self._holding(vm, None)          # doi do dang thi coi nhu khong biet may dang giu gi
                 with span("_switch"):
                     ctx.after_swap = self._load_account(dev, vm, pkg, cfg, code)
+                self._holding(vm, idx)
             st.update(idx, status="running", step="mo game")
             with span("_runapp"):
                 self.ld.runapp(vm, pkg)
@@ -1034,6 +1162,7 @@ class Runner:
                 siphon.maybe_recall(ctx)
             except (Exception, Stuck) as e:
                 log.warning("Thu quan trai: loi %s", e)
+            hut = False
             if siphon.phase(st, idx) == siphon.GO:   # 05/12: nut tong -> may nay gui het quan ra roi tat
                 forced = True
                 st.update(idx, step="hut tai nguyen")
@@ -1042,6 +1171,7 @@ class Runner:
                     self._restart_game(ctx, idx, pkg, cfg)
                 siphon.run(ctx)   # chua vao duoc game -> giu go, vong lap ghe lai (_siphon_due)
                 enabled = {}  # bam tay "Hut tai nguyen": chi hut + quan sat
+                hut = True
             elif siphon.phase(st, idx) == siphon.OUT:   # 07/12: may dang hut -> gui lai quan thu thap da ve
                 forced = True
                 st.update(idx, step="hut tai nguyen (gui lai)")
@@ -1050,14 +1180,10 @@ class Runner:
                     self._restart_game(ctx, idx, pkg, cfg)
                 siphon.resend(ctx)
                 enabled = {}
-            if agent_event is not None and self.agent:
-                st.update(idx, step="agent")
-                with span("agent"):
-                    st.update(idx, agent_last=self.agent.session(ctx, idx, agent_event), agent_at=time.time())
-                if pf:
-                    self.mem.log_perf(visit, idx, "agent", pf.drain())
-                # sau agent: cac buoc cu den han (modules) van chay - lan ghe agent khong con bo qua cham do
-            if short or (not forced and self._timed_due(idx, cfg)):
+                hut = True
+            # 20/12 (#10 01:51 luot hut trong khung -> mat ruong hen gio): luot hut van nhan ruong, SAU khi da gui quan
+            hut_ok = hut and siphon.phase(st, idx) == siphon.OUT
+            if short or ((hut_ok or not forced) and self._timed_due(idx, cfg)):
                 st.update(idx, step="dang nhap hen gio")
                 with span("timed_login"):
                     self._timed_claim(ctx, idx, cfg)   # P8-3: ruong "Dang nhap hen gio" DAU TIEN
@@ -1078,12 +1204,16 @@ class Runner:
             if not forced and not explicit:
                 ctx.visit_deadline = newbie_deadline(t_visit0, self.mem.fact(idx, "tutorial_done"),
                                                      self.mem.fact(idx, "hq_level"))
+            if not forced and not explicit and not short and not new_acc:
+                hqlevel.check_hq_once(ctx)      # 19/12: cap nha chinh doc sai (25 -> 2) -> xac nhan lai 1 lan truoc khi xay
             if (cfg.get("priority") or {}).get("idle_first", True) and not forced and not short and not new_acc:
                 try:   # o rong (tho 0/2, nghien cuu 0/1, huan luyen x/3) -> lam truoc (chu du an 2026-11-22)
                     ctx.ensure_city()
                     qs0 = queues.read(self.vision, ctx.shot(), observe.known_totals(ctx))
                     bq0 = qs0.get("build")
                     idle0 = drain.idle_slots(qs0, build.max_builders(ctx, bq0[1] if bq0 else None))   # P13e-1
+                    if build.finished(ctx):
+                        idle0 = [k for k in idle0 if k != "build"]
                     if idle0:
                         names = drain.prioritize([n for n, _ in ORDER], idle0, enabled)
                         by0 = dict(ORDER)
@@ -1140,6 +1270,7 @@ class Runner:
             cut = False   # P15: tai khoan moi da het gio luot ghe
             ctx.visit_done = done   # reddots: biet buoc nao vua chay xong ma khong lam duoc gi
             ctx.ally_mine = None   # P13b: None | 'deferred' (hoan cuoi luot) | 'sent' | 'done'
+            ctx.visit_ran = {}        # 20/12: viec da lam trong luot (cham do hay buoc rieng) -> khong lam lai (bot/visit.py)
             ctx.visit_kinds = set()   # P13-2: viec reddots da xu ly trong lan ghe nay (rewards / mission khong lam lai)
             ctx.tap_guard = tapguard.TapGuard()   # P12-2: toa do cham 2 lan vo hieu -> danh sach den trong lan ghe
             dcfg = cfg.get("drain") or {}
@@ -1227,7 +1358,7 @@ class Runner:
                 if scheduler.war_blocks(self.mem, idx, name, cfg, time.time()):
                     log.info("-- Bo buoc %s: ngay chien tranh SVS (cam thu thap)", name)
                     continue
-                if name == "rebels" and ctx.march_full():
+                if name == "rebels" and rebels.no_idle(ctx):      # 18/12: ra ban do kiem so that, khong tin so cu
                     log.info("-- Bo buoc rebels: het quan doan ranh (hanh quan day)")
                     continue
                 if name in scheduler.WORLD_STEPS and not ctx.world_ready():
@@ -1243,6 +1374,12 @@ class Runner:
                     if lg_.skip:     # R4 (13/12): buoc gia tri thap tren tai khoan nay -> gian (tu hoc tu bang runs)
                         log.info("-- Bo buoc %s: %s", name, lg_.why)
                         continue
+                    if name not in rerun and not (block and name in block[2]):
+                        dup, r_ = visitlib.ran_lately(ctx, name, time.time())
+                        if dup:      # 20/12: cham do vua lam dung viec nay trong luot ghe
+                            log.info("-- Bo buoc %s: cham do da lam trong luot ghe nay", name)
+                            done[name] = r_
+                            continue
                 self._check()
                 if self._main_off(idx):      # 14/12: vua bam Hut tai nguyen giua luot tai khoan chinh -> nhuong ngay
                     log.info("Dung luot #%d: %s", idx, self._main_off(idx))
@@ -1319,6 +1456,7 @@ class Runner:
                     b0 = getattr(ctx, "builds_started", 0)
                     ret = mod.run(ctx)
                     done[name] = ret
+                    visitlib.note_ran(ctx, name, ret, time.time())
                     if len(ctx.debug_shots) > n0:  # module tu luu anh = co cho khong on (ket, khong thay...)
                         res, shot = "warn", ctx.debug_shots[-1]
                     elif self.vision.miss_hits > m0:  # chay xong nhung co cho bo qua vi thieu anh mau
@@ -1428,6 +1566,20 @@ class Runner:
                         raise RuntimeError("%d buoc lien tiep khong ve duoc thanh pho (man cuoi %s), da cuu %d lan - "
                                            "bo luot may nay" % (lost, last_scr, rescues))
                 # (blind >= 2: lan dau thay o #2 2026-11-19 - P9-1 xu ly cung cho voi Device.dead o tren)
+            # chu du an 24/12 (agent mac dinh): agent chay CUOI luot, sau cac buoc cu - thu thap van la buoc cuoi cua lich
+            # (P7-1), agent chi lap cho trong con lai va hen lan ghe theo gio quan ve
+            if agent_event is not None and self.agent and not (forced or explicit):
+                st.update(idx, step="agent")
+                try:
+                    with span("agent"):
+                        st.update(idx, agent_last=self.agent.session(ctx, idx, agent_event), agent_at=time.time())
+                    ctx.ensure_city()
+                except Stop:
+                    raise
+                except (Exception, Stuck) as e:   # agent hong khong lam hong luot da xong
+                    log.error("Agent #%d loi: %s", idx, e)
+                if pf:
+                    self.mem.log_perf(visit, idx, "agent", pf.drain())
             sk, ck = getattr(ctx, "city_skips", 0), getattr(ctx, "city_checks", 0)
             if sk or ck:   # G3: do hieu qua bo kiem tra thanh pho
                 avg = getattr(ctx, "city_check_s", 0.0) / ck if ck else 0.0
@@ -1466,3 +1618,5 @@ class Runner:
             self._remember_facts(idx)
             self.mem.visit_end(visit, vres)
             time.sleep(5)
+            if own:
+                self._assigned.pop(idx, None)

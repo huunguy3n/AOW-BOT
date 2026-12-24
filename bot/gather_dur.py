@@ -12,7 +12,7 @@ SANE = (60.0, 12 * 3600.0)       # giay: ngoai khoang nay la doc sai
 def sample_secs(m):
     """Ham thuan: hang quan doan DANG THU THAP da gan voi lan gui (depart_at, travel, type, level) -> thoi gian thu thap (giay)
     = gather_done - (xuat phat + thoi gian di). None neu thieu so lieu / vo ly."""
-    if m.get("state") != "gathering":
+    if m.get("state") != "gathering" or m.get("link") != "sure":     # 19/12: chi hoc tu doi biet chac la lan gui nao
         return None
     done, dep, tr = m.get("gather_done"), m.get("depart_at"), m.get("travel")
     if not (done and dep and tr and m.get("type") and m.get("level")):
@@ -50,7 +50,7 @@ def record(mem, inst, marches, now=None):
         secs = sample_secs(m)
         if secs is None:
             continue
-        cur = mem._exec("INSERT OR IGNORE INTO gather_dur(inst, at, depart, rtype, level, tab, load, secs) "
+        cur = mem._exec("INSERT OR IGNORE INTO gather_secs(inst, at, depart, rtype, level, tab, load, secs) "
                         "VALUES (?,?,?,?,?,?,?,?)",
                         (inst, now, round(float(m["depart_at"])), m["type"], int(m["level"]), tab_key(m.get("tab")),
                          m.get("load"), round(secs)))
@@ -61,7 +61,7 @@ def record(mem, inst, marches, now=None):
 def predict(mem, inst, rtype, level, tab, now=None):
     """(secs, n, co_so) | None - du doan thoi gian thu thap cho lan gui cua may nay."""
     now = now or time.time()
-    rows = mem.query("SELECT rtype, level, tab, secs FROM gather_dur WHERE inst=? AND at>?", (inst, now - WINDOW_S)) or []
+    rows = mem.query("SELECT rtype, level, tab, secs FROM gather_secs WHERE inst=? AND at>?", (inst, now - WINDOW_S)) or []
     return pick_secs([tuple(r) for r in rows], rtype, int(level), tab)
 
 

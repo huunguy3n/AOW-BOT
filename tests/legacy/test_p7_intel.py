@@ -104,6 +104,8 @@ def _env(monkeypatch):
 
 def test_confirm_departure_ok_when_count_rises():
     c = Ctx(V({"gather/btn_march"}), marches=[(1, 5), (2, 5)])
+    assert notify.confirm_departure(c, "gather/btn_march") == "marched" and c.sent == 0   # 20/12: so doc sau da gom doi nay
+    c = Ctx(V({"gather/btn_march"}))                              # khong doc duoc so -> tu cong 1
     assert notify.confirm_departure(c, "gather/btn_march") == "marched" and c.sent == 1
 
 

@@ -12,6 +12,7 @@ from typing import NamedTuple
 
 import cv2, numpy as np
 
+from bot import ldshot
 from bot.stream import FrameStream
 from bot.touch import Finger
 
@@ -680,6 +681,20 @@ def restart_x(fdx):
     return FINGER_MIN if fdx > 0 else FINGER_MAX
 
 
+GAIN_W = 0.6              # W doi quan di = 0.6 x do keo ngon tay (do 60 tran 19/12, tuong quan 0,89)
+W_MAX = 300.0
+
+
+def squad_w(x, moved, cam, sx):
+    """Vi tri that cua doi quan tren duong (W): cong don theo do keo, keo ve so do (camera + cho dung tren man).
+    Ham thuan."""
+    from bot.steerview import HOME_X
+    x += moved * GAIN_W
+    see = cam + (max(-70.0, min(70.0, sx - HOME_X)) if sx is not None else 0.0)
+    x += 0.5 * (see - x)
+    return max(-W_MAX, min(W_MAX, x))
+
+
 class SquadEstimate:
     """x doi quan: cong don theo lenh keo, hieu chinh bang anh. Do anh gan -> tron; xa 1-2 khung = nhieu (cong / thung
     xanh) -> bo; xa RESYNC_N khung lien va cac lan do khop nhau -> uoc luong da troi, tin anh. Ham thuan."""
@@ -743,13 +758,22 @@ class HudWatch:
         self._stop = True
 
 
-def battle_opts(bc, ml=None, **meta):
+def open_stream(adb, serial, opts):
+    """20/12: luong khung chup truc tiep tu LDPlayer (bot.ldshot) khi may dang chup nhanh duoc; khong thi luong ADB."""
+    fast = (opts or {}).get("fast")
+    if fast is not None and fast.ok:
+        return ldshot.LdStream(fast, opts.get("stream_fps") or 3.0, fallback=lambda: FrameStream(adb, serial))
+    return FrameStream(adb, serial)
+
+
+def battle_opts(bc, ml=None, fast=None, **meta):
     """S0/S1: tuy chon lai tu config `battle` + meta tran (may, buoc) -> dict cho run_battle.
     ml: config `steer_ml` (S2 bo loc, S3 bandit trong so)."""
     bc = bc or {}
     return {"ml": ml or {}, "async_drag": bool(bc.get("async_drag", True)), "drag_chunk_px": int(bc.get("drag_chunk_px", 90)),
             "rec_dir": bc.get("rec_dir"), "rec_keep": int(bc.get("rec_keep", 400)),
             "rec_quality": int(bc.get("rec_quality", 85)), "serialize": bool(bc.get("serialize", False)), "reach": tuple(bc.get("reach") or REACH), "meta": meta,
+            "world_view": bool(bc.get("world_view", True)), "fast": fast, "stream_fps": float(bc.get("stream_fps", 3.0)),
             # 10/12 (chu du an: tay nguoi keo nhanh hon bot nhieu): tran so do 150 tran, muc tieu cach quan > gioi han buoc
             # o 21 % nhip thuong / 37 % nhip ne gap -> nang tran buoc (vx_s toc do linh px/s gia dinh, 2 tran buoc)
             "vx_s": float(bc.get("vx_s", VX_S)), "dodge_step": float(bc.get("dodge_step", DODGE_STEP)),
@@ -796,11 +820,11 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     """Da bam 'Chien dau'. Lai den khi hien man ket qua. -> 'win' | 'lose' | 'error'
     is_battle(vision, img) -> bool: bo nhan dien tran rieng (vd tran tan thu khong co battle_hud).
     opts (battle_opts): async_drag (S0: keo o luong rieng), rec_dir (S1: ghi khung tho + trace + meta)."""
-    from bot import steerml, steerrec
+    from bot import steerml, steerrec, steerview
     from bot.touch import DragWorker, SyncDrag
     opts = opts or {}
     in_battle_fn = is_battle or in_battle
-    s = FrameStream(adb, serial)
+    s = open_stream(adb, serial, opts)
     fg = Finger(adb, serial, scale=scale)
     use_async = opts.get("async_drag", True)
     reach = tuple(opts.get("reach") or REACH)
@@ -810,6 +834,9 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     gates = GateTrack()
     bolts = BoltTrack()
     btrack = BlockTrack()
+    # 19/12 (chu du an: "Chien dich chua bao gio biet ne chuong ngai vat"): lai theo LAN THAT tren duong (bot/steerview.py)
+    view = opts.get("world_view", True)
+    cam, rollers, xw, wprev = steerview.CamTrack(), steerview.RollerTrack(), 0.0, None
     watch = DragWatch(need=8 if opts.get("async_drag", True) else 4)   # S0: ~2,3 khung/s -> can nhieu khung hon
     pos = SquadEstimate(270.0)
     hud = None
@@ -884,9 +911,10 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             det["bolt"] = bolts.update(off_gates(find_bolts(img), det["buff"]), t_new)
             if tbuffs:
                 merge_buffs(det, template_buffs(vision, img, tbuffs))
-            if tblocks:
+            if tblocks and not view:
                 merge_blocks(det, template_blocks(vision, img, tblocks))
-            det["block"] = btrack.update(det["block"], t_new)   # 14/12: rao mat dau khi toi gan -> van ne
+            if not view:
+                det["block"] = btrack.update(det["block"], t_new)   # 14/12: rao mat dau khi toi gan -> van ne
             det["buff_loose"] = steerml.loose_buffs(img, det) if rec or ver else []   # S2b: ung vien nong (ghi / loc)
             vs = ver.apply(img, det) if ver else None         # S2: loai ung vien lop da du tin (con lai: chi cham diem)
             if det["nerf"]:
@@ -898,9 +926,25 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             pos.x = est
             est = pos.see(sx)
             cur = int(est)
-            urgent = threatened(det["bolt"] + [cx for cx, cy, _ in det["block"] if cy >= FAR_Y], cur)
-            tx, sc = choose(det, cur, wts, prev=prev_tx if use_async and not urgent else None,
-                            lanes=lanes)                 # S3: trong so bandit; lanes: vung tam doi hinh toi duoc
+            vinfo = None
+            if view:
+                dt_f = t_new - (prev_t or t_new - 0.45)
+                cam.update(img, push=moved * GAIN_W, dt=dt_f)
+                seen = steerview.find_rollers(img)
+                seen += [(cx, cy, w, 0.5) for cx, cy, w in det["block"]
+                         if all(abs(cx - o[0]) > 60 or abs(cy - o[1]) > 45 for o in seen)]
+                rl = rollers.update(seen, cam.cam, t_new)
+                xw = squad_w(xw, moved, cam.cam, sx)
+                tw, sc = steerview.choose(det, xw, rl, cam.cam, {**WEIGHTS, **(wts or {})}, prev=wprev)
+                wprev, gap = tw, tw - xw
+                tx = int(max(0, min(540, cur + gap)))        # chi de ghi / ve
+                urgent = threatened(det["bolt"], cur) or bool(steerview.hit_cost(np.array([xw]), xw, rl)[0] > 0)
+                vinfo = {"cam": round(cam.cam), "err": round(cam.err or 0, 2), "x": round(xw), "lane": round(tw),
+                         "roll": [[round(a), round(b)] for a, b in rl], "seen": [list(o) for o in seen]}
+            else:
+                urgent = threatened(det["bolt"] + [cx for cx, cy, _ in det["block"] if cy >= FAR_Y], cur)
+                tx, sc = choose(det, cur, wts, prev=prev_tx if use_async and not urgent else None,
+                                lanes=lanes)                 # S3: trong so bandit; lanes: vung tam doi hinh toi duoc
             prev_tx = tx
             # Linh di theo DO LECH keo tuong doi, he so GAIN (~0.4), chi khi keo cham theo thoi gian (drag_by).
             if use_async:
@@ -910,8 +954,14 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             else:
                 limit = DODGE_STEP if urgent else MAX_SQUAD_STEP
             d = max(-limit, min(limit, tx - est))
+            gain = GAIN
+            if view:     # keo du toi lan (W); luong keo tu chia khuc, khung sau dat lai dich theo vi tri do duoc
+                cap = 400.0 if urgent else 200.0
+                d, gain = max(-cap, min(cap, gap)), GAIN_W
             recenter = 0
-            if fg.down_ and watch.update(sx, moved if use_async else (d / GAIN if abs(d) >= 8 else 0.0)):
+            # view: so vi tri tren DUONG (camera chay theo nen x tren man dung yen la binh thuong); sat le duong thi bo qua
+            wx = sx if not view else (cam.cam + sx if sx is not None and abs(xw) < 180 else None)
+            if fg.down_ and watch.update(wx, moved if use_async else (d / gain if abs(d) >= 8 else 0.0)):
                 log.warning("Keo khong co hieu luc (doi quan dung yen x=%s) - dat lai ngon tay (lan %d)", sx, reissued + 1)
                 drag.regrip(270, SQUAD_Y)
                 fx = fg.x
@@ -919,7 +969,7 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
                 recenter = 2
             if fg.down_ and fx is not None:
                 if abs(d) >= 8:
-                    fdx = d / GAIN
+                    fdx = d / gain
                     if not (FINGER_MIN <= fx + fdx <= FINGER_MAX):   # het cho keo -> nhac tay, dat lai (nhu touchpad)
                         drag.regrip(restart_x(fdx), SQUAD_Y)         # mep nguoc huong keo -> du cho cho ca cu keo
                         fx = fg.x
@@ -937,7 +987,8 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
             if rec:
                 rec.add(i, img, {"i": i, "t": round(t_new - t0, 3), "lat_ms": lat_ms,
                                  "loop_ms": int(1000 * (now - t_loop)), "finger": x, "sq_raw": sx, "sq_est": cur,
-                                 "target": tx, "score": round(sc, 3), "fdx": round(d / GAIN, 1) if abs(d) >= 8 else 0,
+                                 "target": tx, "score": round(sc, 3), "fdx": round(d / gain, 1) if abs(d) >= 8 else 0,
+                                 "view": vinfo,
                                  "moved": round(moved, 1), "urgent": bool(urgent), "recenter": recenter,
                                  "prog": prog, "det": steerrec.det_json(det), "ver": vs})
             if tele:

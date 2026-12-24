@@ -18,7 +18,6 @@ VI_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 TOPBAR = {
     "metal": (30, 3, 62, 22),
     "food": (118, 3, 62, 22),
-    "stamina": (388, 3, 45, 22),   # the luc (tia set xanh)
     "gold": (478, 3, 60, 22),
     "gems": (430, 29, 64, 24),     # kim cuong
     "power": (240, 28, 82, 26),    # luc chien (canh icon to nha)
@@ -169,7 +168,7 @@ def label_number(img, roi, gap=4):
 # farm chi 4 o -> o thu 3 (x 205-275) trong. Luc chien 8 chu so (78.696.032) -> o rong hon.
 TOPBAR_MAIN = {
     "metal": (30, 3, 62, 22), "food": (118, 3, 62, 22), "oil": (205, 3, 70, 22), "alloy": (298, 3, 52, 22),
-    "stamina": (385, 3, 65, 22), "gold": (470, 3, 68, 22), "gems": (430, 29, 64, 24), "power": (225, 28, 100, 26),
+    "gold": (470, 3, 68, 22), "gems": (430, 29, 64, 24), "power": (225, 28, 100, 26),
 }
 
 
@@ -276,13 +275,21 @@ def read_timer(img, y):
         return vote_clock(lambda c: white_clock(img, x, y + c[1], w, c[2], c[0], c[3]))
 
     wide = read(TIMER_ROIS[0])
-    if wide is not None and wide < 36000:
+    if wide is not None and wide < TIMER_MAX_S:
         return wide
     near = read(TIMER_ROIS[1])
     if near is None:
-        return wide
-    # >= 10 h hiem: icon chat de len mep trai them 1 chu so ("20:06:55" cho 00:06:55) -> chi khac hang chuc gio
-    return near if wide is None or wide % 36000 == near % 36000 else None
+        return fix_tens_hour(wide)
+    return fix_tens_hour(near) if wide is None or fix_tens_hour(wide) == fix_tens_hour(near) else None
+
+
+TIMER_MAX_S = 36000      # dong hanh quan / thu thap khong bao gio >= 10 gio (688 dong 17-19/12: dung that toi da ~3 gio)
+
+
+def fix_tens_hour(v):
+    """(ham thuan) So 0 hang chuc gio bi doc thanh 2 / 3 ("30:02:10" cho 00:02:10, "21:05:37" cho 01:05:37 - #1 18/12, CA
+    HAI o doc deu sai giong nhau) -> bo hang chuc gio."""
+    return None if v is None else v % TIMER_MAX_S
 
 
 def marches(img, count):
@@ -300,3 +307,21 @@ def marches(img, count):
             state = "marching"
         out.append({"state": state, "remaining": tm, "raw": st})
     return out
+
+
+POWER_JUMP = 1.5        # 21/12: #5 luc chien 2.948.195 doc thanh 27.179.275 (them chu so) -> moc "thua" Tinh bao hong
+
+
+def sane_power(new, prev, jump=POWER_JUMP):
+    """Ham thuan: luc chien vua doc `new` so voi lan doc truoc `prev` -> so dung duoc | None (bo lan doc).
+    Luc chien khong tang / giam qua `jump` lan giua 2 lan quan sat (chu so thua / mat chu so)."""
+    if not isinstance(new, (int, float)) or new <= 0:
+        return None
+    if not isinstance(prev, (int, float)) or prev <= 0:
+        return new
+    return new if prev / jump <= new <= prev * jump else None
+
+
+def reject_confirmed(new, last_reject, tol=0.02):
+    """Lan doc bi sane_power bo truoc do (`last_reject`) gan bang lan nay -> tin (luc chien that doi, hoac moc truoc sai)."""
+    return isinstance(last_reject, (int, float)) and last_reject > 0 and abs(new - last_reject) <= last_reject * tol

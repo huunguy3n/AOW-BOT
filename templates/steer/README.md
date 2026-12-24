@@ -17,3 +17,4 @@ Mọi file `block_*.png` dò trong dải y 110–600, ngưỡng 0,62 (`steer.BLO
 HUD trận chiến dịch (cho `campaign/battle_hud_*.png`, nhóm `campaign`): khi log có "Khong xac nhan duoc dang trong tran", ảnh
 khung cuối nằm ở `logs/inv/steer_no_battle/` — cắt icon cố định trên HUD trận (vd nút kỹ năng máy bay góc trên-trái ~10,30,75,95)
 thành `templates/campaign/battle_hud_2.png`.
+| `roller.png` | **19/12** mẫu trung vị 12 con lăn sạch trong `logs/steer_rec`, tỉ lệ chuẩn 0,5 px / 1 W; `bot/steerview.py` co giãn theo hàng y (không dùng như `block_*`) |

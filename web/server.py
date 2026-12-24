@@ -3,7 +3,7 @@
 Mac dinh chi nghe tren 127.0.0.1 (may nay). Xem tu dien thoai / may khac cung mang LAN: them --lan
 (co mat khau, xem web/auth.py).
 """
-import logging, os, time
+import logging, os, threading, time
 from flask import Flask, jsonify, redirect, request, send_from_directory
 
 from aowbot.domain import rollout
@@ -48,7 +48,7 @@ def option_row(g, o):
 
 
 # Gia tri trong settings.json chinh duoc o cho khac cua web (khong phai trang Tuy chon)
-OWN_ELSEWHERE = {"global": ("agent.enabled",), "instance": ("modules", "schedule.mode")}
+OWN_ELSEWHERE = {"global": ("agent.enabled", "accounts.hosts"), "instance": ("modules", "schedule.mode")}
 
 
 def opt_value(o, v):
@@ -68,7 +68,32 @@ def instance_value_error(o, value):
                 or not all(isinstance(v, str) and v in ok for v in value)):
             return "value phai la danh sach loai khong trung, it nhat 1: " + ", ".join(sorted(ok))
         return None
+    if o["type"] == "select":
+        ok = [c[0] for c in o["choices"]]
+        return None if not isinstance(value, bool) and value in ok else f"value phai la mot trong: {ok}"
     return "kieu tuy chon chua ho tro"
+
+
+# Ten tieng Viet cua cac khoa hay nam trong bang "Dang de" (khoa la -> hien nguyen ten khoa). choices: [gia tri, chu]
+HIDDEN_META = {
+    "build.max_builders": ("Số thợ xây dùng được", [[1, "1 thợ"], [2, "2 thợ"]]),
+    "rebels.legion_levels": ("Cấp Cơ giáp theo từng quân đoàn (quân đoàn: cấp)", None),
+    "rebels.recommend": ("Phản quân: đội hình đề xuất (đã bỏ, không còn tác dụng)", None),
+    "siphon.farm": ("Cho phép hút theo máy (đã bỏ, không còn tác dụng)", None),
+    "train.tier": ("Cấp lính huấn luyện", [[n, f"T{n}"] for n in range(1, 5)]),
+}
+ON_OFF = [[True, "Bật"], [False, "Tắt"]]
+
+
+def hidden_value_error(old, new):
+    """Gia tri moi phai cung kieu voi gia tri dang luu (chi sua muc da co trong bang 'Dang de'). -> loi | None."""
+    def kind(v):
+        if isinstance(v, bool):
+            return "true/false"
+        if isinstance(v, (int, float)):
+            return "số"
+        return {str: "chữ", list: "danh sách [..]", dict: "bảng {..}"}.get(type(v))
+    return None if old is None or kind(old) == kind(new) else f"giá trị phải là {kind(old)}"
 
 
 def hidden_saved(settings, base):
@@ -83,7 +108,9 @@ def hidden_saved(settings, base):
     for scope, data, skip in scopes:
         for sec, v in data.items():
             leaves = {f"{sec}.{k}": x for k, x in v.items()} if isinstance(v, dict) else {sec: v}
-            out += [{"scope": scope, "key": k, "value": x, "default": get_path(base, k)}
+            out += [{"scope": scope, "key": k, "value": x, "default": get_path(base, k),
+                     "label": HIDDEN_META.get(k, (k, None))[0],
+                     "choices": ON_OFF if isinstance(x, bool) else HIDDEN_META.get(k, (k, None))[1]}
                     for k, x in leaves.items() if k not in skip and sec not in skip]
     return out
 
@@ -166,7 +193,7 @@ def create_app(runner, store, ring, password=None):
             if isinstance(rs, dict) and rs.get("name") and not rs.get("vi"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
                 s = {**s, "research": {**rs, "name": fix_name(rs["name"])}}
             inst.append({**s, "idx": idx, "enabled": s.get("enabled", True), "backoff": bo, "rebels": rebels_info(mem, idx, c), "timers": timers_info(mem, idx),
-                         "siphon": siphon_info(mem, idx, c, store),
+                         "siphon": siphon_info(mem, idx, c, store), "main": bool((c.get("account") or {}).get("main")),
                          "smart": g.get("schedule", {}).get("mode") == "smart",
                          "mode": (c.get("schedule") or {}).get("mode"),
                          "agent": rollout.agent_status(c),     # P6: on | blocked (cong tac chung tat) | off
@@ -176,10 +203,12 @@ def create_app(runner, store, ring, password=None):
                          "modules": {k: bool(c["modules"].get(k)) for k, _ in MODULES}})
             code = accounts.members(g).get(idx)
             if code:   # nhieu tai khoan tren 1 may: ghi ro tren the (khong phai may cung so)
-                inst[-1]["name"] = f"{code} · chạy trên máy #{accounts.vm_of(g, idx)}"
+                vm = runner.vm_now(idx) if hasattr(runner, "vm_now") else None
+                inst[-1]["name"] = code if vm is None else f"{code} · máy #{vm}"
         opts = [{"group": name, "items": [option_row(g, o) for o in items]} for name, items in GROUPS]
         return jsonify(now=time.time(), runner={**snap.get("runner", {}), "alive": runner.running,
-                       "queue": list(runner.queue)}, instances=inst, modules=MODULES, options=opts,
+                       "queue": list(runner.queue)}, instances=inst, modules=MODULES,
+                       merged=g.get("modules_merged") or {}, options=opts,
                        hidden_saved=hidden_saved(store.get_settings(), base), agent_switch=rollout.agent_switch(g))
 
     @app.post("/api/runner")
@@ -213,6 +242,24 @@ def create_app(runner, store, ring, password=None):
         runner.defend_now(idx)
         return jsonify(ok=True)
 
+    @app.post("/api/hidden")
+    def hidden_edit():
+        """Chu du an 24/12: sua / xoa 1 dong 'Dang de tu data/settings.json'. value null = xoa (ve config.yaml)."""
+        j = request.json or {}
+        scope, key, value = j.get("scope"), j.get("key"), j.get("value")
+        row = next((r for r in hidden_saved(store.get_settings(), base)
+                    if str(r["scope"]) == str(scope) and r["key"] == key), None)
+        if not row:
+            return jsonify(ok=False, error="không có khoá này"), 400
+        if value is not None:
+            err = hidden_value_error(row["value"], value)
+            if err:
+                return jsonify(ok=False, error=err), 400
+        store.unset_setting(row["scope"], key)          # thay han (bang con: deep_merge khong bo duoc khoa)
+        if value is not None:
+            store.set_settings(row["scope"], set_path(key, value))
+        return jsonify(ok=True)
+
     @app.post("/api/siphon")
     def siphon_ctl():
         """Chu du an 05/12: nut tong. start + insts -> cac may chon dang nhap, dung goi, gui het quan ra roi tam dung;
@@ -231,6 +278,85 @@ def create_app(runner, store, ring, password=None):
         if j.get("action") == "stop":
             return jsonify(ok=True, back=runner.siphon_stop())
         return jsonify(ok=False, error="action phải là start | stop"), 400
+
+    flow = {}
+
+    def addflow():
+        if "f" not in flow:
+            from bot.addacc import AddFlow
+            flow["f"] = AddFlow(runner)
+        return flow["f"]
+
+    def vm_cfg(vm=None):
+        return store.cfg_for(runner.base_cfg, vm)
+
+    def adding():
+        from bot.addacc import ACTIVE
+        return "f" in flow and flow["f"].state().get("phase") in ACTIVE
+
+    vm_lock = threading.Lock()
+
+    @app.get("/api/vms")
+    def vms_state():
+        """24/12 (chu du an): hop "May LDPlayer" - doi so instance."""
+        from bot import vmsetup
+        return jsonify(vmsetup.state(runner, vm_cfg, adding()))
+
+    @app.post("/api/vms")
+    def vms_ctl():
+        from bot import vmsetup
+        j = request.json or {}
+        act = j.get("action")
+        if act not in ("hosts", "fix", "copy"):
+            return jsonify(ok=False, error="action phải là hosts | fix | copy"), 400
+        if not vm_lock.acquire(blocking=False):
+            return jsonify(ok=False, error="đang xử lý thao tác máy trước đó"), 409
+        try:
+            err = vmsetup.locked(runner, adding())
+            if err:
+                return jsonify(ok=False, error=err), 409
+            try:
+                if act == "hosts":
+                    err = vmsetup.save_hosts(runner, store, [int(x) for x in j.get("hosts") or []],
+                                             j.get("set_parallel") is True)
+                elif act == "fix":
+                    err = vmsetup.fix(runner, vm_cfg, int(j.get("vm")))
+                else:
+                    err = vmsetup.copy(runner, int(j.get("vm")))
+            except (TypeError, ValueError):
+                return jsonify(ok=False, error="số máy không hợp lệ"), 400
+            if err:
+                return jsonify(ok=False, error=err), 400
+            return jsonify(ok=True, state=vmsetup.state(runner, vm_cfg, adding()))
+        finally:
+            vm_lock.release()
+
+    @app.get("/api/accounts/add")
+    def add_state():
+        """21/12 (chu du an): nut "Them tai khoan" - trang thai luong + may cho chon + so tai khoan trong."""
+        return jsonify(addflow().state())
+
+    @app.post("/api/accounts/add")
+    def add_ctl():
+        """start {vm, kind: guest|link} -> bot nhuong may, bat may / mo game; save {number, code} -> capture vao kho,
+        ghi accounts.members (settings.json), tra may; cancel -> tra may (dinh danh chua luu thi cach ly truoc)."""
+        j, f = request.json or {}, addflow()
+        act = j.get("action")
+        if act == "start":
+            try:
+                vm = int(j.get("vm"))
+            except (TypeError, ValueError):
+                return jsonify(ok=False, error="chưa chọn máy"), 400
+            err = f.start(vm, j.get("kind"))
+        elif act == "save":
+            err = f.save(j.get("number"), j.get("code"))
+        elif act == "cancel":
+            err = f.cancel()
+        else:
+            return jsonify(ok=False, error="action phải là start | save | cancel"), 400
+        if err:
+            return jsonify(ok=False, error=err), 400
+        return jsonify(ok=True, state=f.state())
 
     @app.post("/api/instance/<int:idx>/module")
     def module(idx):

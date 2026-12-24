@@ -8,7 +8,7 @@ Moi lan run():
   1. Ngay chien tranh / can cu dang co khien -> KHONG lam gi (khien ngay chien tranh uu tien so 1; bot khong go khien).
   2. Mo man "Tai nguyen" (cham thanh tai nguyen tren cung thanh pho) -> moi tab: nut "Dung" xanh (goi DA CO, khong
      bao gio nut teal gia kim cuong - Ctx van chan qua resources.forbidden) -> thanh truot so luong MAX -> "Dung".
-  3. Ra ban do the gioi (camera giua can cu) -> cham giua man doc toa do can cu "X:.. Y:.." (fact base_xy, 2 lan doc
+  3. CHI khi cam trai (siphon.mode camp / camp_fallback; mac dinh tat, needs_base): ra ban do the gioi (camera giua can cu) -> cham giua man doc toa do can cu "X:.. Y:.." (fact base_xy, 2 lan doc
      khop nhau hoac khop gia tri da luu).
   4. O trai = can cu + siphon.offset (mac dinh "len 10 o" = Y-10, truc can kiem tren may that); moi quan doan 1 o
      (o dau roi cac o ke). Keo ban do toi khi o giua man DUNG toa do (vong kin: ma tran px -> o do tu 2 lan keo thu),
@@ -95,7 +95,12 @@ def scfg(cfg):
 def is_farm(cfg, idx):
     """Chu du an 05/12: moi may tru tai khoan chinh deu hut duoc (chon may o hop thoai nut tong, khong con tuy chon
     'farm' theo may)."""
-    return idx != scfg(cfg)["main_idx"]
+    return idx not in mains(cfg)
+
+
+def mains(cfg):
+    """Cac tai khoan chinh (tick tren web, 24/12) - cfg_for dien "main_accounts"; khong co thi main_idx."""
+    return cfg.get("main_accounts", [scfg(cfg)["main_idx"]])
 
 
 def phase(store, idx):
@@ -170,7 +175,7 @@ def main_off(store, cfg, idx, ids):
     """Chu du an 14/12 ("toi tu login bang dien thoai"): dang hut -> tai khoan chinh do nguoi choi dieu khien tren dien
     thoai -> bot khong ghe, khong dang nhap no. -> ly do | None."""
     c = scfg(cfg)
-    if not c.get("main_hands_off", True) or idx != c["main_idx"] or not any_active(store, ids):
+    if not c.get("main_hands_off", True) or idx not in mains(cfg) or not any_active(store, ids):
         return None
     return "dang hut tai nguyen - tai khoan chinh do chu du an tu dang nhap (dien thoai), bot khong dang nhap"
 
@@ -508,6 +513,13 @@ def camp(ctx, base):
     return sent
 
 
+def needs_base(cfg):
+    """Ham thuan: co can doc toa do can cu khong? Chi cam trai moi dung (chu du an 20/12: "buoc gui quan con thua 1 buoc
+    bam chiem lanh tho"; #5 doc khong ra toa do -> bo luon ca gui quan thu thap)."""
+    c = scfg(cfg)
+    return c.get("mode", "gather") != "gather" or bool(c.get("camp_fallback", False))
+
+
 def send_out(ctx, base):
     """07/12 (chu du an: "thay vi chiem cho cam trai thi gui thang di farm"): gui HET quan doan ranh di thu thap (bo
     de danh cho phan quan) -> can cu trong quan. Gui khong duoc quan doan nao va siphon.camp_fallback (mac dinh TAT, 11/12) -> cam trai.
@@ -733,17 +745,21 @@ def run(ctx):
     else:
         if c["use_bag"]:
             res["bag"] = use_bag(ctx)
-        base = read_base(ctx)
+        if needs_base(ctx.cfg):
+            base = read_base(ctx)
+        else:     # 20/12: chi gui thu thap -> khong cham o dat giua ban do (menu "Chiem linh") de doc toa do; web dung so da luu
+            base = mem.fact(idx, BASE_KEY) if mem else None
         res["base"] = list(base) if base else None
-        if not base:
+        if not base and needs_base(ctx.cfg):
             res["result"] = NO_BASE
         else:
             res["legions"] = send_out(ctx, base)
             if mem and res["legions"]:
                 mem.set_fact(idx, CAMPED_KEY, int(mem.fact(idx, CAMPED_KEY) or 0) + res["legions"])
             res["result"] = OK if res["legions"] else NO_TILE
-            log.info("Hut tai nguyen may #%d: can cu X:%d Y:%d, %d quan doan da gui, %d lan dung goi; khong bat "
-                     "khien toi khi bam 'Thu quan ve'", idx, base[0], base[1], res["legions"], res["bag"])
+            log.info("Hut tai nguyen may #%d: can cu %s, %d quan doan da gui, %d lan dung goi; khong bat "
+                     "khien toi khi bam 'Thu quan ve'", idx, "X:%d Y:%d" % tuple(base) if base else "chua biet toa do",
+                     res["legions"], res["bag"])
         ctx.ensure_city()
     # 07/12: da chon hut (khong phai tai khoan chinh / ngay chien tranh) -> LUON out toi khi bam "Thu quan ve", ke ca
     # khi khong gui duoc quan: truoc day het trang thai -> may vao lai vong lap, defense / shield bat khien (#5 06/12
@@ -770,8 +786,8 @@ def resend(ctx):
         return 0
     m = _mem(ctx)
     base = m.fact(idx, BASE_KEY) if m else None
-    if base:
-        n = send_out(ctx, tuple(base))
+    if base or not needs_base(ctx.cfg):
+        n = send_out(ctx, tuple(base) if base else None)
     else:                                      # chua biet toa do can cu -> chi thu thap, khong cam trai
         ctx.no_reserve = True
         try:

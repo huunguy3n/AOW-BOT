@@ -5,13 +5,14 @@ from aowbot.domain import marches
 
 
 def row(done, dep=1000, tr=100, tab=2):
-    return {"state": "gathering", "gather_done": done, "depart_at": dep, "travel": tr, "type": "alloy", "level": 7, "tab": tab}
+    return {"state": "gathering", "gather_done": done, "depart_at": dep, "travel": tr, "type": "alloy", "level": 7, "tab": tab, "link": "sure"}
 
 
 def test_sample_secs():
     assert G.sample_secs(row(1100 + 3600)) == 3600
     assert G.sample_secs(row(1100 + 5)) is None
     assert G.sample_secs({**row(5000), "state": "marching"}) is None
+    assert G.sample_secs({**row(5000), "link": "guess"}) is None             # khong chac la lan gui nao -> khong hoc
 
 
 def test_pick_prefers_tab_then_level_then_type():

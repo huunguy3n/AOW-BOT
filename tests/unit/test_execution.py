@@ -166,7 +166,7 @@ def test_legacy_dispatch_verifies_counter(monkeypatch, reads, sent, status):
 
 
 # ---------------------------------------------------------------- SCH-X
-def test_scheduler_leaves_gather_to_agent(tmp_path):
+def test_scheduler_keeps_gather_when_agent_is_on(tmp_path):
     mem = Memory(str(tmp_path / "m.db"))
     order = ["mainquest", "gather"]
     enabled = {"mainquest": True, "gather": True}
@@ -174,7 +174,7 @@ def test_scheduler_leaves_gather_to_agent(tmp_path):
     agent = scheduler.decide_one(mem, 1, order, enabled, {"schedule": {"mode": "agent"}, "agent": {"enabled": True}},
                                  NOW)
     blocked = scheduler.decide_one(mem, 1, order, enabled, {"schedule": {"mode": "agent"}}, NOW)  # P6: cong tac tat
-    assert "gather" in legacy.steps and "gather" not in agent.steps and "gather" in blocked.steps
+    assert "gather" in legacy.steps and "gather" in agent.steps and "gather" in blocked.steps
 
 
 def test_runner_spawns_agent_visit_for_due_event(tmp_path):
@@ -201,8 +201,21 @@ def test_runner_spawns_agent_visit_for_due_event(tmp_path):
     assert r._spawn_agent()
     (idx, kw), = spawned
     assert idx == 1 and kw["mode"] == "agent" and kw["agent_event"] is EV
-    # lan ghe agent khong con bo qua cham do (chu du an 2026-11-21); gather van do agent lo
-    assert "reddots" in kw["modules"] and "gather" not in kw["modules"]
+    # lan ghe agent khong con bo qua cham do (chu du an 2026-11-21); thu thap van chay theo lich (24/12)
+    assert "reddots" in kw["modules"] and "gather" in kw["modules"]
+
+
+def test_agent_respects_step_switches(monkeypatch):
+    calls = []
+    for name in ("gather", "train", "research", "upgrade", "mainquest", "quests"):
+        monkeypatch.setattr(getattr(legacy_actions, name), "run", lambda ctx, limit=None, n=name: calls.append(n) or 1)
+    c = Ctx([])
+    c.cfg = {"modules": {"gather": False, "train": False, "research": False, "upgrade": False, "quests": False}}
+    r = legacy_actions.LegacyActionRunner(c)
+    for a in (ActionName.DISPATCH_GATHER, ActionName.LEGACY_TRAIN, ActionName.LEGACY_RESEARCH):
+        assert r.run(a).status is not Status.OK
+    r.run(ActionName.LEGACY_BUILD)
+    assert calls == ["mainquest"]
 
 
 def test_dispatch_goes_to_world_before_reading_counter(monkeypatch):

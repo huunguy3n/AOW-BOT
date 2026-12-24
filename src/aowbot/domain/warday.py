@@ -400,6 +400,25 @@ def peace_available(c: Mapping[str, Any], peace_at: float | None, now: float) ->
     return bool(c.get("peace")) and (not peace_at or now - peace_at >= float(c["peace_cooldown_h"]) * 3600)
 
 
+def peace_next_at(c: Mapping[str, Any], peace_at: float | None, shield_until: float | None,
+                  checked_at: float | None, retry_s: float = 3 * 3600) -> float | None:
+    """18/12 (#1 Hiep uoc hoi xong 07:27 ma 18:39 moi kiem lai): luc nen mo bang khien ngay thuong. None = chua biet gi.
+    Hoi chieu tinh tu luc HET bao ho (do that: het 15/12 17:28 -> 16/12 07:26 con hoi, 07:34 dung duoc) ->
+    chuan bi + bao ho + hoi = 23 h ke tu luc bam. Da kiem sau moc do ma chua dung duoc (nguoi choi tu bat Hiep uoc /
+    khien khac) -> han khien thay tren man hinh + gio hoi, va kiem lai moi retry_s. Dang co khien -> cho het khien."""
+    if not peace_at and not shield_until:
+        return None
+    cool = float(c["peace_cooldown_h"]) * 3600
+    own = peace_at + float(c["peace_prep_min"]) * 60 + float(c["peace_hours"]) * 3600 + cool if peace_at else 0.0
+    seen = shield_until + cool if shield_until else 0.0
+    at = own or seen
+    if checked_at is not None and checked_at >= at:
+        at = checked_at + retry_s
+        if checked_at < seen < at:
+            at = seen
+    return max(at, shield_until or 0.0)
+
+
 def shield_plan(now: float, days: list[float], shield_until: float | None, c: Mapping[str, Any] | None = None,
                 peace_at: float | None = None) -> ShieldPlan:
     """Khien ngay chien tranh. shield_until = han khien da biet (doc man hinh / ghi luc bat), None = khong co.

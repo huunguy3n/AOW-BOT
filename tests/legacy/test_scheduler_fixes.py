@@ -119,7 +119,7 @@ def test_streak_resets_after_state_change():
     assert scheduler.build_streak(r, since=r[1][1]) == 2
 
 
-@pytest.mark.parametrize("streak, minutes", [(0, 10), (1, 10), (2, 20), (4, 40), (6, 80), (8, 120), (20, 120)])
+@pytest.mark.parametrize("streak, minutes", [(0, 10), (1, 20), (2, 40), (3, 80), (4, 120), (20, 120)])
 def test_gap_doubles_every_two_and_is_capped(streak, minutes):
     sc = scheduler.sched_cfg({"schedule": {"min_gap_min": 10, "build_every_min": 120}})
     assert scheduler.build_gap_s(streak, sc) == minutes * 60
@@ -133,5 +133,5 @@ def test_plan_build_backs_off_and_can_be_disabled(mem):
     off = scheduler.plan_build(mem, 0, scheduler.sched_cfg({"schedule": {"min_gap_min": 10, "build_backoff": False}}),
                                NOW, "mainquest")
     last = NOW - 3000 + 3 * 600
-    assert on.at == last + 40 * 60 and not on.ready
+    assert on.at == last + 120 * 60 and not on.ready      # 16/12: x2 moi lan (4 lan -> tran 120)
     assert off.at == max(last + 10 * 60, NOW - 1) and off.ready

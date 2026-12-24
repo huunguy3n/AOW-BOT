@@ -5,7 +5,9 @@ Luong (moi xe trong, dau "+" xanh):
   1. cham "+" -> popup xe (do hiem N/R/SR/SSR, nut lam moi vong vang, banh rang, bat tay, "Xuat phat").
   2. lam moi (vong vang) CHI khi chu duoi nut la "Mien phi" hoac con luot (a/b voi a < b); "1/0" = het luot -> thoi.
   3. xe SR/SSR CO tinh the -> nut bat tay (Ho tro) -> tab "Doi quan ho tro lien minh" -> luot danh sach, chon nguoi luc
-     chien > `min_support_power` (400M) -> "Moi xuat phat". Khong ai > 400M -> de xe trong, KHONG xuat phat.
+     chien > `min_support_power` (theo tai khoan; tai khoan chinh 500M) -> "Moi xuat phat".
+     Chu du an 24/12: thue 1 lan / ngay. Danh sach rong / khong ai du luc chien -> tu di (xe thuong). Nguoi du luc chien
+     deu ban (nut XAM) -> de xe lai, quay lai sau `busy_retry_min`; qua `busy_tries` lan (SSR 5, SR 3) -> tu di.
   4. xe thuong -> banh rang -> "Doi hinh de xuat" -> "Luu" -> "Xuat phat".
   5. hop "Chu y" (xe gia tri thap) -> CHI "Xac nhan"; KHONG BAO GIO tick "Hom nay khong hien thi lai".
   6. thanh cong = so luot X/4 giam (xe chay tren duong co dong ho).
@@ -44,7 +46,49 @@ SLASH_RX = re.compile(r"(\d+)\s*/\s*(\d+)")
 
 def mcfg(cfg):
     return {"enabled": True, "min_support_power": 400_000_000, "refresh_max": 3, "max_trucks": 4,
-            "support_pages": 4, **((cfg or {}).get("mine_trucks") or {})}
+            "support_pages": 4, "busy_retry_min": 30, "busy_tries": {"SSR": 5, "SR": 3},
+            **((cfg or {}).get("mine_trucks") or {})}
+
+
+HIRED_KEY, WAIT_KEY = "mine_hired_at", "mine_wait"
+RESET_UTC = 4
+
+
+def _fact(ctx, key):
+    m = getattr(ctx, "mem", None)
+    return m.fact(ctx.dev.idx, key) if m else None
+
+
+def _set_fact(ctx, key, value):
+    m = getattr(ctx, "mem", None)
+    if m:
+        m.set_fact(ctx.dev.idx, key, value)
+
+
+def day_start(now, hour=RESET_UTC):
+    """Moc reset gan nhat (epoch). Ham thuan."""
+    return ((now - hour * 3600) // 86400) * 86400 + hour * 3600
+
+
+def hired_today(ctx, now):
+    return float(_fact(ctx, HIRED_KEY) or 0) >= day_start(now)
+
+
+def wait_state(ctx, rar, now):
+    """-> (so lan gap 'deu ban' hom nay, gio thu lai)."""
+    w = (_fact(ctx, WAIT_KEY) or {}).get(rar) or {}
+    if float(w.get("at", 0)) < day_start(now):
+        return 0, 0.0
+    return int(w.get("tries", 0)), float(w.get("until", 0))
+
+
+def set_wait(ctx, rar, tries=0, until=0.0, now=0.0):
+    d = dict(_fact(ctx, WAIT_KEY) or {})
+    if tries:
+        d[rar] = {"tries": tries, "until": until, "at": now}
+    else:
+        d.pop(rar, None)
+    _set_fact(ctx, WAIT_KEY, d)
 
 
 # ---------------------------------------------------------------- ham thuan
@@ -169,6 +213,35 @@ def _read_power(img, y):
     return int(d) if 6 <= len(d) <= 12 else None
 
 
+def grey_buttons(img, roi=(330, 180, 210, 700)):
+    """Nut "Moi xuat phat" XAM (nguoi do dang ban; anh chu du an 24/12) - buttons.find chi thay nut co mau. -> [(x, y)]."""
+    if not isinstance(img, np.ndarray):
+        return []
+    x0, y0, w0, h0 = roi
+    hsv = cv2.cvtColor(img[y0:y0 + h0, x0:x0 + w0], cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 1] <= 30) & (hsv[..., 2] >= 66) & (hsv[..., 2] <= 190)).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    out = []
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if 80 <= w <= 160 and 28 <= h <= 56 and area >= 0.6 * w * h:
+            text = buttons._norm(ocr.text(img, (x0 + x, y0 + y, w, h), psm=6, vi=True) or "")
+            if re.search(r"m\w{0,2}i\s*xu|xu\w{0,2}t\s*ph", text):
+                out.append((int(x0 + x + w // 2), int(y0 + y + h // 2)))
+    return out
+
+
+def busy_rows(img):
+    """[(luc chien | None, (x, y))] cac dong dang ban."""
+    return [(_read_power(img, max(0, y - 100)) or _read_power(img, max(0, y - 85)), (x, y)) for x, y in grey_buttons(img)]
+
+
+def support_open(img):
+    """Bang "Ho tro" dang mo? (khong chac thi KHONG tu quyet 'khong co nguoi')."""
+    return "ho tro" in buttons._norm(ocr.text(img, (40, 0, 460, 260), psm=6, vi=True) or "")
+
+
 def support_rows(img):
     """Bang Ho tro (tab Doi quan ho tro lien minh): moi nut 'Moi xuat phat' + luc chien dong do (~80-110 px phia tren)."""
     rows = []
@@ -179,22 +252,65 @@ def support_rows(img):
 
 def support_depart(ctx, min_power, pages=4):
     """Bat tay -> tab "Doi quan ho tro lien minh" -> luot, chon nguoi > min_power -> "Moi xuat phat".
-    Khong ai du -> dong bang, KHONG xuat phat (de xe trong). -> True neu da moi."""
+    -> "hired" (da moi) | "busy" (nguoi du luc chien deu ban) | "none" (khong co ai du) | "error" (khong mo duoc bang).
+    Tru "hired", bang da duoc dong."""
     ctx.tap(*HANDSHAKE, wait=2.0)
     _tap_text(ctx, r"li\w{0,2}n\s*minh", (260, 80, 280, 80), why="tab Doi quan ho tro lien minh")
+    if not support_open(ctx.shot()):
+        log.info("Xe khai thac SR/SSR: khong chac da mo bang Ho tro - dung")
+        ctx.save_debug("support_unknown")
+        ctx.back_out(1)
+        return "error"
+    busy = False
     for page in range(pages):
-        got = pick_supporter(support_rows(ctx.shot()), min_power)
+        img = ctx.shot()
+        if page == 0:
+            ctx.save_debug("support_list")              # chua co anh that 540x960 cua bang nay
+        got = pick_supporter(support_rows(img), min_power)
         if got:
             pw, (x, y) = got
             ctx.tap(x, y, wait=2.0)
             log.info("Xe khai thac SR/SSR: moi ho tro luc chien %s (> %s)", f"{pw:,}", f"{min_power:,}")
             attention_confirm(ctx)
-            return True
+            return "hired"
+        busy = busy or bool(pick_supporter(busy_rows(img), min_power))
         if page + 1 < pages:
             ctx.dev.swipe(270, 700, 270, 330, 600)
-    log.info("Xe khai thac SR/SSR: khong ai luc chien > %s - de xe trong, KHONG xuat phat", f"{min_power:,}")
+    log.info("Xe khai thac SR/SSR: %s", f"nguoi > {min_power:,} deu dang ban" if busy
+             else f"khong co ai luc chien > {min_power:,}")
     ctx.back_out(1)
-    return False
+    return "busy" if busy else "none"
+
+
+def depart_high(ctx, c, rar, now):
+    """Xe SR/SSR cho tinh the. -> "sent" | "wait" (de lai, quay lai sau) | "fail"."""
+    if hired_today(ctx, now):
+        log.info("Xe khai thac SR/SSR: hom nay da thue ho tro - tu di")
+    else:
+        tries, until = wait_state(ctx, rar, now)
+        limit = int((c.get("busy_tries") or {}).get(rar, 3))
+        if tries < limit:
+            if until > now:
+                log.info("Xe khai thac %s: cho nguoi ho tro ranh (con %d phut, lan %d/%d)", rar, (until - now) // 60,
+                         tries, limit)
+                return "wait"
+            res = support_depart(ctx, c["min_support_power"], c["support_pages"])
+            if res == "hired":
+                _set_fact(ctx, HIRED_KEY, now)
+                set_wait(ctx, rar)
+                return "sent"
+            if res == "error":
+                return "fail"
+            if res == "busy":
+                tries += 1
+                set_wait(ctx, rar, tries, now + float(c["busy_retry_min"]) * 60, now)
+                if tries < limit:
+                    return "wait"
+                log.info("Xe khai thac %s: da cho %d/%d lan - tu di", rar, tries, limit)
+    if not normal_depart(ctx):
+        return "fail"
+    set_wait(ctx, rar)
+    return "sent"
 
 
 def run(ctx):
@@ -208,7 +324,7 @@ def run(ctx):
         ctx.save_debug("mine_trucks_no_title")
         return 0
     ctx.tap(*TAB_MINE, wait=1.5)
-    sent = 0
+    sent = waiting = 0                     # waiting = so xe de lai cho nguoi ho tro (bo qua o "+" do)
     for k in range(c["max_trucks"]):
         img = ctx.shot()
         left = parse_left(ocr.text(img, LEFT_ROI))
@@ -217,16 +333,17 @@ def run(ctx):
             log.info("Xe khai thac cua toi: het luot (0/4)")
             break
         plus = plus_marks(img)
-        if not plus:
+        if len(plus) <= waiting:
             log.info("Xe khai thac cua toi: khong con xe trong (luot %s)", left)
             break
         if not ctx.find("play/mine_title"):              # chi cham "+" o man Mo khoang san
             break
-        ctx.tap(plus[0][0], plus[0][1], wait=2.0)
+        ctx.tap(plus[waiting][0], plus[waiting][1], wait=2.0)
         refreshed = 0
         while True:
             p = ctx.shot()
-            rar, crystal = rarity_letter(p), play.crystal_item(p, CARGO_ROI)
+            # 24/12: mau xanh nhan nham tang toc + the xanh la tinh the (anh xe N that) -> so anh mau
+            rar, crystal = rarity_letter(p), play.has_crystal(ctx, p, CARGO_ROI)
             if rar in ("SR", "SSR") or refreshed >= c["refresh_max"]:
                 break
             if not refresh_allowed(ocr.text(p, REFRESH_LABEL_ROI)):
@@ -235,9 +352,20 @@ def run(ctx):
             refreshed += 1
             log.info("Xe khai thac: lam moi (%d)", refreshed)
         plan = truck_plan(rar, crystal)
+        if rar in ("SR", "SSR"):
+            ctx.save_debug("mine_cargo")                # chua co anh that xe SR/SSR cua minh -> doi chieu nhan tinh the
         log.info("Xe khai thac: do hiem %s, tinh the %s -> %s", rar, crystal, plan)
-        ok = support_depart(ctx, c["min_support_power"], c["support_pages"]) if plan == "support" else normal_depart(ctx)
-        if not ok:
+        if plan == "support":
+            res = depart_high(ctx, c, rar, time.time())
+        else:
+            res = "sent" if normal_depart(ctx) else "fail"
+        if res == "wait":
+            ctx.back_out(1)                             # dong popup xe, thu xe ke tiep
+            waiting += 1
+            back_to_mine(ctx)
+            ctx.tap(*TAB_MINE, wait=1.5)
+            continue
+        if res == "fail":
             ctx.back_out(1)
             break                                        # khong xuat phat duoc -> khong lap (cung xe se hien lai)
         # 28/11 (#1: 2 xe trong ma chi dua 1): doc NGAY sau "Xuat phat" con o man xe / ban do -> "None/4, 0 xe trong"

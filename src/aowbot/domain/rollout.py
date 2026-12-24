@@ -13,7 +13,6 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 AGENT_MODE = "agent"
-HARD_MAX_RUNNING = 2      # CLAUDE.md quy tac 4: toi da 2 instance cung luc - cau hinh lon hon cung bi cat ve 2
 
 
 def agent_switch(cfg: Mapping[str, Any]) -> bool:
@@ -38,12 +37,12 @@ def agent_status(cfg: Mapping[str, Any]) -> str:
 
 
 def max_running(configured: Any) -> int:
-    """ldplayer.max_running hieu luc: 1..HARD_MAX_RUNNING (gia tri hong / <1 -> 1, > 2 -> 2)."""
+    """So may duoc chay cung luc: toi thieu 1 (gia tri hong / <1 -> 1), khong co tran (chu du an 24/12)."""
     try:
         n = int(configured)
     except (TypeError, ValueError):
         n = 1
-    return max(1, min(n, HARD_MAX_RUNNING))
+    return max(1, n)
 
 
 def parallel_slots(parallel: Any, configured_max: Any) -> int:

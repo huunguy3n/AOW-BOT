@@ -121,9 +121,11 @@ def test_host_account_must_be_a_member():
 
 def test_two_accounts_of_one_machine_never_run_together():
     r = runner(busy=[0], queue=[2, 1])
+    r._assigned = {0: 0}                             # #0 dang chay tren may 0 (may duy nhat)
     assert r._blocked(2) and not r._blocked(1)
     assert r._take() == 1 and list(r.queue) == [2]   # 2 cho may #0 ranh, khong bi mat
     r._busy.clear()
+    r._assigned.clear()
     assert r._take() == 2
 
 
@@ -166,3 +168,28 @@ def test_create_never_removes_an_unsaved_account(store):
     with pytest.raises(accounts.AccountError):
         accounts.create(host, store, "n", lambda: None, settle=0)
     assert host.data == prefs("C")
+
+
+def test_pick_vm_prefers_the_machine_already_holding_the_account():
+    pool, holding = [0, 1, 2], {0: 5, 1: 7}
+    assert accounts.pick_vm(pool, 7, holding) == 1
+    assert accounts.pick_vm(pool, 9, holding) == 2                       # may chua giu ai
+    assert accounts.pick_vm(pool, 7, holding, unavailable={1}) == 2
+    assert accounts.pick_vm(pool, 9, holding, unavailable={0, 1, 2}) is None
+    assert accounts.pick_vm(pool, 9, holding, running=[1]) == 1          # may dang bat truoc may tat
+    assert accounts.pick_vm(pool, 5, holding, running=[1, 2], slots=2) == 2   # may giu #5 dang tat, het cho bat them
+    assert accounts.pick_vm(pool, 5, holding, running=[1], slots=2) == 0
+
+
+def test_three_slots_spread_thirteen_accounts_over_free_machines():
+    cfg = {"accounts": {"hosts": [0, 1, 2], "members": {i: f"acc{i:02d}" for i in range(13)}}}
+    r = runner(cfg)
+    r.ld = type("L", (), {"running": lambda self: []})()
+    for i in (4, 6, 8):                       # ca 3 deu "so chan": luat cu se xep hang tren 1 may
+        assert not r._blocked(i) and r._assign(i)
+        r._busy[i] = None
+    assert sorted(r._assigned.values()) == [0, 1, 2]
+    assert r._blocked(9) and _vm(r, 4) != _vm(r, 6)
+    r._busy.pop(6)
+    freed = r._assigned.pop(6)
+    assert not r._blocked(9) and r._assign(9) and r._assigned[9] == freed

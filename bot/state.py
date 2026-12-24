@@ -6,6 +6,8 @@ data/settings.json : tuy chon nguoi dung chinh tren web, de len config.yaml
 """
 import copy, json, os, threading, time
 
+from aowbot.domain import rollout
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(BASE, "data")
 _lock = threading.RLock()
@@ -57,10 +59,29 @@ def deep_merge(base, over):
     return out
 
 
+# khoa cua luat da bo: don khoi settings.json luc nap (ghi xuong o lan luu ke tiep)
+# chu du an 24/12: luat da bo / gia tri co dinh trong config.yaml -> xoa ghi de cu trong settings.json
+OBSOLETE = ("train.troops_per_march", "gather.max_level")
+
+
+def drop_obsolete(settings):
+    for data in [settings.get("global")] + list((settings.get("instances") or {}).values()):
+        for key in OBSOLETE:
+            sec, leaf = key.split(".")
+            v = (data or {}).get(sec)
+            if isinstance(v, dict):
+                v.pop(leaf, None)
+                if not v:
+                    data.pop(sec)
+    return settings
+
+
 class Store:
     def __init__(self):
         self.state = _load("state.json", {"instances": {}, "runner": {}})
-        self.settings = _load("settings.json", {"global": {}, "instances": {}})
+        self.settings = drop_obsolete(_load("settings.json", {"global": {}, "instances": {}}))
+        # 24/12: may nao dang giu tai khoan nao (file dinh danh cuoi cung da nap) - {"may": so tai khoan}
+        self.holding = {int(k): int(v) for k, v in _load("vm_accounts.json", {}).items()}
         self._touched, self._runner_touched = set(), False
 
     # ---------- trang thai ----------
@@ -80,6 +101,14 @@ class Store:
             self.state.setdefault("runner", {}).update(kw)
             self._runner_touched = True
             _save_state(self.state, self._touched, self._runner_touched)
+
+    def set_holding(self, vm, idx):
+        """May `vm` vua nap tai khoan `idx` (None = khong biet). Mot tai khoan chi ghi o 1 may."""
+        with _lock:
+            self.holding = {v: i for v, i in self.holding.items() if v != vm and i != idx}
+            if idx is not None:
+                self.holding[vm] = idx
+            _save("vm_accounts.json", {str(v): i for v, i in self.holding.items()})
 
     # ---------- thong ke theo buoc ----------
     HIST = 20  # so ket qua gan nhat giu lai moi buoc
@@ -114,17 +143,44 @@ class Store:
     # ---------- tuy chon ----------
     def cfg_for(self, base_cfg, idx=None):
         """config.yaml + tuy chon chung + tuy chon rieng instance."""
-        per = (base_cfg.get("build") or {}).get("hq_max_level_by_account") or {}
-        if idx in per:      # tran rieng trong config.yaml (bot khong ghi file nay -> khong bi de mat)
-            base_cfg = deep_merge(base_cfg, {"build": {"hq_max_level": per[idx]}})
+        build = base_cfg.get("build") or {}
+        per = build.get("hq_max_level_by_account") or {}
         with _lock:
+            # chu du an 24/12: tick "Tai khoan chinh" theo may (nhieu tai khoan); chua tick gi -> siphon.main_idx
+            default = (base_cfg.get("siphon") or {}).get("main_idx", 1)
+            flags = {int(k): (v.get("account") or {}).get("main")
+                     for k, v in (self.settings.get("instances") or {}).items() if isinstance(v, dict)}
+            mains = sorted(({default} | {k for k, f in flags.items() if f}) - {k for k, f in flags.items() if f is False})
+            # tran rieng trong config.yaml (bot khong ghi file nay -> khong bi de mat); tai khoan chinh mac dinh 30
+            power = (base_cfg.get("mine_trucks") or {}).get("min_support_power_main")
+            if idx in mains and power:      # 24/12: tai khoan chinh chi thue nguoi manh hon
+                base_cfg = deep_merge(base_cfg, {"mine_trucks": {"min_support_power": power}})
+            if idx in mains:
+                base_cfg = deep_merge(base_cfg, {"build": {"hq_max_level": per.get(idx) or
+                                                           build.get("hq_max_level_main", 30)}})
+            elif idx in per and flags.get(idx) is not False:
+                base_cfg = deep_merge(base_cfg, {"build": {"hq_max_level": per[idx]}})
             c = deep_merge(base_cfg, self.settings.get("global"))
             if idx is not None:
                 c = deep_merge(c, self.settings.get("instances", {}).get(str(idx)))
+            # chu du an 24/12: so may chay cung luc do nguoi dung dat (schedule.parallel), khong con tran 2
+            par = (c.get("schedule") or {}).get("parallel")
+            if par is not None:
+                c["ldplayer"] = {**(c.get("ldplayer") or {}), "max_running": rollout.max_running(par)}
+            # chu du an 24/12: bo muc "Che do" tren web, may mac dinh la Agent (agent van chi chay khi agent.enabled)
+            if idx is not None and (c.get("schedule") or {}).get("mode") == "smart":
+                c["schedule"] = {**c["schedule"], "mode": "agent"}
+            c["main_accounts"] = mains
+            if idx is not None:
+                c["account"] = {**(c.get("account") or {}), "main": idx in mains}
             # chu du an 09/12: buoc BAT BUOC luon bat (khong co cong tac tren web, settings.json khong tat duoc)
             req = c.get("modules_required") or []
             if req and isinstance(c.get("modules"), dict):
                 c["modules"] = {**c["modules"], **{n: True for n in req}}
+            # chu du an 20/12: gop cong tac - buoc con theo buoc cha, gia tri rieng cu cua buoc con khong con tac dung
+            if isinstance(c.get("modules"), dict):
+                for parent, kids in (c.get("modules_merged") or {}).items():
+                    c["modules"] = {**c["modules"], **{n: bool(c["modules"].get(parent)) for n in kids}}
             return c
 
     def set_settings(self, scope, data):
@@ -137,9 +193,10 @@ class Store:
             _save("settings.json", self.settings)
 
     def unset_setting(self, idx, path):
-        """Xoa 1 ghi de rieng may (vd 'schedule.mode') -> may dung lai gia tri chung."""
+        """Xoa 1 ghi de rieng may (vd 'schedule.mode') -> may dung lai gia tri chung. idx "global" = ghi de chung."""
         with _lock:
-            d = self.settings.get("instances", {}).get(str(idx), {})
+            d = (self.settings.get("global", {}) if idx == "global"
+                 else self.settings.get("instances", {}).get(str(idx), {}))
             *head, last = path.split(".")
             for k in head:
                 d = d.get(k) if isinstance(d, dict) else None

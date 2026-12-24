@@ -62,7 +62,7 @@ def test_concurrency_detects_three_machines(q):
 def test_full_metrics_verdict(q, capsys):
     m = R.metrics(q)
     v = m["p6"]["verdict"]
-    assert v == {"buoc_khong_loi": False, "kim_cuong_ngoai_khien": False, "toi_da_2_may": False}
+    assert v == {"buoc_khong_loi": False, "kim_cuong_ngoai_khien": False, "trong_gioi_han_may": False}
     R.show("x", m)
     out = capsys.readouterr().out
     assert "KHONG DAT" in out and "CAN XEM" in out

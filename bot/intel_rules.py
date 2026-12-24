@@ -104,7 +104,7 @@ def is_unknown(r):
 
 
 # 'YYYY-mm-dd HH:MM:SS INFO [#1] Tinh bao: kq' hoac dinh dang cu 'HH:MM:SS INFO Tinh bao: kq' (ngay lay tu ten file)
-LOG_RX = re.compile(r"^(?:(\d{4}-\d\d-\d\d) )?(\d\d:\d\d:\d\d) \w+ (?:\[[^\]]*\] )?Tinh bao: ([a-z_]+)\s*$")
+LOG_RX = re.compile(r"^(?:(\d{4}-\d\d-\d\d) )?(\d\d:\d\d:\d\d) \w+ (?:\[[^\]]*\] )?Tinh bao: ([a-z_]+)(?: \([a-z]+-[a-z]+\))?\s*$")
 
 
 def parse_log(lines, t0=0, t1=1e12, day=None):
@@ -178,6 +178,18 @@ class Pickups:
         self._prune(now)
         return 0.0 if len(self.until) < self.cap else max(0.0, min(self.until) - now)
 
+    def pending_s(self, now):
+        """Giay toi khi MOI hop dang nhat xong (0 = khong con hop nao)."""
+        self._prune(now)
+        return max(self.until) - now if self.until else 0.0
+
+    def fill(self, now, dur=30):
+        """Game bao da dat gioi han ma bot dem thieu (hop gui tu luot truoc / gui tay) -> coi nhu day them `dur` giay."""
+        self._prune(now)
+        while len(self.until) < self.cap:
+            self.until.append(now + dur)
+            self.pos.append(None)
+
     def add(self, now, pos=None):
         self._prune(now)
         self.until.append(now + self.dur)
@@ -225,6 +237,24 @@ def no_legion_rank(cls):
     return NO_LEGION_ORDER.index(icon) if icon in NO_LEGION_ORDER else len(NO_LEGION_ORDER)
 
 
+PIN_ORDER = {"crate": 0, "skull": 1, "badge": 1, "guns": 2}     # 20/12: tiep te -> phan quan -> tran Chien dich
+
+
+def plan_pins(pins, cls_of, slot_free):
+    """(ham thuan, chu du an 20/12) Thu tu lam ghim: tiep te truoc (gioi han rieng 2/2, KHONG tinh vao quan doan), roi
+    phan quan, roi tran Chien dich; khong ro lop -> sau phan quan. Het cho nhat (slot_free False) -> de ghim tiep te lai,
+    lam ghim khac truoc. -> (ghim lam ngay, so ghim tiep te phai cho)."""
+    icon = {id(p): (cls_of(p) or "").split("-")[0] for p in pins}
+    busy = 0
+    if not slot_free:
+        busy = sum(icon[id(p)] == "crate" for p in pins)
+        pins = [p for p in pins if icon[id(p)] != "crate"]
+    return sorted(pins, key=lambda p: PIN_ORDER.get(icon[id(p)], 1.5)), busy
+
+
+BAD_BASE = 1.5          # moc luc chien luc thua > 1,5 lan luc chien nay = so doc sai -> quen
+
+
 def lost_gate(entry, power, now, pct=5, ttl_h=24):
     """P13l (chu du an t103u): lop ghim (bieu tuong + mau) da THUA - entry {"power": luc chien luc thua | None, "at"}.
     Chi thu lai khi luc chien tang >= pct % so voi luc thua. -> (bo qua?, entry moi | None = quen lop nay).
@@ -234,6 +264,8 @@ def lost_gate(entry, power, now, pct=5, ttl_h=24):
     now_p = power if isinstance(power, (int, float)) and power > 0 else None
     base = entry.get("power")
     if isinstance(base, (int, float)) and base > 0:
+        if now_p is not None and base > now_p * BAD_BASE:      # 21/12: moc ghi bang so doc sai (#5 27 trieu / 2,9 trieu)
+            return False, None
         if now_p is not None and now_p * 100 >= base * (100 + pct):
             return False, None
         return True, entry

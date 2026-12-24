@@ -19,7 +19,7 @@ import time
 
 import cv2
 
-from bot import build, map_menu, ocr, quest_rules, tapguard, tplneed, world_target
+from bot import build, map_menu, mapwait, ocr, quest_rules, tapguard, tplneed, world_target
 from bot.modules import campaign, expand
 
 log = logging.getLogger("aow")
@@ -272,7 +272,7 @@ def npc_search(ctx, goal="attack"):
             break
         log.info("phien quan: toi da cap %s -> tim kiem", n or "?")
         ctx.tap(btn[0], btn[1], wait=3.0)
-        ctx.settle()
+        mapwait.wait(ctx)                         # 18/12: cho camera toi noi va phien quan hien ra
         again = npc_popup(ctx.shot(), ctx.v)
         if again and again[0] == "search":        # bang con nguyen: nut "Tim kiem" khong an -> khong bam lap
             log.info("Phien quan: bam 'Tim kiem' ma bang khong dong -> dung")
@@ -341,7 +341,7 @@ def _npc_attack_once(ctx, mq):
         log.info("Phien quan: het doi hanh quan ranh - de lan sau")
         return "npc_full"
     ctx.tap(*BANNER, wait=3.0)
-    ctx.settle()
+    mapwait.wait(ctx, done=lambda im: bool(npc_popup(im, ctx.v)))
     r = expand.try_city_rebel(ctx)              # camera toi o do trong thanh
     if r is not None:
         return _city_result(r)
@@ -564,6 +564,11 @@ def run(ctx):
                                        mq.get("same_retry_h", 1), mq.get("same_retry_cap_h", 8))
     if not ok:
         log.info("Nhiem vu chinh %r: %s", text[:60], why)
+        return 0
+    from bot import build
+    if kind == "build" and build.finished(ctx):       # chu du an 19/12
+        log.info("Nhiem vu chinh %r: viec xay, nha chinh da toi gioi han -> khong lam", text[:60])
+        _remember(ctx, text, kind, False, now)
         return 0
     if _hq_yield(ctx, kind):
         return 0

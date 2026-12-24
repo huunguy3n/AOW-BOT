@@ -126,3 +126,10 @@ def test_final_claims_runs_mail_ally_recruit(monkeypatch):
 def test_final_claims_can_be_disabled():
     ctx = types.SimpleNamespace(cfg={"reddots": {"final_claims": False}})
     assert reddots.final_claims(ctx) == 0
+
+
+@pytest.fixture(autouse=True)
+def _plain_close(monkeypatch):
+    """23/12: ctx gia khong co find -> dong bang qua theo duong cu (test_gift_popup_close kiem rieng)."""
+    from bot.modules import alliance
+    monkeypatch.setattr(alliance, "close_gift_popup", lambda ctx: ctx.dismiss_reward())

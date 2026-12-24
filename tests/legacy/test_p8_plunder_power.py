@@ -196,3 +196,23 @@ def test_ocr_guard_and_own_power_real_shots():
     assert play.guard_power(t) == 98565656
     assert play.own_power(f) == 220020045
     assert play.power_check(play.guard_power(t), play.own_power(f))[0]
+
+
+def test_loot_until_no_attempts_left(scene, monkeypatch):
+    """Chu du an 17/12: cuop tiep trong luot ghe toi khi X/4 = 0 (truoc day 1 tran la dung)."""
+    scene.guards = [98565656]
+    c = Ctx()
+    c.cfg["loot"]["max_attempts"] = 10
+    monkeypatch.setattr(play, "loot_left", lambda img: max(0, 2 - c.taps.count("play/btn_battle")))
+    monkeypatch.setattr(ocr, "text", lambda *a, **k: f"(N){c.taps.count('play/btn_battle')}")
+    assert play.loot(c) == 2
+    assert c.taps.count("play/btn_battle") == 2
+
+
+def test_loot_stops_at_max_fights(scene, monkeypatch):
+    """Thua khong mat luot -> tran an toan loot.max_fights."""
+    scene.guards, scene.result = [98565656], "lose"
+    c = Ctx()
+    c.cfg["loot"].update(max_attempts=10, max_fights=3)
+    monkeypatch.setattr(ocr, "text", lambda *a, **k: f"(N){c.taps.count('play/btn_battle')}")
+    assert play.loot(c) == 3

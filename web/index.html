@@ -16,7 +16,7 @@
   --blue:#1d4ed8; --blue-soft:#e8efff; --blue-line:#b7c9f5;
   --warn:#b45309; --warn-soft:#fff4e0; --warn-line:#f3cf8c; --warn-ink:#7c3a06;
   --bad:#c62828; --bad-soft:#fdecec; --bad-line:#f2b8b8; --bad-ink:#8f1d1d;
-  --purple:#7e22ce; --off:#94a3b8;
+  --purple:#7e22ce; --siphon-soft:#f1e6fc; --siphon-line:#d3b3f0; --off:#94a3b8;
   --shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
   --shadow-lg:0 12px 32px rgba(15,23,42,.16);
   --r:12px; --r-sm:8px;
@@ -95,12 +95,25 @@ section[data-view].show{display:block}
 .kpi.hot{border-color:var(--bad-line);background:var(--bad-soft)} .kpi.hot .v{color:var(--bad)}
 
 /* ---------- may: list + detail ---------- */
-.split{display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:1020px){.split{grid-template-columns:minmax(0,1fr)}}
+/* danh sach may = vung cuon rieng, cao bang man hinh; chi so + chi tiet o cot ben phai */
+section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100vh - var(--hh,110px) - 16px);max-height:calc(100dvh - var(--hh,110px) - 16px)}
+.list .panel-h{position:sticky;top:0;z-index:2;background:var(--card)}
+@media (min-width:1021px){
+  section[data-view=may].show{display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;align-items:start}
+  section[data-view=may] .kpis{grid-column:2;grid-row:1}
+  section[data-view=may] .detail{grid-column:2;grid-row:2;min-width:0}
+  section[data-view=may] .list{grid-column:1;grid-row:1 / span 2;margin-bottom:0;position:sticky;top:calc(var(--hh,110px) + 12px);
+    height:calc(100vh - var(--hh,110px) - 30px);height:calc(100dvh - var(--hh,110px) - 30px);max-height:none}
+}
+.irow.siphon{background:var(--siphon-soft);border-left-color:var(--purple);box-shadow:inset 0 0 0 1px var(--siphon-line)}
+.irow.siphon:hover{background:var(--siphon-soft)}
+.irow.siphon.sel{border-left-width:6px}
+.tag.main{background:#fdf0d0;color:#8a5a00}
+.tag.siphon{background:var(--purple);color:#fff;border-color:var(--purple)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .panel-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .panel-h h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
-.irow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);
+.irow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);
   border-left:3px solid transparent;transition:background .15s}
 .irow:last-child{border-bottom:0;border-radius:0 0 var(--r) var(--r)}
 .irow:hover{background:var(--hover)}
@@ -108,6 +121,18 @@ section[data-view].show{display:block}
 .irow.off .sel-btn{opacity:.55}
 .sel-btn{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 0;border-radius:6px}
 .sel-btn:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.cfg-btn{all:unset;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--muted)}
+.cfg-btn:hover{color:var(--text);background:var(--hover)}
+.cfg-btn:focus-visible{outline:2px solid var(--blue)}
+#ownDlg{width:min(520px,calc(100vw - 24px))}
+#ownB{max-height:min(70vh,640px);overflow:auto;padding-top:6px}
+#vmDlg{width:min(600px,calc(100vw - 24px))}
+#vmB{max-height:min(68vh,620px);overflow:auto}
+.vmrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.vmrow .m{flex:1 1 220px;min-width:0}
+.vmrow .m small{display:block;color:var(--faint);font-size:12.5px;line-height:1.5}
+.vmrow .m small.bad{color:var(--warn-ink)}
+.vmrow input{width:20px;height:20px;margin-top:2px}
 .irow .l1{display:flex;align-items:center;gap:8px;min-width:0}
 .irow .l1 .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .irow .l2{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;min-width:0}
@@ -144,13 +169,11 @@ section[data-view].show{display:block}
 .alert.wait{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)} .alert.wait .ico{color:var(--warn)}
 .alert .act{margin-left:auto}
 .alert a{color:inherit}
-.msel{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
-.msel select{min-height:36px;border:1px solid var(--line2);border-radius:var(--r-sm);background:var(--card);padding:0 8px;color:var(--text)}
-.msel select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media (max-width:1280px){.cols{grid-template-columns:minmax(0,1fr)}}
 .pb{padding:14px 16px}
 .res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.res .hl{grid-column:1 / -1}
 .res div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 10px;min-width:0}
 .res span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .res b{display:block;font-family:var(--mono);font-size:17px;font-weight:500;margin-top:1px}
@@ -238,8 +261,14 @@ table.stats{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .search:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
 .ogrid{columns:360px;column-gap:14px}
 .ogrp{break-inside:avoid;margin-bottom:14px}
-.ogrp .panel-h{cursor:default}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-top:1px solid var(--line)}
+.ogrp summary.panel-h{cursor:pointer;list-style:none;min-height:44px;user-select:none}
+.ogrp summary::-webkit-details-marker{display:none}
+.ogrp summary .n{margin-left:auto;font-size:12px;color:var(--faint);font-weight:400}
+.ogrp summary::after{content:"▸";color:var(--faint);margin-left:8px}
+.ogrp[open] summary::after{content:"▾"}
+.ogrp:not([open]) summary{border-bottom:0}
+.opt small{display:block;font-size:12px;line-height:1.35;color:var(--faint)}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 14px;border-top:1px solid var(--line)}
 .opt:first-of-type{border-top:0}
 .opt > label:first-child{flex:1;color:var(--text2)}
 .opt.wide{flex-wrap:wrap}
@@ -248,7 +277,6 @@ table.stats{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .soon-tag{font-size:11px;color:var(--warn-ink);background:var(--warn-soft);border:1px solid var(--warn-line);border-radius:4px;padding:0 5px;margin-left:6px}
 .opt input[type=number],.opt select{background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;min-height:32px}
 .opt input[type=number]{width:96px;font-family:var(--mono)}
-.sub-h.own-h{margin-top:14px}
 .opt.own{padding-left:0;padding-right:0}
 .opt select{max-width:220px}
 .opt input:focus,.opt select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
@@ -268,32 +296,11 @@ table.stats{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .log mark{background:#fde68a;color:inherit;border-radius:2px}
 
 /* ---------- nhan dien (gan nhan dataset) ---------- */
-.nd-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
-.nd-bar select,.nd-bar input,.nd-card input,.nd-builds input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text)}
-.nd-builds{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
-.nd-builds input{width:150px}
-.nd-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
-.nd-chip{font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--text);cursor:pointer}
-.nd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:14px}
-.nd-card{display:flex;gap:10px;padding:8px;border:1px solid var(--line);border-radius:8px}
-.nd-card.done{border-color:var(--accent-line);background:var(--accent-soft)}
-.nd-card.active{outline:2px solid var(--accent)}
-.nd-card img{width:120px;height:120px;image-rendering:pixelated;border-radius:6px;cursor:zoom-in;flex:none;background:#000}
-.nd-card .f{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
-.nd-card .f input.c{width:100%;box-sizing:border-box}
-.nd-card .wh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
-.nd-card .wh input{width:56px}
-.nd-card .id{font-family:var(--mono);font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#ndFull{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--text)}
-#ndFull .wrap{position:relative;display:inline-block}
-#ndFull img{height:80vh;display:block}
-#ndFull .mk{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:3px solid #ff2d55;border-radius:50%;box-shadow:0 0 0 2px #fff}
 /* ---------- hoc & agent (gop tu /hoc + /agent) ---------- */
 .stack{display:flex;flex-direction:column;gap:16px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .two.w12{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;padding:14px 16px 16px}
 @media (max-width:1020px){.two,.two.w12{grid-template-columns:minmax(0,1fr)}}
-section[data-view=hoc] .panel-h{flex-wrap:wrap;row-gap:4px}
 .panel-h .hint-r{color:var(--faint);font-size:12px;font-weight:400}
 .panel-d{color:var(--muted);font-size:12.5px;padding:10px 16px 0;margin:0}
 table.dt{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
@@ -349,11 +356,6 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 .dlg-x{all:unset;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--muted)}
 .dlg-x:hover{background:var(--hover);color:var(--text)}
 .dlg-x:focus-visible{outline:2px solid var(--blue)}
-.teach{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px}
-@media (max-width:640px){.teach{grid-template-columns:1fr}}
-.teach .pic{position:relative;cursor:crosshair;align-self:start}
-.teach .pic img{width:100%;border-radius:8px;display:block;border:1px solid var(--line)}
-.teach .pt{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid var(--bad);border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 0 2px #fff}
 .step{display:flex;gap:10px;margin-bottom:16px}
 .step .no{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--bg2);color:var(--muted);border:1px solid var(--line2)}
 .step.done .no{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -382,8 +384,6 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 .panel-h{flex-wrap:wrap;row-gap:4px}
 .panel-h h2{white-space:nowrap}
 .panel-h .hint-r{min-width:0}
-.msel{max-width:100%;min-width:0}
-.msel select{min-width:0;max-width:100%;text-overflow:ellipsis}
 .alert>span{min-width:0;overflow-wrap:anywhere}
 .kpi a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .kpi .s{white-space:normal;overflow-wrap:anywhere}
@@ -394,7 +394,6 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 .pc.t-wait{border-top-width:4px}
 #eyImg:not([src]),#eyImg[src=""]{display:none!important}
 @media (min-width:1360px){.prog{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:1021px){.list{position:sticky;top:calc(var(--hh,110px) + 12px);max-height:calc(100vh - var(--hh,110px) - 24px);overflow-y:auto;overscroll-behavior:contain}}
 @media (min-width:641px) and (max-width:1020px){#ilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}#ilist .irow{border-right:1px solid var(--line);border-radius:0}}
 .detail,.irow{scroll-margin-top:calc(var(--hh,110px) + 8px)}
 
@@ -422,8 +421,8 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   .runner{flex:1;min-width:0;gap:8px}
   .runner b{white-space:nowrap}
   .runner .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-  .actions{width:100%;display:grid;grid-template-columns:1.1fr .8fr 1.3fr;gap:6px}
-  .actions .btn{padding:0 6px;font-size:13px;white-space:normal;line-height:1.2}
+  .actions{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .actions .btn{padding:0 4px;font-size:12px;white-space:normal;line-height:1.2}
   .actions .ico,.hide-sm{display:none}
   nav.tabs{padding:0 4px;scrollbar-width:none}
   nav.tabs::-webkit-scrollbar{display:none}
@@ -436,12 +435,10 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   .kpi .v{font-size:18px;white-space:normal}
   .kpi .s{font-size:12px}
   .kpi.hot{order:-1}
-  .split{gap:12px}
   .list .panel-h .faint{display:none}
   .dh{padding:12px;gap:10px}
   .dh .spacer{display:none}
   .dh h1{width:100%;font-size:18px;flex-wrap:wrap}
-  .msel{width:100%} .msel select{flex:1}
   .dh .btn{flex:1}
   .meta,.alerts{padding-left:12px;padding-right:12px}
   .alert{flex-wrap:wrap}
@@ -466,14 +463,17 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   .stats tr.phr td{white-space:normal;max-width:none}
   .search{max-width:none;flex-basis:100%}
   .ogrid{columns:1}
+  .ogrp{margin-bottom:8px}
+  .opt{padding:6px 12px;gap:10px;min-height:52px}
+  .opt select{max-width:46vw}
+  .opt input[type=number]{width:76px}
+  .opt-tools .note{display:none}
+  .opt-tools{margin-bottom:8px}
+  .search{max-width:none}
   .log{font-size:11px;max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px);padding:10px}
   .panel-h{padding:10px 12px}
   .panel-h .hint-r{flex-basis:100%}
-  .nd-grid{grid-template-columns:minmax(0,1fr);padding:10px}
-  .nd-card{min-width:0}
-  .nd-card img{width:96px;height:96px}
   .vact .btn{flex:1}
-  #ndFull img{height:auto;max-height:75vh;max-width:100%}
   .toast{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 
@@ -481,8 +481,7 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 @media (pointer:coarse),(max-width:640px){
   .btn{min-height:44px}
   .btn.sm{min-height:36px}
-  .msel select,.opt select,.opt input[type=number],.search{min-height:44px}
-  .opt input[type=number],.opt select,.msel select,.search input,.nd-bar select,.nd-card input{font-size:16px}
+  .opt input[type=number],.opt select,.search input,.nd-bar select,.nd-card input{font-size:16px}
   .order button,.chip,.seg button{min-height:40px}
   .seg button{box-sizing:border-box;display:inline-flex;align-items:center}
   .sw input{left:-6px;top:-12px;width:calc(100% + 12px);height:calc(100% + 24px)}
@@ -499,6 +498,8 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
     <button class="btn primary" id="btnStart" title="Chạy vòng tự động lần lượt qua các máy đang bật auto"><span data-ico="play"></span><span>Bắt đầu <span class="hide-sm">vòng </span>auto</span></button>
     <button class="btn danger" id="btnStop" title="Dừng sau bước đang chạy (an toàn)"><span data-ico="stop"></span>Dừng</button>
     <button class="btn" id="btnSiphon" title="Chọn máy farm: đăng nhập, dùng gói tài nguyên, gửi hết quân ra ngoài để tài khoản chính đánh"><span data-ico="truck"></span><span id="siphonTxt">Hút tài nguyên</span></button>
+    <button class="btn" id="btnAddAcc" title="Nạp tài khoản game mới vào bot: chọn máy, bot nhường máy, bạn đăng nhập trong game rồi bấm Lưu"><span data-ico="server"></span><span id="addAccTxt">Thêm tài khoản</span></button>
+    <button class="btn" id="btnVms" title="Đổi số máy LDPlayer: xem máy nào sẵn sàng, chọn máy chạy tài khoản, tạo thêm máy"><span data-ico="sliders"></span>Máy LDPlayer</button>
     </div>
   </div>
   <nav class="tabs" aria-label="Trang">
@@ -507,22 +508,19 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
     <a href="#thongke" data-tab="thongke"><span data-ico="chart"></span>Thống kê</a>
     <a href="#tuychon" data-tab="tuychon"><span data-ico="sliders"></span>Tuỳ chọn</a>
     <a href="#nhatky" data-tab="nhatky"><span data-ico="list"></span>Nhật ký</a>
-    <a href="#nhandien" data-tab="nhandien"><span data-ico="eye"></span>Nhận diện<span class="count todo" id="cntND" hidden></span></a>
-    <a href="#hoc" data-tab="hoc"><span data-ico="brain"></span>Học &amp; Agent<span class="count todo" id="cntTeach" hidden></span></a>
   </nav>
+  <div class="banner" id="addAccBar" style="background:var(--warn-soft);color:var(--warn-ink);border-bottom-color:var(--warn-line)"><span data-ico="server"></span><span id="addAccMsg" style="flex:1;min-width:0"></span><button class="btn" id="addAccSave">Lưu</button><button class="btn" id="addAccCancel">Hủy</button></div>
   <div class="banner" id="offline"><span data-ico="alert"></span>Mất kết nối tới bot — đang thử lại…</div>
 </header>
 
 <main>
   <section data-view="may">
     <div class="kpis" id="kpis"></div>
-    <div class="split">
-      <div class="panel list">
-        <div class="panel-h"><h2>Danh sách máy</h2><span class="spacer"></span><span class="faint" style="font-size:12px">công tắc = có trong vòng auto</span></div>
-        <div id="ilist"></div>
-      </div>
-      <div class="detail" id="detail"></div>
+    <div class="panel list">
+      <div class="panel-h"><h2>Danh sách máy</h2><span class="spacer"></span><span class="faint" style="font-size:12px">công tắc = có trong vòng auto</span></div>
+      <div id="ilist"></div>
     </div>
+    <div class="detail" id="detail"></div>
   </section>
 
   <section data-view="tientrinh">
@@ -546,12 +544,12 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 
   <section data-view="tuychon">
     <div class="opt-tools">
-      <label class="search"><span data-ico="search"></span><span class="sr">Tìm tuỳ chọn</span><input id="optq" type="search" placeholder="Tìm tuỳ chọn… (vd: khiên, mỏ, phản quân)"></label>
-      <span class="faint" style="font-size:12.5px">Áp dụng cho mọi máy · lưu ngay khi đổi · ô số lưu khi rời ô hoặc Enter</span>
+      <label class="search"><span data-ico="search"></span><span class="sr">Tìm tuỳ chọn</span><input id="optq" type="search" placeholder="Tìm tuỳ chọn…"></label>
+      <span class="faint note" style="font-size:12.5px">Áp dụng cho mọi máy · lưu ngay khi đổi · ô số lưu khi rời ô hoặc Enter</span>
     </div>
     <div class="ogrid" id="opts"></div>
     <div id="optHidden"></div>
-    <p class="faint" style="font-size:12.5px">Cài đặt khác không hiện ở đây: sửa trong <span class="mono">config.yaml</span>. Tuỳ chọn riêng từng máy nằm ở tab Máy; công tắc chung Agent ở tab Học &amp; Agent.</p>
+    <p class="faint" style="font-size:12.5px">Cài đặt khác không hiện ở đây: sửa trong <span class="mono">config.yaml</span>. Tuỳ chọn riêng từng máy nằm ở tab Máy.</p>
   </section>
 
   <section data-view="nhatky">
@@ -565,92 +563,6 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
     <div class="panel"><div class="log" id="log" tabindex="0" aria-label="Nhật ký bot"></div></div>
   </section>
 
-  <section data-view="nhandien">
-    <div class="panel" id="eyesPanel">
-      <div class="panel-h"><h2>Bot đang thấy gì</h2><span class="spacer"></span>
-        <label class="faint">Máy <select id="eyInst"></select></label>
-        <span class="hint-r">khung mới nhất · hộp xanh = thấy ảnh mẫu · hộp vàng = gần khớp (thiếu chút, điểm mù) · cập nhật mỗi 2 giây</span></div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap;padding:12px 16px">
-        <div style="position:relative;width:270px;flex:none"><img id="eyImg" alt="Khung bot đang thấy" style="width:270px;display:block;border-radius:6px"><canvas id="eyCv" style="position:absolute;left:0;top:0;width:270px;pointer-events:none"></canvas></div>
-        <div style="flex:1;min-width:min(280px,100%)"><div class="sub-h"><span>Lần tra gần nhất</span><span class="faint" id="eyAge"></span></div>
-          <div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="dt" id="eyRows"></table></div></div>
-        <div style="flex:1;min-width:min(280px,100%)"><div class="sub-h"><span>Ảnh mẫu hay gần khớp nhưng không thấy</span><span class="faint">điểm mù</span></div>
-          <div class="tbl-wrap" style="max-height:300px;overflow:auto"><table class="dt" id="eyBlind"></table></div></div>
-        <div style="flex:1 0 100%"><div class="sub-h"><span>Game báo gì</span><span class="faint" id="eyRetry"></span></div>
-          <div class="tbl-wrap" style="max-height:220px;overflow:auto"><table class="dt" id="eyMsgs"></table></div></div>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-h"><h2>Gắn nhãn nhận diện</h2><span class="count-pill" id="ndCount">…</span><span class="spacer"></span>
-        <span class="hint-r">Mỗi ô: ảnh cắt quanh chỗ bạn đã chạm tay · gõ tên lớp vật thể ở tâm ảnh · "Không có" nếu chỗ đó không có vật thể</span></div>
-      <div class="nd-bar">
-        <label>Hiện <select id="ndFilter"><option value="todo">Chưa gắn</option><option value="done">Đã gắn</option><option value="all">Tất cả</option></select></label>
-        <label>Máy <select id="ndInst"></select></label>
-        <button class="btn sm" id="ndPrev">‹</button><span id="ndPage" class="mono"></span><button class="btn sm" id="ndNext">›</button>
-        <span class="spacer"></span>
-        <span id="ndMsg" class="faint"></span>
-        <button class="btn primary" id="ndApply" title="Ghép nhãn vào dataset → data/perception/v1 (tập test chỉ gồm mẫu bạn đã gắn)">Tạo v1 từ nhãn đã gắn</button>
-      </div>
-      <div class="nd-builds" id="ndBuilds"></div>
-      <div class="nd-chips" id="ndChips" aria-label="Lớp dùng gần đây"></div>
-      <div class="nd-grid" id="ndGrid"></div>
-      <div id="ndEmpty" class="faint" style="padding:16px" hidden></div>
-    </div>
-    <dialog id="ndFull"><div class="wrap"><img id="ndFullImg" alt="Toàn màn"><div class="mk" id="ndMk"></div></div>
-      <div style="margin-top:8px;text-align:right"><button class="btn" id="ndClose">Đóng</button></div></dialog>
-  </section>
-  <section data-view="hoc">
-    <div class="kpis" id="hkpis"></div>
-    <div class="stack">
-      <!-- 1. viec can ban lam: dua len dau -->
-      <div class="panel">
-        <div class="panel-h"><h2>Màn lạ cần dạy</h2><span class="count-pill" id="nUnknown">0</span><span class="spacer"></span><span class="hint-r">Bấm một màn để dạy · mọi máy học ngay</span></div>
-        <div class="thumbs" id="unknown"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-h"><h2>Biến thể ảnh mẫu</h2><span class="count-pill" id="nCands">0</span><span class="spacer"></span><span class="hint-r">So với ảnh mẫu gốc: giống thì duyệt, không giống thì bỏ / gỡ</span></div>
-        <div class="vlist" id="cands"></div>
-      </div>
-
-      <!-- 2. agent -->
-      <div class="panel">
-        <div class="panel-h"><h2>Agent quyết định gì</h2><span class="spacer"></span><span class="chips" id="amodes"></span></div>
-        <p class="panel-d">Agent chỉ chạy trên máy khi <b>cả hai</b>: công tắc chung bật (nút bên phải, mặc định TẮT) <b>và</b> máy đó chọn chế độ "Agent" (ô Chế độ của từng máy). Công tắc chung tắt → các máy chọn Agent chạy theo lịch chung — dùng làm nút dừng khẩn cấp. Xem thử không chạm game: <code class="k">python -m aowbot plan 1</code> · <code class="k">python -m aowbot shadow all</code></p>
-        <div class="two w12">
-          <div><div class="sub-h"><span>Sự kiện đang hẹn</span></div><div class="panel tbl-wrap" style="box-shadow:none"><table class="dt" id="aevents"></table></div></div>
-          <div><div class="sub-h"><span>Quyết định gần nhất</span><span class="faint">vì sao chọn · kết quả thật · lúc đánh giá lại</span></div><div class="panel tbl-wrap" style="box-shadow:none"><table class="dt" id="adecisions"></table></div></div>
-        </div>
-      </div>
-
-      <!-- M0: so do ML theo ngay -->
-      <div class="panel"><div class="panel-h"><h2>Số đo ML theo ngày</h2><span class="spacer"></span><span class="hint-r">chạm ăn % · ML chặn · lượt ghé · máy-giờ (trần 48/ngày) · lỗi · cấp nhà chính</span></div><div class="tbl-wrap"><table class="dt" id="mlboard"></table></div></div>
-      <!-- C1: thanh cong theo buoc (muc tieu), docs/strategy/ml-chinh-xac.md -->
-      <div class="panel"><div class="panel-h"><h2>Thành công theo bước (24 giờ)</h2><span class="spacer"></span><span class="hint-r" id="mlstepsHint">thành công = đạt mục tiêu (quà, chấm đỏ mất, bắt đầu xây/nghiên cứu, xuất chinh, khiên…) ÷ số lần có thử làm</span></div><div class="tbl-wrap"><table class="dt" id="mlsteps"></table></div></div>
-      <!-- C3: bam dung muc tieu (che do bong) -->
-      <div class="panel"><div class="panel-h"><h2>Bám đúng mục tiêu (chế độ bóng, 3 ngày)</h2><span class="spacer"></span><span class="hint-r" id="mlsnapHint">ML gợi ý điểm chạm theo hình dạng mục tiêu học từ các lần chạm ăn — chưa đổi cú chạm nào</span></div><div class="tbl-wrap"><table class="dt" id="mlsnap"></table></div></div>
-      <!-- C4: tu sua sai -->
-      <div class="panel"><div class="panel-h"><h2>Tự sửa sai (3 ngày)</h2><span class="spacer"></span><span class="hint-r" id="mlcorrHint"></span></div><div class="tbl-wrap"><table class="dt" id="mlcorr"></table></div></div>
-      <!-- M2: tran (bong), gia tri buoc, nha chinh dung yen - chi doc -->
-      <div class="two">
-        <div class="panel"><div class="panel-h"><h2>Nhà chính (M2-4)</h2><span class="spacer"></span><span class="hint-r">giờ chưa lên cấp · kế hoạch hiện tại · lần xây có việc</span></div><div class="tbl-wrap"><table class="dt" id="m2hq"></table></div></div>
-        <div class="panel"><div class="panel-h"><h2>Trận đánh (M2-1/2)</h2><span class="spacer"></span><span class="hint-r">7 ngày · xác suất thắng chỉ ghi, không đổi quyết định</span></div><div class="tbl-wrap"><table class="dt" id="m2battle"></table></div></div>
-      </div>
-      <div class="panel"><div class="panel-h"><h2>Giá trị bước (M2-3)</h2><span class="spacer"></span><span class="hint-r">3 ngày · lần làm được việc / phút · thứ tự đề xuất chỉ để so, bot chưa đổi</span></div><div class="tbl-wrap"><table class="dt" id="m2steps"></table></div><div class="faint" id="m2order" style="padding:6px 12px"></div></div>
-      <!-- 3. bot hoc duoc gi -->
-      <div class="two">
-        <div class="panel"><div class="panel-h"><h2>Chạm trượt nhiều nhất</h2><span class="spacer"></span><span class="hint-r">24 giờ · ai chạm và tỉ lệ ăn</span></div><div class="tbl-wrap"><table class="dt" id="worst"></table></div></div>
-        <div class="panel"><div class="panel-h"><h2>Thời gian chờ đã học</h2><span class="spacer"></span><span class="hint-r">game phản ứng sau bao lâu (p80)</span></div><div class="tbl-wrap"><table class="dt" id="waits"></table></div></div>
-        <div class="panel"><div class="panel-h"><h2>Chỗ chết</h2><span class="spacer"></span><span class="hint-r">chạm ≥ 8 lần gần như không ăn → không chạm nữa (thử lại thưa dần)</span></div><div class="tbl-wrap"><table class="dt" id="dead"></table></div></div>
-        <div class="panel"><div class="panel-h"><h2>Đoán chạm vô ích</h2><span class="spacer"></span><span class="hint-r">tự kiểm trên 30 % lần chạm mới nhất · chỉ chặn khi đúng ≥ 95 %</span></div><div class="tbl-wrap"><table class="dt" id="mlnoop"></table></div></div>
-        <div class="panel"><div class="panel-h"><h2>ML đã chặn</h2><span class="spacer"></span><span class="hint-r">24 giờ · lần chạm vào chỗ chết bị bỏ qua</span></div><div class="tbl-wrap"><table class="dt" id="mlskips"></table></div></div>
-        <div class="panel"><div class="panel-h"><h2>Màn đã ghi nhớ (kNN)</h2><span class="spacer"></span><span class="hint-r">số mẫu theo loại màn</span></div><div class="tbl-wrap"><table class="dt" id="knn"></table></div></div>
-      </div>
-      <div class="panel">
-        <div class="panel-h"><h2>Dạy lại từ thao tác tay của bạn</h2><span class="count-pill" id="nHuman">0</span><span class="spacer"></span><span class="hint-r">Lần bạn chạm tay để đóng / thoát một màn · bấm để dạy bot làm y như vậy</span></div>
-        <div class="thumbs" id="human"></div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <!-- hop thoai xac nhan dung chung -->
@@ -662,41 +574,19 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   </form>
 </dialog>
 
-<!-- day man la -->
-<dialog class="dlg" id="dlg" aria-labelledby="dlgT">
-  <div class="dlg-h"><h3 id="dlgT">Dạy bot màn lạ</h3><button class="dlg-x" id="dclose" aria-label="Đóng"><span data-ico="x"></span></button></div>
-  <div class="dlg-b">
-    <div class="teach">
-      <div class="pic" id="pic" title="Bấm vào chỗ cần chạm để thoát"><img id="dimg" alt="Màn lạ"><span class="pt" id="pt"></span></div>
-      <div>
-        <p class="faint mono" id="dname" style="font-size:12px;margin:0 0 14px;word-break:break-all"></p>
-        <div class="step" id="st1"><span class="no">1</span><div style="min-width:0;flex:1"><b>Đây là màn gì?</b>
-          <div class="sub-h" style="margin:4px 0">Loại chi tiết</div>
-          <div class="chips" id="ltypes" role="group" aria-label="Loại màn chi tiết"></div>
-          <p class="faint" id="ntOld" hidden style="font-size:12.5px;margin:6px 0 0">Thêm loại màn mới cần khởi động lại web (bản đang chạy cũ hơn trang này).</p>
-          <details class="newtype" id="newtype"><summary>+ Thêm loại màn mới</summary>
-            <div class="nt">
-              <input id="ntName" placeholder="Tên, vd: Tăng cấp tướng" aria-label="Tên loại màn">
-              <label>thuộc nhóm <select id="ntParent" aria-label="Nhóm gốc"></select></label>
-              <label class="ck"><input type="checkbox" id="ntNo"> bot không làm theo trên màn này (vd chat)</label>
-              <button class="btn sm" id="ntAdd">Thêm</button>
-            </div></details>
-          <div class="sub-h" style="margin:10px 0 4px">Hoặc nhóm chung</div>
-          <div class="chips" id="lbls" role="group" aria-label="Nhóm màn"></div></div></div>
-        <div class="step" id="st2"><span class="no">2</span><div style="min-width:0;flex:1"><b>Chỗ chạm <span class="faint" style="font-weight:400">(không bắt buộc)</span></b>
-          <span class="muted" style="font-size:13px">Bấm lên ảnh vào chỗ cần chạm. Đang chọn: <span class="mono" id="dxy">chưa chọn</span></span>
-          <div id="intentBox" hidden><div class="sub-h" style="margin:8px 0 4px">Chạm để làm gì?</div>
-          <div class="chips" id="lintent" role="group" aria-label="Mục đích chỗ chạm"></div></div>
-          <p class="alert wait" id="dwarn" hidden style="margin:10px 0 0">Không dạy nút mua, nạp, hay nút tiêu kim cương (trừ khi ghi <b>Miễn phí</b>).</p></div></div>
-      </div>
-    </div>
-  </div>
-  <div class="dlg-f">
-    <button class="btn danger" id="dskip" style="margin-right:auto">Xoá màn này</button>
-    <button class="btn" id="dcancel">Huỷ</button>
-    <button class="btn primary" id="dsave" disabled>Lưu &amp; dạy bot</button>
-  </div>
+<!-- tuy chon rieng 1 may: mo bang nut cai dat tren danh sach may -->
+<dialog class="dlg" id="ownDlg" aria-labelledby="ownT">
+  <div class="dlg-h"><h3 id="ownT"></h3><button class="dlg-x" id="ownX" aria-label="Đóng">✕</button></div>
+  <div class="dlg-b" id="ownB"></div>
 </dialog>
+
+<!-- cai dat may LDPlayer khi doi so instance -->
+<dialog class="dlg" id="vmDlg" aria-labelledby="vmT">
+  <div class="dlg-h"><h3 id="vmT">Máy LDPlayer</h3><button class="dlg-x" id="vmX" aria-label="Đóng">✕</button></div>
+  <div class="dlg-b" id="vmB"></div>
+  <div class="dlg-f"><button class="btn primary" id="vmSave">Lưu danh sách máy</button></div>
+</dialog>
+
 <div class="toast" id="toast" aria-live="polite"></div>
 
 <script>
@@ -755,7 +645,7 @@ function toast(msg, err){ const d=document.createElement('div'); d.textContent=m
 async function act(fn, ok, btn){
   if (btn) { if (btn.getAttribute('aria-busy')==='true') return; btn.setAttribute('aria-busy','true'); btn.disabled = true; }
   try { await fn(); if (ok) toast(ok); }
-  catch(e){ toast('Không gửi được lệnh: '+e.message, true); ['#ilist','#detail','#opts'].forEach(s => $(s)._h = null); }
+  catch(e){ toast('Không gửi được lệnh: '+e.message, true); ['#ilist','#detail','#opts','#ownB'].forEach(s => $(s)._h = null); }
   finally { if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; } }
   load();
 }
@@ -777,12 +667,11 @@ function ask(title, body, okText='Đồng ý', danger=false){
 const STATUS = {idle:['Chờ','ok'], running:['Đang chạy','run'], starting:['Đang bật máy','run'], error:['Lỗi','err'], stopped:['Đã dừng','wait']};
 const MST = {marching:'Đang đi', gathering:'Thu thập', returning:'Đang về', unknown:'?'};
 const RES = {metal:'Kim loại', food:'Thực phẩm', alloy:'Hợp kim', oil:'Dầu'};
-// cac buoc "Auto" (bat/tat ca nhom 1 lan)
 // 4 giai doan theo thu tu chay (chu du an chot 2026-11-21)
 const PHASES = [
   ['Tân thủ', ['tutorial']],
   ['1 · Chấm đỏ → nhận quà → tình báo', ['notify','reddots','rewards','collect_city','daily','intel']],
-  ['2 · Xây dựng → lính → nghiên cứu → liên minh, chiến dịch', ['mainquest','quests','train','research','alliance','campaign']],
+  ['2 · Xây dựng → lính → nghiên cứu → liên minh, chiến dịch', ['upgrade','mainquest','train','research','alliance','campaign']],
   ['3 · Phản quân tập kích', ['rebels']],
   ['4 · Thu thập → quan sát cuối lượt', ['gather','observe']],
 ];
@@ -804,10 +693,20 @@ function stepTag(i, k){
     return `<span class="tag ${r.done>=r.target?'good':'info'}" title="Số lượt hôm nay, tính lại từ 0h UTC">${r.done}/${r.target} hôm nay</span>`; }
   if (k==='gather') { const g = gatherVisit(i); if (g) return `<span class="tag info" title="Đội cuối tới mỏ ${clock(g.last)} + 1 phút">hẹn ghé ${clock(g.at)}</span>`; }
   if (k==='observe') return '<span class="tag">luôn chạy cuối</span>';
-  return AUTO.includes(k)? '<span class="tag" title="Thuộc nhóm Auto">Auto</span>' : '';
+  return '';
 }
-const AUTO = ['notify','rewards','daily','mainquest','quests','alliance','campaign','research','train'];
-const lab = k => (S && Object.fromEntries([...S.modules, ['observe','Quan sát']])[k]) || k;
+// cong tac gop (config modules_merged, vd upgrade gom construct + quests): cac buoc con hien chung 1 dong voi buoc cha
+const parentOf = k => (Object.entries((S && S.merged)||{}).find(([,ks]) => ks.includes(k))||[k])[0];
+const lab = k => (S && Object.fromEntries([...S.modules, ['observe','Quan sát']])[parentOf(k)]) || k;
+// gop so lieu cua buoc cha + cac buoc con thanh 1 (bieu do: moi buoc vai lan gan nhat)
+function statOf(stats, k){
+  const ss = [k, ...((S.merged||{})[k]||[])].map(x => stats[x]).filter(Boolean);
+  if (ss.length < 2) return ss[0];
+  const out = {hist: ss.map(s => (s.hist||'').slice(-Math.floor(20/ss.length))).join('')};
+  for (const f of ['runs','ok','miss','warn','err','stuck']) out[f] = ss.reduce((a,s) => a + (s[f]||0), 0);
+  const top = f => ss.reduce((a,s) => (s[f]||0) > (a[f]||0) ? s : a), l = top('last_at'), b = top('bad_at');
+  return {...out, last_at: l.last_at, last_dur: l.last_dur, bad_at: b.bad_at, bad_shot: b.bad_shot, bad_note: b.bad_note};
+}
 const instStatus = i => i.enabled===false && !['running','starting'].includes(i.status) ? ['Tắt auto','off'] : (STATUS[i.status] || [i.status||'Chờ','']);
 const needsAttention = i => !!(i.last_error || i.status==='error' || (i.backoff||[]).length);
 
@@ -815,9 +714,7 @@ const needsAttention = i => !!(i.last_error || i.status==='error' || (i.backoff|
 let tab = 'may', sel = null;
 function route(){
   const [t, x] = (location.hash.slice(1) || 'may').split('/');
-  tab = ['may','tientrinh','thongke','tuychon','nhatky','nhandien','hoc'].includes(t) ? t : 'may';
-  if (tab==='hoc') loadHoc();
-  if (tab==='nhandien') ndLoad();
+  tab = ['may','tientrinh','thongke','tuychon','nhatky'].includes(t) ? t : 'may';
   if (t==='may' && x!=null && x!=='') sel = +x;
   document.querySelectorAll('nav.tabs a').forEach(a => a.dataset.tab===tab ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   document.querySelectorAll('section[data-view]').forEach(s => s.classList.toggle('show', s.dataset.view===tab));
@@ -899,20 +796,23 @@ function rowHTML(i){
       + (i.hq_level? `<span title="Nhà chính">${ico('home','sm')}${i.hq_level}</span>` : '')
       + `<span class="why">${i.smart && i.enabled && i.next_visit? 'ghé '+until(i.next_visit) : 'chạy '+ago(i.last_run)}</span>`;
   const att = needsAttention(i);
-  const tags = (i.mode==='demo'? '<span class="tag info">học mẫu</span>' : i.mode==='follow'? '<span class="tag info">làm theo</span>' : '')
+  const tags = (i.main? '<span class="tag main">★ Tài khoản chính</span>' : '') + (i.mode==='demo'? '<span class="tag info">học mẫu</span>' : i.mode==='follow'? '<span class="tag info">làm theo</span>' : '')
     + (i.week==='war'? '<span class="tag bad" title="Cửa sổ ngày chiến tranh: giữ khiên liên tục, cấm thu thập">⚔ chiến tranh</span>' : '')
     + (i.agent==='on'? '<span class="tag info">agent</span>' : '');
+  const sp = (i.siphon||{}).phase;   // dang hut tai nguyen -> doi mau the
+  const spTag = sp? `<span class="tag siphon">⇪ Hút tài nguyên · ${sp==='go'? 'chờ gửi quân' : sp==='back'? 'đang thu quân' : 'quân đang ở ngoài'}</span>` : '';
   const why = !att? '' : i.last_error || (i.backoff||[]).map(x => 'Tạm bỏ '+lab(x.step)).join(' · ') || 'Máy đang lỗi';
-  return `<div class="irow ${i.idx===sel?'sel':''} ${i.enabled?'':'off'} ${att?'att':''}" data-idx="${i.idx}">
+  return `<div class="irow ${i.idx===sel?'sel':''} ${i.enabled?'':'off'} ${att?'att':''} ${sp?'siphon':''}" data-idx="${i.idx}">
     <label class="sw" title="Đưa máy #${i.idx} vào vòng auto"><input type="checkbox" data-act="enable" ${i.enabled?'checked':''} aria-label="Auto máy #${i.idx}"><span></span></label>
     <button class="sel-btn" data-act="select" aria-pressed="${i.idx===sel}" aria-label="Xem máy #${i.idx}${why? ', cần chú ý: '+esc(why):''}">
       <span class="l1"><span class="idx">#${i.idx}</span><span class="nm">${esc(i.name||('Instance '+i.idx))}</span>
         ${att? `<span class="warnicon">${ico('alert','sm')}</span>`:''}
         <span class="badge ${stCls}"><span class="dot ${stCls}"></span>${stText}</span></span>
       <span class="l2">${l2}</span>
-      ${tags? `<span class="tags">${tags}</span>`:''}
+      ${spTag||tags? `<span class="tags">${spTag}${tags}</span>`:''}
       ${why? `<span class="errline" title="${esc(why)}">${esc(why)}</span>`:''}
-    </button></div>`;
+    </button>
+    <button class="cfg-btn" data-act="cfg" title="Cài đặt riêng máy #${i.idx}" aria-label="Cài đặt riêng máy #${i.idx}">${ico('sliders','sm')}</button></div>`;
 }
 
 // ===== chi tiet 1 may =====
@@ -1033,34 +933,25 @@ function detailHTML(i){
   if (sp.farm && sl) alerts.push(['','truck', `Hút tài nguyên lần cuối ${clock(sl.t)}: ${esc(SIPHON_TXT[sl.result]||sl.result)} · ${sl.legions||0} quân đoàn cắm trại · ${sl.bag||0} lần dùng gói${sl.base? ' · căn cứ X:'+sl.base[0]+' Y:'+sl.base[1] : ''}`]);
   const gems = i.gems_spent ? (Object.values(i.gems_spent)[0]||0) : 0;
   const st = i.stats||{};
-  const cur = run ? i.step : null;
+  const cur = run ? parentOf(i.step) : null;
   const keys = S.modules.map(([k]) => k);
   const modRow = k => { const l = lab(k), n = keys.indexOf(k), obs = k==='observe';
     return `<div class="mod ${obs||i.modules[k]?'':'dis'} ${cur===k?'cur':''}">
       <span class="n">${obs? '∞' : n+1}</span>
       <span class="lb">${cur===k? ico('zap','sm') : ''}<span>${l}</span>${stepTag(i,k)}</span>
-      ${statHTML(st[k])}
+      ${statHTML(statOf(st,k))}
       ${obs? '<span style="width:34px"></span>' : `<label class="sw sm" title="${i.modules[k]?'Tắt':'Bật'} bước ${l}"><input type="checkbox" data-act="mod" data-mod="${k}" ${i.modules[k]?'checked':''} aria-label="Bước ${l}"><span></span></label>`}
     </div>`; };
   const modRows = phased([...keys, 'observe']).map(([t,ks]) => `<div class="ph">${t}</div>` + ks.map(modRow).join('')).join('');
   const gv = gatherVisit(i);
-  const autoOn = AUTO.filter(k => i.modules[k]).length;
 
   return `<div class="panel">
     <div class="dh">
       <h1><span class="idx" style="font-size:15px">#${i.idx}</span>${esc(i.name||('Instance '+i.idx))}</h1>
       <span class="badge ${stCls}"><span class="dot ${stCls}"></span>${stText}${run && i.step? ' · '+esc(lab(i.step)):''}</span>
       <span class="spacer"></span>
-      <label class="msel" title="Cách bot xử lý máy này">Chế độ
-        <select data-act="mode" aria-label="Chế độ máy #${i.idx}">
-          ${[['', 'Theo lịch chung'], ['agent', i.agent==='blocked'? 'Agent (công tắc chung TẮT)' : 'Agent'], ['demo', 'Học mẫu (bot đứng yên)'], ['follow', 'Làm theo mẫu']].map(([v,t]) => `<option value="${v}" ${(['demo','agent','follow'].includes(i.mode)? i.mode : '')===v?'selected':''}>${t}</option>`).join('')}
-        </select></label>
       <button class="btn warn" data-act="shield" title="Bật máy và bật khiên ngay (theo tuỳ chọn Khiên &amp; kim cương)">${ico('shield')}Bật khiên</button>
-      ${i.mode==='demo'
-        ? `<button class="btn primary" data-act="run" ${run?'disabled':''} title="Bật máy, mở game rồi đứng yên ghi lại thao tác của bạn">${ico('play')}Bắt đầu học mẫu</button>`
-        : i.mode==='follow'
-        ? `<button class="btn primary" data-act="run" ${run?'disabled':''} title="Bật máy, bot làm lại các thao tác đã học; không chắc thì dừng">${ico('play')}Chạy thử làm theo</button>`
-        : `<button class="btn" data-act="run" ${run?'disabled':''} title="Xếp máy này chạy 1 lượt ngay">${ico('zap')}Chạy ngay</button>`}
+      <button class="btn" data-act="run" ${run?'disabled':''} title="Đưa máy này lên đầu hàng đợi, chạy ngay khi có chỗ trống">${ico('zap')}Đưa lên ưu tiên</button>
     </div>
     <div class="meta">
       <span>${ico('hist','sm')}Chạy lần cuối: ${ago(i.last_run)}</span>
@@ -1079,6 +970,7 @@ function detailHTML(i){
         <div class="hl"><span>Lực chiến</span><b>${fmtN(r.power)}</b></div>
         <div><span>Kim loại</span><b>${fmtN(r.metal)}</b></div>
         <div><span>Thực phẩm</span><b>${fmtN(r.food)}</b></div>
+        <div><span>Dầu mỏ</span><b>${fmtN(r.oil)}</b></div>
         <div><span>Vàng</span><b>${fmtN(r.gold)}</b></div>
         <div><span>Kim cương</span><b>${fmtN(r.gems)}</b></div>
         <div><span>Hợp kim</span><b>${fmtN(r.alloy)}</b></div>
@@ -1089,10 +981,8 @@ function detailHTML(i){
       ${i.last_dispatch? `<div class="faint" style="font-size:12px;margin-top:8px">Lần gửi gần nhất: ${RES[i.last_dispatch.type]||i.last_dispatch.type} Lv.${i.last_dispatch.level} · mỏ ${fmtN(i.last_dispatch.amount)} · chở ${fmtN(i.last_dispatch.load)} · ${ago(i.last_dispatch.t)}</div>`:''}
     </div>
     <div class="panel pb">
-      <div class="sub-h"><span>Các bước theo thứ tự chạy</span>
-        <button class="btn sm ghost" data-act="group" data-on="${autoOn===AUTO.length?1:0}" title="${AUTO.map(lab).join(', ')}">${autoOn===AUTO.length? 'Tắt' : 'Bật'} cả nhóm Auto (${autoOn}/${AUTO.length})</button></div>
+      <div class="sub-h"><span>Các bước theo thứ tự chạy</span></div>
       <div class="mods">${modRows}</div>
-      ${(i.options||[]).length? `<div class="sub-h own-h"><span>Tuỳ chọn riêng máy này</span></div>${i.options.map(ownOptHTML).join('')}` : ''}
     </div>
   </div>`;
 }
@@ -1102,10 +992,10 @@ function statsHTML(){
   const rows = [...S.modules, ['observe','Quan sát']];
   const insts = S.instances.filter(i => i.stats && Object.keys(i.stats).length);
   if (!insts.length) return '<div class="pb empty">Chưa có số liệu — chạy 1 lượt để bắt đầu thống kê.</div>';
-  const used = rows.filter(([k]) => insts.some(i => i.stats[k]));
+  const used = rows.filter(([k]) => insts.some(i => statOf(i.stats,k)));
   return `<table class="stats"><thead><tr><th>Bước</th>${insts.map(i=>`<th><a href="#may/${i.idx}" style="color:inherit">#${i.idx}<span class="who-name"> ${esc(i.name||'')}</span></a>${i.watchdog_restarts? ` <span title="số lần watchdog khởi động lại game" class="faint">↻${i.watchdog_restarts}</span>`:''}</th>`).join('')}</tr></thead><tbody>`
     + phased(used.map(([k]) => k)).map(([t,ks]) => `<tr class="phr"><td colspan="${insts.length+1}">${t}</td></tr>`
-      + ks.map(k => `<tr><td>${lab(k)}</td>${insts.map(i=>`<td>${statHTML(i.stats[k])}</td>`).join('')}</tr>`).join('')).join('') + '</tbody></table>';
+      + ks.map(k => `<tr><td>${lab(k)}</td>${insts.map(i=>`<td>${statHTML(statOf(i.stats,k))}</td>`).join('')}</tr>`).join('')).join('') + '</tbody></table>';
 }
 $('#legend').innerHTML = [['var(--accent)','ổn'],['var(--faint)','thiếu ảnh mẫu'],['var(--warn)','có ảnh lỗi'],['var(--bad)','lỗi'],['var(--purple)','kẹt → khởi động lại']]
   .map(([c,t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
@@ -1120,7 +1010,10 @@ function ownOptHTML(o){
   const id = 'own_'+o.key.replace(/\W/g,'_');
   if (o.type==='order') return `<div class="opt own wide"><label>${esc(o.label)} <span class="faint">${o.own? '· riêng máy này' : '· chưa đặt riêng'}</span></label>
     <div class="order" data-own="${o.key}">${orderBtns(o)}</div>
-    <span class="hint">Bấm: bật/tắt · Shift+bấm: đưa lên đầu${o.own? ` · <button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button>` : ''}</span></div>`;
+    <span class="hint">Bấm: bật/tắt (bật lại = xuống cuối)${o.own? ` · <button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button>` : ''}</span></div>`;
+  if (o.type==='select') return `<div class="opt own wide"><label for="${id}">${esc(o.label)}</label>
+    <select id="${id}" data-own="${o.key}">${o.choices.map(([v,l])=>`<option value="${v}" ${String(v)===String(o.value)?'selected':''}>${esc(l)}</option>`).join('')}</select>
+    ${o.own? `<span class="hint"><button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button></span>` : ''}</div>`;
   return `<div class="opt own"><label for="${id}">${esc(o.label)}</label><label class="sw"><input id="${id}" type="checkbox" data-act="own" data-own="${o.key}" ${o.value?'checked':''}><span></span></label></div>`;
 }
 function optHTML(o){
@@ -1132,33 +1025,62 @@ function optHTML(o){
   else if (o.type==='select') input = `<select id="${id}" data-key="${o.key}" data-type="select">${o.choices.map(([v,l])=>`<option value="${v}" ${String(v)===String(o.value)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   else if (o.type==='order') {
     input = `<div class="order" data-key="${o.key}">${orderBtns(o)}</div>
-      <span class="hint">Bấm: bật/tắt · Shift+bấm: đưa lên đầu</span>`;
+      <span class="hint">Bấm: bật/tắt (bật lại = xuống cuối)</span>`;
   }
   else input = `<input id="${id}" type="number" data-key="${o.key}" data-type="${o.type}" value="${o.value??''}" min="${o.min??''}" max="${o.max??''}" step="${o.step||1}">`;
-  return `<div class="opt ${o.ready?'':'soon'} ${o.type==='order'?'wide':''}" data-q="${esc((o.label+' '+o.key).toLowerCase())}"><label for="${id}">${esc(o.label)}${soon}</label>${input}</div>`;
+  const hint = o.hint ? `<small>${esc(o.hint)}</small>` : '';
+  return `<div class="opt ${o.ready?'':'soon'} ${o.type==='order'?'wide':''}" data-q="${esc((o.label+' '+(o.hint||'')+' '+o.key).toLowerCase())}"><label for="${id}">${esc(o.label)}${soon}${hint}</label>${input}</div>`;
 }
+// nhom gap/mo: dien thoai mac dinh gap het (chi thay ten nhom), man rong mo het; lua chon nho trong localStorage
+let ogOpen = {};
+try { ogOpen = JSON.parse(localStorage.getItem('ogOpen')) || {}; } catch(e){}
+const groupOpen = name => name in ogOpen ? ogOpen[name] : !matchMedia('(max-width:640px)').matches;
 function renderOpts(){
   const box = $('#opts');
-  if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName!=='BUTTON') return;
-  put(box, S.options.map(g => `<div class="panel ogrp"><div class="panel-h"><h2>${esc(g.group)}</h2></div>${g.items.map(optHTML).join('')}</div>`).join(''));
+  if (document.activeElement && box.contains(document.activeElement) && ['INPUT','SELECT'].includes(document.activeElement.tagName)) return;
+  put(box, S.options.map(g => `<details class="panel ogrp" data-group="${esc(g.group)}" ${groupOpen(g.group)?'open':''}><summary class="panel-h"><h2>${esc(g.group)}</h2><span class="n">${g.items.length} mục</span></summary>${g.items.map(optHTML).join('')}</details>`).join(''));
   filterOpts();
 }
 // gia tri trong settings.json ma web khong cho sua: van co hieu luc nen phai thay duoc
 function renderHidden(){
   const rows = S.hidden_saved||[];
   const show = v => esc(v===null||v===undefined ? '–' : typeof v==='object' ? JSON.stringify(v) : String(v));
-  put($('#optHidden'), !rows.length ? '' : `<div class="panel"><div class="panel-h" style="flex-wrap:wrap"><h2>Đang đè từ data/settings.json</h2><span class="faint" style="font-size:12px">vẫn có hiệu lực · không chỉnh trên web</span></div>
-    <div class="tbl-wrap"><table class="stats"><thead><tr><th>Phạm vi</th><th>Khoá</th><th>Đang dùng</th><th>config.yaml</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.scope==='global'? 'Chung' : '#'+r.scope}</td><td class="mono">${esc(r.key)}</td><td class="mono">${show(r.value)}</td><td class="mono faint">${show(r.default)}</td></tr>`).join('')}</tbody></table></div></div>`);
+  const opt = (r, v) => { const c = (r.choices||[]).find(x => x[0]===v); return c? `${esc(c[1])} - ${esc(String(v))}` : show(v); };
+  const field = r => {
+    const a = `class="mono hidv" style="flex:1;min-width:110px" data-scope="${esc(String(r.scope))}" data-key="${esc(r.key)}" data-str="${typeof r.value==='string'?1:''}" aria-label="${esc(r.label||r.key)}"`;
+    if (!r.choices) return `<input ${a} value="${esc(typeof r.value==='object'? JSON.stringify(r.value) : String(r.value))}">`;
+    const list = r.choices.some(x => x[0]===r.value)? r.choices : [[r.value, 'Đang lưu'], ...r.choices];
+    return `<select ${a}>${list.map(x => `<option value="${esc(String(x[0]))}" ${x[0]===r.value?'selected':''}>${esc(x[1])} - ${esc(String(x[0]))}</option>`).join('')}</select>`;
+  };
+  const edit = r => `<div style="display:flex;gap:6px;flex-wrap:wrap">${field(r)}<button type="button" class="btn" data-hid="save">Lưu</button><button type="button" class="btn" data-hid="del" title="Bỏ ghi đè, dùng lại config.yaml">Xoá</button></div>`;
+  put($('#optHidden'), !rows.length ? '' : `<details class="panel ogrp" data-group="_hidden" ${ogOpen._hidden?'open':''}><summary class="panel-h" style="flex-wrap:wrap"><h2>Đang đè từ data/settings.json</h2><span class="n">${rows.length} khoá</span></summary><div class="faint" style="font-size:12px;padding:6px 14px">Đang có hiệu lực · sửa rồi bấm Lưu, hoặc Xoá để dùng lại config.yaml</div>
+    <div class="tbl-wrap"><table class="stats"><thead><tr><th>Phạm vi</th><th>Tuỳ chọn</th><th>Đang dùng</th><th>config.yaml</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.scope==='global'? 'Chung' : '#'+r.scope}</td><td>${esc(r.label||r.key)}${r.label && r.label!==r.key? `<div class="faint mono" style="font-size:11px">${esc(r.key)}</div>` : ''}</td><td>${edit(r)}</td><td class="mono faint">${opt(r, r.default)}</td></tr>`).join('')}</tbody></table></div></details>`);
 }
+$('#optHidden').addEventListener('click', e => {
+  const b = e.target.closest('[data-hid]'); if (!b) return;
+  const i = b.parentElement.querySelector('.hidv'); let v = null;
+  if (b.dataset.hid === 'save') {
+    v = i.value.trim();
+    if (!i.dataset.str) { try { v = JSON.parse(v); } catch (err) {} }
+    if (v === '' || v === null) return;
+  }
+  b.blur(); act(() => post('/api/hidden', {scope: i.dataset.scope, key: i.dataset.key, value: v}), v === null? 'Đã xoá ghi đè' : 'Đã lưu');
+});
 function filterOpts(){
   const q = $('#optq').value.trim().toLowerCase();
   document.querySelectorAll('#opts .ogrp').forEach(g => {
     let n = 0; const gname = g.querySelector('h2').textContent.toLowerCase();
     g.querySelectorAll('.opt').forEach(o => { const hit = !q || o.dataset.q.includes(q) || gname.includes(q); o.hidden = !hit; n += hit; });
     g.hidden = !n;
+    g.open = q ? true : groupOpen(g.dataset.group);     // dang tim thi mo het nhom co ket qua
   });
 }
 $('#optq').addEventListener('input', filterOpts);
+document.addEventListener('click', e => {
+  const s = e.target.closest('.ogrp > summary'); if (!s || $('#optq').value.trim()) return;
+  ogOpen[s.parentElement.dataset.group] = !s.parentElement.open;       // click chay truoc khi <details> doi trang thai
+  try { localStorage.setItem('ogOpen', JSON.stringify(ogOpen)); } catch(e){}
+});
 
 // ===== nhat ky =====
 let logLv = 'all';
@@ -1200,9 +1122,18 @@ function render(){
   else if (tab==='thongke') put($('#stats'), statsHTML());
   else if (tab==='tuychon') { renderOpts(); renderHidden(); }
   else if (tab==='nhatky') renderLog();
-  else if (tab==='hoc' && (H || A)) renderHoc();
+  renderOwn();
   tick();
 }
+// form tuy chon rieng: chi ve khi dang mo (may dang sua nam o dataset.idx)
+let ownIdx = null;
+function renderOwn(){
+  if (!$('#ownDlg').open) return;
+  const i = S.instances.find(x=>x.idx===ownIdx); if (!i) return $('#ownDlg').close();
+  $('#ownT').textContent = `Cài đặt riêng · #${i.idx} ${i.name||''}`;
+  put($('#ownB'), (i.options||[]).map(ownOptHTML).join('') || '<div class="empty">Máy này không có tuỳ chọn riêng.</div>');
+}
+function openOwn(idx){ ownIdx = idx; $('#ownB')._h = null; $('#ownDlg').showModal(); renderOwn(); }
 function tick(){ document.querySelectorAll('[data-at]').forEach(el => { const s = el.dataset.at - now(); el.textContent = isNaN(s) ? '–' : s<=0 && el.dataset.done ? el.dataset.done : left(s); }); }
 
 async function load(){
@@ -1213,10 +1144,57 @@ async function load(){
   } catch(e) { $('#offline').classList.add('show'); $('#rtext').textContent = 'Mất kết nối bot'; $('#rdot').className='dot err'; }
 }
 
+// ===== may LDPlayer (doi so instance) =====
+let VM = null, vmSel = new Set(), vmPar = true;
+function vmHTML(){
+  const sel = [...vmSel].sort((a,b)=>a-b), busy = VM.locked ? 'disabled' : '';
+  const rows = VM.vms.map(v => {
+    const bad = [v.display_ok===false && 'màn hình chưa đúng 540×960', v.adb_ok===false && 'chưa bật ADB', v.root===false && 'chưa bật root'].filter(Boolean);
+    const held = VM.holding[v.vm];
+    return `<div class="vmrow"><input type="checkbox" id="vm${v.vm}" data-vm="${v.vm}" ${vmSel.has(v.vm)?'checked':''} ${busy} aria-label="Máy #${v.vm} chạy tài khoản">
+      <div class="m"><label for="vm${v.vm}"><b>#${v.vm}</b> ${esc(v.name)}</label> <span class="faint">· ${v.running?'đang bật':'đang tắt'}</span>
+        <small class="${bad.length?'bad':''}">${bad.length? '⚠ '+bad.join(' · ') : v.root===null ? 'Không đọc được cấu hình' : '✓ màn hình, ADB, root đúng'}</small>
+        <small>${held!=null? 'Đang giữ tài khoản #'+held : 'Chưa giữ tài khoản nào'}</small></div>
+      ${bad.length && !v.running ? `<button class="btn" data-fix="${v.vm}" ${busy}>Chỉnh cho đúng</button>` : ''}
+      <button class="btn" data-copy="${v.vm}" title="Tạo máy mới giống máy này" ${busy}>Chép</button></div>`;
+  }).join('');
+  return `${VM.locked? `<p class="cell t-wait" style="margin:0 0 8px">${esc(VM.locked)}</p>` : ''}
+    <p class="faint" style="margin:0 0 8px">Tick máy dùng để chạy tài khoản. ${VM.accounts.length} tài khoản tự chia vào máy đang rảnh, không gắn cố định máy nào. Muốn thêm máy: bấm <b>Chép</b> ở một máy đang dùng (bản chép có sẵn game, root, cấu hình).
+    Đang chạy cùng lúc tối đa <b>${VM.parallel}</b> · ổ đĩa LDPlayer còn <b>${VM.free_gb ?? '?'} GB</b>.</p>${rows}
+    <label style="display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)"><input type="checkbox" id="vmPar" ${vmPar?'checked':''} ${busy}> Đặt "Số máy chạy cùng lúc" = ${sel.length}</label>`;
+}
+function drawVm(){ $('#vmB').innerHTML = vmHTML(); $('#vmSave').disabled = !!VM.locked || !vmSel.size; }
+function setVm(v){ VM = v; vmSel = new Set(v.hosts.filter(h => v.vms.some(x=>x.vm===h))); drawVm(); }
+$('#btnVms').onclick = async () => {
+  $('#vmB').textContent = 'Đang đọc danh sách máy…'; $('#vmSave').disabled = true; vmPar = true; $('#vmDlg').showModal();
+  try { const r = await fetch('/api/vms'); if (!r.ok) throw new Error('HTTP '+r.status); setVm(await r.json()); }
+  catch(e){ $('#vmB').textContent = 'Không đọc được: '+e.message; }
+};
+$('#vmX').onclick = () => $('#vmDlg').close();
+$('#vmB').addEventListener('change', e => {
+  if (e.target.id==='vmPar') { vmPar = e.target.checked; return; }
+  const vm = +e.target.dataset.vm; if (e.target.checked) vmSel.add(vm); else vmSel.delete(vm); drawVm();
+});
+async function vmAct(body, ok, btn){
+  if (btn) btn.disabled = true;
+  try { const r = await (await post('/api/vms', body)).json(); setVm(r.state); toast(ok); load(); }
+  catch(e){ toast(e.message, true); if (btn) btn.disabled = false; }
+}
+$('#vmB').addEventListener('click', e => {
+  const f = e.target.closest('[data-fix]'), c = e.target.closest('[data-copy]');
+  if (f) return vmAct({action:'fix', vm:+f.dataset.fix}, `Đã chỉnh máy #${f.dataset.fix}`, f);
+  if (c && confirm(`Tạo một máy mới chép từ máy #${c.dataset.copy}? Máy #${c.dataset.copy} sẽ tắt trong lúc chép, mất vài phút và tốn thêm dung lượng ổ đĩa.`)) {
+    c.textContent = 'Đang chép…';
+    return vmAct({action:'copy', vm:+c.dataset.copy}, 'Đã tạo máy mới', c);
+  }
+});
+$('#vmSave').onclick = e => vmAct({action:'hosts', hosts:[...vmSel], set_parallel: vmPar}, 'Đã lưu danh sách máy', e.currentTarget);
+
 // ===== su kien =====
 $('#ilist').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const idx = +b.closest('.irow').dataset.idx;
+  if (b.dataset.act==='cfg') return openOwn(idx);
   if (b.dataset.act==='select') { location.hash = 'may/'+idx; showDetail(); }
 });
 $('#ilist').addEventListener('change', e => {
@@ -1251,46 +1229,91 @@ $('#btnSiphon').onclick = async e => {
   if (!ids.length) { toast('Chưa chọn máy nào', true); return; }
   act(() => post('/api/siphon', {action:'start', insts: ids}), `Đã xếp ${ids.length} máy đi hút tài nguyên`, b);
 };
+// ===== Them tai khoan (chu du an 21/12): chon may -> bot nhuong may -> nap tai khoan trong game -> Luu so tai khoan =====
+let AA = {phase:'idle'};
+const AA_ACTIVE = ['cho_may','chuan_bi','cho_nguoi_dung','dang_luu'];
+const AA_PH = {cho_may:'chờ lượt bot xong', chuan_bi:'đang bật máy / mở game', cho_nguoi_dung:'chờ bạn nạp tài khoản', dang_luu:'đang lưu'};
+async function loadAddAcc(){
+  try { AA = await (await fetch('/api/accounts/add')).json(); } catch(e) { return; }
+  const on = AA_ACTIVE.includes(AA.phase);
+  $('#addAccBar').classList.toggle('show', on);
+  $('#addAccTxt').textContent = on ? `Thêm tài khoản: máy #${AA.vm}` : 'Thêm tài khoản';
+  if (on) put($('#addAccMsg'), `<b>Máy #${AA.vm} — ${esc(AA_PH[AA.phase]||AA.phase)}</b> (từ ${clock(AA.since)}). ${esc(AA.msg||'')}${AA.error? ' <b>Lỗi: '+esc(AA.error)+'</b>' : ''} <span class="faint">Bot không dùng máy này tới khi bạn Lưu hoặc Hủy.</span>`);
+  $('#addAccSave').disabled = AA.phase !== 'cho_nguoi_dung';
+  $('#addAccCancel').disabled = ['chuan_bi','dang_luu'].includes(AA.phase);
+}
+$('#btnAddAcc').onclick = async e => {
+  const b = e.currentTarget; await loadAddAcc();
+  if (AA_ACTIVE.includes(AA.phase)) { toast(`Đang thêm tài khoản trên máy #${AA.vm} — dùng thanh phía trên để Lưu / Hủy`); return; }
+  if (!(AA.vms||[]).length) { toast('Chưa bật nhiều tài khoản trên 1 máy (accounts.members rỗng)', true); return; }
+  const vms = AA.vms.map((v, k) => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aavm" value="${v.vm}" ${v.ok? '' : 'disabled'} ${v.ok && !AA.vms.slice(0,k).some(x => x.ok)? 'checked' : ''}> <b>Máy #${v.vm}</b>${v.why? ' <span class="faint">· '+esc(v.why)+'</span>' : v.wait? ' <span class="faint">· đang có lượt bot, sẽ chờ lượt đó xong</span>' : ''}</label>`).join('');
+  const kinds = `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aakind" value="guest" checked> <span><b>Khách mới</b> <span class="faint">— game tạo khách mới; bạn bấm "Tài khoản" (góc trên phải) chọn <b>S32</b>, không bấm "Bắt đầu trò chơi mới"</span></span></label>
+    <label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aakind" value="link"> <span><b>Tài khoản liên kết email</b> <span class="faint">— bot nạp khách nháp ${esc(AA.draft||'')}, bạn bấm avatar → "Đổi tài khoản" → email + mã</span></span></label>`;
+  const v = await askv('Thêm tài khoản', `<p style="margin:0 0 6px"><b>Chọn máy</b> (bot có ${AA.vms.length} máy LDPlayer để nạp tài khoản · được chạy cùng lúc tối đa ${AA.limit}):</p>${vms}<p style="margin:12px 0 6px"><b>Cách nạp</b>:</p>${kinds}<p class="faint" style="margin:10px 0 0">Bot lưu tài khoản đang trên máy vào kho trước, rồi mới nhường máy cho bạn.</p>`, 'Bắt đầu');
+  if (v !== 'yes') return;
+  const vm = $('#askB').querySelector('input[name=aavm]:checked'), kind = $('#askB').querySelector('input[name=aakind]:checked');
+  if (!vm) { toast('Không có máy nào chọn được', true); return; }
+  act(() => post('/api/accounts/add', {action:'start', vm: +vm.value, kind: kind.value}), `Máy #${vm.value}: đang chuẩn bị`, b).then(loadAddAcc);
+};
+$('#addAccSave').onclick = async e => {
+  const b = e.currentTarget; await loadAddAcc();
+  const fr = AA.free||[];
+  const opts = fr.map((f, k) => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aan" value="${f.n}" ${k? '' : 'checked'}> <b>#${f.n}</b></label>`).join('');
+  const v = await askv('Lưu tài khoản vào bot', `<p style="margin:0 0 6px">Đã vào được thành phố bằng tài khoản mới trên máy #${AA.vm}? Chọn <b>số tài khoản</b>:</p>${opts}
+    <label style="display:block;margin:10px 0 4px">Hoặc số khác: <input id="aanX" type="number" min="0" style="width:90px"></label>
+    <label style="display:block;margin:6px 0">Mã trong kho: <input id="aaCode" placeholder="để trống = accNN" style="width:160px"></label>
+    <p class="faint" style="margin:8px 0 0">Bot tắt game để chép file định danh vào kho (2 ổ đĩa), rồi tài khoản vào vòng auto.</p>`, 'Lưu');
+  if (v !== 'yes') return;
+  const x = $('#aanX').value.trim(), r = $('#askB').querySelector('input[name=aan]:checked');
+  const number = x !== '' ? +x : r ? +r.value : null;
+  if (number == null) { toast('Chưa chọn số tài khoản', true); return; }
+  act(() => post('/api/accounts/add', {action:'save', number, code: $('#aaCode').value.trim()}), `Đã lưu tài khoản #${number}`, b).then(loadAddAcc);
+};
+$('#addAccCancel').onclick = async e => {
+  const b = e.currentTarget;
+  if (!await ask('Hủy thêm tài khoản?', `<p style="margin:0">Máy #${AA.vm} trả lại cho bot. Nếu trên máy là tài khoản <b>chưa lưu</b>, bot chép file định danh vào kho cách ly (<code>_chua_luu</code>, 2 ổ đĩa) rồi nạp lại tài khoản cũ${AA.prev? ' ('+esc(AA.prev)+')' : ''}.</p>`, 'Hủy thêm', true)) return;
+  act(() => post('/api/accounts/add', {action:'cancel'}), 'Đã trả máy cho bot', b).then(loadAddAcc);
+};
+setInterval(loadAddAcc, 3000);
 const SIPHON_TXT = {ok:'xong', not_farm:'tài khoản chính', warday:'ngày chiến tranh — giữ khiên', shielded:'căn cứ đang có khiên — không làm',
-  no_base:'không đọc được tọa độ căn cứ', no_tile:'không cắm trại được quân đoàn nào', error:'lỗi'};
+  no_base:'không đọc được tọa độ căn cứ', no_tile:'không gửi được quân đoàn nào', error:'lỗi'};
 $('#detail').addEventListener('click', async e => {
   const b = e.target.closest('button[data-act]'); if (!b) return;
   const idx = sel;
-  if (b.dataset.act==='run') act(() => post(`/api/instance/${idx}/run`), `Đã xếp máy #${idx} chạy ngay`, b);
+  if (b.dataset.act==='run') act(() => post(`/api/instance/${idx}/run`), `Đã đưa máy #${idx} lên ưu tiên`, b);
   if (b.dataset.act==='shield' && await ask(`Bật khiên cho máy #${idx}?`,
       'Bot sẽ bật máy và dùng vật phẩm khiên. Nếu hết vật phẩm, có thể <b>tiêu kim cương</b> (trong trần/ngày ở Tuỳ chọn → Khiên &amp; kim cương).', 'Bật khiên'))
     act(() => post(`/api/instance/${idx}/shield`), `Đã gửi lệnh bật khiên cho #${idx}`, b);
   if (b.dataset.act==='unbackoff') act(() => post(`/api/instance/${idx}/unbackoff`, {step: b.dataset.step}), 'Đã bỏ tạm dừng', b);
-  if (b.dataset.act==='group') { const on = b.dataset.on!=='1';
-    act(async () => { for (const k of AUTO) await post(`/api/instance/${idx}/module`, {name:k, on}); }, `${on?'Đã bật':'Đã tắt'} nhóm Auto cho #${idx}`, b); }
 });
 $('#detail').addEventListener('change', async e => {
   const b = e.target;
-  if (b.dataset.act==='mode') {
-    const m = b.value, idx = sel;
-    if (m==='demo' && !await ask(`Chuyển máy #${idx} sang học mẫu?`,
-        'Máy này sẽ <b>ra khỏi vòng auto</b>. Bấm <b>Bắt đầu học mẫu</b> → bot bật máy, mở game rồi <b>đứng yên</b>, ghi lại mọi lần bạn chạm / kéo / Back. Bạn ngừng thao tác 15 phút thì kết thúc; máy vẫn để mở.', 'Chuyển sang học mẫu')) {
-      $('#detail')._h = null; return render(); }
-    if (m==='follow' && !await ask(`Cho máy #${idx} làm theo mẫu?`,
-        'Máy này <b>ra khỏi vòng auto</b>. Bấm <b>Chạy thử làm theo</b> → bot làm lại các thao tác bạn đã làm mẫu. Chỉ chạm khi chắc (thử offline: đúng ~84%), không chắc thì dừng. Bot <b>không</b> bấm nút có chữ Mua / Nạp / … ngay. Nên ngồi xem lần đầu; chạm tay sửa sẽ thành mẫu mới.', 'Bật làm theo')) {
-      $('#detail')._h = null; return render(); }
-    return act(() => post(`/api/instance/${idx}/mode`, {mode: m}), `#${idx}: chế độ ${m==='demo'? 'học mẫu' : m==='follow'? 'làm theo mẫu' : m==='agent'? 'agent' : 'theo lịch chung'}`, b);
-  }
-  if (b.dataset.act==='own')
-    return act(() => post(`/api/instance/${sel}/option`, {key: b.dataset.own, value: b.checked}), `#${sel}: đã lưu tuỳ chọn riêng`);
   if (b.dataset.act!=='mod') return;
   act(() => post(`/api/instance/${sel}/module`, {name:b.dataset.mod, on:b.checked}), `#${sel}: ${b.checked?'bật':'tắt'} ${lab(b.dataset.mod)}`);
 });
-$('#detail').addEventListener('click', e => {
+$('#ownX').onclick = () => $('#ownDlg').close();
+$('#ownDlg').addEventListener('click', e => { if (e.target===e.currentTarget) e.currentTarget.close(); });   // bam ra ngoai de dong
+$('#ownB').addEventListener('change', e => {
+  const b = e.target, idx = ownIdx; if (!b.dataset.own) return;
+  let value = b.checked;
+  if (b.tagName==='SELECT') {
+    const o = (S.instances.find(x=>x.idx===idx)?.options||[]).find(x=>x.key===b.dataset.own);
+    const c = o && o.choices.find(x=>String(x[0])===b.value); if (!c) return;
+    value = c[0]; b.blur();
+  }
+  act(() => post(`/api/instance/${idx}/option`, {key: b.dataset.own, value}), `#${idx}: đã lưu tuỳ chọn riêng`);
+});
+$('#ownB').addEventListener('click', e => {
+  const idx = ownIdx;
   const r = e.target.closest('[data-act="own-reset"]');
-  if (r) return act(() => post(`/api/instance/${sel}/option`, {key: r.dataset.own, value: null}), `#${sel}: bỏ đặt riêng`);
+  if (r) return act(() => post(`/api/instance/${idx}/option`, {key: r.dataset.own, value: null}), `#${idx}: bỏ đặt riêng`);
   const b = e.target.closest('.order[data-own] button'); if (!b) return;
-  const key = b.parentElement.dataset.own, i = S.instances.find(x=>x.idx===sel), o = (i?.options||[]).find(x=>x.key===key);
+  const key = b.parentElement.dataset.own, i = S.instances.find(x=>x.idx===idx), o = (i?.options||[]).find(x=>x.key===key);
   if (!o) return;
   let val = [...(o.value||[])], c = b.dataset.c;
   val = e.shiftKey ? [c, ...val.filter(x=>x!==c)] : val.includes(c) ? val.filter(x=>x!==c) : [...val, c];
   if (!val.length) return toast('Phải giữ ít nhất 1 mục (muốn bỏ thì bấm "Bỏ đặt riêng")', true);
-  act(() => post(`/api/instance/${sel}/option`, {key, value: val}), `#${sel}: đã lưu ${o.label.split(':')[0]}`);
+  act(() => post(`/api/instance/${idx}/option`, {key, value: val}), `#${idx}: đã lưu ${o.label.split(':')[0]}`);
 });
 $('#opts').addEventListener('change', e => {
   const el = e.target; if (!el.dataset.key) return;
@@ -1311,351 +1334,7 @@ $('#btnResetStats').onclick = async e => { const b = e.currentTarget;
 $('#btnStart').onclick = e => act(() => post('/api/runner', {action:'start'}), 'Đã bắt đầu vòng auto', e.currentTarget);
 $('#btnStop').onclick = e => act(() => post('/api/runner', {action:'stop'}), 'Sẽ dừng sau bước đang chạy', e.currentTarget);
 
-// ===== hoc & agent (truoc la 2 trang rieng /hoc, /agent) =====
-const VN = {city:'Thành phố', world:'Bản đồ thế giới', popup:'Popup (có nút X)', panel:'Bảng (nút quay lại)', panel_key:'Bảng (đóng bằng Back)',
-  exit_dialog:'Hỏi thoát game', reward:'Bảng nhận thưởng', dialog:'Hội thoại', loading:'Đang tải', battle:'Trận đánh (không chạm)'};
-let H = null, A = null, cur = null, pick = null, label = null;
-const TPLN = {'common/btn_back':'Nút quay lại', 'common/btn_back2':'Nút quay lại (kiểu 2)', 'common/btn_x':'Nút X đóng', 'common/btn_close':'Nút Đóng',
-  'common/btn_x_small':'Nút X nhỏ', 'common/btn_x_red':'Nút X đỏ', 'common/tap_to_continue':'Chữ "Chạm để tiếp tục"', 'common/tap_to_close':'Chữ "Chạm để đóng"',
-  'common/btn_confirm_hero':'Nút xác nhận tướng', 'campaign/btn_done':'Nút xong (thắng)', 'campaign/btn_done_lose':'Nút xong (thua)', 'common/btn_cancel_exit':'Nút huỷ thoát game'};
-// anh nut that rat nho (vd 62x30) -> phong 2 lan, toi da 180px ngang, giu dung ti le
-function cmpSize(img){ const k = Math.min(2, 180/img.naturalWidth); img.width = Math.round(img.naturalWidth*k); img.height = Math.round(img.naturalHeight*k); }
-const pctOf = (ok, n) => Math.round(100*ok/Math.max(1,n));
-const toneOf = p => p>=95? 'good' : p>=70? 'mid' : 'bad';
-const meter = p => `<div class="meter"><span class="m"><i style="width:${p}%;background:${p>=95?'#22a55a':p>=70?'#e8a23a':'#e05252'}"></i></span><span class="pct ${toneOf(p)}">${p}%</span></div>`;
-const dtable = (head, rows, empty) => `<thead><tr>${head.map(h => `<th${h[1]?' class="n"':''}>${h[0]}</th>`).join('')}</tr></thead>`
-  + `<tbody>${rows.length? rows.join('') : `<tr><td colspan="${head.length}" class="empty faint">${empty}</td></tr>`}</tbody>`;
-const emptyBox = t => `<p class="empty" style="grid-column:1/-1;margin:0">${t}</p>`;
-const imgUrl = (kind, f) => `/learnimg/${kind}/${f.split('/').map(encodeURIComponent).join('/')}`;
-const dtFull = clock;
-const EV = {observe_due:'Cần quan sát lại', march_return_due:'Đội về, gửi quân tiếp', march_arrive_due:'Đội tới mỏ, đọc giờ thu thập', manual:'Chạy tay'};
-
-// P6: cong tac chung agent (agent.enabled) - luon hoi lai truoc khi doi
-document.addEventListener('click', async e => {
-  const b = e.target.closest('#agentSwitch'); if (!b) return;
-  const on = b.dataset.on === '1';
-  const ok = await ask(on? 'Bật công tắc chung Agent?' : 'Tắt agent trên mọi máy?',
-    on? 'Agent sẽ tự quyết định ghé máy và gửi quân trên <b>các máy đã chọn chế độ Agent</b>. Chủ dự án chưa duyệt chạy thật thì đừng bật.'
-      : 'Các máy chọn Agent sẽ chạy theo lịch chung từ lần ghé tiếp theo (lần ghé đang chạy vẫn làm nốt; muốn dừng ngay thì bấm Dừng runner).',
-    on? 'Bật agent' : 'Tắt agent', on);
-  if (!ok) return;
-  await act(() => post('/api/agent/switch', {on}), on? 'Đã bật công tắc chung Agent' : 'Đã tắt agent mọi máy', b);
-  loadHoc();
-});
-async function loadHoc(){
-  const [h, a] = await Promise.allSettled([fetch('/api/learn').then(r => r.json()), fetch('/api/agent').then(r => r.json())]);
-  if (h.status==='fulfilled' && !h.value.error) H = h.value;
-  if (a.status==='fulfilled') A = a.value;
-  const n = (H?.unknown?.length||0) + (H?.candidates?.length||0) + (H?.human_queue?.length||0), c = $('#cntTeach');
-  c.hidden = !n; c.textContent = n; c.title = n+' việc cần bạn duyệt';
-  if (tab==='hoc') renderHoc();
-}
-function renderHoc(){
-  const d = (H?.days||[]).at(-1) || {}, knnN = Object.values(H?.knn||{}).reduce((x,y)=>x+y,0);
-  const on = A ? Object.entries(A.status||{}).filter(([,m]) => m==='on').map(([i]) => i) : [];
-  const blocked = A ? Object.entries(A.status||{}).filter(([,m]) => m==='blocked').map(([i]) => i) : [];
-  const nTodo = (H?.unknown?.length||0) + (H?.candidates?.length||0) + (H?.human_queue?.length||0);
-  const k = (icon, key, v, s, cls='') => `<div class="kpi ${cls}"><div class="k">${ico(icon,'sm')}${key}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  put($('#hkpis'),
-      k('target','Chạm ăn (24h)', d.taps? pctOf(d.ok, d.known)+'%' : '–', `${d.taps||0} lần chạm có ghi · ${d.human||0} lần bạn chạm tay`)
-    + (() => { const n = (H?.ml_skips||[]).reduce((x,y) => x+y.n, 0);
-        return k('shield','ML chặn chạm (24h)', n, n? 'lần chạm vô ích đã bỏ qua' : 'chưa chặn lần nào'); })()
-    + k('hand','Cần bạn duyệt', nTodo, nTodo? `${H.unknown.length} màn lạ · ${H.candidates.length} biến thể · ${(H.human_queue||[]).length} thao tác tay` : 'không có việc nào', nTodo? 'hot':'')
-    + (() => { const ex = H?.exit_dialogs||[], n = ex.reduce((x,y) => x+y.n, 0);
-        return k('alert','Bật hộp thoát game (24h)', n, n? ex.slice(0,3).map(e => `${esc(lab(e.step))} ${e.n}`).join(' · ') : 'không lần nào', n>20? 'hot':''); })()
-    + k('eye','Bot đã học', knnN, `màn ghi nhớ · ${(H?.variants||[]).length} biến thể ảnh mẫu · ${(H?.waits||[]).length} thời gian chờ`)
-    + k('brain','Agent', on.length? on.map(i => '#'+i).join(', ') : 'Tắt', A? `${A.events.length} sự kiện đang hẹn · ${A.decisions.length} quyết định gần đây` : 'không tải được /api/agent'));
-
-  // viec can duyet
-  $('#nUnknown').textContent = H?.unknown?.length||0; $('#nUnknown').classList.toggle('hot', !!H?.unknown?.length);
-  $('#nCands').textContent = H?.candidates?.length||0; $('#nCands').classList.toggle('hot', !!H?.candidates?.length);
-  put($('#unknown'), (H?.unknown||[]).map(f => `<button class="thumb" data-f="${esc(f)}" aria-label="Dạy màn ${esc(f)}"><img loading="lazy" src="${imgUrl('unknown', f)}" alt=""><small>${esc(f.split('-').slice(1,4).join(' '))}</small></button>`).join('')
-    || emptyBox('Không còn màn lạ nào — bot nhận ra hết các màn đã gặp.'));
-  // bien the anh mau: luon dat CANH anh mau goc, dung ti le (anh chi la vung nut nho ~60x30) -> nhin la biet co phai nut khong
-  const pair = (tpl, srcNew, labNew) => `<div class="cmp">
-      <figure><img src="${imgUrl('tpl', tpl+'.png')}" alt="Ảnh mẫu gốc ${esc(tpl)}" onload="cmpSize(this)"><figcaption>Ảnh mẫu gốc</figcaption></figure>
-      <span class="arrow" aria-hidden="true">→</span>
-      <figure><img src="${srcNew}" alt="${labNew}" onload="cmpSize(this)"><figcaption>${labNew}</figcaption></figure></div>`;
-  const vrows = [
-    ...(H?.candidates||[]).map(c => `<div class="vrow">
-      ${pair(c.tpl, `/learnimg/cand/${encodeURIComponent(c.tpl.replace('/','__'))}/${c.hash}.png`, 'Bot thấy')}
-      <div class="vinfo"><span class="t"><b>${esc(TPLN[c.tpl]||c.tpl)}</b><span class="badge wait">chờ duyệt</span></span>
-        <div class="muted">Bot chạm vào vùng bên phải <b class="mono">${c.ok}</b> lần, đều ăn. Tự nhận sau 2 lần đúng.</div>
-        <div class="faint mono" style="font-size:11.5px">${esc(c.tpl)}</div></div>
-      <div class="vact"><button class="btn sm" data-a="reject" data-t="${esc(c.tpl)}" data-h="${c.hash}">Không phải nút này</button><button class="btn sm primary" data-a="approve" data-t="${esc(c.tpl)}" data-h="${c.hash}">Đúng, duyệt</button></div></div>`),
-    ...(H?.variants||[]).map(v => { const tpl = v.split('@')[0], auto = /@auto\d+\.png$/.test(v); return `<div class="vrow">
-      ${pair(tpl, imgUrl('tpl', v), 'Biến thể đang dùng')}
-      <div class="vinfo"><span class="t"><b>${esc(TPLN[tpl]||tpl)}</b><span class="badge ok">đang dùng</span>${auto? '<span class="tag">bot tự học</span>' : '<span class="tag">người cắt tay</span>'}</span>
-        <div class="muted">${auto? 'Bot coi vùng bên phải cũng là nút này. Không giống thì gỡ.' : 'Ảnh mẫu phụ do người cắt — sửa trong thư mục templates/.'}</div>
-        <div class="faint mono" style="font-size:11.5px">${esc(v)}</div></div>
-      <div class="vact">${auto? `<button class="btn sm danger" data-rm="${esc(v)}">Gỡ biến thể</button>` : ''}</div></div>`; }),
-  ];
-  put($('#cands'), vrows.join('') || emptyBox('Chưa có biến thể nào — bot chỉ dùng ảnh mẫu gốc.'));
-
-  // agent
-  put($('#amodes'), A ? (on.length? `<span class="badge ok"><span class="dot ok"></span>Đang chạy agent: ${on.map(i => '#'+i).join(', ')}</span>` : '<span class="badge off">Không máy nào chạy agent</span>')
-      + (blocked.length? ` <span class="badge wait" title="Máy chọn Agent nhưng công tắc chung tắt → chạy theo lịch chung">Chờ công tắc: ${blocked.map(i => '#'+i).join(', ')}</span>` : '')
-      + ` <button class="btn sm ${A.switch? 'danger':'primary'}" id="agentSwitch" data-on="${A.switch? '0':'1'}">${A.switch? 'Công tắc chung: BẬT — bấm để TẮT agent mọi máy' : 'Công tắc chung: TẮT — bấm để bật'}</button>`
-    : '<span class="badge err">Không tải được dữ liệu agent</span>');
-  put($('#aevents'), dtable([['Máy'],['Việc'],['Lúc',1]], (A?.events||[]).map(e =>
-    `<tr><td>#${e.account}</td><td>${esc(EV[e.type]||e.type)}${e.status==='claimed'? ' <span class="tag info">đang làm</span>':''}</td><td class="n">${dtFull(e.due_at)}</td></tr>`), 'Không có sự kiện nào đang hẹn.'));
-  const optLine = o => o.score
-    ? `<div class="o"><b>${esc(o.action)}</b> · ${esc(o.goal_reason||o.goal)} · điểm <span class="mono">${o.score.total}</span> <span class="faint">(mục tiêu ${o.score.goal}, thời gian ${o.score.time}, rủi ro ${o.score.risk}, tin cậy ${o.score.confidence})</span></div>`
-    : `<div class="o no"><b>${esc(o.action)}</b> · không khả thi: ${esc(o.blocker)}</div>`;
-  put($('#adecisions'), dtable([['Lúc'],['Máy'],['Làm gì · vì sao'],['Kết quả'],['Xem lại',1]], (A?.decisions||[]).map(x => {
-    const o = x.outcome||'', tone = o.startsWith('ok')? 'ok' : o.startsWith('failed')? 'err' : o.startsWith('unverified')? 'wait' : 'off';
-    const opts = x.options||[];
-    return `<tr><td class="mono" style="white-space:nowrap">${dtFull(x.at)}${x.dry_run? '<br><span class="tag">chạy thử</span>':''}</td><td>#${x.account}</td>
-      <td><b>${esc(x.action||'Không làm gì')}</b><div class="muted" style="font-size:12.5px">${esc(x.why)}</div>
-        ${opts.length? `<details class="why-opts"><summary>Xem ${opts.length} lựa chọn đã cân nhắc</summary>${opts.map(optLine).join('')}</details>`:''}</td>
-      <td><span class="badge ${tone}">${esc(o||'chưa có')}</span></td><td class="n">${dtFull(x.next_eval_at)}</td></tr>`; }), 'Chưa có quyết định nào.'));
-
-  // bot hoc duoc gi
-  put($('#worst'), dtable([['Ai chạm'],['Lần',1],['Tỉ lệ ăn']], (H?.worst||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td class="n">${r.n}</td><td>${meter(pctOf(r.ok, r.n))}</td></tr>`), 'Chưa có số liệu.'));
-  put($('#waits'), dtable([['Thao tác'],['Mẫu',1],['Chờ p80',1]], (H?.waits||[]).map(w => `<tr><td class="mono">${esc(w.key)}</td><td class="n">${w.n}</td><td class="n">${w.p80}s</td></tr>`), 'Chưa đủ mẫu.'));
-  { const M2 = H?.m2 || {}, PL = {wait_builder:'chờ thợ', wait_resources:'thiếu tài nguyên', unreached:'không tới được màn nâng cấp', chain:'đang xây tiếp', reserved:'giữ thợ'};
-    put($('#m2hq'), dtable([['Máy'],['Cấp',1],['Giờ chưa lên',1],['Tình trạng'],['Kế hoạch'],['Xây có việc',1]], (M2.hq||[]).map(h => `<tr><td>#${h.inst}</td><td class="n">${h.level ?? '–'}</td><td class="n">${h.hours_since_up ?? '–'}</td><td>${h.stalled? '<b>đứng yên</b>' : 'ổn'}</td><td>${esc(PL[h.plan] || h.plan || '–')}</td><td class="n">${h.build_work} / ${h.build_runs}</td></tr>`), 'Chưa có số liệu.'));
-    const B = M2.battles || {};
-    put($('#m2battle'), dtable([['Loại'],['Quyết định'],['Kết quả'],['Số',1]], (B.by||[]).map(r => `<tr><td>${esc(r.kind)}</td><td>${esc(r.decision)}</td><td>${({win:'thắng',lose:'thua'})[r.result] || 'chưa biết'}</td><td class="n">${r.n}</td></tr>`)
-      .concat((B.models||[]).map(m => `<tr><td colspan="4" class="faint">${esc(m.kind)}: cần ta/địch ≈ ${m.ratio_80 ?? '–'} để thắng 80 % (n=${m.n})</td></tr>`)), 'Chưa ghi trận nào (cần khởi động lại bot).'));
-    put($('#m2steps'), dtable([['Bước'],['Lần chạy',1],['Làm được việc',1],['Phút',1],['Giá trị',1]], ((M2.steps||{}).values||[]).map(v => `<tr><td>${esc(lab(v.step))}</td><td class="n">${v.runs}</td><td class="n">${Math.round(v.work_rate*100)}%</td><td class="n">${v.mean_min}</td><td class="n">${v.value}</td></tr>`), 'Chưa có số liệu.'));
-    $('#m2order').textContent = (M2.steps||{}).order_suggest ? 'Đề xuất: ' + M2.steps.order_suggest.map(lab).join(' › ') : '';
-  }
-  put($('#mlboard'), dtable([['Ngày'],['Chạm',1],['Ăn %',1],['ML chặn',1],['Lượt ghé',1],['Phút/lượt',1],['Máy-giờ',1],['Lỗi bước / lượt',1],['Nhà chính']],
-    (H?.scoreboard||[]).slice().reverse().map(r => `<tr><td>${r.day}</td><td class="n">${r.taps}</td><td class="n">${r.ok_pct ?? '–'}</td><td class="n" title="chỗ chết / ảnh vùng chạm / điểm khớp">${r.skips} <span class="faint">(${r.skip_dead}/${r.skip_crop}/${r.skip_score})</span></td><td class="n">${r.visits}</td><td class="n">${r.visit_min ?? '–'}</td><td class="n">${r.machine_h}</td><td class="n">${r.step_err} / ${r.visit_err}</td><td class="mono">${Object.entries(r.hq||{}).map(([i,l]) => '#'+i+':'+l).join(' ')}</td></tr>`), 'Chưa có số liệu.'));
-  { const SS = H?.step_success || {};
-    $('#mlstepsHint').textContent = 'thành công = đạt mục tiêu ÷ số lần có thử làm · chạm có nhãn màn: ' + (SS.labeled_pct ?? '–') + ' %';
-    put($('#mlsteps'), dtable([['Bước'],['Lần chạy',1],['Thành công',1],['Không có việc',1],['Thất bại',1],['Lỗi',1],['Thành công %',1],['Chạm nhiều nhất khi thất bại']],
-      (SS.steps||[]).map(r => `<tr><td>${esc(lab(r.step))}</td><td class="n">${r.runs}</td><td class="n">${r.ok}</td><td class="n">${r.idle}</td><td class="n">${r.fail}</td><td class="n">${r.err}</td><td class="n">${r.success_pct ?? '–'}</td><td class="mono">${(r.fail_by||[]).map(f => esc(f.who)+' ×'+f.n).join(', ')}</td></tr>`), 'Chưa có số liệu.')); }
-  { const SN = H?.snap || {};
-    $('#mlsnapHint').textContent = 'ML gợi ý điểm chạm theo hình dạng mục tiêu học từ các lần chạm ăn — chưa đổi cú chạm nào · ' + (SN.targets ?? 0) + ' mẫu, đạt tự kiểm ≥ 95 %: ' + ((SN.qualified||[]).length);
-    put($('#mlsnap'), dtable([['Ai chạm'],['Lần gợi ý',1],['Gợi ý dời điểm',1],['Hỏng khi dời %',1],['Hỏng khi giữ %',1],['Tự kiểm',1]],
-      (SN.keys||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td class="n">${r.n}</td><td class="n">${r.moved}</td><td class="n">${r.moved_fail_pct ?? '–'}</td><td class="n">${r.stay_fail_pct ?? '–'}</td><td class="n">${r.stable!=null? Math.round(r.stable*100)+'%' : '–'}</td></tr>`), 'Chưa có gợi ý (cần khởi động lại bot).')); }
-  { const CR = H?.correct || {};
-    $('#mlcorrHint').textContent = 'chạm không ăn ở nút đạt tự kiểm → chờ thêm rồi chạm điểm gợi ý (tối đa 3 lần / bước) · chờ thêm rồi màn đổi: ' + (CR.wait_ok ?? 0) + ' lần';
-    put($('#mlcorr'), dtable([['Ai chạm'],['Chạm điểm gợi ý',1],['Ăn',1]], (CR.keys||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td class="n">${r.n}</td><td class="n">${r.ok}</td></tr>`), 'Chưa tự sửa lần nào.')); }
-  put($('#mlnoop'), dtable([['Ai chạm'],['Mẫu',1],['Lần đoán',1],['Đúng',1],['Chặn']], (H?.noop||[]).map(r => `<tr><td class="mono">${esc(r.key)}</td><td class="n">${r.n}</td><td class="n">${r.pred}</td><td class="n">${r.precision!=null? Math.round(r.precision*1000)/10+'%' : '–'}</td><td>${r.on? 'bật' : 'tắt'}</td></tr>`), 'Chưa đủ dữ liệu.'));
-  put($('#mlskips'), dtable([['Ai chạm'],['Bước'],['Vì sao'],['Số lần',1]], (H?.ml_skips||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td>${esc(lab(r.step))}</td><td>${({dead:'chỗ chết',crop:'ảnh vùng chạm',score:'điểm khớp'})[r.why]||esc(r.why)}</td><td class="n">${r.n}</td></tr>`), 'Chưa chặn lần nào.'));
-  put($('#dead'), dtable([['Ai chạm'],['Vị trí',1],['Ăn / lần',1]], (H?.dead||[]).map(r => `<tr><td class="mono">${esc(r.who)}</td><td class="n">${r.x}, ${r.y}</td><td class="n">${r.ok} / ${r.n}</td></tr>`), 'Không có chỗ chết nào.'));
-  put($('#knn'), dtable([['Loại màn'],['Mẫu',1]], Object.entries(H?.knn||{}).sort((a,b) => b[1]-a[1]).map(([k,v]) => `<tr><td>${esc(VN[k]||k)}</td><td class="n">${v}</td></tr>`), 'Chưa ghi nhớ màn nào.'));
-  const hq = H?.human_queue||[];
-  $('#nHuman').textContent = hq.length; $('#nHuman').classList.toggle('hot', !!hq.length);
-  put($('#human'), hq.map(q => `<button class="thumb" data-f="${esc(q.file)}" aria-label="Dạy từ thao tác lúc ${esc(q.clock)}"><img loading="lazy" src="${imgUrl('human', q.mark)}" alt="">
-      <small>#${q.idx} · ${esc(q.clock||'')} · ${esc(lab(q.step))}</small><small>bot đoán: <b>${esc(VN[q.guess]||'màn lạ')}</b></small></button>`).join('')
-    || emptyBox(H?.human_queue_error ? 'Không tải được hàng chờ: '+esc(H.human_queue_error) : 'Không còn thao tác tay nào cần duyệt.'));
-}
-
-// day bot (dung chung cho 2 nguon): man la (logs/unknown) | thao tac tay cua ban (logs/human, cho cham dien san)
-// chon loai (bat buoc) -> cho cham thoat (tuy chon) -> Luu
-let src = 'unknown';
-let intent = null;
-// danh muc loai man + muc dich tu /api/learn; server cu (chua khoi dong lai) khong gui -> dung nhom goc san co
-const INTENT_VN = {close:'Thoát / đóng', claim:'Nhận thưởng', progress:'Làm nhiệm vụ / tiến trình', open:'Mở tính năng'};
-const types = () => H.types || (H.labels||Object.keys(VN)).map(k => ({key:k, vn:VN[k]||k, parent:k, base:true, no_follow:false}));
-const intents = () => H.intents || INTENT_VN;
-const tdef = k => types().find(t => t.key===k);
-function teachStep(){
-  $('#st1').classList.toggle('done', !!label); $('#st2').classList.toggle('done', !!pick && !!intent);
-  $('#intentBox').hidden = !pick;
-  $('#dsave').disabled = !label || (!!pick && !intent);   // co cho cham thi phai noi cham de lam gi
-  const t = tdef(label);
-  $('#dsave').textContent = t ? 'Lưu: ' + t.vn + (pick && intent ? ' · ' + intents()[intent] : '') : 'Lưu & dạy bot';
-}
-function chipsTypes(){
-  const T = types(), old = !H.types;
-  $('#newtype').hidden = old;          // server cu chua co /api/learn/type -> an, bao khoi dong lai
-  $('#ntOld').hidden = !old;
-  $('#ltypes').innerHTML = T.filter(t => !t.base).map(t => `<button class="chip" data-l="${esc(t.key)}" aria-pressed="${t.key===label}" title="nhóm: ${esc(VN[t.parent]||t.parent)}${t.no_follow? ' · bot không làm theo':''}">${esc(t.vn)}${t.no_follow? ' (không làm theo)':''}</button>`).join('')
-    || '<span class="faint" style="font-size:12.5px">Chưa có — thêm ở dưới.</span>';
-  $('#lbls').innerHTML = T.filter(t => t.base).map(t => `<button class="chip" data-l="${esc(t.key)}" aria-pressed="${t.key===label}">${esc(t.vn)}</button>`).join('');
-  $('#ntParent').innerHTML = T.filter(t => t.base).map(t => `<option value="${esc(t.key)}" ${t.key===(tdef(label)?.parent||'panel')?'selected':''}>${esc(t.vn)}</option>`).join('');
-  $('#lintent').innerHTML = Object.entries(intents()).map(([k,v]) => `<button class="chip" data-i="${k}" aria-pressed="${k===intent}">${esc(v)}</button>`).join('');
-}
-function placePt(){ const pt = $('#pt'), im = $('#dimg');
-  if (!pick || !im.clientWidth) { pt.style.display = 'none'; return; }
-  pt.style.left = (pick.x/540*im.clientWidth)+'px'; pt.style.top = (pick.y/960*im.clientHeight)+'px'; pt.style.display = 'block'; }
-function openTeach(kind, file, pre){
-  src = kind; cur = file; pick = pre?.x!=null ? {x:pre.x, y:pre.y} : null; label = (H.labels||[]).includes(pre?.guess) ? pre.guess : null; intent = null;
-  const human = kind==='human';
-  $('#dlgT').textContent = human ? 'Dạy bot từ thao tác của bạn' : 'Dạy bot màn lạ';
-  $('#dwarn').hidden = !human;
-  $('#dskip').textContent = human ? 'Bỏ qua thao tác này' : 'Xoá màn này';
-  $('#dimg').onload = placePt; $('#dimg').src = imgUrl(kind, file); $('#dname').textContent = file;
-  $('#dxy').textContent = pick ? pick.x+', '+pick.y + (human ? ' (chỗ bạn đã chạm)' : '') : 'chưa chọn';
-  $('#newtype').open = false; $('#ntName').value = ''; $('#ntNo').checked = false;
-  chipsTypes(); teachStep(); $('#dlg').showModal(); placePt();
-}
-$('#unknown').addEventListener('click', e => { const t = e.target.closest('.thumb'); if (t) openTeach('unknown', t.dataset.f); });
-$('#human').addEventListener('click', e => { const t = e.target.closest('.thumb'); if (!t) return;
-  const q = (H.human_queue||[]).find(x => x.file===t.dataset.f); if (q) openTeach('human', q.file, q); });
-['#lbls', '#ltypes'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return;
-  label = b.dataset.l; document.querySelectorAll('#lbls button, #ltypes button').forEach(x => x.setAttribute('aria-pressed', x===b)); teachStep(); }));
-$('#lintent').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return;
-  intent = b.dataset.i; $('#lintent').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x===b)); teachStep(); });
-$('#ntAdd').onclick = async e => {
-  const vn = $('#ntName').value.trim(); if (!vn) return toast('Nhập tên loại màn', true);
-  let key = null;
-  await act(async () => { const r = await post('/api/learn/type', {vn, parent: $('#ntParent').value, no_follow: $('#ntNo').checked}); key = (await r.json()).key; },
-    'Đã thêm loại: ' + vn, e.currentTarget);
-  if (!key) return;
-  H = await (await fetch('/api/learn')).json();
-  label = key; $('#newtype').open = false; $('#ntName').value = ''; chipsTypes(); teachStep();
-};
-$('#pic').addEventListener('click', e => {
-  const r = $('#dimg').getBoundingClientRect();
-  pick = {x: Math.round((e.clientX-r.left)/r.width*540), y: Math.round((e.clientY-r.top)/r.height*960)};
-  placePt(); $('#dxy').textContent = pick.x+', '+pick.y; teachStep();
-});
-async function teach(body, ok, btn){
-  await act(async () => { await post('/api/learn/teach', {src, ...body}); $('#dlg').close(); }, ok, btn);
-  loadHoc();
-}
-$('#dsave').onclick = e => {
-  // server cu chi hieu 'label' + cho cham = cho THOAT -> chi gui cho cham khi muc dich la thoat
-  const xy = pick && (H.types || intent==='close') ? pick : {};
-  teach({file:cur, type: label, label: tdef(label)?.parent || label, intent: pick ? intent : null, ...xy},
-    'Đã dạy: ' + (tdef(label)?.vn || label), e.currentTarget);
-};
-$('#dskip').onclick = async e => { const b = e.currentTarget;
-  if (src==='human') return teach({file:cur, label:'skip'}, 'Đã bỏ qua', b);      // khong xoa anh, chi danh dau da xem
-  $('#dlg').close();
-  if (await ask('Xoá màn này?', 'Ảnh bị xoá, bot không học gì từ màn này. Dùng khi ảnh hỏng hoặc không cần dạy.', 'Xoá màn', true))
-    teach({file:cur, label:'skip'}, 'Đã xoá màn lạ', b); else $('#dlg').showModal(); };
-$('#dclose').onclick = $('#dcancel').onclick = () => $('#dlg').close();
-$('#cands').addEventListener('click', async e => {
-  const rm = e.target.closest('button[data-rm]');
-  if (rm) { const v = rm.dataset.rm;
-    if (await ask('Gỡ biến thể này?', `Bot sẽ thôi coi vùng ảnh này là <b>${esc(TPLN[v.split('@')[0]]||v)}</b> ngay. Ảnh được chuyển vào <code class="k">data/learn/removed/</code>, không xoá hẳn.`, 'Gỡ biến thể', true))
-      { await act(() => post('/api/learn/variant/remove', {path: v}), 'Đã gỡ biến thể', rm); loadHoc(); }
-    return; }
-  const b = e.target.closest('button[data-a]'); if (!b) return;
-  const approve = b.dataset.a==='approve';
-  let promoted = false;
-  await act(async () => { const r = await post('/api/learn/candidate', {tpl:b.dataset.t, hash:b.dataset.h, action:b.dataset.a}); promoted = !!(await r.json()).promoted; }, null, b);
-  if (approve) toast(promoted? 'Đã duyệt — bot dùng biến thể này ngay' : 'Không nhận: biến thể làm sai hồi quy nhận diện màn', !promoted);
-  else toast('Đã bỏ biến thể');
-  loadHoc();
-});
-
-// ===== nhan dien: gan nhan dataset (web/perception_api.py) =====
-
-const EY = {d:null, inst:null, t:null};
-async function eyesTick() {
-  if (!document.querySelector('[data-view=nhandien]') || tab !== 'nhandien') return;
-  try { EY.d = await (await fetch('/api/eyes')).json(); } catch (e) { return; }
-  const ids = Object.keys(EY.d); const sel = $('#eyInst');
-  if (sel.options.length !== ids.length) sel.innerHTML = ids.map(i => `<option value="${i}">#${i}</option>`).join('');
-  if (!EY.inst || !EY.d[EY.inst]) EY.inst = sel.value = ids[0] || null; else sel.value = EY.inst;
-  eyesDraw();
-}
-function eyesDraw() {
-  const d = EY.d && EY.d[EY.inst]; if (!d) { $('#eyAge').textContent = 'chưa có dữ liệu (bot chạy rồi mới có)'; return; }
-  const img = $('#eyImg'); img.onload = () => {
-    const cv = $('#eyCv'), k = 270 / img.naturalWidth; cv.width = 270; cv.height = Math.round(img.naturalHeight * k); cv.style.height = cv.height + 'px';
-    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.font = '9px monospace';
-    const now = d.ts; d.rows.filter(r => r.box && now - r.t < 8).forEach(r => {
-      const near = !r.hit && r.s !== null && r.s >= r.th - 0.15; if (!r.hit && !near) return;
-      g.strokeStyle = r.hit ? '#22c55e' : '#eab308'; g.lineWidth = 1.5; const [x, y, w, h] = r.box.map(v => v * k);
-      g.strokeRect(x, y, w, h); g.fillStyle = g.strokeStyle; g.fillText(r.n.split('/').pop() + ' ' + (r.s ?? ''), x, Math.max(9, y - 2));
-    });
-  };
-  img.src = '/api/eyes/' + EY.inst + '.jpg?t=' + Math.round(d.ts * 100);
-  $('#eyAge').textContent = 'khung cách đây ' + Math.max(0, Math.round(Date.now() / 1000 - d.ts)) + ' giây';
-  $('#eyRows').innerHTML = '<tr><th>Ảnh mẫu</th><th class="n">Điểm</th><th class="n">Ngưỡng</th><th>Kết quả</th></tr>' +
-    d.rows.slice(-25).reverse().map(r => `<tr><td class="mono">${esc(r.n)}</td><td class="n">${r.s ?? '—'}</td><td class="n">${r.th}</td><td>${r.hit ? '✔ thấy' : (r.s !== null && r.s >= r.th - 0.15 ? '≈ gần khớp' : '✘')}</td></tr>`).join('');
-  const bl = Object.entries(d.stats).filter(([, s]) => s[2] > 0).sort((a, b) => b[1][2] - a[1][2]).slice(0, 15);
-  $('#eyBlind').innerHTML = '<tr><th>Ảnh mẫu</th><th class="n">Tra</th><th class="n">Thấy</th><th class="n">Gần khớp</th></tr>' +
-    (bl.map(([n, s]) => `<tr><td class="mono">${esc(n)}</td><td class="n">${s[0]}</td><td class="n">${s[1]}</td><td class="n">${s[2]}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">chưa có</td></tr>');
-  const rt = d.retry || [0, 0]; $('#eyRetry').textContent = `nhìn lại khi gần khớp: ${rt[0]} lần, thấy thêm ${rt[1]}`;
-  $('#eyMsgs').innerHTML = '<tr><th>Lúc</th><th>Bước</th><th>Thông báo (OCR)</th><th>Loại</th></tr>' +
-    ((d.msgs || []).slice().reverse().map(m => `<tr><td class="mono">${clock(m.t)}</td><td>${esc(m.step || '—')}</td><td>${esc(m.text)}</td><td class="mono">${esc(m.reason || '—')}</td></tr>`).join('') || '<tr><td colspan="4" class="faint">chưa có</td></tr>');
-}
-document.addEventListener('change', e => { if (e.target.id === 'eyInst') { EY.inst = e.target.value; eyesDraw(); } });
-setInterval(eyesTick, 2000);
-const ND = {d:null, filter:'todo', inst:'all', page:0, per:24, active:null};
-async function ndLoad() {
-  try {
-    const r = await fetch('/api/perception'); const j = await r.json();
-    if (!r.ok) { $('#ndEmpty').hidden = false; $('#ndEmpty').textContent = j.error || 'Không tải được dataset'; return; }
-    ND.d = j; ndRender(true);
-  } catch (e) { $('#ndEmpty').hidden = false; $('#ndEmpty').textContent = 'Lỗi: ' + e.message; }
-}
-const ndDone = it => !!(it.label && it.label.c);
-const ndName = id => id==='-' ? 'Không có vật thể' : ((ND.d && ND.d.names && ND.d.names[id]) || id);
-const ndId = t => { t = (t||'').trim(); const n = (ND.d && ND.d.names) || {}; if (t==='Không có vật thể') return '-'; if (n[t]) return t;
-  const k = Object.keys(n).find(i => n[i].toLowerCase()===t.toLowerCase()); return k || t; };
-function ndList() {
-  return ND.d.items.filter(it => (ND.filter==='all' || (ND.filter==='done') === ndDone(it)) && (ND.inst==='all' || String(it.inst)===ND.inst));
-}
-function ndCounts() {
-  const n = ND.d.items.length, k = ND.d.items.filter(ndDone).length;
-  $('#ndCount').textContent = k + ' / ' + n + ' đã gắn';
-  const c = $('#cntND'); c.hidden = !(n - k); c.textContent = n - k;
-}
-function ndMsg(t, bad) { const e = $('#ndMsg'); e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; clearTimeout(ndMsg.t); ndMsg.t = setTimeout(() => e.textContent = '', 3500); }
-function ndChips() {
-  const used = [...new Set(ND.d.items.filter(ndDone).map(i => i.label.c).filter(c => c!=='-'))], recent = used.slice(-10).reverse();
-  $('#ndChips').innerHTML = recent.length ? '<span class="faint">Dùng gần đây (bấm để điền vào ô đang chọn):</span>' + recent.map(c => `<button class="nd-chip" data-c="${esc(c)}" title="${esc(c)}">${esc(ndName(c))}</button>`).join('') : '<span class="faint">Lớp bạn đã gõ sẽ hiện ở đây để dùng lại.</span>';
-  $('#ndChips').querySelectorAll('.nd-chip').forEach(b => b.onclick = () => { const el = ND.active && document.querySelector(`.nd-card[data-id="${ND.active}"] input.c`); if (el) { el.value = ndName(b.dataset.c); el.dispatchEvent(new Event('change')); } });
-  if (!document.getElementById('ndCls')) document.body.insertAdjacentHTML('beforeend', '<datalist id="ndCls"></datalist>');
-  $('#ndCls').innerHTML = [...new Set([...used, ...Object.keys(ND.d.names||{})])].map(ndName).sort((a, b) => a.localeCompare(b, 'vi')).map(n => `<option value="${esc(n)}">`).join('');
-}
-function ndRender(full) {
-  const d = ND.d; if (!d) return;
-  ndCounts();
-  if (full) {
-    $('#ndInst').innerHTML = '<option value="all">Tất cả</option>' + d.instances.map(i => `<option value="${i}"${String(i)===ND.inst?' selected':''}>#${i}</option>`).join('');
-    $('#ndBuilds').innerHTML = '<b>Bản game theo máy:</b> ' + d.instances.map(i => `<label>#${i} <input data-b="${i}" value="${esc((d.builds||{})[i]||'')}" placeholder="vn-2.5.16" list="ndBuildList"></label>`).join('')
-      + '<datalist id="ndBuildList"><option value="vn-2.5.16"><option value="global-3.6.0"></datalist>';
-    document.querySelectorAll('#ndBuilds input').forEach(el => el.onchange = ndSaveBuilds);
-  }
-  ndChips();
-  const list = ndList(), pages = Math.max(1, Math.ceil(list.length / ND.per));
-  ND.page = Math.min(ND.page, pages - 1);
-  $('#ndPage').textContent = (ND.page + 1) + ' / ' + pages;
-  $('#ndPrev').disabled = ND.page <= 0; $('#ndNext').disabled = ND.page >= pages - 1;
-  const rows = list.slice(ND.page * ND.per, (ND.page + 1) * ND.per);
-  $('#ndEmpty').hidden = rows.length > 0; if (!rows.length) $('#ndEmpty').textContent = 'Không có mục nào trong bộ lọc này.';
-  $('#ndGrid').innerHTML = rows.map(it => { const l = it.label || {c:'', w:48, h:48};
-    return `<div class="nd-card${ndDone(it)?' done':''}" data-id="${esc(it.id)}"><img loading="lazy" src="/perception_img/${esc(d.dataset)}/crop/${esc(it.id)}" alt="Ảnh cắt quanh chỗ chạm">
-      <div class="f"><div class="id" title="${esc(it.id)}">${esc(it.id)} · máy #${it.inst} · ${esc(it.outcome)}</div>
-      <input class="c" list="ndCls" value="${esc(ndName(l.c))}" placeholder="Gõ hoặc chọn tên (vd: Phản quân)" title="Chọn trong danh sách hoặc tự đặt tên mới">
-      <div class="wh">rộng <input class="w" type="number" min="8" max="540" value="${l.w||48}"> cao <input class="h" type="number" min="8" max="960" value="${l.h||48}">
-        <button class="btn sm" data-act="none">Không có</button><button class="btn sm ghost" data-act="clear">Xoá</button></div></div></div>`; }).join('');
-  document.querySelectorAll('.nd-card').forEach(card => {
-    const id = card.dataset.id, g = q => card.querySelector(q);
-    const save = async (cls) => {
-      const w = +g('.w').value || 48, h = +g('.h').value || 48;
-      try { await post('/api/perception/label', {id, cls, w, h});
-        const it = ND.d.items.find(x => x.id===id); it.label = cls ? {c:cls, w, h} : null;
-        g('input.c').value = cls ? ndName(cls) : ''; card.classList.toggle('done', !!cls); ndCounts(); ndChips(); ndMsg('Đã lưu'); }
-      catch (e) { ndMsg('Lỗi: ' + e.message, true); } };
-    g('input.c').onchange = e => save(ndId(e.target.value));
-    g('input.c').onfocus = () => { ND.active = id; document.querySelectorAll('.nd-card.active').forEach(c => c.classList.remove('active')); card.classList.add('active'); };
-    g('input.c').onkeydown = e => { if (e.key==='Enter') { e.preventDefault(); e.target.blur(); const nx = card.nextElementSibling; if (nx) nx.querySelector('input.c').focus(); } };
-    g('.w').onchange = g('.h').onchange = () => { if (g('input.c').value.trim()) save(ndId(g('input.c').value)); };
-    g('[data-act=none]').onclick = () => save('-');
-    g('[data-act=clear]').onclick = () => save('');
-    g('img').onclick = () => { const it = ND.d.items.find(x => x.id===id);
-      $('#ndFullImg').src = `/perception_img/${d.dataset}/full/${id}`; $('#ndMk').style.left = (it.x/540*100)+'%'; $('#ndMk').style.top = (it.y/960*100)+'%'; $('#ndFull').showModal(); };
-  });
-}
-async function ndSaveBuilds() {
-  const b = {}; document.querySelectorAll('#ndBuilds input').forEach(el => { if (el.value.trim()) b[el.dataset.b] = el.value.trim(); });
-  try { await post('/api/perception/builds', {builds:b}); ND.d.builds = b; ndMsg('Đã lưu bản game'); } catch (e) { ndMsg('Lỗi: ' + e.message, true); }
-}
-$('#ndFilter').onchange = e => { ND.filter = e.target.value; ND.page = 0; ndRender(); };
-$('#ndInst').onchange = e => { ND.inst = e.target.value; ND.page = 0; ndRender(); };
-$('#ndPrev').onclick = () => { ND.page--; ndRender(); scrollTo(0, 0); };
-$('#ndNext').onclick = () => { ND.page++; ndRender(); scrollTo(0, 0); };
-$('#ndClose').onclick = () => $('#ndFull').close();
-$('#ndApply').onclick = async () => {
-  try { const j = await (await post('/api/perception/apply', {})).json();
-    ndMsg(`Đã tạo v1: ${j.samples} mẫu (train ${j.splits.train} / val ${j.splits.val} / test ${j.splits.test}), ${j.labelled} nhãn người`); }
-  catch (e) { ndMsg('Lỗi: ' + e.message, true); } };
-
-route(); load(); if (tab!=='hoc') loadHoc(); setInterval(load, 3000); setInterval(tick, 1000);
-setInterval(loadHoc, 15000);
+route(); load(); loadAddAcc(); setInterval(load, 3000); setInterval(tick, 1000);
 </script>
 </body>
 </html>

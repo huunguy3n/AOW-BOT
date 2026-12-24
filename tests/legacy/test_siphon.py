@@ -433,3 +433,19 @@ def test_resend_keeps_out_and_sends(monkeypatch):
     assert st.inst(2)["siphon_last"]["resend_n"] == 2 and ctx.no_reserve is False
     ctx.march_full = lambda: True
     assert S.resend(ctx) == 0 and S.phase(st, 2) == S.OUT       # hanh quan day -> khong gui
+
+
+def test_gather_mode_never_reads_base(monkeypatch):
+    """20/12: chi gui thu thap -> khong cham o dat doc toa do (menu "Chiem linh"); chua biet toa do van gui quan."""
+    from bot.modules import gather
+    assert not S.needs_base({}) and S.needs_base({"siphon": {"mode": "camp"}})
+    assert S.needs_base({"siphon": {"camp_fallback": True}})
+    monkeypatch.setattr(S, "in_game", lambda ctx: True)
+    monkeypatch.setattr(warday, "window", lambda *a, **k: None)
+    monkeypatch.setattr(warday, "screen_shield", lambda ctx: ("off", None))
+    monkeypatch.setattr(S, "read_base", lambda ctx: pytest.fail("khong duoc cham ban do"))
+    monkeypatch.setattr(gather, "run", lambda ctx: 2)
+    st = Store()
+    S.set_phase(st, 2, S.GO)
+    r = S.run(_run_ctx(st))
+    assert r["result"] == S.OK and r["legions"] == 2 and r["base"] is None and S.phase(st, 2) == S.OUT

@@ -388,6 +388,10 @@ def roads(ctx, max_n=3):
 
 def run(ctx):
     bc = ctx.cfg.get("construct", {})
+    from bot import build
+    if build.finished(ctx):       # chu du an 19/12
+        log.info("Xay moi: nha chinh da toi gioi han - dung xay")
+        return 0
     try:
         nr = roads(ctx)                 # P12-5: duong truoc (khong ton tho xay)
     except Exception as e:              # noqa: BLE001 - khong de xay duong lam hong buoc xay moi

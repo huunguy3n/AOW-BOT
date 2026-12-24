@@ -4,6 +4,7 @@ KHONG tu dong: nhan tin kenh lien minh (gui tin thay ban), mua do tiem lien minh
 """
 import re, logging, time
 from bot import buttons, ocr, tplneed
+from bot.modules import autorally
 
 log = logging.getLogger("aow")
 TURNS_ROI = (350, 666, 80, 18)   # "Luot:9/10" trong bang quyen gop
@@ -58,6 +59,18 @@ def open_tech(ctx):
     return False
 
 
+def close_to_tabs(ctx, tries=4):
+    """Dong het bang dang che hang tab Lien minh. 19/12 (#1 khong nhan duoc Tranh Doat Cu Diem): quyen gop xong co HAI bang
+    chong nhau (X @487,357 roi X @490,211); truoc day chi dong 1 -> "khong thay tab" o moi lan co quyen gop (#1 gan nhu
+    luon con luot, farm thi luc co luc khong). -> thay hang tab?"""
+    for k in range(tries):
+        if ctx.find("ally/tab_territory", roi=TAB_ROW_ROI):
+            return True
+        if k == tries - 1 or not ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8):
+            break
+    return False
+
+
 def donate(ctx, max_n):
     if not ctx.tap_tpl("ally/tab_tech", wait=1.5):
         return 0
@@ -77,7 +90,7 @@ def donate(ctx, max_n):
             break
         ctx.tap(p[0], p[1], wait=1.2)  # cho so luot cap nhat truoc khi doc lai
         n += 1
-    ctx.tap_first(ctx.POPUP_CLOSERS, wait=0.8)
+    close_to_tabs(ctx)
     log.info("Dong gop cong nghe lien minh %d lan", n)
     return n
 
@@ -108,6 +121,7 @@ def run(ctx):
     if a.get("mine", True) and (main_tab(ctx) or (open_alliance(ctx) and main_tab(ctx))):
         n += ally_mine(ctx)
     ctx.ensure_city()
+    n += autorally.run(ctx)      # 24/12: bat tu dong gia nhap tap ket (8 gio), bom the luc bang thuoc da co
     ctx.help_and_free(use_help=True, use_free=False)
     return n
 
@@ -158,6 +172,20 @@ def chest_dot(dots):
     return any(x <= d[0] <= x + w and y <= d[1] <= y + h for d in dots)
 
 
+GIFT_POPUP_BLANK = (265, 575)          # chu du an 23/12: vung trong duoi bang "Chuc mung nhan duoc" (cho chu "Chua co qua")
+
+
+def close_gift_popup(ctx):
+    """Dong nhanh bang qua sau khi nhan qua lien minh: chua thay lai tieu de (bang lam mo ca man) -> cham vung trong ngay,
+    khong doi 0,6 s + do nut nhu dismiss_reward; van khong thay thi de dismiss_reward lo (bang kieu khac)."""
+    for _ in range(2):
+        if ctx.find("ally/gift_title"):
+            return
+        ctx.tap(*GIFT_POPUP_BLANK, wait=0.4)
+    if not ctx.find("ally/gift_title"):
+        ctx.dismiss_reward()
+
+
 def lv_chest(ctx):
     """Ruong Lv.N cua qua lien minh: chi bam khi co cham do; nhan bang nut "Nhan" an toan (claim_buttons)."""
     from bot.badges import red_dots
@@ -177,8 +205,8 @@ def special_claim(ctx, max_taps=30, claim_all=True):
     phi - buttons.with_text) toi khi het. Nut bam ma man khong doi -> khong bam lai. -> so lan nhan."""
     from bot import buttons, screens
     n = 0
-    if claim_all and ctx.tap_tpl("ally/btn_gift_claim_all", wait=1.5, roi=CLAIM_ALL_ROI):
-        ctx.dismiss_reward()
+    if claim_all and ctx.tap_tpl("ally/btn_gift_claim_all", wait=1.0, roi=CLAIM_ALL_ROI):
+        close_gift_popup(ctx)
         n += 1
         log.info("Qua lien minh dac biet: nhan toan bo")
     dead, miss = set(), {}
@@ -198,7 +226,7 @@ def special_claim(ctx, max_taps=30, claim_all=True):
                     dead.add(k)
                 continue
         miss.pop(k, None)
-        ctx.dismiss_reward()
+        close_gift_popup(ctx)
         n += 1
     if n:
         log.info("Qua lien minh dac biet: nhan %d", n)
@@ -315,10 +343,10 @@ def claim_all_once(ctx):
     """"Nhan toan bo" (anh mau, chi vung day bang CLAIM_ALL_ROI) -> True neu bam va man doi."""
     from bot import screens
     before = ctx.shot()
-    if not ctx.tap_tpl("ally/btn_gift_claim_all", wait=1.5, roi=CLAIM_ALL_ROI):
+    if not ctx.tap_tpl("ally/btn_gift_claim_all", wait=1.0, roi=CLAIM_ALL_ROI):
         return False
     after = ctx.shot()
-    ctx.dismiss_reward()
+    close_gift_popup(ctx)
     return not screens.same(before, after)
 
 
@@ -435,6 +463,10 @@ def territory_claim(ctx):
     Nut "Nhan" mau xanh duong (khong phai xanh ngoc) -> tim bang anh mau, khong co thi bang mau + chu 'Nhan'."""
     if not (tplneed.has(ctx.v, "ally/tab_territory", "tab Lanh tho lien minh")
             and tplneed.has(ctx.v, "ally/btn_contest", "nut Tranh Doat Cu Diem")):
+        return 0
+    if not close_to_tabs(ctx) and not (open_alliance(ctx) and close_to_tabs(ctx)):
+        log.info("Lanh tho: khong thay hang tab Lien minh (con bang che)")
+        ctx.save_debug("ally_no_tabs")
         return 0
     if not ctx.tap_tpl("ally/tab_territory", wait=1.5, roi=TAB_ROW_ROI):
         log.info("Lanh tho: khong thay tab")
