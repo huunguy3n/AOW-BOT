@@ -40,24 +40,6 @@ def test_until_clear_stops_when_no_dots_or_no_progress():
     assert rounds == 1 and left                              # cham do khong xu ly an toan duoc -> khong lap vo han
 
 
-def test_tabs_until_clear_empties_current_tab_before_switching():
-    left = {"premium": 2, "normal": 3}
-    seq = []
-
-    def enter(t):
-        seq.append(("enter", t))
-
-    def once(t):
-        if left[t] <= 0:
-            return 0
-        left[t] -= 1
-        seq.append(("claim", t))
-        return 1
-    total, _book = claimloop.tabs_until_clear(["premium", "normal"], enter, once)
-    assert total == 5 and left == {"premium": 0, "normal": 0}
-    assert seq[:4] == [("enter", "premium"), ("claim", "premium"), ("claim", "premium"), ("enter", "normal")]
-
-
 def test_recruit_uses_loop(monkeypatch):
     left = {"current": 0, "recruit/tab_premium": 1, "recruit/tab_normal": 2}
 
@@ -91,7 +73,6 @@ def test_epic_header_on_owner_login_gift():
 def test_epic_header_absent_on_other_screens():
     for f in ("diem_danh_30_ngay_o_hao_quang.png", "vip_reddot_ruong_moi_ngay.png"):
         assert notify.epic_header(_img(f"{FB}/{f}")) is None
-
 
     """Live-run-2 s105738: bot da luot (ngay 2 troi mat) truoc khi bam o phat sang -> nay o phat sang truoc."""
     _img(f"{AUTO}/s105738.png")

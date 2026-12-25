@@ -75,7 +75,9 @@ def test_pan_never_starts_on_the_building():
 def test_real_locked_popup(name, want):
     import shutil
     from pathlib import Path
+
     import cv2
+
     from bot import ocr
     fix = Path(__file__).resolve().parents[1] / "fixtures" / "construct" / name
     src = Path(__file__).resolve().parents[2] / "logs" / "shots" / name

@@ -133,6 +133,9 @@ def level_glyphs(img):
         return []
     x, y, w, h = LEVEL_ROI
     mask = (img[y:y + h, x:x + w].min(2) > 150).astype(np.uint8)
+    # 25/12: so "3" vo thanh 2-3 manh thap hon 9 px -> "13" doc thanh "1" (#5 bi ha 13 -> 1): noi manh theo chieu doc
+    mask = cv2.morphologyEx(cv2.copyMakeBorder(mask, 9, 9, 0, 0, cv2.BORDER_CONSTANT), cv2.MORPH_CLOSE,
+                            np.ones((9, 1), np.uint8))[9:-9]
     _, _, st, _ = cv2.connectedComponentsWithStats(mask, 8)
     b = sorted(tuple(int(v) for v in s[:4]) for s in st[1:] if s[3] >= 9 and 3 <= s[2] <= 16)
     if not b:
@@ -554,6 +557,42 @@ def finished(ctx):
     return cap_done(cfg, hqlevel.stored(ctx)) if cfg and getattr(ctx, "dev", None) is not None else False
 
 
+SCREEN_WAIT_S = 5.0
+
+
+TOAST_WAIT_S = 40.0        # thong bao Android xep hang (moi lenh su 1 cai, ~3 s) che hang nut day man
+
+
+def toast_over(img):
+    """(ham thuan) Thong bao noi cua Android ("Superuser granted to Shell", sau khi doi tai khoan) dang che nut day man."""
+    if getattr(img, "ndim", 0) != 3:
+        return False
+    box = img[862:912, 135:405].astype("int16")
+    grey = (box.min(axis=2) >= 200) & (box.max(axis=2) - box.min(axis=2) <= 12)
+    return bool(grey.mean() >= 0.6)
+
+
+def wait_screen(ctx, icon_tapped):
+    """25/12 (#0 06:06): vua cham "Tang cap", thanh pho DUNG YEN trong luc man nang cap con tai -> settle() tra ve ngay va
+    ket luan 'none'. -> cho toi khi THAY nut that; menu van con sau nua thoi gian (cham khong an) -> cham lai 1 lan."""
+    img = ctx.settle(max_s=4.0)
+    t0, again = time.time(), False
+    while time.time() - t0 < (TOAST_WAIT_S if toast_over(img) else SCREEN_WAIT_S):
+        if ctx.v.find(img, "build/btn_upgrade") or ctx.v.find(img, "build/btn_jump"):
+            return ctx.settle(max_s=1.5)
+        ic = ctx.v.find(img, "build/btn_upgrade_icon")
+        if ic and not icon_tapped:
+            return img
+        if ic and not again and time.time() - t0 > SCREEN_WAIT_S / 2:
+            again = True
+            log.info("Menu cong trinh van con sau khi cham Tang cap - cham lai 1 lan")
+            ctx.tap(ic[0], ic[1], wait=0.8)
+        time.sleep(0.4)
+        img = ctx.shot()
+    inv_capture(ctx, "upgrade_no_screen")
+    return img
+
+
 def upgrade_here(ctx, depth=0, max_depth=4, late=False):
     """Dang o menu cong trinh (icon Tang cap) hoac man Tang cap. Tra ve: 'started' | 'hq_cap' |
     'blocked' (thieu dieu kien/tai nguyen/het tho) | 'expanded' (sau 'Nhay' da danh phien quan mo rong lanh tho) |
@@ -586,12 +625,13 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
         return "blocked"
     if novice:
         img = ctx.settle()
+    if not (ctx.v.find(img, "build/btn_upgrade") or ctx.v.find(img, "build/btn_jump")) and (ic or not late):
+        # 25/12: man nang cap / menu hien tre ("unreached" 11 lan / ngay) -> cho toi khi thay nut that
+        img = wait_screen(ctx, bool(ic))
+        if not ic and ctx.v.find(img, "build/btn_upgrade_icon"):
+            log.info("Menu cong trinh hien tre - doc lai")
+            return upgrade_here(ctx, depth, max_depth, late=True)
     if not (ctx.v.find(img, "build/btn_upgrade") or ctx.v.find(img, "build/btn_jump")):
-        if (not ic or novice) and not late:   # chua thay gi: cho them 1 nhip on dinh roi doc lai (man nang cap / menu hien tre)
-            img = ctx.settle(max_s=4.0)
-            if any(ctx.v.find(img, n) for n in ("build/btn_upgrade_icon", "build/btn_upgrade", "build/btn_jump")):
-                log.info("Man nang cap hien tre - doc lai")
-                return upgrade_here(ctx, depth, max_depth, late=True)
         if depth:      # da 'Nhay' sang cong trinh dieu kien ma khong toi man nang cap (A-INV-1)
             from bot.modules import expand
             if expand.clear_after_jump(ctx):     # 'Nhay' toi phien quan tren o do: danh + nhat vat pham
@@ -610,7 +650,7 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
         ctx.back_out()
         return "blocked"
     from bot import hqplan
-    hold = hqplan.holding(ctx)
+    hold = None if getattr(ctx, "lab_go", False) else hqplan.holding(ctx)     # 25/12: So Cong Nghe di truoc nha chinh
     if hold:
         # chu du an 16/12 ("giu dung 1 duong"): nha chinh dang cho DU tai nguyen da biet so can -> moi duong khac (bong
         # bong co le, nhiem vu, lam theo huong dan, nghien cuu) khong bam Tang cap tieu tai nguyen do

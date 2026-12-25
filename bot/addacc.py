@@ -25,7 +25,6 @@ log = logging.getLogger("aow")
 CODE_RE = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 MAX_NUMBER = 999
 QUARANTINE = "_chua_luu"
-PHASES = ("idle", "cho_may", "chuan_bi", "cho_nguoi_dung", "dang_luu", "xong", "loi")
 ACTIVE = ("cho_may", "chuan_bi", "cho_nguoi_dung", "dang_luu")
 
 

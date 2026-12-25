@@ -30,6 +30,7 @@ class Loose:
     def find_all(self, img, name, th=None, **k):
         return V.find_all(img, name, th=0.55 if name == "intel/pin_base" else th, **k)
 
+
 # (tam dau ghim) -> lop; du 8 loai trong yeu cau, 2 ghim sung tim cung 1 lop
 EXPECTED = {(104, 121): "guns-purple", (57, 185): "guns-purple", (134, 215): "guns-blue", (348, 199): "guns-green",
             (244, 272): "skull-green", (278, 314): "skull-purple", (346, 95): "badge-gold", (152, 185): "crate-gold",

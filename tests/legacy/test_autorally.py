@@ -66,11 +66,44 @@ class Mem(dict):
 
 
 def test_due_after_expiry_and_retry_backoff():
-    cfg = {"alliance": {"auto_rally": True}}
+    cfg = {"rebels": {"join_mech_rally": True}}
     assert autorally.due(Mem(), 1, cfg, 1_000_000)
     assert not autorally.due(Mem(autorally_until=1_000_000 + 3600), 1, cfg, 1_000_000)
     assert not autorally.due(Mem(autorally_try=1_000_000 - 60), 1, cfg, 1_000_000)
     assert not autorally.due(Mem(), 1, {"alliance": {}}, 1_000_000)
+
+
+def test_one_option_off_means_switch_off_in_game():
+    """25/12: tuy chon web tat -> mo hop thoai de gat tat cong tac bot da bat; het hieu luc roi thi thoi."""
+    off, now = {"rebels": {"join_mech_rally": False}, "alliance": {"auto_rally": True}}, 1_000_000
+    assert not autorally.rally_cfg(off)["on"]
+    assert autorally.due(Mem(autorally_until=now + 3600), 1, off, now)
+    assert not autorally.due(Mem(autorally_until=now - 1), 1, off, now)
+    assert not autorally.due(Mem(autorally_until=now + 3600, autorally_try=now - 60), 1, off, now)
+
+
+class DialogCtx:
+    """Hop thoai that: dang BAT; cham dung nut gat -> TAT (tru khi stuck)."""
+    def __init__(self, stuck=False):
+        self.img, self.stuck, self.taps, self.saved = _img("auto_on"), stuck, [], []
+
+    def shot(self):
+        return self.img
+
+    def tap(self, x, y, wait=0):
+        self.taps.append((x, y))
+        if not self.stuck:
+            self.img = _img("auto_off_live")
+
+    def save_debug(self, name):
+        self.saved.append(name)
+
+
+def test_turn_off_checks_the_result():
+    c = DialogCtx()
+    assert autorally.turn_off(c) and len(c.taps) == 1
+    assert autorally.turn_off(c) and len(c.taps) == 1        # da tat -> khong cham nua
+    assert not autorally.turn_off(DialogCtx(stuck=True))
 
 
 def test_blurred_button_behind_dialog_is_not_the_toggle():

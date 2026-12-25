@@ -48,7 +48,7 @@ GROUPS = [
     ]),
     ("Đánh trận", [
         dict(key="rebels.daily_target", label="Phản quân: lượt mỗi ngày", type="int", min=0, max=50, ready=True),
-        dict(key="rebels.join_mech_rally", label="Tham gia tập kết liên minh", hint="Phản quân; cần ảnh mẫu", type="bool",
+        dict(key="rebels.join_mech_rally", label="Tham gia tập kết liên minh", hint="Công tắc tự gia nhập trong game; tốn thể lực", type="bool",
              ready=True),
         dict(key="campaign.only_predicted_win", label="Chiến dịch: chỉ đánh khi chắc thắng", hint="Dự đoán \"Thắng toàn diện\"", type="bool",
              ready=True),

@@ -127,7 +127,6 @@ def test_option_only_listed_per_instance():
 
 def test_only_gold_drops_blue_supply_crate(monkeypatch):
     """Chu du an 04/12: #1 chi vang + tim, ke ca hop tiep te (truoc day hop tiep te moi mau deu lam -> crate-blue)."""
-    monkeypatch.setattr(notify, "crate_pin", lambda ctx, img, p: True)
     monkeypatch.setattr(notify, "pin_gold", lambda img, x, y: False)
     assert notify.gold_only_pin(None, None, (100, 200)) is False
     monkeypatch.setattr(notify, "pin_gold", lambda img, x, y: True)

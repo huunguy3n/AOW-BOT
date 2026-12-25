@@ -81,7 +81,7 @@ GAP_DEFAULTS = MappingProxyType({
     "enabled": True, "window": 8, "min_runs": 6, "low_rate": 0.15, "min_cost_s": 10.0, "min_streak": 3,
     "base_min": 20.0, "cap_min": 180.0,
     "exempt": ("warday", "shield", "tutorial", "gather", "observe", "reddots", "defense", "siphon",
-               "teams", "expand", "play", "rebels", "upgrade", "construct")})
+               "teams", "expand", "play", "rebels", "upgrade", "construct", "heal")})
 
 
 @dataclass(frozen=True, slots=True)

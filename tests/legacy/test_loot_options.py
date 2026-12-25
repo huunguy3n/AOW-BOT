@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 
 from bot import scheduler
-from bot.modules import mine_trucks as M, play
+from bot.modules import mine_trucks as M
+from bot.modules import play
 from web import options, server
 
 NOW = 1_900_000_000.0

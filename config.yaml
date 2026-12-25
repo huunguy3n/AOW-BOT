@@ -133,6 +133,7 @@ gather:
   duration_memory: true   # chu du an 11/12: nho thoi gian thu thap theo (loai mo, cap, tab quan doan) -> du doan gio xong, hen ghe luc doi ve (bot/gather_dur.py)
   keep_formation_accounts: [1]   # ... tru cac tai khoan nay (doi hinh tu xep: khong co tab nao co tuong thi khong gui)
   # alloy = Xuong Hop Kim, metal = Xuong Luyen Kim, oil = Xuong Loc Dau, food = Xuong Thuc Pham
+  need_first: true         # 25/12: nha chinh / nghien cuu dang thieu loai nao (hq_plan.need) thi tim mo loai do TRUOC, ke ca dau
   priority: [alloy, metal, food]  # thu tu trong CUNG 1 CAP (co the them oil)
   max_level: 8         # chu du an 08/12: tim theo cap truoc - alloy8 > metal8 > food8 > alloy7 > metal7 ... ; hop kim thap nhat cap 3
   min_level: 1
@@ -179,7 +180,6 @@ research:
   min_hq: 7               # So Cong Nghe vao duoc tu Xuong kien truc cap 7 (anh chu du an 2026-11-22)
   use_help: true
   use_free_speedup: true
-  max_starts: 2           # CHUA DUNG: research.py chua doc khoa nay (2026-11-21, A-CFG-1)
   # P2 (PM 2026-11-23): chon node theo uu tien + xu ly het tai nguyen (bot/modules/research.py pick_and_start)
   branch_order: [0, 1, 2] # thu tu nhanh: 0 Phat trien, 1 Dao tao, 2 Quan su (trong nhanh: tren -> duoi)
   pages_per_branch: 4     # so lan cuon xuong moi nhanh
@@ -204,6 +204,7 @@ train:
   min_tier: 1           # khong huan luyen thap hon cap nay
   card_x: [100, 205, 308, 410]   # toa do x the cap I..IV tren man 540x960
   card_y: 695
+  hold_for_hq: true     # 25/12: nha chinh dang cho tai nguyen da biet so can -> khong luyen T4 tro len (T3 van luyen)
   max_queues: 4         # so nha linh toi da moi luot
   use_max_button: false # chu du an 2026-11-23: thanh so luong mac dinh da toi da -> khong can nut / anh mau train/btn_max
   nores_backoff_min: 30 # P2: bam 'Huan luyen' ma khong bat dau (thieu tai nguyen) -> khong mo lai 30 phut, lap lai gap doi
@@ -315,6 +316,8 @@ notify:
   intel_lose_h: 24         # P13l: luc thua khong bao gio doc duoc luc chien -> quen lop do sau N gio
   intel_pred_memory: true # R1 (13/12): nho lop ghim du doan KHONG thang -> khong bam Tan cong / Doi hinh lai moi luot ghe
   intel_pred_streak: 2     # R1: du doan khong thang N lan lien tiep -> bo qua lop do
+  intel_left_tries: 2      # 24/12: con ghim vang / tim chua lam duoc -> chua khoa toi gio lam moi, thu lai toi da N lan / dot ...
+  intel_left_retry_min: 20 # ... moi lan cach it nhat N phut
   intel_pred_h: 6          # R1: bo qua toi da N gio (hoac toi khi luc chien tang intel_lose_power_pct %)
   recruit: true
   hero: true
@@ -331,10 +334,10 @@ learned_gap:              # R4 (chu du an duyet 13/12): gian buoc gia tri thap t
   min_streak: 3            # ... va N lan gan nhat deu rong -> gian
   base_min: 20             # khoang cach = base x so lan rong lien tiep / 2, trong [base, cap] phut
   cap_min: 180
-  exempt: [warday, shield, tutorial, gather, observe, reddots, defense, siphon, teams, expand, play, rebels, upgrade, construct]   # luat cung / co trigger rieng (tho ranh)
+  exempt: [warday, shield, tutorial, gather, observe, reddots, defense, siphon, teams, expand, play, rebels, upgrade, construct, heal]   # luat cung / co trigger rieng (tho ranh)
 stepgate:                  # P1 "On dinh nen" (bot/stepgate.py): dieu kien truoc khi chay + gian chu ky khi tra 0
   enabled: true
-  steps: [heal, campaign, warday, mainquest, quests]   # buoc duoc kiem dieu kien / gian chu ky
+  steps: [campaign, warday, mainquest, quests]   # buoc duoc kiem dieu kien / gian chu ky
   # R3 (13/12; 11-13/12 quests 456 lan tra 0, ~14 s / lan, 2 lan / phut trong vong xay: moi dong nhiem vu la viec buoc khac)
   base_min_by_step: {quests: 30}
   cap_h_by_step: {quests: 2}       # nha chinh doi cap -> bo gian ngay (stepgate.hq_changed)
@@ -553,7 +556,7 @@ beauty:                # chu du an 13/12: su kien hinh co gai goc trai thanh pho
 
 alliance:
   donate_max: 10       # so lan quyen gop (VANG) moi luot
-  auto_rally: true     # chu du an 24/12: bat "Tu dong gia nhap tap ket" Phan quan Co giap (game giu 8 gio, het thi bat lai)
+  # Tu dong gia nhap tap ket Co giap (game giu 8 gio): bat / tat bang rebels.join_mech_rally (chu du an 25/12: hai cai la 1)
   auto_rally_levels: [1, 5, 10, 15, 20, 25]   # cac cap duoc tick (30 va "quai vat tap hop dac biet" de trong)
   auto_rally_refill_below: 30    # the luc duoi muc nay -> dung thuoc DA CO bom day (khong bao gio mua)
   auto_rally_energy_check_min: 60
@@ -620,6 +623,11 @@ teams:                     # bot/modules/teams.py (chu du an 2026-11-29)
   max_legions: 5
 rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (tap ket / phan quan / thu thap / mo
                             # lien minh) - lam theo tien do game; tinh nang chua mo thi game tu chan
+  squad: null              # chu du an 25/12: tu xep quan tung quan doan (bot/squad.py): giu bo tuong S cua tab, bo T3, don quan bac cao; null = chi may co legion_levels (#1)
+  squad_planes: []         # chu du an 25/12: KHONG xep may bay, chi xep quan ([1, 2, 3] = thu lan luot nha chua may bay)
+  squad_weak_min: 180      # 25/12: quan doan xep het quan bac cao ma van thieu luc chien -> N phut sau moi xep lai
+  combo_memory: true       # chu du an 25/12: nho to hop 3 tuong da THUA (doc Thu -> Bao cao) -> gap lai dung 3 tuong do thi khong danh
+  combo_retry_gain_pct: 20 # to hop da thua duoc thu lai khi luc chien doi tang >= N % so voi lan thua (null = khong bao gio)
   table_retry_min: 60      # 18/12: may chon tab: cap ma moi quan doan du cap vua ban / yeu -> thu lai sau N phut (thay khoa fail_h 12 gio)
   target_wait_s: 5         # 18/12: sau Tim kiem cho toi N giay toi khi thay nhan Co giap giua man roi moi cham (ban do con dang bay)
   miss_retries: 2          # 18/12: cham trung o dat trong -> ve ban do, tim lai toi da N lan / cap
@@ -627,9 +635,8 @@ rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (t
   pick_tab: null           # chu du an 18/12: null = chi may co legion_levels (#1) chon tab theo bang + Doi hinh de xuat; farm theo luat 16/12: tap ket KHONG chon tab quan doan, KHONG bam Doi hinh de xuat - Xuat chinh ngay; game bao khong du luc chien -> Huy, ha cap phan quan (true = luat cu legion_levels + de xuat)
   start_level: 1         # chu du an 02/12: farm bat dau tu rb1. Q6: chua thang cap nao -> tim Co giap cap nay qua o tim kiem; thang N -> lan sau N+1, du doan thua -> lui
   type_level: true       # P7-10: tim Co giap: go so truc tiep vao o "Cap" (khong doc lai dung -> bam +/-)
-  join_mech_rally: false  # THAM GIA tap ket Co giap cua lien minh - TAT mac dinh (PM 2026-11-23: chu du an chua quyet);
-                          # bat cung can anh mau rebels/rally_mech + rebels/btn_join (thieu -> bo qua, log 'thieu anh mau')
-  min_stamina: 0
+  join_mech_rally: false  # THAM GIA tap ket Co giap cua lien minh = cong tac "Tu dong gia nhap tap ket" trong game.
+                          # false -> bot gat TAT cong tac no da bat, khong dung thuoc the luc cho viec nay (chu du an 25/12)
   daily_target: 5         # hoan thanh 5 luot moi ngay (reset 0h UTC) -> du thi bo buoc
   every_min: 60           # chua du 5 luot -> keo may len toi da moi N phut
   idle_cap_min: 240       # 16/12: luot ghe truoc khong mo duoc tap ket -> gian every_min x2 moi lan, toi da N phut
@@ -712,6 +719,7 @@ resources:
 # Thieu goi thi tu ve eng.
 ocr:
   vietnamese: true
+  in_process: true     # 25/12: doc chu bang thu vien trong bo nho (13 ms) thay vi mo tesseract.exe moi lan (160-240 ms); false = cach cu
 
 # Tu don anh log cu (bot/prune.py, chu du an 20/12): 5 phut sau khi bat bot roi moi ngay 1 lan. Chi xoa logs/human
 # (*_after, *_mark) va logs/shots; giu anh "truoc khi cham" (bot hoc), anh test / tai lieu nhac toi.

@@ -45,6 +45,7 @@ def test_march_limit_text():
 
 def test_confirm_departure_march_limit_is_no_march(monkeypatch):
     from types import SimpleNamespace
+
     from bot import intel_rules as IR
     monkeypatch.setattr(notify, "march_limit_toast", lambda ctx: True)
     ctx = SimpleNamespace(read_marches=lambda: None, tap_tpl=lambda n, **k: True, find=lambda n, **k: None,

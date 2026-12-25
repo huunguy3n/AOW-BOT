@@ -4,6 +4,9 @@ Lien minh -> Su vu -> man "Chien tranh lien minh" -> nut duoi "Tu dong gia nhap 
 xuat", tick cac cap (mac dinh 1..25, khong 30 / quai dac biet), gat OFF -> ON. Game giu 8 gio -> nho gio het, toi gan
 het moi mo lai.
 
+25/12 (chu du an: "Tham gia tap ket lien minh va Tu dong gia nhap tap ket la 1"): MOT tuy chon duy nhat
+`rebels.join_mech_rally` (web). Tat = khong bat, khong dung thuoc cho viec nay, va gat TAT cong tac bot da bat truoc do.
+
 Tap ket ton the luc: the luc (man Tinh bao) duoi `auto_rally_refill_below` -> bang "Thuoc The Luc" dung thuoc DA CO toi
 gan day (nut "X<n>" dung nhieu binh mot lan, khong thi "Dung" tung binh). KHONG BAO GIO "Mua" / kim cuong.
 
@@ -39,19 +42,21 @@ RETRY_S = 60 * 60
 
 def rally_cfg(cfg):
     a = (cfg or {}).get("alliance", {})
-    return {"on": bool(a.get("auto_rally", False)), "levels": tuple(a.get("auto_rally_levels") or LEVELS),
+    return {"on": bool((cfg or {}).get("rebels", {}).get("join_mech_rally", False)), "levels": tuple(a.get("auto_rally_levels") or LEVELS),
             "below": int(a.get("auto_rally_refill_below", 30)),
             "check_s": float(a.get("auto_rally_energy_check_min", 60)) * 60}
 
 
 def due(mem, idx, cfg, now=None):
-    """Toi gio bat lai tu dong gia nhap? (het 8 gio / chua bat bao gio; lan truoc hong thi cho RETRY_S)."""
-    if not rally_cfg(cfg)["on"] or mem is None:
+    """Can mo hop thoai? Tuy chon bat: het 8 gio / chua bat bao gio. Tuy chon tat: cong tac bot da bat con hieu luc.
+    Lan truoc hong thi cho RETRY_S."""
+    if mem is None:
         return False
     now = now or time.time()
     until = float(mem.fact(idx, "autorally_until") or 0)
     tried = float(mem.fact(idx, "autorally_try") or 0)
-    return now >= until - RENEW_MARGIN_S and now - tried >= RETRY_S
+    want = now >= until - RENEW_MARGIN_S if rally_cfg(cfg)["on"] else until > now
+    return want and now - tried >= RETRY_S
 
 
 # ---------- ham thuan tren anh ----------
@@ -264,12 +269,27 @@ def configure(ctx, rc):
     return left or VALID_S
 
 
+def turn_off(ctx):
+    """Hop thoai dang mo -> gat TAT. -> True khi thay cong tac dang tat."""
+    img = ctx.shot()
+    t = find_toggle(img)
+    if not t or "gia nhap" not in _norm_text(img, (100, max(0, t[1] + TITLE_DY - 22), 340, 44)):
+        ctx.save_debug("autorally_no_dialog")
+        return False
+    if t[2]:
+        ctx.tap(t[0], t[1], wait=2.0)
+        t = find_toggle(ctx.shot())
+    ok = bool(t) and not t[2]
+    ctx.save_debug("autorally_turned_off" if ok else "autorally_still_on")
+    return ok
+
+
 def run(ctx):
     rc = rally_cfg(ctx.cfg)
     m = getattr(ctx, "mem", None)
-    if not rc["on"] or m is None:
+    if m is None:
         return 0
-    n = check_energy(ctx, rc)
+    n = check_energy(ctx, rc) if rc["on"] else 0
     idx, now = ctx.dev.idx, time.time()
     if not due(m, idx, ctx.cfg, now):
         return n
@@ -278,8 +298,16 @@ def run(ctx):
         btn = auto_button(ctx.shot())
         if btn:
             ctx.tap(*btn, wait=2.0)
-            left = configure(ctx, rc)
-            if left:
+            left = configure(ctx, rc) if rc["on"] else None
+            if not rc["on"]:
+                if turn_off(ctx):
+                    m.set_fact(idx, "autorally_until", 0)
+                    log.info("Tap ket tu dong: tuy chon dang tat -> da gat TAT trong game")
+                    n += 1
+                else:
+                    log.warning("Tap ket tu dong: tuy chon dang tat nhung chua gat tat duoc - thu lai sau %d phut",
+                                RETRY_S // 60)
+            elif left:
                 m.set_fact(idx, "autorally_until", now + left)
                 log.info("Tap ket tu dong: dang bat, con %d phut", left // 60)
                 n += 1

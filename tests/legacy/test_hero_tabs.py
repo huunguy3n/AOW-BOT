@@ -102,6 +102,7 @@ def test_anh_that_i6_ky_nang_va_kich_hoat(monkeypatch):
     ctx = Ctx()
     ctx.v = v
     # 06/12: anh equip_tab_i6 thay bang anh #6 moi (Xe Chien Dau Da Nang, o doc quyen cung cho, lech ~3 px)
+
     def near(p, q=(290, 524)):
         return abs(p[0] - q[0]) <= 8 and abs(p[1] - q[1]) <= 8
     ctx.shot = lambda: pop if any(near(t) for t in ctx.taps) and not ctx.closed else equip

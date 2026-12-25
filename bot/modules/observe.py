@@ -8,7 +8,6 @@ Thoi gian tuyet doi (epoch) de web tu dem nguoc:
 import re, time, logging
 import cv2, numpy as np
 from bot import build, gather_dur, hqlevel, mapwait, ocr, queues
-from bot.modules import heal
 from bot.hqlevel import judge_hq, note_hq  # noqa: F401 - P13i: luat o bot.hqlevel, giu ten cu
 from aowbot.domain import marches
 from aowbot.domain.marches import link_dispatches
@@ -52,10 +51,6 @@ def ocr_hq_ex(img):
         d = ocr.text(img, HQ_DIGIT_ROI, "0123456789").strip()
         lv = int(d) if d.isdigit() and 0 < int(d) <= 40 else None
     return lv, labeled, text
-
-
-def ocr_hq(img):
-    return ocr_hq_ex(img)[0]
 
 
 def read_hq(ctx, every_h=6):
@@ -121,18 +116,6 @@ def _link_dispatches(marches, disp, now, prev=()):
             m["arrive_at"] = d["t"] + d["travel"]
 
 
-def note_heal(ctx, cimg):
-    """P1 (stepgate): bong bong chua tri tren benh vien co hien khong -> fact heal_bubble (heal chi chay khi thay,
-    hoac vua co tran). Thieu anh mau -> khong ghi (heal van chay nhu cu)."""
-    m = getattr(ctx, "mem", None)
-    if m is None or not ctx.v.has("build/heal_bubble"):
-        return
-    try:
-        m.set_fact(ctx.dev.idx, "heal_bubble", bool(heal.find_bubble(ctx.v, cimg)))
-    except Exception as e:
-        log.debug("heal_bubble: %s", e)
-
-
 def known_totals(ctx):
     """P2: tong cua tung hang cho tu lan doc truoc (fact queue_<loai> = [dang chay, tong]) -> lop cham do cua
     queues.read dung khi khong doc duoc so."""
@@ -180,7 +163,6 @@ def run(ctx):
         if b[1] >= 1:
             ctx.mem.set_fact(ctx.dev.idx, "builders_total", b[1])   # so o game bao: chi de kep xuong (P13f-1)
         log.info("Tho xay: %d/%d dang xay (dung toi da %d)", b[0], b[1], build.max_builders(ctx, b[1]))
-    note_heal(ctx, cimg)
     base_state(ctx, cimg, b)
     world = ctx.world_ready() if hasattr(ctx, "world_ready") else True
     if world:

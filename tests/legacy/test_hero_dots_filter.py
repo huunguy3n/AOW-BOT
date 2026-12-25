@@ -1,4 +1,5 @@
 import numpy as np
+
 from bot import badges
 
 

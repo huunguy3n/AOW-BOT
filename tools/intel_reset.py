@@ -26,7 +26,10 @@ def main():
     except sqlite3.OperationalError:
         print("Chua co du lieu (bang intel_change se duoc tao khi bot chay lan dau voi intel_watch).")
         return
-    fmt = lambda t: time.strftime("%d/%m %H:%M", time.gmtime(t + 7 * 3600))
+
+    def fmt(t):
+        return time.strftime("%d/%m %H:%M", time.gmtime(t + 7 * 3600))
+
     if a.list:
         for i, t0, t1, c, ad in rows:
             print(f"#{i} {fmt(t0)} -> {fmt(t1)} ({(t1 - t0) / 3600:.1f} h)  {'DOI' if c else 'khong doi'}  {ad if c else ''}")

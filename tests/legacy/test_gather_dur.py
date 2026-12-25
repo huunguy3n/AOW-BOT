@@ -1,7 +1,5 @@
-import tempfile, os
-from bot import gather_dur as G
-from bot.modules import gather
 from aowbot.domain import marches
+from bot import gather_dur as G
 
 
 def row(done, dep=1000, tr=100, tab=2):
@@ -34,11 +32,6 @@ def test_marching_with_prediction_schedules_return_not_arrive():
     assert [(t.kind, t.due_at) for t in ts] == [("march", 4700.0)]
     ts = marches.timers_from_rows([{"state": "marching", "arrive_at": 1000.0, "travel": 100.0}])
     assert ts[0].kind == "arrive"
-
-
-def test_short_load():
-    assert gather.short_load(100, 200) and not gather.short_load(300, 200)
-    assert not gather.short_load(None, 200) and not gather.short_load(100, None)
 
 
 def test_record_and_predict_roundtrip(tmp_path):

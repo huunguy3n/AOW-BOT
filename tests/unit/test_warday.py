@@ -54,15 +54,6 @@ def test_shield_plan_timeline():
     assert W.shield_plan(SAT + 86400 + 31 * 60, days, None).action is None
 
 
-def test_blocks_step():
-    days = [SAT]
-    assert W.blocks_step("gather", SAT - 3600, days)
-    assert not W.blocks_step("rebels", SAT + 5 * 3600, days)
-    assert not W.blocks_step("gather", SAT + 86400, days)
-    assert not W.blocks_step("train", SAT + 3600, days)
-    assert not W.blocks_step("gather", SAT - 3 * 3600, days)
-
-
 def test_scheduler_blocks_gather(monkeypatch):
     class Mem:
         def fact(self, idx, key, default=None):

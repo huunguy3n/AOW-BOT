@@ -80,7 +80,8 @@ def run_session(event: Event, deps: SessionDeps) -> SessionResult:
         log.set_outcome(i, f"{r.status.value}: {r.detail}")
         if r.status is not Status.OK:
             attempts.bump(d.action)
-        if spec(d.action).mutates_game:
+        # 25/12: viec khong lam duoc gi (FAILED) -> trang thai khong doi, khong quan sat lai ca man (~25 s / lan)
+        if spec(d.action).mutates_game and r.status is not Status.FAILED:
             results.append(runner.run(ActionName.OBSERVE_MARCHES))
     last = decisions[-1]
     return SessionResult(tuple(decisions), tuple(results), last.next_eval_at, f"het tran {deps.max_actions} hanh dong")

@@ -91,6 +91,7 @@ def test_reddot_tree_icon_goes_festival_path(monkeypatch):
 
 def test_hub_cards_true_still_checks_festival():
     import inspect
+
     from bot.modules import notify
     src = inspect.getsource(notify.hub)
     assert "None if cards else mission.festival_tab" not in src and "mission.festival_tab(ctx, x - 30)" in src

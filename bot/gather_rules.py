@@ -150,6 +150,18 @@ def too_big_levels(caps, rtype, load, lv, min_lv):
     return out
 
 
+def needed_types(need, have, sent=None):
+    """(ham thuan) 25/12: loai tai nguyen nha chinh dang THIEU -> [loai], loai it doi da gui trong luot truoc, roi loai
+    thieu nhieu nhat (ti le) truoc."""
+    have, sent = have or {}, sent or {}
+    miss = {}
+    for t, n in (need or {}).items():
+        h = have.get(t)
+        if t in ("alloy", "metal", "food", "oil") and n and isinstance(h, (int, float)) and h < n:
+            miss[t] = 1 - h / n
+    return sorted(miss, key=lambda t: (sent.get(t, 0), -miss[t]))
+
+
 def search_order(priority, tops, min_level=1):
     """(ham thuan) Thu tu tim mo (chu du an 08/12): CAP truoc, trong cung cap theo uu tien loai -
     alloy8 > metal8 > food8 > alloy7 > metal7 ... tops = {loai: cap cao nhat con thu duoc}; loai khong co trong tops bo."""

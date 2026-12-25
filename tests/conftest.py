@@ -27,3 +27,10 @@ def _no_real_war_window(request, monkeypatch):
         return
     from bot.modules import gather
     monkeypatch.setattr(gather, "war_blocked", lambda ctx: False)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_weak_shots(tmp_path, monkeypatch):
+    """25/12: anh doi hinh bi game che yeu (rebels.keep_weak) chi luu khi chay that, khong lan anh gia cua test."""
+    from bot.modules import rebels
+    monkeypatch.setattr(rebels, "WEAK_DIR", tmp_path / "rebels_weak")

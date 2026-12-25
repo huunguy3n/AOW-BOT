@@ -5,7 +5,6 @@ AN TOAN: KHONG bam nut "+" canh so khan (co the mua / ton kim cuong), khong bam 
 Chi chay khi hinh co gai co CHAM DO (reddots chuyen cham do nay sang day) hoac `beauty.always` bat.
 """
 import logging
-import time
 
 from bot import ocr, screens, tplneed
 from bot.badges import red_dots

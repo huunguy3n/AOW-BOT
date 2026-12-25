@@ -144,11 +144,6 @@ def pair_event(mem, idx, now, phase, sig):
     return changed, added, removed, t0
 
 
-def load_events(mem, max_pair_h=12):
-    rows = mem.query("SELECT t0, t1, changed FROM intel_change ORDER BY t0")
-    return [(a, b, c) for a, b, c in rows if b - a <= max_pair_h * 3600]
-
-
 # ---------------------------------------------------------------- chup (can ctx)
 def eligible(ctx, cfg):
     c = wcfg(cfg)
@@ -317,6 +312,24 @@ def empty_until(mem, idx, now):
     """(ham tren tri nho) Bang da lam het ghim -> giay lam moi ke tiep (> now) | None."""
     t = mem.fact(idx, "intel_empty_until") if mem else None
     return t if t and float(t) > now else None
+
+
+def mark_left(ctx, nc=None, now=None):
+    """24/12: con ghim vang / tim chua lam duoc -> chi nghi intel_left_retry_min phut (khong khoa toi gio lam moi), toi da
+    intel_left_tries lan / dot lam moi. -> epoch thu lai | None (het lan thu / chua biet gio lam moi -> mark_empty lo)."""
+    m, nc, now = getattr(ctx, "mem", None), nc or {}, now or time.time()
+    nxt = m.fact(ctx.dev.idx, "intel_next_refresh") if m else None
+    if not nxt or float(nxt) <= now:
+        return None
+    rec = m.fact(ctx.dev.idx, "intel_left") or {}
+    # cung dot = gio lam moi lech < 10 phut (moi lan doc dong ho lech vai giay)
+    n = int(rec.get("n", 0)) if abs(float(rec.get("refresh", 0)) - float(nxt)) < 600 else 0
+    if n >= int(nc.get("intel_left_tries", 2)):
+        return None
+    t = int(min(now + float(nc.get("intel_left_retry_min", 20)) * 60, float(nxt) + 30))
+    m.set_fact(ctx.dev.idx, "intel_left", {"refresh": int(nxt), "n": n + 1})
+    m.set_fact(ctx.dev.idx, "intel_empty_until", t)
+    return t
 
 
 def mark_empty(ctx, now=None):

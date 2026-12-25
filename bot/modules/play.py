@@ -889,11 +889,11 @@ def arena(ctx):
     return done
 
 
-def locked_skip(rec, hq, now=None, need=2, max_h=24):
+def locked_skip(rec, hq, now=None, need=2, max_h=24, opened=False):
     """(ham thuan) R6 (C2, chu du an duyet 02/12): Loi choi khong mo duoc `need` lan lien tiep o cung cap nha chinh
     -> bo qua toi khi cap nha chinh doi. An toan: van thu lai sau max_h gio (1 lan mo hut thoang qua o #1 cap 30 - cap
     khong bao gio doi - khong duoc tat cuop xe / dau truong mai mai)."""
-    if not rec or int(rec.get("n") or 0) < need:
+    if opened or not rec or int(rec.get("n") or 0) < need:          # 25/12: da tung mo duoc -> khong bao gio "chua mo khoa"
         return False
     now = time.time() if now is None else now
     if now - float(rec.get("at") or 0) >= max_h * 3600:
@@ -903,23 +903,40 @@ def locked_skip(rec, hq, now=None, need=2, max_h=24):
     return True
 
 
+OPENED_FACTS = ("play_opened", "loot_left", "loot_mem")   # hai fact sau chi co khi da vao duoc Mo khoang san
+HAND_QUIET_S = 60           # co thao tac tay trong N giay -> lan mo hut khong tinh
+
+
+def hand_recent(ctx, now=None):
+    hp = getattr(ctx, "human_pause", None)
+    ev = getattr(hp, "events", None)
+    return bool(ev) and (time.time() if now is None else now) - ev[-1] < HAND_QUIET_S
+
+
 def run(ctx):
     from bot.modules import gather
     m = getattr(ctx, "mem", None)
     hq = gather.hq_level(ctx) if m else None
     rec = m.fact(ctx.dev.idx, "play_locked") if m else None
-    if locked_skip(rec, hq):
+    opened = bool(m) and any(m.fact(ctx.dev.idx, k) for k in OPENED_FACTS)
+    if locked_skip(rec, hq, opened=opened):
         log.info("Loi choi: chua mo khoa (nho tu nha chinh cap %s) - bo qua", rec.get("hq"))
         return 0
     if not open_menu(ctx):
+        if opened or hand_recent(ctx):              # 25/12: #1 bi khoa 24 h vi 2 lan hut, 1 lan chu dang bam tay
+            log.info("Loi choi: khong mo duoc lan nay (%s) - lan ghe sau thu lai",
+                     "da tung mo duoc" if opened else "dang co thao tac tay")
+            return 0
         log.info("Khong thay nut/bang Loi choi (chua mo khoa?) - bo qua, nho toi khi nha chinh len cap")
         if m:
             same = rec and rec.get("hq") == hq
             m.set_fact(ctx.dev.idx, "play_locked",
                        {"hq": hq, "at": time.time(), "n": (int(rec.get("n") or 0) + 1) if same else 1})
         return 0
-    if rec and m:
-        m.set_fact(ctx.dev.idx, "play_locked", None)
+    if m:
+        m.set_fact(ctx.dev.idx, "play_opened", True)
+        if rec:
+            m.set_fact(ctx.dev.idx, "play_locked", None)
     n = 0
     try:
         n += mine(ctx)

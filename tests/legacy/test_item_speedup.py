@@ -38,6 +38,7 @@ def test_unreadable_duration_never_used():
 def test_use_items_taps_dung_never_mua(monkeypatch):
     """Bang Tang toc gia: nut 'Dung' (5 phut) va 'Mua & Dung' -> chi bam 'Dung'; vuot 15 phut -> khong bam."""
     from types import SimpleNamespace
+
     from bot import buttons
     taps = []
     btns = [buttons.Button(450, 400, 100, 40, buttons.CLAIM, 86, "dung"),

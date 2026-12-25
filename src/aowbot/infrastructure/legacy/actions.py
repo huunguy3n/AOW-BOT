@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import logging
+import time
 from types import MappingProxyType
 from typing import Any
 
 from aowbot.application.execute import ActionResult, Status
 from aowbot.domain.actions import ActionName
+from bot import hqplan, stepgate
 from bot.modules import gather, mainquest, observe, quests, research, train, upgrade
 
 log = logging.getLogger("aow")
@@ -18,7 +20,7 @@ class LegacyActionRunner:
 
     def run(self, action: ActionName) -> ActionResult:
         log.info("Agent: %s", action.value)
-        off = self._off(action)
+        off = self._off(action) or self._done(action)
         if off:                             # cong tac tung buoc theo tai khoan cung ap dung cho agent
             return ActionResult(Status.FAILED, off)
         if action is ActionName.OBSERVE_MARCHES:
@@ -41,6 +43,23 @@ class LegacyActionRunner:
     def _off(self, action: ActionName) -> str | None:
         need = self._NEEDS.get(action, ())
         return f"buoc {', '.join(need)} dang tat" if need and not any(map(self._on, need)) else None
+
+    _ONCE = MappingProxyType({ActionName.LEGACY_TRAIN: "train", ActionName.LEGACY_RESEARCH: "research",
+                              ActionName.LEGACY_BUILD: "upgrade"})
+
+    def _done(self, action: ActionName) -> str | None:
+        """25/12: buoc cu cua viec nay vua chay trong CHINH luot ghe nay -> lam lai chi ton gio (tru thu thap)."""
+        step = self._ONCE.get(action)
+        if step and step in (getattr(self._ctx, "visit_done", None) or {}):
+            return f"buoc {step} vua chay trong luot ghe nay"
+        return None
+
+    def _gate(self, step: str) -> bool:
+        mem = getattr(self._ctx, "mem", None)
+        if mem is None:
+            return True
+        return bool(stepgate.check(mem, self._ctx.dev.idx, step, self._ctx.cfg, time.time(),
+                                   getattr(self._ctx, "visit_done", None)).run)
 
     def _step(self, run: Any, what: str) -> ActionResult:
         n = run(self._ctx) or 0
@@ -80,6 +99,9 @@ class LegacyActionRunner:
 
     def _build(self) -> ActionResult:
         # Q2: nha chinh truoc (thieu dieu kien -> 'Nhay' sang cong trinh do), roi nhiem vu cho tho con lai
+        hold = hqplan.holding(self._ctx)
+        if hold and hqplan.lab_now(self._ctx) != "ready":
+            return ActionResult(Status.FAILED, hold)
         steps = (("upgrade", upgrade), ("mainquest", mainquest), ("quests", quests))
-        started = sum(m.run(self._ctx) or 0 for n, m in steps if self._on(n))
+        started = sum(m.run(self._ctx) or 0 for n, m in steps if self._on(n) and self._gate(n))
         return ActionResult(Status.OK if started else Status.FAILED, f"bat dau {started} nang cap")

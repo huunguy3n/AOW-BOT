@@ -25,12 +25,6 @@ def B(x, y, text, kind="claim"):
     return buttons.Button(x, y, 80, 30, kind, 85, text)
 
 
-def test_big_arrows_only_levelup_not_story():
-    pts = H.big_arrows(_img("tuong_1_danh_sach_mui_ten_xanh"))
-    assert len(pts) == 4                                   # 4 mui ten lon; mui ten nho canh quyen sach (Cau chuyen) bo
-    assert all(abs(x - 513) <= 3 or abs(x - 113) <= 3 for x, _ in pts)
-
-
 def test_exp_short_red_cost():
     assert H.exp_short(_img("tuong_3_thieu_exp"), (272, 812))
 

@@ -22,7 +22,6 @@ import cv2
 import numpy as np
 
 from bot import build, buttons, ocr, tplneed
-from bot.stepgate import FIGHT_STEPS
 from aowbot.domain import drain
 from aowbot.domain.blockers import normalize
 
@@ -124,6 +123,9 @@ def crosses(img, roi=(0, 110, 540, 700)):
 def is_hospital_label(text):
     s = normalize(text)
     return "benh vi" in s or "vien" in s and "benh" in s
+
+
+FIGHT_STEPS = ("rebels", "defense")   # trong lan ghe co tran -> co the co thuong binh
 
 
 def fought(done):

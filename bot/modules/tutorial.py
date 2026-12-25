@@ -60,9 +60,6 @@ def _formation_btn(v, img):
 find_green_chevron = world_target.find_green_chevron   # mui ten xanh chi xuong -> (x, y chan mui ten)
 
 
-BEAM_DY = 35       # cham duoi chan cot sang cam (linh dung tren o do) - do khung 021/025: chan cot ~445, linh ~465..480
-
-
 def _wide_band_center(mask, frac=0.7, bin_=6):
     """Tam DAI RONG NHAT cua vung do: cac hang co be ngang >= frac x be ngang lon nhat. O hinh thoi (vien) -> dai o
     2 goc trai/phai = tam o; o chu nhat dac -> ca vung; vet cheo / dau lau hep bi loai. -> (x, y, span) hoac None."""
@@ -156,7 +153,10 @@ def read_count(img, roi):
         g = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2GRAY)
         g = cv2.resize(g, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
         b = cv2.threshold(g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)[1]
-        t = pytesseract.image_to_string(b, config="--psm 7 -c tessedit_char_whitelist=0123456789")
+        from bot import tessapi
+        t = tessapi.read(b, 7, "0123456789")
+        if t is None:
+            t = pytesseract.image_to_string(b, config="--psm 7 -c tessedit_char_whitelist=0123456789")
         m = re.search(r"\d+", t or "")
         return int(m.group()) if m else None
     except Exception as e:

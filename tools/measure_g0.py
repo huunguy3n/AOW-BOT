@@ -50,7 +50,6 @@ def downtime(c, t0):
 
 def idle(c, t0):
     out = {}
-    now = time.time()
     for inst, kind in c.execute("select distinct inst, kind from queue_obs where at>=?", (t0,)).fetchall():
         rows = c.execute("select at, used, total from queue_obs where inst=? and kind=? and at>=? order by at",
                          (inst, kind, t0)).fetchall()

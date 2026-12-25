@@ -7,7 +7,7 @@ cham hon. Thieu goi / ocr.vietnamese=false -> 'eng' nhu cu, van so khop theo tu 
 import os, re, logging, unicodedata
 import cv2
 
-from bot import perf
+from bot import perf, tessapi
 
 log = logging.getLogger("aow")
 _ok = None
@@ -45,7 +45,7 @@ def strip_marks(s):
     return "".join(c for c in s if not unicodedata.combining(c))
 
 
-def init(cmd, vietnamese=True):
+def init(cmd, vietnamese=True, in_process=True):
     global _ok, _vi
     _vi = vi_dir() if vietnamese else None
     try:
@@ -54,6 +54,8 @@ def init(cmd, vietnamese=True):
             pytesseract.pytesseract.tesseract_cmd = cmd
         pytesseract.get_tesseract_version()
         _ok = True
+        if in_process and tessapi.load(pytesseract.pytesseract.tesseract_cmd):
+            log.debug("OCR trong bo nho: bat")
     except Exception as e:
         log.warning("Khong dung duoc Tesseract: %s", e)
         _ok = False
@@ -79,12 +81,16 @@ def text(img, roi, whitelist=None, scale=3, psm=7, bright=None, pad=0, vi=False,
             b = 255 - b
     if pad:
         b = cv2.copyMakeBorder(b, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255)
-    cfg = f"--psm {psm}" + (f" -c tessedit_char_whitelist={whitelist}" if whitelist else "")
     pack = _vi if vi and not whitelist else None
+    with perf.measure("ocr"):                # 25/12: thu vien trong bo nho (~13 ms); hong -> tien trinh rieng (~160 ms)
+        out = tessapi.read(b, psm, whitelist, "vie" if pack else "eng", pack)
+    if out is not None:
+        return strip_marks(out) if pack and not marks else out
+    cfg = f"--psm {psm}" + (f" -c tessedit_char_whitelist={whitelist}" if whitelist else "")
     if pack:
         cfg = f"--tessdata-dir {pack} -l vie " + cfg
     try:
-        with perf.measure("ocr"):            # 1 tien trinh tesseract / lan goi
+        with perf.measure("ocr_exe"):        # 1 tien trinh tesseract / lan goi
             out = pytesseract.image_to_string(b, config=cfg).strip()
         return strip_marks(out) if pack and not marks else out
     except Exception as e:

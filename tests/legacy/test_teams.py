@@ -70,6 +70,7 @@ def test_plus_on_real_list_07_12():
 
     import cv2
     import pytest
+
     from bot.modules import teams as T
     f = "tests/fixtures/teams/list_empty_i5.png"
     if not os.path.exists(f):

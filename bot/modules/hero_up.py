@@ -19,7 +19,6 @@ from bot import buttons, ocr
 
 log = logging.getLogger("aow")
 
-ARROW_ROI = (0, 60, 540, 860)
 # 24/12 (anh chu du an): o the tren danh sach Tuong, trai -> phai, tren -> duoi (hang 4 chi lo mot phan)
 SLOT_X = (69, 203, 336, 470)
 SLOT_Y = (172, 392, 612, 800)
@@ -47,23 +46,6 @@ def capped(img, roi=LIMIT_ROI):
     mask[red] = 255
     t = buttons._norm(ocr.text(mask, (0, 0, w, h), psm=6, pad=8) or "")
     return bool(re.search(r"kien|tang\s*cap|xuong|truc", t))
-
-
-def big_arrows(img, roi=ARROW_ROI):
-    """Mui ten xanh LON (tang cap) tren the tuong: H 50-80, S >= 150, V >= 150, 15-24 px, dien tich >= 120.
-    Mui ten nho (10-12 px, canh quyen sach) la Cau chuyen -> bo. -> [(x, y)] tren -> duoi, trai -> phai."""
-    x0, y0, w0, h0 = roi
-    hsv = cv2.cvtColor(img[y0:y0 + h0, x0:x0 + w0], cv2.COLOR_BGR2HSV)
-    m = ((hsv[..., 0] >= 50) & (hsv[..., 0] <= 80) & (hsv[..., 1] >= 150) & (hsv[..., 2] >= 150)).astype(np.uint8)
-    n, _, st, _ = cv2.connectedComponentsWithStats(m)
-    out = [(int(x0 + st[i][0] + st[i][2] // 2), int(y0 + st[i][1] + st[i][3] // 2)) for i in range(1, n)
-           if 15 <= st[i][2] <= 24 and 15 <= st[i][3] <= 24 and st[i][4] >= 120]
-    return sorted(out, key=lambda p: (p[1] // 60, p[0]))
-
-
-def card_center(arrow):
-    """Mui ten o goc phai duoi the -> tam the (tuong_1: mui ten 513,237 -> the ~460,150)."""
-    return arrow[0] - 55, arrow[1] - 90
 
 
 def exp_short(img, btn):

@@ -8,7 +8,7 @@ import pytest
 
 from bot import tplcheck
 from bot.ctx import Ctx
-from bot.modules import alliance, rebels, research
+from bot.modules import alliance, research
 from bot.vision import Vision
 
 SHOTS = os.path.join("data", "pm-shots", "adb")
@@ -50,13 +50,6 @@ def test_node_panel_threshold(v, name, panel):
 def test_no_research_button_on_queue_full_dialog(v):
     ctx = types.SimpleNamespace(v=v)
     assert research.start_buttons(ctx, shot("15_research_tap_msg.png")) == []
-
-
-@pytest.mark.parametrize("name, n", [("20_alliance_suvu.png", 2), ("23_search_panel.png", 0),
-                                     ("24_search_food_max.png", 0), ("saved_hospital_wounded_i0_20261122.png", 0)])
-def test_join_button_only_on_rally_card(v, name, n):
-    hits = v.find_all(shot(name), "rebels/btn_join", th=rebels.JOIN_TH, roi=rebels.JOIN_ROI)
-    assert len(hits) >= n if n else hits == []
 
 
 def test_peace_row_and_not_found_msg(v):

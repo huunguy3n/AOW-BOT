@@ -12,6 +12,9 @@ class ScreencapError(RuntimeError):
     """Khong chup duoc man hinh. Thong diep luon chua 'Khong chup duoc man hinh' (runner dem buoc 'mu')."""
 
 
+LOST_RETRY_S = 2 * 3600      # heal_config: khong khoi dong lai lien tuc khi sua khong duoc
+
+
 class LDConsole:
     _slot = threading.Lock()   # 2 luong cung bat may: kiem tra so may + launch phai nguyen tu (khong vuot max_running)
 
@@ -127,6 +130,28 @@ class LDConsole:
         except OSError as e:
             log.debug("[#%s] cho file cau hinh: %s", idx, e)
         return "set"
+
+    def config_lost(self, idx):
+        """25/12 (may #1 07:20: may treo, LDPlayer ghi lai leidian1.config con 389 byte - mat do phan giai, ADB, root): may
+        DANG CHAY ma file cau hinh khong con khoa nao cua minh -> True (chi doc). Gia tri sai nhung con khoa -> False."""
+        lc = (self.cfg_for(idx) if self.cfg_for else None) or self.cfg
+        if not lc.get("fix_display", True) or self.state(idx) != "on":
+            return False
+        try:
+            data = ldconfig.read(ldconfig.config_path(lc, idx))[1]
+        except (OSError, ValueError):
+            return False
+        return not any(k in data for k in (ldconfig.RES_KEY, ldconfig.DPI_KEY, ldconfig.ADB_KEY))
+
+    def heal_config(self, idx):
+        """Dau luot ghe (chua mo game): may chung mat cau hinh khong bao gio duoc sua vi khong ai tat no -> tat nhe; ensure_root
+        + launch ngay sau do sua va bat lai. Toi da 1 lan / LOST_RETRY_S moi may. -> True neu da tat."""
+        now, last = time.time(), getattr(self, "_healed", {})
+        if now - last.get(idx, 0) < LOST_RETRY_S or not self.config_lost(idx):
+            return False
+        self._healed = {**last, idx: now}
+        log.warning("[#%s] LDPlayer da mat cau hinh (do phan giai / ADB / root) trong luc chay -> tat, sua roi bat lai", idx)
+        return self.quit(idx)
 
     def _preflight(self, idx):
         """check_display khong duoc lam hong viec bat may."""
@@ -554,7 +579,3 @@ class Device:
     def force_stop(self, pkg):
         """Dung game (KHONG xoa du lieu - khac 'pm clear')."""
         self._cmd("shell", "am", "force-stop", pkg)
-
-    def start_app(self, pkg):
-        self._cmd("shell", "monkey", "-p", pkg, "-c",
-                  "android.intent.category.LAUNCHER", "1")

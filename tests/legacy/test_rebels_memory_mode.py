@@ -1,9 +1,17 @@
 """Chu du an 2026-11-29: #1 co legion_levels -> tri nho quyet dinh cap Co giap; nha chinh 30 -> khong mo rong lanh tho."""
 import time
 
+import pytest
+
 from bot.modules import expand, rebels
 
 LL = {"rebels": {"levels": [35, 30, 25, 20, 15, 10, 5, 1], "legion_levels": {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}}}
+
+
+@pytest.fixture(autouse=True)
+def _old_recommend_path(monkeypatch):
+    """25/12: may co legion_levels nay tu xep quan (bot/squad.py, test_squad.py); o day kiem duong cu rebels.squad false."""
+    monkeypatch.setattr(rebels, "use_squad", lambda rc: False)
 
 
 def test_ladder_ignores_old_prediction_fails_with_legion_levels():
@@ -85,8 +93,10 @@ def test_all_legions_busy_returns_zero(monkeypatch):
 
 def test_march_out_stamina_uses_potion_then_sends(monkeypatch):
     from types import SimpleNamespace
+
     from bot.modules import notify
     st = {"panel": [True, False], "used": 0}
+
     def find(n, **k):
         if n == "intel/potion_title":
             return st["panel"].pop(0) if st["panel"] else False
@@ -100,7 +110,7 @@ def test_march_out_stamina_uses_potion_then_sends(monkeypatch):
 
 def test_march_out_no_potion_gives_stamina():
     from types import SimpleNamespace
-    ctx = SimpleNamespace(cfg={}, tap_tpl=lambda n, **k: True, find=lambda n, **k: n == "intel/potion_title",
+    ctx = SimpleNamespace(cfg={}, shot=lambda: None, tap_tpl=lambda n, **k: True, find=lambda n, **k: n == "intel/potion_title",
                           dismiss_reward=lambda: None, tap_first=lambda *a, **k: None, POPUP_CLOSERS=[],
                           wait_for=lambda n, timeout=0: False)
     assert rebels.march_out(ctx, {"use_potions": False}, 25) == "stamina"
@@ -245,7 +255,8 @@ def test_wait_target_until_label_shows(monkeypatch):
 def test_march_out_user_already_sent(monkeypatch):
     """19/12 00:04 #1: nut Xuat chinh khong con vi chu du an vua bam tay -> thay 'Dang tap ket' = da di."""
     from types import SimpleNamespace
-    ctx = SimpleNamespace(cfg={}, tap_tpl=lambda n, **k: False, find=lambda n, **k: n == "common/btn_to_city")
+    ctx = SimpleNamespace(cfg={}, shot=lambda: None, tap_tpl=lambda n, **k: False,
+                          find=lambda n, **k: n == "common/btn_to_city")
     monkeypatch.setattr(rebels, "rally_started", lambda ctx: True)
     assert rebels.march_out(ctx, {}, 25) == "sent"
     monkeypatch.setattr(rebels, "rally_started", lambda ctx: False)

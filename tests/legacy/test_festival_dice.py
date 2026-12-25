@@ -1,11 +1,10 @@
 """23/12 (3 anh chu du an): San kho bau - tung xuc xac thuong dang co, khong bao gio nut "+"."""
 import numpy as np
 import pytest
+from test_festival_tab import TESS, Ctx, _img
 
 from bot import ocr
 from bot.modules import mission
-
-from test_festival_tab import TESS, Ctx, _img
 
 
 class Dice(Ctx):

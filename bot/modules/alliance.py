@@ -150,14 +150,6 @@ def gift_sent(img):
     return (int(m.group(1)), int(m.group(2))) if m and int(m.group(1)) <= int(m.group(2)) <= 60 else None
 
 
-def gift_more(before, after, rounds, max_rounds):
-    """P7-2: lap "Nhan toan bo" o tab Qua thuong toi khi het (anh chu du an "Co the nhan: 103" can nhieu lan).
-    Dung khi: het luot (0), so khong giam (nut khong co tac dung), hoac du max_rounds."""
-    if rounds >= max_rounds or after == 0:
-        return False
-    return not (before is not None and after is not None and after >= before)
-
-
 # P9-3 (chu du an 2026-11-24, gop y t39ua0 - CHUA CO ANH tab "Qua dac biet" / Ruong Lv.17: lam theo mo ta, khong
 # bia anh mau): tab Qua dac biet -> bam "Nhan" tung mon toi het; Ruong Lv.17 (goc phai tren) co cham do -> nhan.
 GIFT_LIST_ROI = (380, 280, 160, 560)        # cot nut "Nhan" ben phai danh sach qua (anh alliance_gift_qua_thuong)

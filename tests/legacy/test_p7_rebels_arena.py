@@ -101,10 +101,6 @@ def test_join_never_for_farm_below_hq15():
     assert not rebels.join_hq_ok(mem, 2, rc)
     assert not rebels.join_hq_ok(types.SimpleNamespace(fact=lambda idx, k: None), 2, rc)
     assert rebels.join_hq_ok(types.SimpleNamespace(fact=lambda idx, k: 30), 1, rc)
-    c = types.SimpleNamespace(cfg={"rebels": rc}, mem=mem, dev=types.SimpleNamespace(idx=2),
-                              v=V({"rebels/rally_mech", "rebels/btn_join"}),
-                              ensure_city=lambda: (_ for _ in ()).throw(AssertionError("khong mo lien minh")))
-    assert rebels.join(c) == 0
 
 
 def test_config_join_off_and_type_level_on():

@@ -110,6 +110,11 @@ section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behav
 .irow.siphon.sel{border-left-width:6px}
 .tag.main{background:#fdf0d0;color:#8a5a00}
 .tag.siphon{background:var(--purple);color:#fff;border-color:var(--purple)}
+/* hut tai nguyen: cho gui = cam, da gui = tim, dang thu ve = xanh duong */
+.irow.siphon.sp-go,.irow.siphon.sp-go:hover{background:var(--warn-soft);border-left-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn-line)}
+.irow.siphon.sp-back,.irow.siphon.sp-back:hover{background:var(--blue-soft);border-left-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue-line)}
+.sp-go .tag.siphon{background:var(--warn);border-color:var(--warn)}
+.sp-back .tag.siphon{background:var(--blue);border-color:var(--blue)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .panel-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .panel-h h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
@@ -800,9 +805,9 @@ function rowHTML(i){
     + (i.week==='war'? '<span class="tag bad" title="Cửa sổ ngày chiến tranh: giữ khiên liên tục, cấm thu thập">⚔ chiến tranh</span>' : '')
     + (i.agent==='on'? '<span class="tag info">agent</span>' : '');
   const sp = (i.siphon||{}).phase;   // dang hut tai nguyen -> doi mau the
-  const spTag = sp? `<span class="tag siphon">⇪ Hút tài nguyên · ${sp==='go'? 'chờ gửi quân' : sp==='back'? 'đang thu quân' : 'quân đang ở ngoài'}</span>` : '';
+  const spTag = sp? `<span class="tag siphon">⇪ Hút tài nguyên · ${sp==='go'? 'chờ gửi quân' : sp==='back'? 'đang thu quân' : 'đã gửi quân'}</span>` : '';
   const why = !att? '' : i.last_error || (i.backoff||[]).map(x => 'Tạm bỏ '+lab(x.step)).join(' · ') || 'Máy đang lỗi';
-  return `<div class="irow ${i.idx===sel?'sel':''} ${i.enabled?'':'off'} ${att?'att':''} ${sp?'siphon':''}" data-idx="${i.idx}">
+  return `<div class="irow ${i.idx===sel?'sel':''} ${i.enabled?'':'off'} ${att?'att':''} ${sp?'siphon sp-'+sp:''}" data-idx="${i.idx}">
     <label class="sw" title="Đưa máy #${i.idx} vào vòng auto"><input type="checkbox" data-act="enable" ${i.enabled?'checked':''} aria-label="Auto máy #${i.idx}"><span></span></label>
     <button class="sel-btn" data-act="select" aria-pressed="${i.idx===sel}" aria-label="Xem máy #${i.idx}${why? ', cần chú ý: '+esc(why):''}">
       <span class="l1"><span class="idx">#${i.idx}</span><span class="nm">${esc(i.name||('Instance '+i.idx))}</span>

@@ -47,15 +47,15 @@ def test_warday_due_ignores_idle_backoff():
 
 def test_idle_backoff_after_two_zeros_and_reset_on_work():
     m = Mem()
-    assert stepgate.record(m, 0, "heal", "ok", 0, CFG, NOON) == 0     # 1 lan: chua gian
-    u = stepgate.record(m, 0, "heal", "ok", 0, CFG, NOON)
+    assert stepgate.record(m, 0, "mainquest", "ok", 0, CFG, NOON) == 0     # 1 lan: chua gian
+    u = stepgate.record(m, 0, "mainquest", "ok", 0, CFG, NOON)
     assert u == NOON + 3600                                           # 2 lan: base_min 60
-    assert stepgate.record(m, 0, "heal", "ok", 0, CFG, NOON) == NOON + 7200
-    g = stepgate.check(m, 0, "heal", CFG, NOON + 10)
+    assert stepgate.record(m, 0, "mainquest", "ok", 0, CFG, NOON) == NOON + 7200
+    g = stepgate.check(m, 0, "mainquest", CFG, NOON + 10)
     assert not g.run and "tra 0 3 lan" in g.why
-    assert stepgate.snapshot(m, 0, CFG, NOON)["heal"]["zeros"] == 3
-    stepgate.record(m, 0, "heal", "ok", 1, CFG, NOON)                 # lam duoc viec -> xoa
-    assert stepgate.idle_until(m, 0, "heal") == 0
+    assert stepgate.snapshot(m, 0, CFG, NOON)["mainquest"]["zeros"] == 3
+    stepgate.record(m, 0, "mainquest", "ok", 1, CFG, NOON)                 # lam duoc viec -> xoa
+    assert stepgate.idle_until(m, 0, "mainquest") == 0
 
 
 def test_idle_backoff_capped_and_errors_ignored():
@@ -67,19 +67,14 @@ def test_idle_backoff_capped_and_errors_ignored():
     assert stepgate.record(m, 0, "gather", "ok", 0, CFG, NOON) == 0           # khong trong steps
 
 
-def test_heal_needs_bubble_or_fight():
+def test_heal_runs_every_visit():
+    """25/12: lan quan sat cuoi luot (vua chua xong, khong con bong bong) khong duoc lam bo buoc luot sau."""
     m = Mem()
-    assert stepgate.check(m, 0, "heal", CFG, NOON).run                # chua biet -> chay
     m.set_fact(0, "heal_bubble", False)
     m.runs.append(("heal", NOON - 600, "ok", 0))
-    assert not stepgate.check(m, 0, "heal", CFG, NOON).run
-    g = stepgate.check(m, 0, "heal", CFG, NOON, done={"rebels": 1})
-    assert g.run and g.must                                           # vua danh phan quan
-    m.set_fact(0, "heal_bubble", True)
-    assert stepgate.check(m, 0, "heal", CFG, NOON).must
-    m.set_fact(0, "heal_bubble", False)
-    m.runs[:] = [("heal", NOON - 7 * 3600, "ok", 0)]
-    assert stepgate.check(m, 0, "heal", CFG, NOON).run                # qua max_skip_h -> kiem tra 1 lan
+    for _ in range(4):
+        assert stepgate.record(m, 0, "heal", "ok", 0, {}, NOON) == 0       # khong gian chu ky
+    assert stepgate.check(m, 0, "heal", {}, NOON).run
 
 
 def test_mainquest_and_campaign_wait_for_power():

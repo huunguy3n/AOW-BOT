@@ -263,6 +263,13 @@ def train_once(ctx, tc):
     return train_here(ctx, tc)
 
 
+def held(ctx, tc):
+    """25/12: nha chinh dang cho tai nguyen da biet so can -> khong luyen linh tieu mat (#6 can dau 990K, 3 me T3 keo
+    201K -> 25K; #2 can kim loai 660K, 1 me T4 597K -> 471K). -> ly do | None."""
+    from bot import hqplan
+    return hqplan.holding(ctx) if tc.get("hold_for_hq", True) else None
+
+
 def train_here(ctx, tc):
     """Dang o man huan luyen cua 1 loai linh -> True (da luyen) | 't3_full' | 'full' (du quan) | 'no_res' | False."""
     low, target = limits(ctx, tc)
@@ -273,6 +280,10 @@ def train_here(ctx, tc):
     if not tier:
         log.warning("Khong co cap linh nao mo khoa trong khoang T%d..T%d", low, tc.get("tier", 3))
         return False
+    why = held(ctx, tc) if tier > tc.get("tier", 3) else None      # T3 (linh thu thap) van luyen: luat 13/12
+    if why:
+        log.info("Huan luyen: %s - khong luyen T%d", why, tier)
+        return "full"
     if target and (auto or tier == tc.get("tier", 3)):
         target = target_for(ctx, tc, tier)
         owned = ocr.amount(ocr.text(ctx._img, OWNED_ROI, "0123456789,"))

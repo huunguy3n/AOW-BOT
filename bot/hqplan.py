@@ -57,9 +57,50 @@ def should_attempt(ctx):
     return dom.should_attempt(load(ctx), time.time(), res_total(ctx), gain, have(ctx))
 
 
+LAB_KEY = "research_lab_wanted"       # research.LAB_WANTED: {"at", "retry", "need", "need_at", "since"}
+LAB_HOLD_S = 24 * 3600                # giu tai nguyen cho So Cong Nghe toi da N giay ke tu lan dau biet so can
+
+
+def lab_state(w, have_now, now, wait_until=None):
+    """(ham thuan) Chu du an 25/12 "cho nang truoc": So Cong Nghe di TRUOC nha chinh (re hon ~5 lan, moi farm het node).
+    -> 'ready' (thu nang ngay, ke ca khi nha chinh dang cho tai nguyen) | 'wait' (biet so can, chac chan chua du -> giu tai
+    nguyen cho no) | None (khong can / dang hen lai / giu qua lau -> luat nha chinh nhu cu)."""
+    if not isinstance(w, dict):
+        return None
+    need = w.get("need")
+    if need and now < float(w.get("need_at") or 0) + dom.NEED_MAX_S and dom.need_met(need, have_now) is False:
+        return "wait" if now < float(w.get("since") or 0) + LAB_HOLD_S else None
+    if now < float(w.get("retry") or 0) or (not need and wait_until and now < float(wait_until)):
+        return None
+    return "ready"
+
+
+def lab_of(mem, idx, cfg, now=None):
+    """lab_state doc tu tri nho; tat nghien cuu / xay / research.lab_first -> None."""
+    cfg = cfg or {}
+    mods = cfg.get("modules") or {}
+    if not mem or not (cfg.get("research") or {}).get("lab_first", True) or not all(mods.get(k, True) for k in ("research", "upgrade")):
+        return None
+    return lab_state(mem.fact(idx, LAB_KEY), mem.fact(idx, "resources"), time.time() if now is None else now,
+                     mem.fact(idx, "research_wait_lab_until"))
+
+
+def lab_now(ctx):
+    m = getattr(ctx, "mem", None)
+    return lab_of(m, ctx.dev.idx, getattr(ctx, "cfg", None)) if m else None
+
+
+def lab_need(ctx):
+    """Tai nguyen So Cong Nghe dang cho (chi khi dang 'wait') | None."""
+    return dict(ctx.mem.fact(ctx.dev.idx, LAB_KEY)["need"]) if lab_now(ctx) == "wait" else None
+
+
 def holding(ctx):
     """16/12 ("giu dung 1 duong"): ke hoach nha chinh dang cho tai nguyen da biet so can va CHAC CHAN chua du ->
     ly do (cac duong khac - bong bong co le, nhiem vu, lam theo huong dan - khong duoc bam Tang cap) | None."""
+    need = lab_need(ctx)
+    if need:                          # 25/12: So Cong Nghe truoc -> nha chinh cung khong duoc tieu phan nay
+        return f"giu tai nguyen cho So Cong Nghe (can {need})"
     p = load(ctx)
     if not p or p.status is not dom.Status.WAIT_RESOURCES or not p.need:
         return None

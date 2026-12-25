@@ -426,12 +426,14 @@ def march_line_to(img, center=(270, 452)):
     return False
 
 
-def wait_search(ctx):
+def wait_search(ctx, frames=None):
     """Da bam "Tim kiem" (mo / Co giap): cho toi khi muc tieu hien ra giua man. Thong bao 'khong tim thay' / o tim kiem van
-    mo sau 2 giay -> thoi cho. -> khung cuoi."""
+    mo sau 2 giay -> thoi cho. -> khung cuoi. `frames`: list nhan cac khung dau (thong bao noi chi hien ~2 giay)."""
     t0 = time.time()
 
     def done(img):
+        if frames is not None and len(frames) < 8:
+            frames.append(img)
         return bool((ctx.v.has("gather/msg_not_found") and ctx.v.find(img, "gather/msg_not_found"))
                     or (time.time() - t0 >= 2 and ctx.v.find(img, "gather/btn_search_go")))
     return mapwait.wait(ctx, done=done)
@@ -782,12 +784,6 @@ def pick_legion(ctx, g, amount=None):
     return "recommended"
 
 
-def short_load(load, amount):
-    """Ham thuan: tai trong doc duoc nhung < tru luong mo can cho het -> can toi uu doi hinh. Khong doc duoc -> False
-    (khong doan; luat load_ge_mine phia sau van chan)."""
-    return bool(load and amount and load < amount)
-
-
 def cfg_rebels(ctx):
     return ctx.cfg.get("rebels") or {}
 
@@ -816,6 +812,10 @@ def rebels_reserve(ctx):
         # chien ca dem): may co bang legion_levels -> de danh doi manh nhat toi khi DU luot ngay, khong cho thieu moi de
         need = bool(rc.get("legion_levels")) or (starved and float(starved) >= since)
         r = 1 if (need and scheduler.rebels_ready(m, ctx.dev.idx, cfg)[0]) else 0
+        from bot.modules import rebels
+        if r and not rebels.can_attack_soon(m, ctx.dev.idx, rc):
+            log.info("Phan quan: moi cap dang bi khoa (vua khong du luc chien) -> khong de danh quan doan")
+            r = 0
     if m:
         m.set_fact(ctx.dev.idx, "rebels_reserve", r)
     return r
@@ -961,6 +961,21 @@ def too_big_known(ctx, rtype, lv, min_lv):
     return bool(cap and load and load < cap)
 
 
+def needed(ctx, g, sent_types=None):
+    """25/12: loai tai nguyen nha chinh dang thieu (hq_plan.need) -> tim mo loai do truoc (farm truoc day 7 ngay gui 0 doi
+    lay dau trong khi #6 cho 990K dau)."""
+    if not g.get("need_first", True) or not getattr(ctx, "mem", None):
+        return []
+    try:
+        from bot import hqplan
+        p, have = hqplan.load(ctx), hqplan.have(ctx)
+        first = gather_rules.needed_types(hqplan.lab_need(ctx), have, sent_types)      # So Cong Nghe truoc nha chinh
+        return first + [t for t in gather_rules.needed_types(p.need if p else None, have, sent_types) if t not in first]
+    except Exception as e:     # noqa: BLE001 - khong doc duoc ke hoach -> thu tu cu
+        log.debug("needed loi %s", e)
+        return []
+
+
 def war_blocked(ctx):
     """12/12 (chu du an: "ngay chien tranh khong gui quan thu thap"): cua so chien tranh dang mo -> KHONG gui quan di thu thap
     o BAT KY duong nao (runner chi chan buoc gather; day chan ca hut tai nguyen gui lai, so tan, mo lien minh, agent)."""
@@ -1003,6 +1018,7 @@ def run(ctx, limit=None):
     ctx._gather_under_done = set()       # (loai, cap) da quay ra 1 lan vi doi cho duoc cap cao hon
     own_hits = collections.Counter()   # P13g: so lan "Tim" ra lai mo cua chinh minh, theo loai
     sent = attempts = 0
+    sent_types = {}
     unknown_reads = 0
     while attempts < g.get("max_attempts", 40):
         mv = ctx.read_marches()
@@ -1024,7 +1040,8 @@ def run(ctx, limit=None):
                 break
         result = None
         tops = {}
-        for rtype in g["priority"]:
+        need = needed(ctx, g, sent_types)
+        for rtype in dict.fromkeys(need + list(g["priority"])):
             if mem and mem.fact(idx, f"gather_locked:{rtype}"):
                 continue                      # tri nho: loai nay chua du cap nha chinh de thu thap
             top = max_lv
@@ -1036,7 +1053,9 @@ def run(ctx, limit=None):
                     log.info("  %s: tai trong %s khong cho het cap thap nhat - bo loai nay", rtype, max_load(ctx, rtype))
                     continue
             tops[rtype] = top
-        for rtype, lv in gather_rules.search_order(g["priority"], tops, min_lv):     # 08/12: cap truoc, roi loai
+        order = [p for t in need for p in gather_rules.search_order([t], {k: v for k, v in tops.items() if k == t}, min_lv)]
+        order += gather_rules.search_order(g["priority"], {k: v for k, v in tops.items() if k not in need}, min_lv)
+        for rtype, lv in order:     # 08/12: cap truoc, roi loai
             if (rtype, lv) in exhausted:
                 continue
             if g.get("load_ge_mine", True) and too_big_known(ctx, rtype, lv, min_lv):
@@ -1055,6 +1074,7 @@ def run(ctx, limit=None):
             if result in (OCCUPIED, CONTESTED, NOT_FOUND):
                 hold(ctx, rtype, lv, result)
             if result == OK:
+                sent_types[rtype] = sent_types.get(rtype, 0) + 1
                 sent += 1
                 break
             if result == UNDER:      # max_load vua cap nhat -> vong ngoai tinh lai cap bat dau

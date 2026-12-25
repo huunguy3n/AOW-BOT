@@ -15,7 +15,6 @@ from dataclasses import dataclass, field
 from aowbot.domain import builders as builders_dom, marches, warday
 from bot import hqlevel, stepgate
 
-TRIGGERS = ("warday", "gather", "upgrade", "mainquest", "quests", "research", "rebels")
 DEFAULTS = {"max_gap_min": 240, "min_gap_min": 10, "batch_window_min": 5, "idle_check_min": 15,
             "gather_retry_min": 60, "unknown_return_min": 60, "build_every_min": 120, "research_every_min": 120, "extra_every_min": 180, "tutorial_every_min": 30,
             "research_hq_min": 7, "daily_reset_utc": 0, "intel_priority_hq": 15}
@@ -207,7 +206,13 @@ def plan_build(mem, idx, sc, now, step, cfg=None):
     busy = mem.fact(idx, "builders_busy")
     maxb = build_slots(mem, idx, cfg)
     if busy is not None and busy < maxb:
-        hold = hq_waiting(mem, idx, now)
+        from bot import hqplan
+        lab = hqplan.lab_of(mem, idx, cfg, now)        # 25/12: So Cong Nghe truoc nha chinh
+        if lab == "wait":
+            w = mem.fact(idx, hqplan.LAB_KEY)
+            end = min(w["need_at"] + hqplan.dom.NEED_MAX_S, w["since"] + hqplan.LAB_HOLD_S)
+            return Plan(False, end, f"tho xay ranh nhung So Cong Nghe cho du tai nguyen (toi {_hhmm(end)})")
+        hold = None if lab == "ready" else hq_waiting(mem, idx, now)
         if hold:      # tho ranh nhung nha chinh cho du tai nguyen -> khong keo may len (observe moi lan ghe cap nhat so)
             return Plan(False, hold, f"tho xay ranh nhung nha chinh cho du tai nguyen (toi {_hhmm(hold)})")
         t, _, _ = _last(mem, idx, step)
@@ -327,6 +332,10 @@ def plan_rebels(mem, idx, sc, now, cfg=None):
     streak = zero_streak(rows)
     gap = min(base * 2 ** streak, max(base, rc.get("idle_cap_min", 240) * 60))
     at = (t or 0) + gap
+    # 25/12: het the luc tap ket (30 / lan) -> hen dung luc hoi du, khong gian theo so lan khong danh duoc
+    st = (mem.fact(idx, "rebels_stamina") or {}).get("ready") if rc.get("legion_levels") else None
+    if st and st > (t or 0):
+        return Plan(st <= now, st, f"phan quan {why}, cho hoi the luc", confident=True)
     # 18/12 (#1): may co bang legion_levels - qua every_min thi chay KEM luot ghe da co (confident False), khong keo may
     ride = bool(rc.get("legion_levels")) and now - (t or 0) >= base
     return Plan(at <= now, at, f"phan quan {why}" + (f", {gap // 60:.0f} phut/lan sau {streak} lan khong danh duoc"
@@ -472,7 +481,7 @@ def plan_step(mem, idx, step, sc, now, enabled, cfg=None):
 
 DAILY = ("daily", "rewards", "notify", "play")   # play: 3 luot dau truong mien phi + cuop boc theo ngay
 STAMINA_STEPS = ("notify", "rewards")   # moc the luc: nhan qua online/phuc loi
-# xep vao moi lan ghe; tu gioi han ben trong: reddots (tan suat/thoi gian - A-OPT-1, PM 2026-11-23), heal (bot/stepgate.py)
+# xep vao moi lan ghe; tu gioi han ben trong: reddots (tan suat/thoi gian - A-OPT-1, PM 2026-11-23), heal (bot/modules/heal.py)
 ALWAYS = ("reddots", "heal")
 
 

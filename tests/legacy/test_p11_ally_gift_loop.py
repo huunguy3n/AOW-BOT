@@ -3,7 +3,6 @@ Live3 #1: nhan 1 trang roi bo di (log 'nhan toan bo lan 1 (co the nhan 243 -> 20
 cuoi luot badge Lien minh 26. Vong moi: nhan -> lam moi tab -> doc lai so -> lap; tran vong/giay; chong ket."""
 import logging
 import os
-import re
 import types
 from pathlib import Path
 

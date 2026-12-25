@@ -14,6 +14,7 @@ def test_chu_dung_goi_viet_so_dung_eng(monkeypatch):
     pytesseract = pytest.importorskip("pytesseract")
     seen = []
     monkeypatch.setattr(pytesseract, "image_to_string", lambda img, config="": seen.append(config) or "Tạo đội")
+    monkeypatch.setattr(ocr.tessapi, "read", lambda *a, **k: None)      # duong cu (tesseract.exe)
     monkeypatch.setattr(ocr, "_ok", True)
     monkeypatch.setattr(ocr, "_vi", "E:/x/tessdata")
     img = np.zeros((40, 100, 3), np.uint8)

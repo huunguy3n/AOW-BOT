@@ -40,9 +40,11 @@ def gen_gt(rng, n, frames, crossing=False):
     out = []
     for k in range(n):
         if crossing:
-            p = np.array([60.0, 300.0 + 80 * k]); v = np.array([90.0, 45.0 if k == 0 else -45.0])
+            p = np.array([60.0, 300.0 + 80 * k])
+            v = np.array([90.0, 45.0 if k == 0 else -45.0])
         else:
-            p = rng.uniform([60, 100], [W - 60, H - 100]); v = rng.uniform(-110, 110, 2)
+            p = rng.uniform([60, 100], [W - 60, H - 100])
+            v = rng.uniform(-110, 110, 2)
         tr = []
         for _ in range(frames):
             v = v + rng.normal(0, 8, 2)

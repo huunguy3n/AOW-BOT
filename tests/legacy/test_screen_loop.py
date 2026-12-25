@@ -75,6 +75,9 @@ class LateCtx:
         self.late = False          # sau khi cham icon: gia lap man Tang cap khong mo -> 'none' lan 2
         return True
 
+    def tap(self, *a, **k):       # 25/12: menu van con -> cham lai 1 lan (build.wait_screen)
+        self.late = False
+
     def back_out(self, *a):
         pass
 
@@ -82,6 +85,7 @@ class LateCtx:
 def test_upgrade_here_rereads_when_menu_appears_late(monkeypatch):
     monkeypatch.setattr(build, "menu_busy", lambda *a: None)
     monkeypatch.setattr(build, "menu_level", lambda *a: 5)
+    monkeypatch.setattr(build, "inv_capture", lambda *a: None)
     c = LateCtx()
     assert build.upgrade_here(c) == "none"
     assert c.calls == ["build/btn_upgrade_icon"]          # truoc S1: tra 'none' ma khong cham icon

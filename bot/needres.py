@@ -12,14 +12,12 @@ import re
 import cv2
 import numpy as np
 
-from aowbot.domain.hqplan import need_met
 from bot import ocr
 
 X_BAND = (325, 365)          # cot dau X do
 Y_RANGE = (420, 900)         # vung muc "Yeu cau"
 ICON_X = (24, 56)            # bieu tuong tai nguyen dau dong
 NUM_ROI_X = (58, 150)        # so can (mau do) ngay sau bieu tuong: x, rong
-RES_KEYS = ("metal", "food", "oil", "alloy", "gold")
 
 
 def classify(h, s):
@@ -73,8 +71,3 @@ def need_rows(img, read=None):
         if kind and n:
             out[kind] = max(n, out.get(kind, 0))
     return out
-
-
-def enough(need, have):
-    """need, have {loai: so} -> True | False | None (aowbot.domain.hqplan.need_met)."""
-    return need_met(need, have)

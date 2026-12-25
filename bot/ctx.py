@@ -2,7 +2,7 @@
 import os, re, time, random, logging, threading
 import cv2, numpy as np
 
-from bot import map_menu, perf, resources, unlock_popup
+from bot import map_menu, perf, resources, tessapi, unlock_popup
 
 log = logging.getLogger("aow")
 MENU_WATCH = 3          # P13l: so khung chup sau 1 lan cham duoc kiem menu can cu nguoi choi / o dat trong
@@ -465,6 +465,7 @@ class Ctx:
                 return
         L.add_react(key, wait_s)
         p["react"] = round(wait_s, 2)
+
     # ---------- giai doan E: kinh nghiem ----------
     @property
     def learner(self):
@@ -553,7 +554,7 @@ class Ctx:
 
     # ---------- C1: muc tieu buoc ----------
     def goal(self, kind, n=1):
-        """Module bao 1 su kien muc tieu cua buoc (aowbot.domain.stepgoal.GOAL_NAMES). Khong bao gio nem loi."""
+        """Module bao 1 su kien muc tieu cua buoc (reward, dot, build, march, research, train, shield, hero - aowbot.domain.stepgoal). Khong bao gio nem loi."""
         try:
             if n:
                 self._goals[kind] = self._goals.get(kind, 0) + int(n)
@@ -1112,8 +1113,18 @@ class Ctx:
             self.dismiss_reward()
         return n
 
+    REWARD_MSG_ROI, REWARD_MSG_TH = (80, 195, 390, 80), 0.47   # dong "Chuc mung nhan duoc" luon nam o day
+
+    def reward_msg(self, img):
+        """Bang "Chuc mung nhan duoc" dang hien? 24/12 (#1 Phuc loi 2 dong chi nhan 1): nen sau chu doi theo man + hieu ung
+        loe sang -> diem chi 0,49-0,66 < 0,75, bang khong dong, che dong con lai. Chu luon o MOT cho: tim dung cho do voi
+        nguong thap (do 1.533 anh: bang that >= 0,49, man khac < 0,42)."""
+        return self.v.find(img, "common/msg_reward", th=0.75) or \
+            self.v.find(img, "common/msg_reward", th=self.REWARD_MSG_TH, roi=self.REWARD_MSG_ROI)
+
     def dismiss_reward(self, rounds=3):
-        """Dong bang 'Nhan duoc phan thuong' sau khi bam Nhan."""
+        """Dong bang 'Nhan duoc phan thuong' sau khi bam Nhan. -> so lan bam dong (0 = khong thay bang)."""
+        closed = 0
         time.sleep(0.6)  # bang thuong con hieu ung hien ra -> doi truoc khi nhan dien
         for _ in range(rounds):
             img = self.shot()
@@ -1123,7 +1134,7 @@ class Ctx:
             if unlock:
                 continue
             if unlock is False:
-                return
+                return closed
             hit = None
             for n in self.REWARD_CLOSERS:
                 if not self.v.has(n):          # btn_reward_close la tuy chon
@@ -1132,14 +1143,21 @@ class Ctx:
                 if hit:
                     break
             if not hit:
-                if self.v.find(img, "common/msg_reward", th=0.75):  # nen trong suot thay doi -> nguong thap hon
+                p = self.reward_msg(img)
+                if p and p[2] < 0.75 and closed:   # vua dong 1 lan, khop yeu: co the bang dang mo dan -> xem lai 1 khung
+                    time.sleep(0.3)
+                    p = self.reward_msg(self.shot())
+                if p:
                     # "Chuc mung nhan duoc": khong co nut -> cham lop phu mo ben duoi khung qua
                     self.tap(self.W // 2, int(self.H * 0.62), wait=0.8)
+                    closed += 1
                     continue
-                return
+                return closed
             # tap_to_continue: chu nam tren lop phu ngoai hop thoai -> cham chinh dong chu de dong
             # (khong cham giua-duoi man hinh vi do la thanh menu cua game)
             self.tap(hit[0], hit[1], wait=0.8)
+            closed += 1
+        return closed
 
     @staticmethod
     def is_colored(img, x, y, min_sat=80):
@@ -1182,7 +1200,7 @@ class Ctx:
                     self.dismiss_reward()
                     self.tap_first(["common/btn_close"], wait=0.8, th=0.9)   # dong bang neu con
                     continue                   # bam lai "Nhan" ruong ngay VIP
-            if x and not self.v.find(after, "common/msg_reward", th=0.75):
+            if x and not self.reward_msg(after):
                 # bam "Nhan" ma hien BANG KHAC co nut X (vd "Kich hoat VIP" khi het vat pham / tat use_vip_items,
                 # chi con "Den" mua The thang) -> KHONG chon gi, dong lai, danh dau nut nay, khong tinh
                 log.info("Nut %s @%d,%d mo bang khac (khong phai qua) -> dong, bo qua", n, hit[0], hit[1])
@@ -1306,8 +1324,10 @@ class Ctx:
             g = cv2.resize(g, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
             for img in (cv2.threshold(g, 150, 255, cv2.THRESH_BINARY)[1],
                         cv2.threshold(g, 150, 255, cv2.THRESH_BINARY_INV)[1]):
-                txt = pytesseract.image_to_string(
-                    img, config="--psm 7 -c tessedit_char_whitelist=0123456789/")
+                txt = tessapi.read(img, 7, "0123456789/")
+                if txt is None:
+                    txt = pytesseract.image_to_string(
+                        img, config="--psm 7 -c tessedit_char_whitelist=0123456789/")
                 v = self._parse(txt)
                 if v:
                     return v

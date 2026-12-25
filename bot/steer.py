@@ -33,7 +33,8 @@ def lanes_for(reach=REACH, step=15):
     """(ham thuan) Cac lan tam doi hinh co the toi (gioi han reach)."""
     lo, hi = int(reach[0]), int(reach[1])
     return np.arange(lo, hi + 1, step) if hi > lo else LANES
-MAX_STEP = 110            # (cu, dung cho che do khac)
+
+
 GAIN = 0.4                # linh di = 0.4 x do keo ngon tay (do 2026-11-18: keo -165 -> -66, +305 -> +136)
 MAX_SQUAD_STEP = 100      # px linh toi da moi nhip (chu du an 2026-11-27: tang toc ne trai phai; truoc 70)
 DODGE_STEP = 150          # ... khi dang nam tren duong tia dan / vat can
@@ -120,6 +121,7 @@ def detect(img):
             else:
                 out["nerf"].append((x + w // 2, y0 + y + h // 2, w))  # bang do -N
     # cong nhat / trong mo (anh chu du an 2026-11-21: "-10%" do S~140, "+5" xanh S~85) -> loc rieng, bo trung
+
     def _new(lst, cx, cy):
         return not any(abs(cx - a) < 60 and abs(cy - b) < 50 for a, b, _ in lst)
     # P13d-2 (anh runner_khong_dieu_khien: 3 VONG TIM/hong phat sang tren duong + bang "+5%"): vong elip hong H 140-172,
@@ -154,7 +156,7 @@ def detect(img):
         cx, cy = x + w // 2, y0 + y + h // 2
         if a > 1500 or (fill >= 0.55 and w >= 40):          # khoi lon / dac = bang, vong bom -> da xu ly o tren
             continue
-        if any(l <= cx <= r and abs(cy - by) < 70 for l, r, by in nerf_boxes):
+        if any(x1 <= cx <= x2 and abs(cy - by) < 70 for x1, x2, by in nerf_boxes):
             continue
         out["enemy"].append((cx, cy, max(w, 20)))
     # vet do trong suot doc theo lan duong (xe lao toi) -> nguy hiem ca cot
@@ -523,6 +525,7 @@ def choose(det, cur_x, w=None, prev=None, keep=LANE_KEEP, lanes=None):
     w: trong so (S3), thieu khoa -> WEIGHTS. prev: lan vua chon - giu neu diem chi kem toi da `keep`."""
     wt = WEIGHTS if not w else {**WEIGHTS, **w}
     LANES = lanes if lanes is not None else globals()["LANES"]   # noqa: N806 - ten cu, gioi han theo battle.reach
+
     def layer(objs, only_reachable=False):
         sc = np.zeros(len(LANES))
         for cx, cy, w in objs:

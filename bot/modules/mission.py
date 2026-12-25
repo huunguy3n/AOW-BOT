@@ -15,7 +15,7 @@ import time
 import cv2
 import numpy as np
 
-from bot import ocr, buttons, digits, tplneed, visit
+from bot import buttons, digits, tplneed, visit
 from bot.badges import red_dots
 
 log = logging.getLogger("aow")

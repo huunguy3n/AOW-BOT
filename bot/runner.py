@@ -157,7 +157,8 @@ class Runner:
         self.mem = Memory()  # tri nho lau dai (A0: chi ghi de do moc chuan)
         self.thread = None
         ocr.init(base_cfg.get("gather", {}).get("tesseract_cmd"),
-                 (base_cfg.get("ocr") or {}).get("vietnamese", True))
+                 (base_cfg.get("ocr") or {}).get("vietnamese", True),
+                 (base_cfg.get("ocr") or {}).get("in_process", True))
         # trang thai "dang chay" / "stopped" con sot lai tu lan tat bot giua chung -> dat lai (khong phai nguoi dung tat)
         for k, st in self.store.snapshot().get("instances", {}).items():
             # "stopped" = luot ghe bi nut Dung tren web ngat (#1 08/12), khong phai tuy chon tat may
@@ -667,7 +668,7 @@ class Runner:
             return []
         if build.finished(ctx):      # chu du an 19/12: farm toi gioi han nha chinh -> tho ranh cung khong xay
             return []
-        if hqplan.holding(ctx):      # 20/12: nha chinh cho tai nguyen (da biet so can, chua du) -> chen xay cung khong bam duoc
+        if hqplan.holding(ctx) and hqplan.lab_now(ctx) != "ready":      # 20/12: nha chinh cho tai nguyen (da biet so can, chua du) -> chen xay cung khong bam duoc
             return []
         try:
             idle, b = self._builder_idle_now(ctx)
@@ -1073,6 +1074,8 @@ class Runner:
             why_not = accounts.conflict(cfg, idx)
             if why_not:
                 raise RuntimeError(why_not)
+            if code and hasattr(self.ld, "heal_config"):
+                self.ld.heal_config(vm)          # 25/12: may chung khong bao gio tat -> cau hinh mat thi khong ai sua
             root = self.ld.ensure_root(vm) if code else None
             with span("_launch"):
                 launched = self.ld.launch(vm)
@@ -1407,7 +1410,7 @@ class Runner:
                     if attacked:  # kiem tra canh bao truoc moi buoc
                         st.update(idx, step="phong thu")
                         defense.run(ctx, detected=True)
-                        done["defense"] = 1   # P5-3: lan ghe co bi danh -> heal bat buoc (stepgate.FIGHT_STEPS)
+                        done["defense"] = 1   # P5-3: lan ghe co bi danh -> heal mo benh vien kiem (heal.FIGHT_STEPS)
                         st.update(idx, step=name)
                     if enabled.get("shield", True) and name != "shield":
                         # 2026-11-29: ngay chien tranh khien la uu tien so 1 - khien mat giua luot (#3) -> bat ngay

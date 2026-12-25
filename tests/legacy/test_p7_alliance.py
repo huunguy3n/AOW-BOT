@@ -75,14 +75,6 @@ def test_donate_roi_excludes_thumb_area():
 
 
 # ---------- qua tang lien minh ----------
-def test_gift_more_stops_when_empty_or_no_progress():
-    assert alliance.gift_more(103, 83, 1, 20)
-    assert not alliance.gift_more(103, 0, 1, 20)
-    assert not alliance.gift_more(103, 103, 1, 20)          # bam ma so khong giam -> dung
-    assert not alliance.gift_more(10, 5, 20, 20)            # du so lan toi da
-    assert alliance.gift_more(None, None, 1, 20)            # khong doc duoc so: lap toi khi nut bien mat
-
-
 # gift_panel lap 2 tab: P11 thay vong "Nhan toan bo" 1 trang -> tests/legacy/test_p11_ally_gift_loop.py
 
 

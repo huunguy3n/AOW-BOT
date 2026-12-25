@@ -160,7 +160,6 @@ def test_dialog_flow_drags_to_larger_side_then_bets(monkeypatch):
     assert calls[1][0] == "tap" and len(calls) == 2              # bam 'Dat cuoc' 1 lan, khong bam '+'
 
 
-
 def test_no_owned_label_no_bet(monkeypatch):
     img = _bar(_img(), 396, 4)
     cv2.rectangle(img, (120, 500), (160, 540), (140, 140, 20), -1)

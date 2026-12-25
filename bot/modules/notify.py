@@ -138,8 +138,11 @@ def claim_glow_tiles(ctx, max_taps=6):
         # KHONG BAO GIO "Nang cap VIP"
         if ctx.tap_tpl("welfare/btn_basic_reward", wait=1.2, th=0.9):
             log.info("Diem danh: nhan phan thuong co ban")
-        ctx.dismiss_reward()
+        got = ctx.dismiss_reward()
         n += 1
+        if got:     # 24/12: da nhan that (bang qua hien) -> dong ke tiep co the don len dung cho nay, khong coi la o hong
+            seen.discard((x // 30, y // 30))
+            continue
         after = ctx.shot()   # o van phat sang cung cho -> cham khong co hieu ung (live4 @139,530 bam 4-5 lan)
         still = any(abs(t[0] - x) <= 15 and abs(t[1] - y) <= 15 for t in glow_tiles(after) + nhan_tiles(after))
         g.record("glow", x, y, not still, "o van phat sang")
@@ -496,17 +499,6 @@ def done_ticks(img, roi=(0, 90, 540, 770)):
             if any(x - 14 <= sx <= x and y + 2 <= sy <= y + 16 for sx, sy, _, _, _ in small):
                 out.append((int(x0 + x + w // 2), int(y0 + y + h // 2)))
     return sorted(out, key=lambda p: p[1])
-
-
-def crate_pin(ctx, img, p):
-    """Ghim HOP TIEP TE (xanh, icon hop): mau intel/crate_pin (cat tu anh chu du an 2026-11-22) nam tren vong pin_base. #1 chi lam
-    ghim vang/tim nen ghim hop xanh bi bo ('chua lam xong cac muc do')."""
-    x, y = int(p[0]), int(p[1])
-    for n in ("intel/crate_pin", "intel/crate_pin_world"):
-        b = ctx.v.best(img, n, roi=(max(0, x - 40), max(0, y - 90), 80, 90))
-        if b and b[2] >= 0.7:
-            return True
-    return False
 
 
 def pin_gold(img, x, y):
@@ -1033,6 +1025,12 @@ def intel(ctx, max_n):
                 continue
             # 16/12: khong con ghim lam duoc (khong phai vi het quan doan / quan vua gui chua xong) -> cho lam moi
             if not legion_left and not marched and not busy and w <= 0:
+                left = pins_left(ctx, img, heads)
+                t = intel_watch.mark_left(ctx, nc) if left else None
+                if t:
+                    log.info("Tinh bao: con ghim vang / tim chua lam duoc (%s) -> thu lai sau %s", ", ".join(left),
+                             time.strftime("%H:%M", time.localtime(t)))
+                    break
                 t = intel_watch.mark_empty(ctx)
                 if t:
                     log.info("Tinh bao: het ghim lam duoc -> khong mo lai toi %s (Lam moi lan sau) | con lai tren ban do: %s",
@@ -1066,6 +1064,7 @@ def intel(ctx, max_n):
         if r in IR.DONE:
             done += 1
             done_scan += 1
+            retried.pop((x // 20, y // 20), None)      # 24/12: ghim MOI o dung cho nay duoc thu lai rieng sau khi uong thuoc
             if r != "marched":          # quan doan dang di -> ghim con tren ban do toi khi xong
                 done_keys.add((x // 20, y // 20))
         if r == IR.NO_MARCH:
@@ -1096,6 +1095,14 @@ def intel(ctx, max_n):
         if not ctx.find("intel/title"):
             ctx.close_popups()          # P13-5: khong ensure_city o giua buoc
     return done
+
+
+def pins_left(ctx, img, heads):
+    """24/12 (#1 khoa Tinh bao toi 07:00 khi con skull-gold + guns-purple; 8/13 lan khoa 21-24/12 deu con): ghim vang / tim
+    con tren ban do ma KHONG phai vi thua / bi khoa / dang co quan di toi -> [lop]."""
+    skip = set(blocked_classes(ctx)) | set(locked_classes(ctx))
+    return [h.cls for h in heads if h.color in ("gold", "purple") and h.cls not in skip
+            and not IR.faded_pin(img, h.x, h.y + intel_pins.BASE_DY)]
 
 
 def rebels_pin(ctx):
@@ -1545,6 +1552,7 @@ def recruit(ctx):
     from bot import claimloop
     use_tickets = ctx.cfg.get("recruit", {}).get("use_tickets", False)
     rc = ctx.cfg.get("recruit", {})
+
     def has_dot(tab):
         img = ctx.shot()
         p = ctx.v.find(img, tab, th=0.85)
@@ -1850,7 +1858,6 @@ HERO_SKILL_BTN_ROI = (130, 770, 280, 110)
 HERO_SKILL_COLS = ((95, 165), (455, 525))     # cot o ky nang (cham do 129 / 492), bo cham do tren hinh tuong giua
 HERO_SKILL_ROWS = (150, 480)
 HERO_SKILL_TAP = (-41, 41)                    # cham do goc tren-phai o -> tam o
-HERO_TAB_SKILL = (267, 937)
 HERO_TAB_EQUIP = (440, 937)
 # Trang bi (anh chu du an 04/12 "Robot khung bo"): o trang bi co MUI TEN XANH goc tren-phai (16x22) = cuong hoa duoc
 # -> cham o -> bang "Chi tiet" -> "Nang cao" -> bang cuong hoa: chon vat lieu O DAU (luoi duoi thanh cap) ->
@@ -2229,7 +2236,6 @@ def heroes(ctx, max_heroes=6):
         img = ctx.shot()
         if not ctx.v.find(img, "hero/title"):
             break
-        from bot.modules import hero_up
         # cham do goc tren-phai the -> tam the (x-55, y+90); P9-8: mui ten xanh LON goc phai duoi the -> tam the
         cards = [(d[0] - 55, d[1] + 90) for d in red_dots(img, (0, 55, 540, 800), min_fill=0.65, min_side=13)]   # 11/12: bo mang do tren hinh xe
         if hero_upgrade_on(ctx):                   # 04/12: bieu tuong ao giap + mui ten xanh = cuong hoa trang bi duoc

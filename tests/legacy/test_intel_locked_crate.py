@@ -1,5 +1,6 @@
-import cv2
 import glob
+
+import cv2
 import pytest
 
 from bot import intel_pins

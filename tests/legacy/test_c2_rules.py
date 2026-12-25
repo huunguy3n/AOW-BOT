@@ -5,7 +5,7 @@ import types
 import numpy as np
 
 from aowbot.domain import blockers
-from bot import screens
+from bot import hang, screens
 from bot.modules import daily, play, quests, rebels
 
 NOW = 1_800_000_000.0
@@ -136,6 +136,18 @@ def test_play_locked_skip():
     assert play.locked_skip({"hq": 9, "at": NOW - 60, "n": 2}, 9, now=NOW)
     assert not play.locked_skip({"hq": 9, "at": NOW - 60, "n": 2}, 10, now=NOW)      # nha chinh len cap -> thu
     assert not play.locked_skip({"hq": 30, "at": NOW - 25 * 3600, "n": 5}, 30, now=NOW)  # #1: toi da 24 h
+    # 25/12: tai khoan da tung mo duoc Loi choi -> khong bao gio bi khoa
+    assert not play.locked_skip({"hq": 30, "at": NOW - 60, "n": 2}, 30, now=NOW, opened=True)
+
+
+def test_play_hand_recent():
+    class Ctx:
+        human_pause = hang.HumanPause()
+
+    assert not play.hand_recent(Ctx(), now=NOW)
+    Ctx.human_pause.note(NOW - 2)
+    assert play.hand_recent(Ctx(), now=NOW)
+    assert not play.hand_recent(Ctx(), now=NOW + 120)
 
 
 def _rally_ctx():

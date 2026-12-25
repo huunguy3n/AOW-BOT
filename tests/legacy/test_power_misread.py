@@ -1,5 +1,6 @@
 """21/12: #5 luc chien 2.948.195 doc thanh 27.179.275 -> ghim Tinh bao guns-gold bi khoa toi khi luc chien >= 28,5 trieu."""
-from bot import intel_rules as IR, ocr
+from bot import intel_rules as IR
+from bot import ocr
 
 
 def test_sane_power_rejects_extra_digit():

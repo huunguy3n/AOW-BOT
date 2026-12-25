@@ -123,6 +123,9 @@ def test_search_target_stops_when_level_not_set(monkeypatch):
         def __init__(self):
             self.cfg = {"rebels": {"type_level": True}, "gather": {}}
 
+        def shot(self):
+            return None
+
         def tap_tpl(self, name, **k):
             calls.append(name)
             return True

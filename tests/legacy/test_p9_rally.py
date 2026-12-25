@@ -17,6 +17,12 @@ AUTO = "data/pm-shots/owner-20261124/live2/auto"
 TESS = "C:/Program Files/Tesseract-OCR/tesseract.exe"
 
 
+@pytest.fixture(autouse=True)
+def _old_recommend_path(monkeypatch):
+    """25/12: may co legion_levels nay tu xep quan (bot/squad.py, test_squad.py); o day kiem duong cu rebels.squad false."""
+    monkeypatch.setattr(rebels, "use_squad", lambda rc: False)
+
+
 def test_parse_level_and_box():
     assert gather.parse_level("20") == 20 and gather.parse_level(" 3O") == 3 and gather.parse_level("") is None
     assert gather.parse_level("99") is None

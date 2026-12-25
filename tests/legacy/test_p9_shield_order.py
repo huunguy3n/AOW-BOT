@@ -59,7 +59,7 @@ def test_gem_buy_respects_daily_cap_2000():
     assert shield_decision(ShieldInputs(0, 5000, 500, 1600, 2000, True))[0] == "cap"
     assert shield_decision(ShieldInputs(0, 5000, 500, 1500, 2000, True))[0] == "buy"
     assert shield_decision(ShieldInputs(0, 5000, 4800, 0, 2000, True))[0] == "cap"   # 12h 4800 > tran
-    assert defense.counts_toward_cap(shield.SRC)
+    assert defense.counts_toward_cap("shield_daily")
 
 
 def test_plan():

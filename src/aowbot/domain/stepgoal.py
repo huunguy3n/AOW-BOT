@@ -15,7 +15,6 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Mapping
-from types import MappingProxyType
 
 OK, IDLE, FAIL, ERR = "ok", "idle", "fail", "err"
 VERDICTS = (OK, IDLE, FAIL, ERR)
@@ -55,19 +54,6 @@ def is_probe(who: str | None) -> bool:
 def is_work(who: str | None) -> bool:
     """Cham THU LAM VIEC = khong phai dieu huong / dong popup, khong phai mo / xem."""
     return bool(who) and not is_nav(who) and not is_probe(who)
-
-
-# su kien muc tieu Ctx tu ghi (ctx.goal) - ten hien tren web
-GOAL_NAMES = MappingProxyType({
-    "reward": "quà nhận được",
-    "dot": "chấm đỏ mất",
-    "build": "công trình bắt đầu",
-    "march": "quân đoàn xuất chinh",
-    "research": "nghiên cứu bắt đầu",
-    "train": "huấn luyện bắt đầu",
-    "shield": "khiên kiểm lại được",
-    "hero": "tướng được nâng",
-})
 
 
 _ZERO = frozenset({"", "0", "0.0", "none", "null", "false", "skip", "skipped"})

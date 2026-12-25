@@ -335,3 +335,22 @@ def test_quit_reports_failure_without_killing(tmp_path, state):
         ld.run = lambda *a, **k: ld.calls.append(a) or ""       # list2 rong: khong duoc coi la da tat
     assert ld.quit(0, wait=6) is False
     assert {c[0] for c in ld.calls} <= {"quit", "list2"}
+
+
+def test_lost_config_of_running_machine_is_healed_once(tmp_path):
+    """25/12 may #1: LDPlayer xoa het khoa tru dinh danh trong luc may chay -> tat 1 lan, lan bat sau sua; dinh danh giu nguyen."""
+    ld = Fake(tmp_path, state="on")
+    p = ld.write(json.dumps(IDENTITY, indent=4).replace("\n", "\r\n").encode())
+    assert ld.heal_config(0) is True and ld.did("quit") and ld.states[0] == "off"
+    assert ld.launch(0) is True
+    d = load(p)
+    assert d["advancedSettings.resolution"] == {"width": 540, "height": 960} and d["basicSettings.adbDebug"] == 1
+    assert {k: d[k] for k in IDENTITY} == IDENTITY
+    ld.write(json.dumps(IDENTITY).encode())
+    assert ld.heal_config(0) is False                       # khong lap lai lien tuc
+
+
+def test_wrong_but_present_config_never_restarts_running_machine(tmp_path):
+    ld = Fake(tmp_path, state="on")
+    ld.write(config_text(1280, 720, 240, adb=0))
+    assert ld.heal_config(0) is False and not ld.did("quit")

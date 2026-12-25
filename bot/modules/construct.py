@@ -23,8 +23,6 @@ BADGE_OFF = (36, -33)                            # cham do lech so voi tam icon 
 SKIP_GROUPS = [(110, 650)]                       # "Con duong" (hang Khac, cot 1)
 CARD_X = (95, 250, 395)                          # 3 the o thanh day man (cuon ngang neu nhieu hon)
 CARD_Y = 862
-# diem du phong (giua man; keo sat mep man -> camera troi ra ngoai thanh pho)
-TARGETS = [(150, 450), (390, 450), (270, 560), (150, 330), (390, 330), (270, 380)]
 SPOT_ZONE = (110, 200, 430, 700)                 # x1, y1, x2, y2: chi chon dich trong vung nay
 # chu du an 02/12: moi cong trinh chiem dung 2x2 o. Do tren anh dat tay #2 22:24 (o xanh): 120 x 97 px o zoom mac dinh.
 # Cho trong tinh theo kich thuoc co dinh nay, KHONG theo khung o dang keo (khung do phinh ra khi co mui ten do quanh o /
@@ -138,7 +136,6 @@ def cancel_place(ctx):
 # ---- P2 muc 2 (PM 2026-11-23): nho the khong dat duoc (construct_no_spot) -> khong lap vo ich, sang the/nhom khac
 SKIP_FACT = "construct_skip"           # {khoa the: {"until": epoch, "n": so lan hong, "hq": cap nha chinh luc hong}}
 BLOCK_FACT = "construct_block_until"   # moi the co cham do deu dang bi bo qua -> khong mo bang Xay dung toi moc nay
-FAIL_REASONS = ("no_spot", "nofp", "no_tick", "no_confirm", "blocked", "locked")
 
 
 def card_key(g, x):

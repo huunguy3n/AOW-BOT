@@ -25,6 +25,7 @@ def _port_busy(port, host="127.0.0.1"):
         s.settimeout(0.5)
         return s.connect_ex((host, port)) == 0
 
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 log = logging.getLogger("aow")
 RING = RingLog()

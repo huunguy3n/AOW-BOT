@@ -10,8 +10,6 @@ ghe deu mo game ra xem roi khong lam gi. Hai lop:
                 (mainquest_need_power > luc chien quan sat gan nhat) -> bo.
    - campaign : lan truoc khong du doan thang (campaign_need_power) va luc chien chua tang du, Loi ich treo may
                 chua toi han nhan (campaign.idle_claim_h) -> bo.
-   - heal     : bong bong chua tri (observe ghi heal_bubble) khong thay o lan quan sat gan nhat va trong lan ghe
-                nay chua co tran nao (phan quan / phong thu) -> bo. Thay bong bong / vua danh -> bat buoc.
    Bo vi dieu kien qua stepgate.max_skip_h gio -> van chay 1 lan de kiem tra (luoi an toan khi tri nho sai).
 2. Gian chu ky: buoc trong stepgate.steps chay xong 'ok' ma tra 0 lien tiep >= after lan -> tam bo
    min(base_min x 2^(n-after), cap_h) - luu fact 'idle:<buoc>' = {zeros, until} theo may (+ state.json idle_backoff
@@ -24,9 +22,8 @@ from dataclasses import dataclass
 
 from aowbot.domain import drain, warday as W
 
-DEFAULTS = {"enabled": True, "steps": ["heal", "campaign", "warday", "mainquest"], "after": 2, "base_min": 60,
+DEFAULTS = {"enabled": True, "steps": ["campaign", "warday", "mainquest"], "after": 2, "base_min": 60,
             "cap_h": 8, "max_skip_h": 6}
-FIGHT_STEPS = ("rebels", "defense")   # trong lan ghe co tran -> co the co thuong binh -> heal bat buoc
 
 
 @dataclass(frozen=True)
@@ -59,7 +56,8 @@ def _num(v):
 
 
 def precheck(mem, idx, step, cfg, now=None, done=None):
-    """-> Gate. done: {buoc: ret} cua lan ghe nay (None = goi tu lich, chua biet)."""
+    """-> Gate. done: {buoc: ret} cua lan ghe nay (None = goi tu lich, chua biet). 25/12: heal khong qua cong nay (tu kiem
+    bong bong khi chay) - lan quan sat cuoi luot truoc la luc vua chua xong."""
     now = now or time.time()
     g = gcfg(cfg)
     if not g["enabled"]:
@@ -77,15 +75,6 @@ def precheck(mem, idx, step, cfg, now=None, done=None):
                         _num(mem.fact(idx, "war_banner_seen"))) is not None:
             return Gate(True, "cua so ngay chien tranh", must=True)
         return Gate(False, "chua toi moc the luc, ngoai ngay chien tranh")
-    if step == "heal":
-        if done and any(drain.worked(done.get(s)) for s in FIGHT_STEPS):
-            return Gate(True, "vua co tran trong lan ghe", must=True)
-        bub = mem.fact(idx, "heal_bubble")
-        if bub is True:
-            return Gate(True, "thay bong bong chua tri", must=True)
-        if bub is False:
-            return _soft(mem, idx, step, now, g, "lan quan sat truoc khong thay bong bong chua tri")
-        return Gate(True, "chua biet benh vien")
     if step == "mainquest":
         until = _num(mem.fact(idx, "mainquest_busy_until"))
         if until and until > now:
@@ -179,9 +168,8 @@ def record(mem, idx, step, res, ret, cfg, now=None):
 
 
 def planned_skip(mem, idx, step, cfg, now=None):
-    """Lich (scheduler) co nen bo buoc nay khong: dang gian chu ky / dieu kien khong thoa. heal khong bo o lich
-    (phu thuoc tran trong lan ghe - runner quyet)."""
-    if step == "heal" or step not in gcfg(cfg)["steps"] or not gcfg(cfg)["enabled"]:
+    """Lich (scheduler) co nen bo buoc nay khong: dang gian chu ky / dieu kien khong thoa."""
+    if step not in gcfg(cfg)["steps"] or not gcfg(cfg)["enabled"]:
         return False
     return not check(mem, idx, step, cfg, now).run
 

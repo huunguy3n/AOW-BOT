@@ -1,11 +1,10 @@
 """23/12 (anh chu du an): Tran chien nguoi tuyet - nem het bong tuyet, khong bao gio nut "+"."""
 import pytest
+from test_festival_dice import Dice
+from test_festival_tab import TESS, _img
 
 from bot import ocr
 from bot.modules import mission
-
-from test_festival_dice import Dice
-from test_festival_tab import TESS, _img
 
 
 def test_attacks_until_empty(monkeypatch):

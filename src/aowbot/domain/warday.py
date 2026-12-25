@@ -360,10 +360,6 @@ def next_window(now: float, days: list[float], lead_h: float = 2, tail_min: floa
     return min(fut, key=lambda w: w.start) if fut else None
 
 
-def blocks_step(step: str, now: float, days: list[float], lead_h: float = 2, tail_min: float = 0) -> bool:
-    return step in BLOCK_STEPS and active_window(now, days, lead_h, tail_min) is not None
-
-
 def window_now(c: Mapping[str, Any], notice_seen: float | None, now: float,
                banner_seen: float | None = None) -> WarWindow | None:
     """Cua so chien tranh dang mo theo cau hinh day du (wcfg) - dung chung cho lich / stepgate / module."""

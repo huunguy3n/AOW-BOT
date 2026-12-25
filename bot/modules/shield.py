@@ -17,7 +17,6 @@ from aowbot.domain import warday as W
 log = logging.getLogger("aow")
 PEACE_STATUS = {"peace": "vua dung (chuan bi 1h)", "cooldown": "HOI CHIEU", "preparing": "CHUAN BI",
                 "active": "dang bao ho", "error": "loi"}
-SRC = "shield_daily"   # nguon ghi kim cuong (gem_ev) - tinh vao tran ngay thuong (defense.counts_toward_cap)
 
 
 def scfg(cfg):

@@ -6,6 +6,8 @@ Tai xong = co dau hieu da toi noi (mui ten xanh / ghim giua man) VA co vat ngay 
 import logging
 import time
 
+import cv2
+
 from bot import intel_rules, map_menu, screens, tapguard, world_target
 
 log = logging.getLogger("bot")
@@ -32,6 +34,25 @@ def loaded(img, v, at):
         if abs(t.x - CENTER[0]) <= NEAR and abs(t.y - CENTER[1]) <= NEAR:
             return True
     return False
+
+
+STAY_TPL, STAY_ROI, STAY_TH = (200, 500, 200, 180), (160, 460, 280, 260), 0.7
+
+
+def camera_stayed(before, after):
+    """(ham thuan) Ban do van dung o cho cu (lech toi da ~40 px)? Do 34 cap anh rebels_miss 23-25/12: cung cho >= 0,70
+    (ke ca khac gio, dang nhay do), khac cho <= 0,30."""
+    if before is None or after is None or before.shape != after.shape:
+        return False
+    x, y, w, h = STAY_TPL
+    rx, ry, rw, rh = STAY_ROI
+    if before.shape[0] < ry + rh or before.shape[1] < rx + rw:
+        return False
+    a, b = (cv2.cvtColor(i, cv2.COLOR_BGR2GRAY) for i in (before, after))
+    t = a[y:y + h, x:x + w]
+    if t.std() < 3:
+        return False
+    return float(cv2.matchTemplate(b[ry:ry + rh, rx:rx + rw], t, cv2.TM_CCOEFF_NORMED).max()) >= STAY_TH
 
 
 def _cfg(ctx):

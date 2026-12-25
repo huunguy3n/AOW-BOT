@@ -187,17 +187,6 @@ def test_search_levels_steps_down_and_skips_failed():
     assert rebels.search_levels({"best": None, "fail": {}}, 2, 12, 5, now) == [2, 1]
 
 
-def test_join_off_by_default_and_missing_templates(caplog):
-    c = Ctx(V(have=set()))
-    c.cfg = {"rebels": {}}
-    assert rebels.join(c) == 0 and c.taps == []
-    c.cfg = {"rebels": {"join_mech_rally": True}}
-    with caplog.at_level("INFO", logger="aow"):
-        assert rebels.join(c) == 0
-    assert c.taps == []
-    assert "thieu anh mau rebels/rally_mech" in caplog.text
-
-
 def test_config_keeps_join_off():
     with open("config.yaml", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)

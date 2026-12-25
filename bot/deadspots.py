@@ -20,12 +20,12 @@ def _dhash(img):
     return int("".join("1" if b else "0" for b in bits), 2)
 
 
-def key(img, x, y):
+def key(img, x, y, half=HALF):
     """(o luoi, dHash vung quanh diem) | None khi khong cat duoc."""
     if getattr(img, "shape", None) is None:
         return None
     h, w = img.shape[:2]
-    x0, y0, x1, y1 = max(0, x - HALF), max(0, y - HALF), min(w, x + HALF), min(h, y + HALF)
+    x0, y0, x1, y1 = max(0, x - half), max(0, y - half), min(w, x + half), min(h, y + half)
     if x1 - x0 < 16 or y1 - y0 < 16:
         return None
     return f"{x // CELL},{y // CELL}", _dhash(img[y0:y1, x0:x1])
@@ -66,8 +66,11 @@ def note(entries, k, changed, now, ttl_h=12.0):
 class Spots:
     """Cho cham vo ich cua 1 noi (ten) tren 1 may."""
 
-    def __init__(self, ctx, name, ttl_h=None, need=2):
+    def __init__(self, ctx, name, ttl_h=None, need=2, half=HALF, off=(0, 0)):
+        """half / off: nua canh va do lech vung so hinh. 25/12: bieu tuong tren man thanh pho phai cat DUNG bieu tuong (nen
+        3D troi phia sau): vung 96 px chi khop lai 37 % giua cac luot ghe, 32 px khop 95-100 %."""
         self.ctx, self.name = ctx, name
+        self.half, self.off = half, off
         cfg = (getattr(ctx, "cfg", None) or {}).get("deadspots") or {}
         self.on = cfg.get("enabled", True)
         self.ttl_h = float(ttl_h if ttl_h is not None else cfg.get("ttl_h", 12))
@@ -88,10 +91,13 @@ class Spots:
         if m:
             m.set_fact(self.ctx.dev.idx, self._fact(), entries)
 
+    def _key(self, img, x, y):
+        return key(img, x + self.off[0], y + self.off[1], self.half)
+
     def dead(self, img, x, y):
         if not self.on:
             return False
-        if is_dead(self._load(), key(img, x, y), time.time(), self.need):
+        if is_dead(self._load(), self._key(img, x, y), time.time(), self.need):
             self.skipped += 1
             return True
         return False
@@ -100,6 +106,6 @@ class Spots:
         if not self.on:
             return
         before = self._load()
-        after = note(before, key(img, x, y), changed, time.time(), self.ttl_h)
+        after = note(before, self._key(img, x, y), changed, time.time(), self.ttl_h)
         if after != before:
             self._save(after)

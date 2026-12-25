@@ -39,8 +39,7 @@ def edge_red(img):
 
 def edge_hit(lr):
     """Mot khung 'mep nhay do': ca 2 mep do, it nhat 1 mep >= 60 % (nhay loang nen 2 mep khong deu)."""
-    l, r = lr
-    return max(l, r) >= EDGE_MAX and min(l, r) >= EDGE_MIN
+    return max(lr) >= EDGE_MAX and min(lr) >= EDGE_MIN
 
 
 EDGE_MAX, EDGE_MIN = 0.6, 0.4
@@ -519,7 +518,8 @@ def evacuate(ctx):
     try:
         return gather.run(ctx)
     finally:
-        g.clear(); g.update(saved)
+        g.clear()
+        g.update(saved)
 
 
 def run(ctx, force=False, detected=False):

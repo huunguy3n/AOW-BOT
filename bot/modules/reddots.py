@@ -582,7 +582,7 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
     temp = set()                    # R2: bo TAM (het quan, gather vua gui, de buoc rieng) -> lan ghe sau van tinh la moi
     use_notify = ctx.cfg.get("modules", {}).get("notify", True)
     left, timed_out, img = [], False, None
-    spots = deadspots.Spots(ctx, "reddots")
+    spots = deadspots.Spots(ctx, "reddots", ttl_h=rc.get("icon_dead_h", 4), half=16, off=(-18, 18))
     guard = tapguard.of(ctx)       # P12-2: toa do 2 lan vo hieu (ca o buoc khac trong lan ghe) -> bo qua
 
     def over():

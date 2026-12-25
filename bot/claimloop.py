@@ -22,28 +22,6 @@ def until_clear(once, still, max_rounds=6):
     return total, rounds, bool(still())
 
 
-def tabs_until_clear(tabs, enter, claim_once, max_per_tab=10, max_rounds=3):
-    """Nhieu tab (vd Chieu mo cao cap / Chieu mo thuong): vao tab -> bam HET cham do o tab nay (claim_once lap toi khi
-    tra 0) roi moi sang tab ke; ca vong khong nhan them gi -> dung. -> (tong, nhat ky [(tab, so lan)])."""
-    total, logbook = 0, []
-    for _ in range(max_rounds):
-        got_round = 0
-        for tab in tabs:
-            enter(tab)
-            got_tab = 0
-            for _ in range(max_per_tab):
-                n = claim_once(tab) or 0
-                if n <= 0:
-                    break
-                got_tab += n
-            logbook.append((tab, got_tab))
-            got_round += got_tab
-        total += got_round
-        if not got_round:
-            break
-    return total, logbook
-
-
 def current_then_tabs(tabs, enter, claim_once, has_dot, max_per_tab=10, max_rounds=3):
     """P10-2 (live-run-3 15:31:17: man Chieu mo mo san tab THUONG co nut "Mien phi" + cham do, bot lai chuyen sang tab
     cao cap truoc roi bo ve -> nhan 0). Bam HET o tab HIEN TAI truoc (khong chuyen tab), roi moi vao tab con cham do

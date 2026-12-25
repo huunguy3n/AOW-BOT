@@ -25,8 +25,8 @@ def test_panel_text():
 
 def test_open_panel_taps_intermediate_button(monkeypatch):
     """Bong bong -> chi hien nut "Hoi phuc" -> bam tiep -> bang chua tri (chu du an 14/12)."""
-    from bot.modules import heal
     from bot.buttons import Button
+    from bot.modules import heal
 
     screens = ["mid", "panel"]
     taps = []

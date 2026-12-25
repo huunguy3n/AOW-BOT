@@ -7,6 +7,7 @@ KHONG BAO GIO bam nut tang toc / nghien cuu ngay bang kim cuong.
 """
 import os, re, time, logging
 import cv2
+import numpy as np
 from bot import ocr, resources
 from bot.vnames import fix_name
 
@@ -133,7 +134,7 @@ def classify_building(text):
     s = normalize(text or "")
     if "kien truc" in s or "kien tr" in s or "xuong kien" in s:
         return "hq"
-    if "nghien" in s or "vien ngh" in s or "nghien cuu" in s:
+    if "nghien" in s or "vien ngh" in s or "cong nghe" in s or "so cong" in s:
         return "lab"
     return None
 
@@ -199,20 +200,32 @@ def btn_roi(panel):
         return BTN_ROI
     top = max(0, int(panel[1]) - 60)
     return (200, top, 340, 960 - top)
+
+
 NORES_FACT = "research_nores"          # {"until": epoch, "n": so lan lien tiep}: het tai nguyen -> khong mo lai toi moc
 SIG_FACT = "research_capped_sig"      # [cap nha chinh, lan nang Vien nghien cuu xong] luc ghi SKIP_FACT
 SKIP_FACT = "research_skip"            # {khoa node: epoch}: node bam vao khong lam duoc gi -> bo qua toi moc
 
 
+LAB_WANTED = "research_lab_wanted"     # {"at", "retry"}: moi nhanh deu cham moc So Cong Nghe -> can nang So Cong Nghe
+LAB_BUILDING = "research_lab_building" # epoch: da bat dau nang So Cong Nghe -> tho ranh lai thi xet lai moi node
+EXHAUSTED = "research_exhausted"       # {"at", "sig"}: vua quet het cay, khong con node -> khong mo lai (tree_ttl_h gio)
+
+
 def lab_capped(img, below_y, roi_x=(330, 540)):
+    """Node dang cham moc So Cong Nghe? (xem lab_jump_xy)"""
+    return lab_jump_xy(img, below_y, roi_x) is not None
+
+
+def lab_jump_xy(img, below_y, roi_x=(330, 540)):
     """Ham thuan: dong dieu kien duoi nut "Nghien cuu" co nut DO dac "Nhay" (vd "So Cong Nghe Cap 8" chua dat, dau X do)
     -> node da cham moc gioi han cua So Cong Nghe. Anh #? 2026-11-29: nut ~(428,548) 87x32, X do ~(381,557).
     Khung do RONG (nguoi khoanh tren anh) bi loai nho do phu."""
     if getattr(img, "ndim", 0) != 3:
-        return False
+        return None
     y0 = int(below_y) + 25
     if y0 >= img.shape[0] - 30:
-        return False
+        return None
     sub = img[y0:min(img.shape[0], y0 + 260), roi_x[0]:roi_x[1]]
     hsv = cv2.cvtColor(sub, cv2.COLOR_BGR2HSV)
     m = (((hsv[..., 0] <= 10) | (hsv[..., 0] >= 170)) & (hsv[..., 1] >= 120) & (hsv[..., 2] >= 80)).astype("uint8")
@@ -220,8 +233,89 @@ def lab_capped(img, below_y, roi_x=(330, 540)):
     for i in range(1, n):
         x, y, w, h, a = st[i]
         if 55 <= w <= 130 and 20 <= h <= 48 and a >= 0.6 * w * h:
-            return True
-    return False
+            return int(roi_x[0] + x + w // 2), int(y0 + y + h // 2)
+    return None
+
+
+def go_lab(ctx, xy):
+    """Bam nut do "Nhay" cua dong 'So Cong Nghe cap N' -> man nang cap So Cong Nghe -> nang (khong kim cuong)."""
+    from bot import build
+    build.inv_capture(ctx, "lab_jump")
+    ctx.tap(xy[0], xy[1], wait=2.0, tpl="btn:nhay_so_cong_nghe")
+    ctx.settle()
+    build.inv_capture(ctx, "lab_jump_after")
+    at = jump_building(ctx.shot()) if ctx.is_home() else None
+    if at:      # that #4 25/12 04:39: "Nhay" chi dua camera toi toa nha (mui ten xanh tren noc) -> phai cham toa nha
+        log.info("Nghien cuu: 'Nhay' ve thanh pho, mui ten xanh -> cham toa nha @%d,%d", *at)
+        ctx.tap(*at, wait=1.8)
+        build.inv_capture(ctx, "lab_jump_menu")
+    return upgrade_lab(ctx)
+
+
+def jump_building(img):
+    """(ham thuan) Mui ten xanh la chi xuong toa nha giua man sau khi bam "Nhay" -> diem cham than nha | None."""
+    x0, y0, x1, y1 = 225, 380, 315, 480
+    hsv = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 0] >= 50) & (hsv[..., 0] <= 75) & (hsv[..., 1] >= 180) & (hsv[..., 2] >= 170)).astype("uint8")
+    n, _, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(m, np.ones((5, 5), "uint8")))
+    best = max(((st[i][4], i) for i in range(1, n) if 14 <= st[i][2] <= 50 and 14 <= st[i][3] <= 60), default=None)
+    if not best or best[0] < 200:
+        return None
+    x, y, w, h, _ = st[best[1]]
+    return int(x0 + x + w // 2), int(y0 + y + h + 35)
+
+
+def lab_first(ctx):
+    """25/12: So Cong Nghe cua MOI farm ket cap 11 tu 16-20/12 (6.896 lan bo qua nut "Nhay") -> nghien cuu dung han. Tho
+    ranh + khong giu tai nguyen cho nha chinh + cay het node -> nang So Cong Nghe TRUOC nha chinh 1 lan (luat 21/11 "node
+    can Vien nghien cuu -> nang no truoc"). Goi tu buoc upgrade. -> 'lab_upgrade' (da bat dau) | ket qua khac | None."""
+    from bot import build, hqplan
+    rc, m = ctx.cfg.get("research", {}), getattr(ctx, "mem", None)
+    if not m or not rc.get("lab_first", True) or not (ctx.cfg.get("modules") or {}).get("research", True):
+        return None
+    w, now, i = m.fact(ctx.dev.idx, LAB_WANTED), time.time(), ctx.dev.idx
+    if hqplan.lab_now(ctx) != "ready" or build.finished(ctx):
+        return None
+    ctx.last_need = None
+    if not open_research(ctx):
+        return None
+    log.info("Nghien cuu: moi nhanh cham moc So Cong Nghe -> nang So Cong Nghe truoc")
+    ctx.lab_go = True
+    try:
+        res = None if busy(ctx.v, ctx.shot()) else recommended(ctx)
+    finally:
+        ctx.lab_go = False
+        ctx.ensure_city()
+    need = ctx.last_need if res == "lab_blocked" else None
+    if res in ("lab_upgrade", "started"):
+        w = None
+    elif need:      # biet so can -> thu lai ngay khi du (khong cho 3 gio), trong luc do giu tai nguyen cho no
+        w = {**w, "retry": now + 1800, "need": need, "need_at": now, "since": w.get("since") or now}
+    else:
+        w = {k: v for k, v in w.items() if k not in ("need", "need_at")} | {"retry": now + rc.get("lab_retry_h", 3) * 3600}
+    m.set_fact(i, LAB_WANTED, w)
+    if res == "lab_upgrade":
+        m.set_fact(i, LAB_BUILDING, now)
+    log.info("Nghien cuu: nang So Cong Nghe -> %s", res)
+    return res
+
+
+def recheck_after_lab(ctx):
+    """So Cong Nghe da nang xong (tho ranh lai) -> quen node cham moc + dau 'het node', quet lai cay."""
+    from bot import build
+    m = getattr(ctx, "mem", None)
+    if not m or not m.fact(ctx.dev.idx, LAB_BUILDING):
+        return
+    ctx.ensure_city()
+    if (build.builder_state(ctx)[0] or 0) > 0:
+        log.info("Nghien cuu: So Cong Nghe da nang xong -> xet lai moi node")
+        for k in (LAB_BUILDING, EXHAUSTED, LAB_WANTED, SKIP_FACT, REC_CAPPED_FACT):
+            m.set_fact(ctx.dev.idx, k, None)
+
+
+def exhausted_now(e, sig, now, ttl_s):
+    """(ham thuan) Vua quet het cay ma cap nha chinh / So Cong Nghe chua doi -> True (khong mo lai)."""
+    return isinstance(e, dict) and e.get("sig") == sig and now - float(e.get("at") or 0) < ttl_s
 
 
 def start_buttons(ctx, img):
@@ -285,6 +379,9 @@ def node(ctx, depth=0, max_depth=4):
             return "unknown"
     go = start_buttons(ctx, img)
     if go and lab_capped(img, go[0][1]):
+        jump = lab_jump_xy(img, go[0][1]) if getattr(ctx, "lab_go", False) else None
+        if jump:
+            return go_lab(ctx, jump)
         # chu du an 2026-11-29: node can So Cong Nghe cap cao hon (nut do "Nhay") -> KHONG bam "Nghien cuu" (truoc day
         # bam roi nut van con -> coi la thieu tai nguyen -> nghi 1-6 h); lui ve node cu / doi tab
         log.info("Nghien cuu: node cham moc So Cong Nghe (dieu kien do + 'Nhay') -> bo, lam node khac")
@@ -622,6 +719,10 @@ def pick_and_start(ctx, rc):
                 page += 1
             if page >= rc.get("pages_per_branch", 4) or capped >= rc.get("capped_per_branch", 4):
                 tree = tree_mark_scanned(tree, tab, time.time(), hq)   # het nhanh ma khong bat dau duoc node nao
+        if m and any(":" in k for k in skips):
+            m.set_fact(ctx.dev.idx, EXHAUSTED, {"at": time.time(), "sig": m.fact(ctx.dev.idx, SIG_FACT)})
+            if not m.fact(ctx.dev.idx, LAB_WANTED):
+                m.set_fact(ctx.dev.idx, LAB_WANTED, {"at": time.time(), "retry": 0})
         log.info("Nghien cuu: khong con node x<y nao (khong ghi 'dang ranh' vi co the doc sai)")
         return 0
     finally:
@@ -655,6 +756,12 @@ def run(ctx):
         log.info("Xuong kien truc cap %d < %d - chua co Vien nghien cuu, bo qua", hq, rc.get("min_hq", 7))
         return 0
     now = time.time()
+    recheck_after_lab(ctx)
+    if m:
+        fresh_skips(ctx, now)               # cap nhat dau hieu cap nha chinh / So Cong Nghe truoc khi so
+        if exhausted_now(m.fact(ctx.dev.idx, EXHAUSTED), m.fact(ctx.dev.idx, SIG_FACT), now, rc.get("tree_ttl_h", 3) * 3600):
+            log.info("Nghien cuu: vua quet het cay, moi node cho So Cong Nghe len cap - khong mo")
+            return 0
     if m and all_idle(m.fact(ctx.dev.idx, TREE_FACT), fresh_skips(ctx, now), rc.get("branch_order", [0, 1, 2]), now,
                       rc.get("tree_ttl_h", 3) * 3600, m.fact(ctx.dev.idx, "hq_level")):
         log.info("Nghien cuu: moi nhanh vua quet xong, khong con node lam duoc - khong mo Vien nghien cuu")
