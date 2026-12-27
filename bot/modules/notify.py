@@ -890,7 +890,8 @@ def intel(ctx, max_n):
         log.info("Tinh bao: da het quan doan ranh trong luot ghe nay -> bo qua (khong quet, khong chon ghim)")
         return 0
     from bot import intel_watch
-    wait = intel_watch.empty_until(getattr(ctx, "mem", None), ctx.dev.idx, time.time())
+    recheck = ctx.cfg.get("notify", {}).get("intel_recheck_min", 60) * 60       # 27/12: da toi day thi nhin lai bang moi gio
+    wait = intel_watch.empty_until(getattr(ctx, "mem", None), ctx.dev.idx, time.time(), recheck)
     if wait:      # chu du an 16/12: lan truoc da lam het ghim -> cho toi gio "Lam moi lan sau" doc tren bang
         log.info("Tinh bao: da lam het ghim, cho lam moi luc %s - bo qua", time.strftime("%H:%M", time.localtime(wait)))
         return 0
@@ -1024,7 +1025,13 @@ def intel(ctx, max_n):
                     done_scan = max(done_scan, 1)       # het gio uoc luong -> quet them 1 lan
                 continue
             # 16/12: khong con ghim lam duoc (khong phai vi het quan doan / quan vua gui chua xong) -> cho lam moi
-            if not legion_left and not marched and not busy and w <= 0:
+            # 27/12 (chu du an): nhan qua 1 nhiem vu co the moc them ghim -> con ghim mo (quan dang toi, chua nhan qua; #1
+            # 08:15 bi khoa toi 15:00) hay viec dang do thi luot ghe sau phai nhin lai, khong khoa
+            moving = any(IR.faded_pin(img, p[0], p[1]) for p in bases)
+            if legion_left or marched or busy or w > 0 or moving:
+                if intel_watch.mark_empty(ctx, pending=True):
+                    log.info("Tinh bao: con nhiem vu dang do (quan dang di / cho quan) -> luot ghe sau nhin lai, nhan qua")
+            else:
                 left = pins_left(ctx, img, heads)
                 t = intel_watch.mark_left(ctx, nc) if left else None
                 if t:
@@ -1033,7 +1040,7 @@ def intel(ctx, max_n):
                     break
                 t = intel_watch.mark_empty(ctx)
                 if t:
-                    log.info("Tinh bao: het ghim lam duoc -> khong mo lai toi %s (Lam moi lan sau) | con lai tren ban do: %s",
+                    log.info("Tinh bao: het ghim lam duoc -> cho moc co ghim moi %s | con lai tren ban do: %s",
                              time.strftime("%H:%M", time.localtime(t)), ", ".join(h.cls for h in heads) or "khong")
             break
         e = energy(ctx)

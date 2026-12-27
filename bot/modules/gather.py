@@ -565,7 +565,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         return NO_TROOPS
     img = ctx.shot()
     load = read_load(img, g)
-    travel = ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
+    travel = read_travel(img, g)
     log.info("  mo %s cap %d: con %s (doc %s, %s), tai trong doi %s, di mat %ss", rtype, level, amount, read,
              src or "-", load, travel)
     if src == "bang" and read != amount:
@@ -608,7 +608,7 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.back_out()
         return OWN
     disp = {"type": rtype, "level": level, "amount": amount, "load": load, "travel": travel, "t": now,
-            "xy": list(xy) if xy else None, "tab": tab}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
+            "xy": list(xy) if xy else None, "tab": tab, "heroes": read_heroes(img)}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
     ctx.tap_tpl("gather/btn_march", wait=2.0)
     img = ctx.shot()
     contested = ctx.v.has("gather/dlg_contested") and ctx.v.find(img, "gather/dlg_contested")
@@ -638,9 +638,46 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.back_out()
         return FULL if kind == "march_full" else NO_TROOPS
     ctx.last_dispatch = disp          # chi ghi khi THAT SU da gui (khong con bang / hop thoai)
+    predict_return(ctx, disp)
     record_dispatch(ctx, disp)
     remember_tile(ctx, disp)
     return OK
+
+
+def read_heroes(img):
+    """3 tuong cua doi tren man quan doan (bo tuong quyet dinh toc do thu thap) | None."""
+    try:
+        from bot import heroes
+        return heroes.read_combo(img)
+    except Exception as e:      # noqa: BLE001 - chi de hoc toc do, khong duoc chan gui quan
+        log.debug("doc tuong: %s", e)
+        return None
+
+
+def predict_return(ctx, d):
+    """Gio ve (epoch) tinh ngay luc gui = gui + 2 x thoi gian di + tru luong / toc do | None. Ghi vao d['pred_*']."""
+    m = _mem(ctx)
+    if not (m and d.get("travel") and d.get("level")):
+        return None
+    try:
+        from bot import gather_dur
+        p = gather_dur.rate_predict(m, ctx.dev.idx, d["type"], d["level"], d.get("tab"),
+                                    ctx.cfg.get("gather", {}).get("mine_caps"), d.get("heroes"), d.get("amount"))
+    except Exception as e:      # noqa: BLE001
+        log.debug("du doan gio ve: %s", e)
+        return None
+    if not p:
+        return None
+    d["pred_done"] = d["t"] + d["travel"] + p[0]
+    d["pred_return"] = d["pred_done"] + d["travel"]
+    log.info("  du doan ve luc %s (thu thap %d phut, he so theo %s)",
+             time.strftime("%H:%M:%S", time.localtime(d["pred_return"])), round(p[0] / 60), p[1])
+    return d["pred_return"]
+
+
+def read_travel(img, g):
+    """Thoi gian di (giay) tren man quan doan | None."""
+    return ocr.seconds(ocr.text(img, tuple(g.get("travel_roi", [350, 905, 72, 15])), "0123456789:"))
 
 
 def _dispatches(ctx):
@@ -673,6 +710,7 @@ def record_dispatch(ctx, d):
          "amount": d.get("amount"), "load": d.get("load"), "travel": d.get("travel"), "provisional": True}
     if d.get("travel"):
         m["arrive_at"] = t + d["travel"]
+    m.update({k: d[k] for k in ("pred_done", "pred_return") if d.get(k)})
     cur = st.inst(ctx.dev.idx)
     disp = [x for x in (cur.get("dispatches") or []) if t - x.get("t", 0) < 86400][-9:] + [dict(d)]
     st.update(ctx.dev.idx, marches=(cur.get("marches") or []) + [m], dispatches=disp,
@@ -850,11 +888,26 @@ def hold(ctx, rtype, lv, result):
         m.set_fact(ctx.dev.idx, HOLD_KEY.format(rtype, lv), [round(until), kind])
 
 
+def _mine_secs(ctx, rtype, lv):
+    """Thoi gian vet mo theo toc do da hoc cua tai khoan (+5 % vi chua biet doi nao di) | None (dung bang du phong)."""
+    try:
+        from bot import gather_dur
+        p = gather_dur.rate_predict(_mem(ctx), ctx.dev.idx, rtype, lv, None, ctx.cfg.get("gather", {}).get("mine_caps"))
+    except Exception as e:      # noqa: BLE001
+        log.debug("thoi gian vet mo: %s", e)
+        return None
+    return p[0] * 1.05 if p and p[1] != "goc" else None
+
+
 def skip_reason(ctx, rtype, lv, now=None):
     """Ly do bo (loai, cap) TRUOC khi mo bang tim kiem | None: dang tam bo (hold) hoac doi minh dang di toi mo do."""
     now = now or time.time()
     m = _mem(ctx)
     h = m.fact(ctx.dev.idx, HOLD_KEY.format(rtype, lv)) if m else None
+    from bot import war_recall
+    dead = war_recall.next_deadline(m, ctx.dev.idx, ctx.cfg, now) if m else None
+    if dead is not None and war_recall.too_long(lv, now, dead, secs=_mine_secs(ctx, rtype, lv)):
+        return "ve sau gio chien tranh (0h UTC)"      # 26/12: linh o ngoai mo se bi tan cong
     if h and h[0] > now:
         return f"tam bo ({h[1]}) toi {time.strftime('%H:%M', time.localtime(h[0]))}"
     d = gather_rules.own_target(_dispatches(ctx), rtype, lv, now)
@@ -989,9 +1042,14 @@ def war_blocked(ctx):
 
 def run(ctx, limit=None):
     """limit: gui toi da N doi roi dung (agent gui tung doi, xac minh tung lan - B4); None = toi khi day."""
+    from bot import scheduler
     g = ctx.cfg["gather"]
     if war_blocked(ctx):
         log.info("Thu thap: ngay chien tranh - khong gui quan thu thap")
+        m = _mem(ctx)
+        w = scheduler.war_window(m, ctx.dev.idx, ctx.cfg, time.time()) if m else None
+        if w:       # agent cuoi luot khong doi gui nua (26/12: ghe #11 lai moi 2,5 phut suot cua so)
+            m.set_fact(ctx.dev.idx, "gather_war_until", w.end)
         return 0
     if limit is None:                  # P13b: mo lien minh hoan tu buoc lien minh -> gui cuoi luot, ngay truoc thu thap
         try:

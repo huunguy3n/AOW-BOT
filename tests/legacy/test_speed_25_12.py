@@ -9,7 +9,7 @@ from aowbot.application import execute
 from aowbot.application.execute import ActionResult, SessionDeps, Status, run_session
 from aowbot.domain.actions import ActionName
 from aowbot.infrastructure.legacy.actions import LegacyActionRunner
-from bot import build, deadspots, gather_rules
+from bot import build, gather_rules
 from bot.modules import research
 
 
@@ -103,22 +103,6 @@ def test_no_reobserve_after_failed_action(monkeypatch):
     log = types.SimpleNamespace(log_decision=lambda d, dry_run: 1, set_outcome=lambda i, o: None)
     run_session(None, SessionDeps(lambda: None, R(), log, None))
     assert ran == [ActionName.LEGACY_BUILD, ActionName.DISPATCH_GATHER, ActionName.OBSERVE_MARCHES]
-
-
-def test_icon_memory_ignores_moving_background():
-    ctx = types.SimpleNamespace(cfg={}, mem=Mem(), dev=types.SimpleNamespace(idx=3))
-    s = deadspots.Spots(ctx, "reddots", half=16, off=(-18, 18))
-    rng = np.random.default_rng(1)
-    icon = cv2.resize(rng.integers(0, 255, (6, 6, 3), np.uint8), (40, 40))
-
-    def shot():
-        img = rng.integers(0, 255, (960, 540, 3), np.uint8)
-        img[170:210, 488:528] = icon
-        return img
-    s.note(shot(), 526, 172, False)
-    assert not s.dead(shot(), 526, 172)
-    s.note(shot(), 526, 172, False)
-    assert s.dead(shot(), 526, 172)
 
 
 def test_jump_building_under_green_arrow():

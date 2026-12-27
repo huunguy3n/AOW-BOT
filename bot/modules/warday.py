@@ -111,6 +111,16 @@ def known_until(state, left, recorded, now):
     return recorded if recorded and recorded > now else None
 
 
+def recorded_until(ctx, c):
+    """Han khien da biet trong tri nho: CA han doc tren man hinh (shield_until) lan han ghi luc bat - cung nguon voi lich.
+    Truoc 27/12 chi dung han ghi luc bat -> khien nguoi choi tu bat (#12, 3 ngay) coi nhu khong co."""
+    mem = getattr(ctx, "mem", None)
+    if not mem:
+        return None
+    from bot import scheduler
+    return scheduler.shield_until(mem, ctx.dev.idx, c)
+
+
 def run(ctx):
     c = wcfg(ctx.cfg)
     if not c["enabled"]:
@@ -144,9 +154,16 @@ def ensure(ctx, c, days, now, why=""):
     from bot.modules import defense
     mem, idx = getattr(ctx, "mem", None), ctx.dev.idx
     state, left = screen_shield(ctx)
-    recorded = _num(mem.fact(idx, "war_shield_until")) if mem else None
     peace_at = _num(mem.fact(idx, "peace_at")) if mem else None
-    plan = W.shield_plan(now, days, known_until(state, left, recorded, now), c, peace_at)
+    plan = W.shield_plan(now, days, known_until(state, left, recorded_until(ctx, c), now), c, peace_at)
+    if plan.action and state != "off":
+        # 26/12 (#12: khien 3 ngay con 47 h bi khien 1h de mat): man hinh CO khien ma khong doc duoc gio -> mo bang doc cho
+        # chac truoc khi dung bat cu gi (khien moi THAY khien cu, khong cong don)
+        real = defense.recheck_left(ctx)
+        if real:
+            if mem:
+                mem.set_fact(idx, "shield_until", now + real)
+            plan = W.shield_plan(now, days, W.peace_override(c, now + real, now, peace_at), c, peace_at)
     log.info("Ngay chien tranh%s: %s", why, plan.why)
     if plan.action == "peace":
         if defense.peace(ctx) == "peace":
@@ -165,7 +182,7 @@ def ensure(ctx, c, days, now, why=""):
         # 12/12 (chu du an): Hiep uoc dang chay (chuan bi 1h roi bao ho 8h) -> chi khien 1h che luc chuan bi; hong thi
         # thu lai lan ghe sau, KHONG mua 12h (het Hiep uoc moi bat khien 12h)
         ok = defense.shield(ctx, hours=1, allow_buy=bool(c["buy_gems"]), extend=True, cap=c["gem_cap"],
-                            src=defense.WAR_SRC) == "shielded"
+                            src=defense.WAR_SRC) in ("shielded", "active")
         if ok and mem:
             end = (peace_at or now) + (float(c["peace_prep_min"]) * 60 + float(c["peace_hours"]) * 3600)
             mem.set_fact(idx, "war_shield_until", end)
@@ -176,6 +193,9 @@ def ensure(ctx, c, days, now, why=""):
     elif plan.action != "shield":
         return 0
     hours = defense.war_shield(ctx, plan.need_s, bool(c["buy_gems"]), c["gem_cap"])
+    if hours == defense.COVERED:
+        log.info("Ngay chien tranh: khien dang co dai hon khien dinh dung - giu nguyen")
+        return 0
     if not hours:
         log.error("NGAY CHIEN TRANH: KHONG BAT DUOC KHIEN (thu moi dong khien) - can cu co the bi tan cong")
         return 0
@@ -196,8 +216,11 @@ def peace_bridge(ctx, c, now):
         return 0
     if mem:
         mem.set_fact(idx, "peace_at", now)
-    bridged = defense.shield(ctx, hours=1, allow_buy=bool(c["buy_gems"]), extend=True, cap=c["gem_cap"],
-                             src=defense.WAR_SRC) == "shielded"
+    for _ in range(2):      # 26/12 (#11): bat hong -> thu lai ngay 1 lan, khong de ho ca gio chuan bi
+        bridged = defense.shield(ctx, hours=1, allow_buy=bool(c["buy_gems"]), extend=True, cap=c["gem_cap"],
+                                 src=defense.WAR_SRC) in ("shielded", "active")
+        if bridged:
+            break
     prep, hours = float(c["peace_prep_min"]) * 60, float(c["peace_hours"]) * 3600
     until = now + prep + hours if bridged else now
     if not bridged:

@@ -69,8 +69,11 @@ def candidates(state: AccountState, s: PlanSettings) -> list[Candidate]:
     stale = m.freshness in (Freshness.STALE, Freshness.UNKNOWN)
     out.append(Candidate(spec(ActionName.OBSERVE_MARCHES), mg, march_block is None and stale,
                          march_block or (None if stale else "du lieu hanh quan con moi"), 1.0))
+    war = _value(state, "gather_war_until")      # 26/12: bot cu ghi khi ngay chien tranh cam thu thap
     if march_block:
         dispatch_block: str | None = march_block
+    elif isinstance(war, (int, float)) and war > state.at:
+        dispatch_block = "ngay chien tranh: cam thu thap"
     elif stale:
         dispatch_block = f"du lieu hanh quan {m.freshness.value} - quan sat lai truoc"
     elif m.availability is None or m.availability.free == 0:

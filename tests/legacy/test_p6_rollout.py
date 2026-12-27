@@ -21,7 +21,6 @@ def test_agent_never_removes_gather_from_the_schedule():
     now = time.time()
     for switch in (False, True):
         assert "gather" in scheduler.decide_one(SchedMem(), 0, ORDER, ON, sched_cfg(switch), now).steps
-        assert "gather" in scheduler.piggyback_steps(SchedMem(), 0, ORDER, ON, sched_cfg(switch), now)
 
 
 class Store:

@@ -13,11 +13,12 @@ import json, time
 from dataclasses import dataclass, field
 
 from aowbot.domain import builders as builders_dom, marches, warday
-from bot import hqlevel, stepgate
+from bot import hqlevel, intel_watch, stepgate
 
 DEFAULTS = {"max_gap_min": 240, "min_gap_min": 10, "batch_window_min": 5, "idle_check_min": 15,
             "gather_retry_min": 60, "unknown_return_min": 60, "build_every_min": 120, "research_every_min": 120, "extra_every_min": 180, "tutorial_every_min": 30,
-            "research_hq_min": 7, "daily_reset_utc": 0, "intel_priority_hq": 15}
+            "research_hq_min": 7, "daily_reset_utc": 0, "intel_priority_hq": 15,
+            "empty_cap_min": 60}
 
 
 @dataclass
@@ -113,15 +114,21 @@ def plan_gather(mem, idx, sc, now, cfg=None):
                             [(d, c) for _, d, c, _ in timers], now,
                             typical_return_s(mem, idx, sc["unknown_return_min"] * 60))
     cands = []
-    if free > 0:  # co doi ranh: vua gui ma van ranh (khong co mo vua tai trong / het linh) -> cho gather_retry_min
+    keep = mem.fact(idx, "rebels_reserve") or 0      # doi de danh cho phan quan khong phai viec cua thu thap
+    if free > keep:  # co doi ranh: vua gui ma van ranh (khong co mo vua tai trong / het linh) -> cho gather_retry_min
         t, _, _ = _last(mem, idx, "gather")
-        cands.append(((t or 0) + sc["gather_retry_min"] * 60, f"{free} doi ranh", True))
+        # 26/12 (chu du an: "ghe ma khong co gi lam gay ton tai nguyen"): lan truoc gui 0 doi -> gian x2
+        zeros = zero_streak(mem.query("SELECT ret FROM runs WHERE inst=? AND step='gather' ORDER BY started DESC LIMIT 6", (idx,)))
+        gap = sc["gather_retry_min"] * 60
+        if zeros:
+            gap = min(max(gap, sc["min_gap_min"] * 60) * 2 ** zeros, max(gap, sc["build_every_min"] * 60))
+        cands.append(((t or 0) + gap, f"{free} doi ranh" + (f", {zeros} lan truoc khong gui duoc" if zeros else ""), True))
     if nxt:  # doi dang di som nhat ve thanh (dong ho that, hoac uoc luong cho doi khong doc duoc dong ho)
         cands.append(nxt)
-    arr = mem.timers(idx, "arrive:")
-    if arr:  # chu du an 2026-11-21: tat ca doi toi mo -> dang nhap doc gio thu thap xong (chi hien khi da toi mo)
-        last_arr = arr[-1][1] + 60
-        cands.append((last_arr, f"doi toi mo {_hhmm(arr[-1][1])}: doc gio thu thap", True))
+    # 26/12: khong ghe chi de doc gio thu thap luc doi toi mo nua (truoc: luat 21/11, 109 luot / 36 gio) - gio ve lay tu
+    # thoi gian thu thap da hoc (gather_dur) / uoc luong (typical_return_s)
+    if not cands:
+        return Plan(False, None, "khong co doi nao gui duoc")
     at, why, conf = min(cands)
     return Plan(at <= now, at, why, confident=conf)
 
@@ -234,8 +241,8 @@ def plan_build(mem, idx, sc, now, step, cfg=None):
     if tm:
         return Plan(tm[0][1] <= now, tm[0][1], f"xay xong {_hhmm(tm[0][1])}")
     t, _, _ = _last(mem, idx, step)
-    at = (t or 0) + sc["build_every_min"] * 60
-    return Plan(at <= now, at, "kiem tra xay (chu ky)", confident=False)
+    # 26/12: khong biet co viec thi khong keo may len chi de kiem tra - chay kem luot ghe khac (at None, confident False)
+    return Plan((t or 0) + sc["build_every_min"] * 60 <= now, None, "kiem tra xay (chay kem)", confident=False)
 
 
 def plan_research(mem, idx, sc, now):
@@ -276,12 +283,11 @@ def plan_research(mem, idx, sc, now):
                 pass
             streak += 1
         base = sc["min_gap_min"] * 60
-        gap = min(base * 2 ** (streak // 2), max(base, sc["research_every_min"] * 60))
+        gap = min(base * 2 ** streak, max(base, sc["research_every_min"] * 60))
         at = max((t or 0) + gap, now - 1)
         return Plan(at <= now, at, f"hang nghien cuu ranh ({q[0]}/{q[1]})"
                     + (f", {gap // 60:.0f} phut/lan sau {streak} lan khong bat dau duoc" if streak >= 2 else ""))
-    at = (t or 0) + sc["research_every_min"] * 60
-    return Plan(at <= now, at, "kiem tra nghien cuu (chu ky)", confident=False)
+    return Plan((t or 0) + sc["research_every_min"] * 60 <= now, None, "kiem tra nghien cuu (chay kem)", confident=False)
 
 
 # ---------- phan quan tap kich ----------
@@ -313,6 +319,18 @@ def rebels_ready(mem, idx, cfg=None, now=None):
     if done >= rc.get("daily_target", 5):
         return False, f"da du {done}/{rc.get('daily_target', 5)} luot hom nay"
     return True, f"{done}/{rc.get('daily_target', 5)} luot hom nay"
+
+
+def plan_intel(mem, idx, now, cfg=None):
+    """26/12: bang Tinh bao da lam het, biet gio lam moi (fact intel_empty_until) -> do la lich that: ghe dung luc do.
+    None = chua biet / da ghe sau moc -> chay kem nhu cu."""
+    at = _fnum(mem.fact(idx, "intel_empty_until"))
+    t, _, _ = _last(mem, idx, "intel")
+    if at is None or (t and t >= at):
+        return None
+    # 27/12: dang cho moc ma da qua intel_recheck_min tu lan nhin gan nhat -> chay KEM luot ghe da co (confident False)
+    every = ((cfg or {}).get("notify") or {}).get("intel_recheck_min", 60) * 60
+    return Plan(at <= now, at, f"Tinh bao co ghim moi {_hhmm(at)}", confident=not intel_watch.recheck_due(mem, idx, now, every))
 
 
 def plan_rebels(mem, idx, sc, now, cfg=None):
@@ -399,6 +417,29 @@ def stamina_due(mem, idx, cfg, now):
         or timed_login_due(mem, idx, cfg, now)
 
 
+WAR_RETRY_S = 120      # ngay chien tranh, khien da / sap het ma lan ghe truoc khong bat duoc -> ghe lai sau N giay
+
+
+def shield_until(mem, idx, c):
+    """Han khien dang biet (doc man hinh / ghi luc bat), da tinh viec Hiep uoc chuan bi xong thi ghi de. None = chua biet."""
+    peace_at, out = _fnum(mem.fact(idx, "peace_at")), []
+    for key in ("shield_until", "war_shield_until"):
+        t = _fnum(mem.fact(idx, key))
+        if t is not None:
+            seen = mem.query("SELECT seen_at FROM facts WHERE inst=? AND key=?", (idx, key))
+            out.append(warday.peace_override(c, t, seen[0][0] if seen else None, peace_at))
+    return max(out, default=None)
+
+
+def war_uncovered(mem, idx, cfg, now):
+    """Ngay chien tranh ma khien da het / sap het -> True: khong cho min_gap (26/12 #11 ho khien, hen lai 10 phut sau)."""
+    c = war_cfg(cfg)
+    if not c["enabled"]:
+        return False
+    sp = warday.shield_plan(now, war_days(mem, idx, cfg, now), shield_until(mem, idx, c), c, _fnum(mem.fact(idx, "peace_at")))
+    return sp.action is not None and war_window(mem, idx, cfg, now) is not None
+
+
 def plan_warday(mem, idx, sc, now, cfg=None):
     """Keo may len dung moc the luc (0h/8h/15h UTC) va dung gio can bat/gia han khien ngay chien tranh."""
     c = war_cfg(cfg)
@@ -413,8 +454,7 @@ def plan_warday(mem, idx, sc, now, cfg=None):
                                         c["timed_login_delay_min"])
         if at is not None:
             cands.append((at, "dang nhap hen gio " + _hhmm_utc(at)))
-    until = max([x for x in (_fnum(mem.fact(idx, "shield_until")), _fnum(mem.fact(idx, "war_shield_until")))
-                 if x is not None] or [0.0]) or None
+    until = shield_until(mem, idx, c)
     sp = warday.shield_plan(now, war_days(mem, idx, cfg, now), until, c, _fnum(mem.fact(idx, "peace_at")))
     if sp.at is not None:
         cands.append((sp.at, sp.why))
@@ -449,7 +489,14 @@ def plan_step(mem, idx, step, sc, now, enabled, cfg=None):
         return plan_shield(mem, idx, now, cfg)
     if step in warday.BLOCK_STEPS and war_blocks(mem, idx, step, cfg, now):
         w = war_window(mem, idx, cfg, now)
+        from bot import war_recall     # 26/12: doi o mo ve sau gio G -> ghe de goi ve
+        last = _fnum(mem.fact(idx, war_recall.AT_FACT)) or 0
+        if war_recall.late_marches(war_recall.seen_marches(mem, idx), now, w.day - 60 * war_cfg(cfg)["recall_margin_min"]):
+            at = max(now, last + war_recall.RETRY_S)
+            return Plan(at <= now, at, "ngay chien tranh: goi quan thu thap ve")
         return Plan(False, w.end, "ngay chien tranh: cam thu thap")
+    if step == "intel":
+        return plan_intel(mem, idx, now, cfg)
     if step == "rebels":
         return plan_rebels(mem, idx, sc, now, cfg)
     if step == "gather":
@@ -591,6 +638,25 @@ def with_build_steps(mem, idx, steps, names, order, cfg, now):
     return sorted(set(steps) | set(add), key=lambda n: pos.get(n, 99))
 
 
+NOT_WORK = ("observe", "reddots", "heal", "warday")   # tra > 0 khong chung to luot ghe co viec
+URGENT = ("warday", "shield")                          # khien / moc co dinh: khong bi gian
+
+
+def visit_gap_s(mem, idx, sc):
+    """26/12 (chu du an: "ghe ma khong co gi lam gay ton tai nguyen"): k luot ghe lien tiep gan nhat khong lam duoc viec gi
+    -> cach min_gap x 2^k, toi da empty_cap_min. Chan chung cho moi loai lich hen sai, luot nao co viec thi ve min_gap."""
+    done = {}
+    for visit, step, ret in mem.query("SELECT visit, step, ret FROM runs WHERE inst=? ORDER BY started DESC LIMIT 150", (idx,)):
+        try:
+            v = float(ret) if ret not in (None, "", "null") else 0.0
+        except (TypeError, ValueError):
+            v = 0.0 if step in NOT_WORK or ret == "{}" else 1.0
+        done[visit] = done.get(visit, False) or (v > 0 and step not in NOT_WORK)
+    k = next((i for i, ok in enumerate(done.values()) if ok), len(done))
+    base = sc["min_gap_min"] * 60
+    return min(base * 2 ** min(k, 6), max(base, sc["empty_cap_min"] * 60))
+
+
 def decide_one(mem, idx, order, enabled, cfg, now):
     """-> Visit (at co the > now = chua toi luc)."""
     sc = sched_cfg(cfg)
@@ -610,7 +676,11 @@ def decide_one(mem, idx, order, enabled, cfg, now):
     why = [f"{n}: {p.why}" for n, p in trig.items() if p.at is not None and p.at <= max(at, soon)]
     full = cap <= max(at, now) and not why
     if last is not None:
-        at = max(at, last + sc["min_gap_min"] * 60)
+        fast = [p.at for n, p in trig.items() if p.at is not None and (n in URGENT or "goi quan" in p.why)]
+        at = max(at, last + visit_gap_s(mem, idx, sc))
+        if fast:
+            floor = WAR_RETRY_S if "warday" in trig and war_uncovered(mem, idx, cfg, now) else sc["min_gap_min"] * 60
+            at = min(at, max(min(fast), last + floor))
     if full:
         why = [f"tran an toan {sc['max_gap_min']} phut khong ghe"]
         steps = [n for n in names if n not in backoff]
@@ -632,28 +702,6 @@ def decide_one(mem, idx, order, enabled, cfg, now):
             steps = with_build_steps(mem, idx, steps, names, order, cfg, now)   # P13e-3
         steps = with_intel_step(mem, idx, steps, names, order, cfg, now)        # P13l
     return Visit(idx, at, steps, "; ".join(why) or "khong ro", full)
-
-
-def piggyback_steps(mem, idx, order, enabled, cfg, now):
-    """May DA BAT san (lan ghe agent): buoc cu toi han trong cua so gop + buoc chay kem (reddots, chu ky rieng).
-    Vi sao: lan ghe agent tung chi gui quan roi tat may -> cham do / qua bi bo qua du may da ton ~70 s khoi dong."""
-    sc = sched_cfg(cfg)
-    names = [n for n in order if enabled.get(n)]
-    soon = now + sc["batch_window_min"] * 60
-    out = []
-    for n in names:
-        if mem.backoff_until(idx, n) > now or stepgate.planned_skip(mem, idx, n, cfg, now):
-            continue
-        p = plan_step(mem, idx, n, sc, now, enabled, cfg)
-        if p is None:
-            if (n in ALWAYS or loot_pending(mem, idx, n, cfg, now) or rally_due(mem, idx, n, cfg, now) or mine_due(mem, idx, n, now)
-                    or extra_due(mem, idx, n, sc, now)
-                    or (n in STAMINA_STEPS and stamina_due(mem, idx, cfg, now))):
-                out.append(n)
-        elif p.ready or (p.at is not None and p.at <= soon) or not p.confident:
-            out.append(n)
-    out = with_build_steps(mem, idx, out, names, order, cfg, now) if out else out
-    return with_intel_step(mem, idx, out, names, order, cfg, now)
 
 
 def pick_due(due, ends, newbies, host_of):

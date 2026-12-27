@@ -4,8 +4,11 @@ cua doi dang di toi mo (khong can ghe luc doi toi mo de doc gio) va hen ghe lai 
 import statistics
 import time
 
+from aowbot.domain import gathertime
+
 WINDOW_S = 14 * 86400
 MIN_SAMPLES = 2
+RATE_CONF = 0.7                  # do tin khi tinh theo he so da lap lai (>= marches.CONFIDENT)
 SANE = (60.0, 12 * 3600.0)       # giay: ngoai khoang nay la doc sai
 
 
@@ -50,29 +53,76 @@ def record(mem, inst, marches, now=None):
         secs = sample_secs(m)
         if secs is None:
             continue
-        cur = mem._exec("INSERT OR IGNORE INTO gather_secs(inst, at, depart, rtype, level, tab, load, secs) "
-                        "VALUES (?,?,?,?,?,?,?,?)",
+        cur = mem._exec("INSERT OR IGNORE INTO gather_secs(inst, at, depart, rtype, level, tab, load, secs, heroes) "
+                        "VALUES (?,?,?,?,?,?,?,?,?)",
                         (inst, now, round(float(m["depart_at"])), m["type"], int(m["level"]), tab_key(m.get("tab")),
-                         m.get("load"), round(secs)))
+                         m.get("load"), round(secs), m.get("heroes")))
         n += 1 if cur is not None and cur.rowcount else 0
     return n
 
 
+def cap_of(caps, rtype, level):
+    """Tru luong mo day (gather.mine_caps) | None."""
+    row = (caps or {}).get(rtype) or []
+    lv = int(level or 0)
+    return row[lv - 1] if 1 <= lv <= len(row) else None
+
+
+def samples(mem, inst, caps, now=None):
+    """Mau cu -> moi cua tai khoan (domain.gathertime.Sample)."""
+    rows = mem.query("SELECT rtype, level, tab, secs, heroes FROM gather_secs WHERE inst=? AND at>? ORDER BY depart",
+                     (inst, (now or time.time()) - WINDOW_S)) or []
+    return [gathertime.Sample(t, cap_of(caps, t, lv), secs, tab, h) for t, lv, tab, secs, h in rows if cap_of(caps, t, lv)]
+
+
+def rate_predict(mem, inst, rtype, level, tab, caps, heroes=None, amount=None, now=None):
+    """(giay, co so, do tin) | None: tru luong / toc do da hoc. 'goc' = chua biet he so -> do tin thap."""
+    p = gathertime.predict(samples(mem, inst, caps, now), rtype, amount or cap_of(caps, rtype, level), tab_key(tab), heroes)
+    return (p[0], p[1], 0.5 if p[1] in ("goc", "tai khoan") else RATE_CONF) if p else None
+
+
+def fitter(mem, inst, caps, now=None):
+    """-> ham fit cho marches.link_dispatches: (lan gui, giay thu thap) -> lech | None."""
+    sm = samples(mem, inst, caps, now)
+    memo = {}
+
+    def fit(d, secs):
+        t = d.get("type")
+        if t not in memo:
+            memo[t] = gathertime.known_coefs(sm, t)
+        return gathertime.fit_error(memo[t], t, d.get("amount") or cap_of(caps, t, d.get("level")), secs)
+    return fit
+
+
 def predict(mem, inst, rtype, level, tab, now=None):
-    """(secs, n, co_so) | None - du doan thoi gian thu thap cho lan gui cua may nay."""
+    """(secs, n, co_so) | None - cach cu (trung vi), chi con dung cho mo khong co trong bang tru luong."""
     now = now or time.time()
     rows = mem.query("SELECT rtype, level, tab, secs FROM gather_secs WHERE inst=? AND at>?", (inst, now - WINDOW_S)) or []
     return pick_secs([tuple(r) for r in rows], rtype, int(level), tab)
 
 
-def annotate(mem, inst, marches):
-    """Hang quan doan DANG DI toi mo (da biet toi luc nao) -> them pred_done = toi + thoi gian thu thap du doan (neu co du mau).
-    Lich ghe lai dung gio nay thay vi ghe luc toi mo de doc."""
+def annotate(mem, inst, marches, caps=None):
+    """Doi DANG DI toi mo, hoac dang thu thap ma khong doc duoc dong ho -> them pred_done = toi mo + thoi gian thu thap
+    (+ return_at de web hien). Lich ghe dung gio nay, khong ghe luc toi mo de doc."""
     for m in marches or []:
-        if m.get("state") != "marching" or not m.get("arrive_at") or not (m.get("type") and m.get("level")):
+        st = m.get("state")
+        if not (st == "marching" or (st == "gathering" and not m.get("gather_done"))) or not (m.get("type") and m.get("level")):
             continue
-        p = predict(mem, inst, m["type"], m["level"], m.get("tab"))
+        arr = m.get("arrive_at") or (m["depart_at"] + m["travel"] if m.get("depart_at") and m.get("travel") else None)
+        if not arr:
+            continue
+        p = rate_predict(mem, inst, m["type"], m["level"], m.get("tab"), caps, m.get("heroes"), m.get("amount"))
         if p:
-            m["pred_done"] = float(m["arrive_at"]) + p[0]
-            m["pred_n"], m["pred_basis"] = p[1], p[2]
+            m["pred_basis"] = p[1]
+            if p[2] > 0.5 and (st == "marching" or m.get("link") == "sure"):
+                m["pred_conf"] = p[2]
+        else:
+            p = predict(mem, inst, m["type"], m["level"], m.get("tab"))
+            if not p:
+                from bot.war_recall import MINE_MAX_S, MINE_S
+                p = (MINE_S.get(int(m["level"]), MINE_MAX_S), 0, "bang")
+            m["pred_basis"] = p[2]
+        m["pred_done"] = float(arr) + p[0]
+        if m.get("travel"):
+            m["pred_return"] = m["pred_done"] + float(m["travel"])
     return marches

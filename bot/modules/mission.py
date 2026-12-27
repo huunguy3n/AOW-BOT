@@ -65,6 +65,11 @@ PUZZLE_TAP = (-39, 29)                # tam manh nam trai-duoi cham do goc tren-
 PUZZLE_CHESTS = [(450, 320, 90, 420), (80, 790, 300, 90)]   # cot ruong phai + hang ruong duoi
 PUZZLE_FINAL = (400, 870, 140, 70)    # nut "Nhan" ruong toi thuong
 ALLOW["puzzle"] = [PUZZLE_ROI, *PUZZLE_CHESTS, PUZZLE_FINAL]
+# Chu du an 27/12 (anh #9 "Le hoi"): the thuong theo cap - cot trai Mien phi, cot phai "Hanh trinh vinh quang" tra phi (khoa).
+# CHI nut "Nhan" xanh cot phai (nhan phan mien phi). Khong "Tiep tuc nhan" (vang) / "Cap mua" / "+" / "Mo khoa" (deu tren y 480).
+PASS_ROI = (425, 480, 112, 478)
+ALLOW["pass"] = [PASS_ROI]
+PASS_PAGES = 8
 FREE_RX = r"mi\w{0,2}n ph"
 PAID = re.compile(r"₫|\bd\s?\d{3}|\d{3}[.,]?\d{3}\s*(d|vnd)|250\s?000|500\s?000|1\s?250\s?000|\bmua\b|the thong hanh|san kho bau")
 
@@ -478,6 +483,35 @@ def festival_skip(ctx, x, y, tol=12):
     return visit.seen(ctx, "festival") or visit.seen(ctx, "festival_gift") or festival_idle(ctx)
 
 
+def pass_screen(img):
+    """Ham thuan: tab "Le hoi" (the thuong theo cap)? Dau cot "Mien phi" tim + than cot trai tim + cot phai vang."""
+    def part(x, y, w, h, lo, hi, smin, vmin):
+        hsv = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
+        return float(((hsv[..., 0] >= lo) & (hsv[..., 0] <= hi) & (hsv[..., 1] >= smin) & (hsv[..., 2] >= vmin)).mean())
+    if not isinstance(img, np.ndarray) or img.shape[:2] != (960, 540):
+        return False
+    return (part(180, 434, 60, 30, 125, 142, 100, 170) >= 0.7 and part(185, 485, 50, 470, 125, 170, 50, 110) >= 0.8
+            and part(246, 485, 24, 470, 16, 26, 120, 130) >= 0.8)
+
+
+def pass_free(ctx):
+    """Tab "Le hoi": nhan moi cap da dat o cot Mien phi, cuon xuong toi khi het nut "Nhan" xanh. -> so lan nhan."""
+    n = 0
+    for page in range(PASS_PAGES):
+        img = ctx.shot()
+        if not pass_screen(img):            # bang la che man: khong bam / cuon mu
+            ctx.save_debug("festival_pass")
+            break
+        got = claim_safe(ctx, "pass", PASS_ROI, 6)
+        n += got
+        if page and not got:
+            break
+        ctx.dev.swipe(140, 860, 140, 560, 700)      # keo o cot trai (khong co nut), duoi 1 trang de khong sot dong
+        time.sleep(1.0)
+    log.info("Le hoi: the thuong theo cap - nhan %d muc cot Mien phi", n)
+    return n
+
+
 def festival_tab(ctx, tab_x=None):
     """Chu du an 21/12 (anh Le hoi Giang sinh): man su kien mo qua cham do (notify.hub) cung la Su menh nhung icon khac,
     truoc day quet chung -> cham thung dau "20K" tren goi TRA PHI (tuong la cham do, 9 lan / luot) va khong bao gio nhan
@@ -485,9 +519,12 @@ def festival_tab(ctx, tab_x=None):
       * tab "Qua ky dieu" (vua cham tab o tab_x, hoac thay ruong) -> CHI ruong Mien phi goc tren-trai.
       * tab co hang tab con "San kho bau | The thong hanh | Nhiem vu hang ngay" -> CHI tab Nhiem vu hang ngay: nut
         "Nhan" xanh (khong co ruong moc). Khong cham ban xuc xac / The thong hanh / goi gia tien.
+      * tab "Le hoi" (the thuong theo cap, 27/12) -> CHI nut "Nhan" xanh = phan Mien phi.
       * tab khac CUA SU KIEN NAY (24/12): 0, khong quet chung (truoc day bam vao muc tra phi / bi khoa).
     -> so lan nhan | None (khong phai man su kien: de hub quet nhu cu)."""
     img = ctx.shot()
+    if pass_screen(img):
+        return pass_free(ctx)
     g = ctx.v.find(img, "mission/gift_icon", roi=GIFT_ROI, th=GIFT_ICON_TH)
     if gift_screen(ctx, img) or (g and tab_x is not None and abs(g[0] - tab_x) <= 45):
         if visit.seen(ctx, "festival_gift"):

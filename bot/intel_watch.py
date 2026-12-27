@@ -308,10 +308,38 @@ def note_next(ctx, img, now=None):
     return t
 
 
-def empty_until(mem, idx, now):
-    """(ham tren tri nho) Bang da lam het ghim -> giay lam moi ke tiep (> now) | None."""
+# 27/12 (chu du an: "con ca dong dang cho", #1): game SINH THEM GHIM giua 2 lan "Lam moi lan sau" (07/15/23h VN). Do tren
+# intel_change 10-16/12, moi tai khoan: khoang chua 19h co ghim vang/tim moi 28/30, chua 03h 23/24; 11h chi 2/29.
+SPAWN_UTC = (12, 20)            # 19h, 03h VN
+SPAWN_SLACK_S = 300             # ghim co khi hien tre vai phut
+
+
+def next_spawn(now, hours=SPAWN_UTC):
+    """(ham thuan) Moc sinh ghim giua dot ke tiep (epoch, > now) | None."""
+    day = now // DAY * DAY
+    ts = [day + d * DAY + float(h) * 3600 + SPAWN_SLACK_S for d in (0, 1) for h in hours]
+    return int(min((t for t in ts if t > now), default=0)) or None
+
+
+def recheck_due(mem, idx, now, every_s):
+    """Lan nhin bang gan nhat da qua every_s giay (hoac chua ghi) -> luot ghe nay nhin lai du dang cho moc."""
+    at = mem.fact(idx, "intel_checked_at") if mem else None
+    return now - float(at or 0) >= every_s
+
+
+def empty_until(mem, idx, now, recheck_s=None):
+    """(ham tren tri nho) Bang da lam het ghim -> moc co ghim moi ke tiep (> now) | None. `recheck_s`: khoa chi co tac dung
+    chung nay giay ke tu lan nhin bang gan nhat (27/12)."""
     t = mem.fact(idx, "intel_empty_until") if mem else None
-    return t if t and float(t) > now else None
+    if not t or float(t) <= now or (recheck_s and recheck_due(mem, idx, now, recheck_s)):
+        return None
+    return t
+
+
+def _lock(ctx, t, now, pending=False):
+    ctx.mem.set_fact(ctx.dev.idx, "intel_checked_at", 0 if pending else int(now))
+    ctx.mem.set_fact(ctx.dev.idx, "intel_empty_until", t)
+    return t
 
 
 def mark_left(ctx, nc=None, now=None):
@@ -328,15 +356,17 @@ def mark_left(ctx, nc=None, now=None):
         return None
     t = int(min(now + float(nc.get("intel_left_retry_min", 20)) * 60, float(nxt) + 30))
     m.set_fact(ctx.dev.idx, "intel_left", {"refresh": int(nxt), "n": n + 1})
-    m.set_fact(ctx.dev.idx, "intel_empty_until", t)
-    return t
+    return _lock(ctx, t, now)
 
 
-def mark_empty(ctx, now=None):
-    """Lam het ghim lam duoc -> khong mo lai Tinh bao toi gio lam moi (doc tren bang). -> epoch | None."""
-    m = getattr(ctx, "mem", None)
+def mark_empty(ctx, now=None, pending=False):
+    """Lam het ghim lam duoc -> cho toi gio lam moi (doc tren bang) hoac moc sinh ghim giua dot, cai nao toi truoc.
+    `pending` (chu du an 27/12: nhan qua xong 1 nhiem vu co the MOC THEM ghim): con nhiem vu dang do / chua nhan qua ->
+    van hen moc, nhung moi luot ghe deu mo bang nhin lai."""
+    m, now = getattr(ctx, "mem", None), now or time.time()
     nxt = m.fact(ctx.dev.idx, "intel_next_refresh") if m else None
-    if not nxt or float(nxt) <= (now or time.time()):
+    if not nxt or float(nxt) <= now:
         return None
-    m.set_fact(ctx.dev.idx, "intel_empty_until", int(nxt) + 30)
-    return int(nxt) + 30
+    hours = ((getattr(ctx, "cfg", None) or {}).get("notify") or {}).get("intel_spawn_utc", SPAWN_UTC)
+    t = int(nxt) + 30
+    return _lock(ctx, min(t, next_spawn(now, hours) or t), now, pending)

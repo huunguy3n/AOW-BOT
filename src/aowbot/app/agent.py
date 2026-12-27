@@ -14,7 +14,7 @@ from aowbot.application.execute import SessionDeps, run_session
 from aowbot.application.scheduling import TimerRegistry
 from aowbot.application.world_view import build_account_state
 from aowbot.domain import rollout
-from aowbot.domain.events import Event
+from aowbot.domain.events import Event, EventType
 from aowbot.infrastructure.clock import SystemClock
 from aowbot.infrastructure.legacy.actions import LegacyActionRunner
 from aowbot.infrastructure.locks import AccountLock
@@ -40,6 +40,12 @@ class AgentHooks:
 
     def due_event(self, idx: int) -> Event | None:
         return self._coord.due_event(idx) if self.enabled(idx) else None
+
+    def visit_event(self, idx: int) -> Event | None:
+        """26/12: agent khong tu keo may len nua; may da ghe theo lich thi chay cuoi luot, ke ca khi chua co su kien den han."""
+        if not self.enabled(idx):
+            return None
+        return self._coord.due_event(idx) or Event(idx, EventType.MANUAL, "visit", self._clock.now(), "runner")
 
     def next_at(self, idx: int) -> float | None:
         return self._coord.next_at(idx) if self.enabled(idx) else None

@@ -13,7 +13,7 @@ import cv2
 
 from bot import heroes, ocr
 
-log = logging.getLogger("bot")
+log = logging.getLogger("aow")
 
 FACT = "rebels_combos"              # {"pending": [{at, lv, combo, power, n}], "lost": {combo: {cap: {at, power}}}}
 WIN_S = (30, 900)                   # bao cao den sau Xuat chinh trong khoang nay
@@ -63,8 +63,9 @@ def settle_one(p, reports):
     """1 lan danh dang cho + bao cao Co giap [{'t', 'lv', 'res'}] -> 'win' | 'lose' | None. Nhieu bao cao trai nhau (tap ket
     cua nguoi khac) -> chi tin bao cao dung gio tu mo tap ket; van trai nhau -> None."""
     c = [r for r in reports if r["res"] and WIN_S[0] <= r["t"] - p["at"] <= WIN_S[1] and r["lv"] == p["lv"]]
-    if len({r["res"] for r in c}) > 1:
-        c = [r for r in c if OWN_S[0] <= r["t"] - p["at"] <= OWN_S[1]]
+    own = [r for r in c if OWN_S[0] <= r["t"] - p["at"] <= OWN_S[1]]     # 26/12: mot lan ghe gui nhieu doi cung cap
+    if own or len({r["res"] for r in c}) > 1:
+        c = own
     res = {r["res"] for r in c}
     return res.pop() if len(res) == 1 else None
 

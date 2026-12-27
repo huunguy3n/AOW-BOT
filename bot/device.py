@@ -576,6 +576,10 @@ class Device:
         except Exception:
             return True
 
+    def start_app(self, pkg):
+        """Mo game thang bang ADB (26/12: 'ldconsole runapp' khong an ~80 lan / ngay, co luc ca 2 lan)."""
+        self._cmd("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
+
     def force_stop(self, pkg):
         """Dung game (KHONG xoa du lieu - khac 'pm clear')."""
         self._cmd("shell", "am", "force-stop", pkg)

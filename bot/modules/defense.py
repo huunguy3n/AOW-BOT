@@ -226,12 +226,32 @@ ACTIVE_RX = re.compile(r"(?:(\d{1,2})d:?)?(\d{1,2}):(\d{2}):(\d{2})")
 
 
 def active_left(text):
-    """Chu dong 'Thoi gian co hieu luc' ('2d:05:54:58' / '05:54:58' / '00:00:00') -> giay | None (khong doc duoc)."""
-    m = ACTIVE_RX.search((text or "").replace(" ", ""))
+    """Chu dong 'Thoi gian co hieu luc' ('2d:05:54:58' / '05:54:58' / '00:00:00') -> giay | None (khong doc duoc).
+    27/12: chu 'd' hay bi doc thanh so ('1d:23:17:01' -> '14:23:17:01', tung bi hieu la 14 gio) va truoc no hay dinh so rac
+    ('62d') -> 4 nhom so = co ngay, so ngay la MOT chu so (khien dai nhat 3 ngay)."""
+    t = (text or "").replace(" ", "")
+    m = re.search(r"(\d{1,3})(d?):(\d{2}):(\d{2}):(\d{2})", t)
+    if m:
+        n = m.group(1)
+        d = int(n[-1] if m.group(2) or len(n) == 1 else n[-2])
+        h, mi, s = (int(g) for g in m.groups()[2:])
+        if d > 3 or h > 23 or mi > 59 or s > 59:
+            return None
+        return d * 86400 + h * 3600 + mi * 60 + s
+    m = ACTIVE_RX.search(t)
     if not m:
         return None
     d, h, mi, s = (int(g) if g else 0 for g in m.groups())
     return d * 86400 + h * 3600 + mi * 60 + s
+
+
+KEEP_SLACK_S = 300
+COVERED = -1        # war_shield: khien dang co dai hon moi dong khien dinh dung
+
+
+def keeps_longer(left, hours):
+    """Ham thuan: khien moi THAY khien cu (khong cong don) -> khien dang co con >= `hours` gio thi dung chi lam NGAN di."""
+    return left is not None and left + KEEP_SLACK_S >= hours * 3600
 
 
 def verified(left_before, left_after, hours, gems_before, gems_after, price):
@@ -240,7 +260,12 @@ def verified(left_before, left_after, hours, gems_before, gems_after, price):
     if price and gems_before is not None and gems_after is not None and gems_before - gems_after >= price * 0.9:
         return True             # kim cuong bi tru that -> da mua (khong mua lap vi OCR thoi gian sai)
     if left_after is not None:
-        return left_after - (left_before or 0) >= hours * 3600 // 2
+        before = left_before or 0
+        # 26/12: khien moi THAY khien cu (khong cong don) -> con dung bang so gio cua khien moi cung la thanh cong
+        # 27/12: doc `before` sai (51797 thay vi 170 nghin) -> dung 1h xong bao hong roi dung them cai nua. Con dung N gio
+        # sau khi bam la da dung duoc (truoc khi bam da chan khien cu >= N gio: keeps_longer)
+        replaced = abs(left_after - hours * 3600) <= 300 and abs(left_after - before) > 60
+        return replaced or left_after - before >= hours * 3600 // 2
     return False
 
 
@@ -259,7 +284,10 @@ CONFIRM_RX = re.compile(r"x\w{0,2}c nh\w{0,2}n|\bdong y\b|\bok\b")
 
 
 BUY_DLG_RX = re.compile(r"mua va|xac nhan \w{0,4} ?mua|vat ph")         # "Chi huy truong, xac nhan muon mua va dung vat pham nay?"
-REPLACE_DLG_RX = re.compile(r"cong don|thay th|dao cu nay|trang th")     # "trang thai nay khong the cong don ... se bi thay the"
+REPLACE_DLG_RX = re.compile(r"c\wng ?d\wn|thay th|dao cu nay|trang th")     # "trang thai nay khong the cong don ... se bi thay the"
+
+
+DLG_WAITS = 3
 
 
 def confirm_dialog(ctx):
@@ -270,8 +298,8 @@ def confirm_dialog(ctx):
       (b) "trang thai nay khong the cong don ... trang thai truoc se bi thay the" - nut Huy (trai) / Dung (phai) -> bam Dung.
     Nhan hop theo CHU CAU HOI (khong theo nut). Chi goi sau khi shield_choice da cho phep mua. Lap toi 3 hop lien tiep."""
     from bot import buttons
-    pressed = False
-    for _ in range(3):
+    pressed, waits = False, 0
+    for _ in range(3 + DLG_WAITS):
         img = ctx.shot()
         if img is None:
             break
@@ -292,6 +320,10 @@ def confirm_dialog(ctx):
             elif btns and BUY_DLG_RX.search(q) and len(btns) == 1:
                 b = btns[0]                       # nut duy nhat "Dung dao cu <kim cuong>"
                 log.info("Khien: hop 'xac nhan mua va dung' (%r) -> bam 'Dung dao cu' @%d,%d", q[:40], b.x, b.y)
+            elif btns and waits < DLG_WAITS:      # 27/12 (#11 khien 12h hong 3 lan): hop dang hien dan, chu con mo -> doc lai
+                waits += 1
+                time.sleep(0.5)
+                continue
             else:
                 break
             ctx.tap(b.x, b.y, wait=1.5)
@@ -344,6 +376,12 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
         log.info("Dang con bao ho (%s) - khong can bat khien", ocr.text(img, ACTIVE_ROI))
         ctx.back_out()
         return "active"
+    left_before = active_left(ocr.text(img, ACTIVE_ROI, "0123456789d:"))
+    if keeps_longer(left_before, hours):     # 26/12 #12: khien 1h de mat khien 3 ngay
+        log.warning("KHONG dung khien %dh: khien dang co con %dh%02d, dung se bi thay bang khien ngan hon", hours,
+                    left_before // 3600, left_before % 3600 // 60)
+        ctx.back_out()
+        return "active"
     row = find_row(ctx, img, hours)
     if not row and hours == 24 and no_row24(ctx, img):
         log.info("Khong co vat pham khien 24h (bang khong co dong 24h)")
@@ -369,11 +407,12 @@ def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_
                     gems_before, why)
     else:
         log.info("Bat khien %dh: %s", hours, why)
-    left_before = active_left(ocr.text(img, ACTIVE_ROI, "0123456789d:"))
     ctx.tap(*btn, wait=tw)
     _snap(ctx, f"{hours}h-{act}-1tap")
-    if not ctx.tap_tpl("common/btn_confirm", wait=tw):  # hop thoai xac nhan (neu co)
-        confirm_dialog(ctx)
+    # 26/12 (#11 ho khien 18:12, Hiep uoc dang chuan bi): game hoi HAI hop lien tiep - "bao ho moi se tu ghi de" (Xac
+    # nhan) roi "trang thai truoc se bi thay the" (Dung). Truoc day bam duoc hop dau la thoi -> khien khong duoc dung.
+    ctx.tap_tpl("common/btn_confirm", wait=tw)
+    confirm_dialog(ctx)
     _snap(ctx, f"{hours}h-{act}-2confirm")
     ctx.back_out()
     gems_after = ocr.topbar(ctx.shot()).get("gems")
@@ -426,6 +465,9 @@ def panel_active(img):
     return any(c != "0" for c in digits)
 
 
+PEACE_SPAN_H = 9        # chuan bi 1h + bao ho 8h
+
+
 def peace(ctx, skip_if_active=False):
     """Hiep uoc hoa binh (dong 8h, chu du an 2026-11-23 dong y dung): MIEN PHI, chuan bi 1h roi bao ho 8h, hoi 14h.
     Chi bam 'Dung' khi phia tren nut co chu 'Mien phi' (dang hoi / khong doc duoc -> khong bam). Kiem lai: sau khi
@@ -444,6 +486,11 @@ def peace(ctx, skip_if_active=False):
     img = ctx.shot()
     if skip_if_active and panel_active(img):   # P9-2 khien som: dang con bao ho -> khong dung Hiep uoc
         log.info("Dang con bao ho (%s) - khong dung Hiep uoc", ocr.text(img, ACTIVE_ROI))
+        ctx.back_out()
+        return "active"
+    left = active_left(ocr.text(img, ACTIVE_ROI, "0123456789d:"))
+    if keeps_longer(left, PEACE_SPAN_H):     # chuan bi xong Hiep uoc tu ghi de khien dang co -> mat khien dai hon
+        log.warning("KHONG dung Hiep uoc: khien dang co con %dh%02d, Hiep uoc se ghi de", left // 3600, left % 3600 // 60)
         ctx.back_out()
         return "active"
     row = ctx.v.find(img, ROWS[8], th=0.9)
@@ -472,11 +519,13 @@ def peace(ctx, skip_if_active=False):
 
 def war_shield(ctx, need_s, buy=True, cap=None):
     """Ngay chien tranh: thu lan luot cac dong khien (W.shield_options: vat pham truoc, roi mua) toi khi bat duoc.
-    -> so gio khien da bat | 0. Mua bang kim cuong khong gioi han khi cap None (chu du an 2026-11-23)."""
+    -> so gio khien da bat | 0 | COVERED (khien dang co dai hon). Mua bang kim cuong khong gioi han khi cap None (chu du an 2026-11-23)."""
     for hours, may_buy in W.shield_options(need_s, buy):
         res = shield(ctx, hours=hours, allow_buy=may_buy, extend=True, cap=cap, src=WAR_SRC)
         if res == "shielded":
             return hours
+        if res == "active":       # khien dang co dai hon dong nay -> dung, KHONG thu dong dai hon (se thay khien dang co)
+            return COVERED
         log.info("Khien %dh (%s): %s -> thu dong khac", hours, "mua" if may_buy else "vat pham", res)
     return 0
 

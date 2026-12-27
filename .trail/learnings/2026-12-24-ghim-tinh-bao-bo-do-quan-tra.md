@@ -3,7 +3,7 @@ title: "Ghim Tinh bao bo do, quan doan giu vo ich va Phuc loi nhan 1 dong: loi l
 author: Trần
 date: 2026-12-24
 branch: main
-cost: { minutes: 255, tokens: 2346171 }
+cost: { minutes: 436, tokens: 4426707 }
 id: l-06dafa64
 scope: repo
 status: active
@@ -15,6 +15,10 @@ touches:
   - bot/hqplan.py
   - bot/modules/research.py
   - bot/modules/autorally.py
+  - CLAUDE.md
+  - bot/addacc.py
+  - bot/build.py
+  - bot/claimloop.py
 ---
 
 ## Decided
@@ -54,6 +58,27 @@ In the code: squad.to_top, squad.SCROLL_X, rebels.stamina_ok, rebels.stamina_ref
 25/12/2026, owner: do not arrange planes, only troops. The bot keeps each legion's saved heroes and plane and only fills the best troops.
 It no longer presses the game's recommend button when a legion is weak, because that button swaps heroes and planes. A weak legion is skipped and remembered for 3 hours. One visit now sends every able legion, within the daily target of 5.
 In the code: rebels.prepare, rebels.rallies_left, rebels.weak_ttl, config rebels.squad_planes and squad_weak_min.
+Chu du an (26/12/2026) giao toan quyen lam bot nhin tot hon va co tri nho. Cham do chiem 40 % gio may. Bieu tuong chua co buoc rieng chi mo lai khi so tren cham doi, cham da tung tat, het gio cho, hoac sang ngay game moi. Ly do: tren anh 24-25/12, 91 % lan thay lai thi so y nguyen, nghia la phan con lai bot khong nhan duoc. So sanh so bang hinh chu, khong OCR.
+Cham do tren thanh pho phai la dia tron do. Chu thap do mai benh vien va thung hang tung bi mo nhu cham do.
+In the code: bot/iconbook.py, bot/badges.py is_badge, bot/screens.py is_gate va save_unknown.
+Chu du an 26/12/2026: tai khoan khong co viec thi khong ghe, tat game cho toi luot ke; mo lien minh duoc di trong ngay chien tranh.
+Do 36 gio: 272 luot ghe do su kien observe_due cua agent, 109 luot chi de doc gio thu mo. Agent nay chi chay cuoi luot ghe theo lich.
+In the code: bot/scheduler.py (visit_gap_s, plan_intel, plan_gather), bot/runner.py (_close_idle_games), bot/war_recall.py (ally_rows).
+26/12: chu xanh ngoc cua dong ho khien nam tren nen trong suot nen anh xam doc rong 18/25 lan; tach theo mau (min(lam, luc) - do), 2 lan doc trung moi nhan. Nut "Dung" khien 12h khop nut "Dong" man ket qua tran 0,87 (nut that 1,0) nen rieng mau nay can 0,93.
+In the code: bot/modules/observe.py read_shield_left, bot/vision.py STRICT_TH.
+Chu du an 26/12/2026: khong dang nhap chi de xem gio. Do 707 lan gui: thoi gian thu thap = tru luong / (toc do goc x he so); he so co dinh theo doi tuong, chi nhay bac. Gio ve = gui + 2 x di + thoi gian do. Doi nao o mo nao cung nhan bang chinh toc do nay khi nhieu doi cung o ngoai.
+In the code: src/aowbot/domain/gathertime.py, bot/gather_dur.py, marches.link_dispatches(fit=...).
+Chu du an (26/12/2026):
+- Bang quan doan -> cap da bi chu du an XOA co y tren web: tuy chon cap 30, 25 la du. Bot tu suy ra: quan doan 1 = cap cao nhat, 2-5 = cap thap nhat.
+- Game canh bao luc chien khong du: tai khoan chinh van dong y (nut "Buoc deu"), thang / thua xem trong Thu -> Bao cao. Chu du an da thu tay: ca 5 quan doan #1 thang Lv.25.
+- O Tim kiem cua game luon tinh tu can cu; cap tang dan ve trung tam (280,280). Bot nhay bang "Nhap toa do", keo ban do quet theo o vuong 8x8, nho toa do con da thay / da danh.
+- Chi danh "Phan quan Co giap", khong danh "Phien quan".
+Chu du an (27/12/2026) hoi vi sao bot de khien 1h len khien 3 ngay tu bat tay (#12, mat 47 gio). Game khong cong don khien: khien moi thay khien cu, Hiep uoc chuan bi xong cung tu ghi de. Nen truoc khi bam Dung phai so voi khien dang co, va khien nguoi choi tu bat phai duoc tinh nhu khien bot bat.
+In the code: `warday.recorded_until` (dung chung `scheduler.shield_until`), `defense.recheck_left` truoc khi hanh dong, chot chan cuoi `defense.keeps_longer`.
+27/12/2026, chu du an bao #1 "con ca dong dang cho" du bot ghi "het ghim, cho 23:00". Dong ho "Lam moi lan sau" chi bao 07/15/23h VN, nhung game con sinh them ghim vang / tim luc 19h va 03h VN. Bot khoa Tinh bao toi gio tren dong ho nen moi tai khoan bo tron 2 dot moi ngay. Nay cho moc nao toi truoc, va luot ghe vi viec khac thi nhin lai bang neu da 60 phut chua nhin.
+In the code: intel_watch.next_spawn / mark_empty / recheck_due, scheduler.plan_intel, notify.intel_spawn_utc [12, 20], notify.intel_recheck_min 60.
+Chu du an 27/12/2026: hoan thanh 1 tinh bao va nhan qua co xac suat moc them tinh bao moi. Con ghim mo (quan dang toi, chua nhan qua) hay viec dang do -> khong khoa, moi luot ghe deu mo bang nhan qua va quet lai.
+In the code: intel_watch.mark_empty(pending=True), notify.intel bien moving.
 
 ## Tried and ruled out
 Nghi Phuc loi chi nhan 1 dong vi o qua khong duoc nhan dien: sai. Bang qua van dang che (nut quay lai bi mo, diem 0,899 thay vi 1,0), vi diem khop dong chu chi 0,49-0,66 duoi nguong 0,75 do nen thay doi.
@@ -77,6 +102,18 @@ Better aiming or longer waits for "missed taps": 14 of the 15 recent saved frame
 Matching the game's message with the existing picture: it never matched, so the check uses the camera, not the text.
 First guess was that the drag on the tank row had not registered. Wrong: the row was not on screen at all; the stock number in the log (155,172 = tier 9) showed it.
 Four legions at level 25 with troops alone: measured with all tier 10 troops, legions 3, 4 and 5 reach 50M, 66M and 52M against the 73M needed. Troops are already the best available, so only heroes or planes can close the gap.
+Do gio lang phi bang dong log "mo ra khong lam duoc gi": sai, dong do gom ca lan bo qua ngay duoi 1 giay. Phai do bang cu cham that trong bang exp.
+Hoc tu kho man la cu: 218/300 anh la man da biet, khoang nua so con lai la cua thep dang dong mo.
+Loc su kien agent theo tung loai: bo, vi scheduler da hen cung cac moc do; hai bo lich song song moi la nguyen nhan ghe trung.
+Dung so cham do lam thuoc do "co viec": bo, reddots tra > 0 gan nhu moi luot du khong nhan duoc gi.
+white_clock / vote_clock cua dong hanh quan va nguong sang co dinh: khong doc duoc dong ho khien.
+Trung vi 14 ngay theo tung (loai, cap, tab): it mau, cham theo khi toc do doi (lech <= 1 phut 57 % so voi 81 %). Lay mau moi nhat K=1: sai theo mau gan nham, nen can lap lai 2 lan.
+- Dung camera o trung tam roi bam Tim kiem: game van tra con gan can cu nhat (do that 26/12).
+- Nhan bang Nhap toa do bang nut "ve thanh pho" bien mat: sai, nut mo phia sau van khop anh mau.
+- OCR so cap canh nhan: rong tren nen lanh tho xanh / do -> khop anh so.
+Chi thu lai khien 1h khi bao hong (sua 26/12): lam mat them mot khien, vi lan dau that ra da thanh cong; loi nam o cho doc "1d:23:17:01" thanh 14 gio.
+Nhan sai mau / bo sot ghim: sai. Go khoa (fact intel_empty_until) luc 22:29 la bot thay ngay va lam duoc cac ghim do.
+Bang intel_change 10-16/12: khoang chua 19h co ghim moi 28/30, 03h 23/24, 11h chi 2/29.
 
 ## Watch out
 Mat bang suc manh quan doan (rebels.legion_levels) cua #1 trong settings.json thi bot thoi bam "Doi hinh de xuat" -> dem doi T3 di danh -> thieu luc chien -> khoa 12 gio. Chua chay that.
@@ -102,3 +139,15 @@ The two faults worked together: gathering kept the strongest legion home for reb
 The team setup screen has its troop counters at other coordinates than the rally screen.
 Legion 2 reaches 94M alone and 86M after legion 1 has taken the tier 10 vehicles and infantry; it still won level 25.
 The pencil on the team list renames the team; tap a hero picture to open the troop screen.
+Kho man la tung day 300 anh roi ngung luu gan mot thang ma khong ai biet. Lan bo qua ngay (0 giay) khong duoc ghi vao so la mo rong.
+Lenh ldconsole runapp hong ~80 lan / ngay, co luc ca hai lan lien tiep; mo bang ADB monkey thi an. Test chay dung ngay chien tranh se hong vi doc gio that.
+back_out bam "Dong" truoc "<" nen bat ky nut xanh nao khop gan giong deu nguy hiem trong bang vat pham.
+So lieu phat lai cua #1 (26 -> 67 %) co phan lac quan vi nhan doi bang chinh toc do da hoc. Chua chay that: 26/12 la ngay chien tranh nen khong gui thu thap.
+- Mot con chi nhan 1 quan doan ("Cung mot ke dich, chi co the tao mot don vi quan doi"): game ve ban do nhu da di, bot tung ghi nham la da xuat chinh.
+- Khi thieu bang quan doan, code cu coi #1 nhu farm: di doi mac dinh, Huy, khoa ca 2 cap 12 gio -> ca ngay khong danh.
+- Chua co anh bao cao THUA that.
+
+In the code: bot/rebelmap.py, bot/modules/rebels.py, bot/state.py (legion_table), config.yaml rebels.force_weak / map_sweep / map_jumps / sweep_s.
+Dong ho khien tren thanh pho hay khong doc duoc; "co khien ma khong biet gio" khong duoc hieu la het khien. Khong thu dong khien dai hon khi mot dong bao "active". Chua chay that (ngay chien tranh ke 09/01/2027).
+Doi khi ghim hien tre toi gan 1 gio sau moc, nen can ca luat nhin lai moi 60 phut. "het ghim lam duoc" chi dung tai luc nhin, dung suy ra ca dot 8 gio. Ban sua chua chay that.
+Log "bo 1 ghim mo" roi "het ghim lam duoc" lien nhau (vd #1 27/12 08:15) la dau hieu cua loi cu.

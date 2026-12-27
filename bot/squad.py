@@ -32,8 +32,9 @@ def parse_pair(s):
 
 
 def is_full(c):
-    """(ham thuan) (dang xep, suc chua) da day? Lech <= 1 % = OCR sai chu so cuoi ("67200/67206", that 25/12)."""
-    return bool(c) and c[0] >= 0.99 * c[1]
+    """(ham thuan) (dang xep, suc chua) da day? Lech <= 1 % = OCR sai chu so cuoi ("67200/67206", that 25/12); mat chu so
+    dau ("2225/52225", that 26/12: moi doi keo thua 20 giay)."""
+    return bool(c) and (c[0] >= 0.99 * c[1] or (c[0] > 999 and str(c[0]) == str(c[1])[1:]))
 
 
 def counts(img):

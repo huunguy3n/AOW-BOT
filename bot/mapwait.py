@@ -10,7 +10,7 @@ import cv2
 
 from bot import intel_rules, map_menu, screens, tapguard, world_target
 
-log = logging.getLogger("bot")
+log = logging.getLogger("aow")
 
 CENTER = (270, 452)          # game dat muc tieu tim kiem o day
 NEAR = 45                    # vat lech tam toi da (do 18 anh that 16-18/12: |dx| <= 34, |dy| <= 45)

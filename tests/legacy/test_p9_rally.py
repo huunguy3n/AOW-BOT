@@ -192,3 +192,27 @@ def test_intel_mech_pin_respects_allowed_levels(monkeypatch, lv):
     c.march_full = lambda: False
     c.v = types.SimpleNamespace(find=lambda *a, **k: (100, 100))
     assert notify.rebels_pin(c) == "skipped" and not went
+
+
+def test_main_account_fights_on_after_warning(monkeypatch):
+    """26/12 (chu du an): game canh bao luc chien khong du -> tai khoan chinh van dong y danh, farm van Huy."""
+    asked = iter([True, False])
+    monkeypatch.setattr(rebels, "weak_dialog", lambda img: next(asked))
+    monkeypatch.setattr(rebels, "rally_started", lambda ctx: True)
+    monkeypatch.setattr(rebels, "rally_ticks", lambda ctx: 0)
+    monkeypatch.setattr(rebels, "keep_weak", lambda img, lv: None)
+    monkeypatch.setattr(rebels, "_save", lambda ctx, rec: None)
+    c = RallyCtx()
+    assert rebels.launch_rally(c, I1, {}, 30) == 1
+    assert ("tap",) + rebels.WEAK_OK in c.seq and ("tap",) + rebels.WEAK_CANCEL not in c.seq
+    assert rebels.force_weak(I1) and not rebels.force_weak({}) and not rebels.force_weak({**I1, "force_weak": False})
+
+
+def test_main_account_table_comes_from_allowed_levels(tmp_path, monkeypatch):
+    """26/12: chu du an xoa legion_levels tren web -> tuy chon cap 25, 30 la du cho tai khoan chinh."""
+    from bot import state
+    assert state.legion_table(["25", "30"]) == {"1": 30, "2": 25, "3": 25, "4": 25, "5": 25}
+    s = state.Store.__new__(state.Store)
+    s.settings = {"instances": {"1": {"rebels": {"levels": ["30", "25"]}}, "3": {"rebels": {"levels": ["5"]}}}}
+    assert s.cfg_for({"rebels": {}}, 1)["rebels"]["legion_levels"]["1"] == 30
+    assert "legion_levels" not in s.cfg_for({"rebels": {}}, 3)["rebels"]

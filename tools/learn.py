@@ -4,6 +4,8 @@
   python tools/learn.py train [--max 4000]    # nap mau kNN tu anh cu (logs/, tests/fixtures/screens) bang identify
   python tools/learn.py eval                  # do chinh xac kNN (bo-1-ra tren fixtures) + du doan cho logs/unknown
   python tools/learn.py cand                  # bien the ung vien dang cho (data/learn/cand)
+  python tools/learn.py unknown               # man la gap nhieu nhat -> logs/unknown/sheet.png (xem de viet luat)
+  python tools/learn.py icons                 # so nho cham do: moi bieu tuong mo may lan, co ich may lan, ton bao lau
 """
 import argparse, glob, json, os, random, sys, time
 import cv2
@@ -135,10 +137,47 @@ def cand(a):
             print(f"   {h}  dung {mm['ok']}  sai {mm['fail']}  {st}")
 
 
+def unknown(a, cols=8, rows=5):
+    d = screens.UNKNOWN_DIR
+    try:
+        with open(os.path.join(d, "index.json"), encoding="utf-8") as fh:
+            idx = json.load(fh)
+    except (OSError, ValueError):
+        idx = {}
+    fs = sorted((os.path.basename(f) for f in glob.glob(os.path.join(d, "*-i*.png"))), key=lambda f: -idx.get(f, {}).get("n", 1))
+    cells = []
+    for f in fs[:cols * rows]:
+        img = cv2.imread(os.path.join(d, f))
+        if img is None:
+            continue
+        n = idx.get(f, {}).get("n", 1)
+        t = cv2.resize(img, (180, 320), interpolation=cv2.INTER_AREA)
+        cv2.putText(t, f"{len(cells) + 1}: x{n}", (4, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
+        cells.append(t)
+        print(f"  {len(cells):3d}  gap {n:4d} lan  {f}")
+    if not cells:
+        print("Kho man la dang trong")
+        return
+    while len(cells) % cols:
+        cells.append(cells[0] * 0)
+    out = os.path.join(d, "sheet.png")
+    cv2.imwrite(out, cv2.vconcat([cv2.hconcat(cells[i:i + cols]) for i in range(0, len(cells), cols)]))
+    print(f"{len(fs)} man la, anh ghep: {out}")
+
+
+def icons(a):
+    from bot.iconbook import Book
+    m = Memory(readonly=True)
+    rows = [(i, e) for i, in m.query("SELECT inst FROM facts WHERE key=?", (Book.FACT,)) for e in m.fact(i, Book.FACT) or []]
+    print("tk  loai        o luoi   mo  co ich  phut  rong lien tiep")
+    for i, e in sorted(rows, key=lambda r: -r[1]["secs"])[:40]:
+        print(f"{i:<3d} {e['kind']:11s} {e['cell']:7s} {e['opens']:4d} {e['useful']:6d} {e['secs'] / 60:6.1f} {e['fails']:5d}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["report", "train", "eval", "cand"])
+    ap.add_argument("cmd", choices=["report", "train", "eval", "cand", "unknown", "icons"])
     ap.add_argument("--hours", type=float, default=24)
     ap.add_argument("--max", type=int, default=4000)
     a = ap.parse_args()
-    {"report": report, "train": train, "eval": evaluate, "cand": cand}[a.cmd](a)
+    {"report": report, "train": train, "eval": evaluate, "cand": cand, "unknown": unknown, "icons": icons}[a.cmd](a)

@@ -80,6 +80,11 @@ def test_useless_memory_expires_per_visit(monkeypatch):
     d = (30, 400)
     _patch(monkeypatch, [d], {d: "generic"}, calls)
     ctx = _Ctx(1)
+    R.run(ctx, final=True)                                # bo qua ngay (0 giay) = chua mo -> khong ghi so
+    assert not ctx.mem.fact(0, "iconbook")
+    calls.clear()
+    ctx = _Ctx(1)
+    monkeypatch.setattr(R, "OPENED_S", 0)
     R.run(ctx)                                            # mo, vo ich -> nho
     assert calls == ["generic"]
     R.run(ctx, final=True)                                # cung lan ghe nhung cuoi luot -> quet lai that
@@ -91,7 +96,12 @@ def test_useless_memory_expires_per_visit(monkeypatch):
     ctx.visit = 2                                         # lan ghe moi: tri nho het han (ep toi han)
     ctx.mem.set_fact(0, "reddots_last_at", 0)
     R.run(ctx)
-    assert calls == ["generic"]
+    assert calls == []                                    # 26/12: so tren cham khong doi -> so nho bieu tuong chua cho mo
+    ctx.tap_guard, ctx.visit = None, 3
+    ctx.mem.set_fact(0, "reddots_last_at", 0)
+    ctx.mem.set_fact(0, "iconbook", [{**e, "at": 0} for e in ctx.mem.fact(0, "iconbook")])
+    R.run(ctx)
+    assert calls == ["generic"]                           # het han cho -> mo lai
 
 
 def test_dot_time_cap(monkeypatch):

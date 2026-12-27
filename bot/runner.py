@@ -9,7 +9,7 @@ from bot.device import LDConsole, Device
 from bot.ctx import Ctx, Stuck, UnderAttack
 from bot import accounts, build, guide_tile, learngap, ocr, prune
 from bot.memory import Memory
-from bot import hang, hqlevel, hqplan, visit as visitlib, intel_watch, perf, quest_rules, queues, scheduler, stepgate, tapguard
+from bot import hang, hqlevel, hqplan, visit as visitlib, intel_watch, perf, quest_rules, queues, scheduler, stepgate, tapguard, war_recall
 from aowbot.domain import builders as builders_dom, drain, rollout
 from aowbot.domain import warday as W
 from bot.modules import expand, tutorial, mainquest, construct, city, rewards, alliance, quests, campaign, notify, research, train, rebels, gather, daily, observe, defense, intel, reddots, play, upgrade, heal, warday, mission, shield, teams, siphon
@@ -292,8 +292,12 @@ class Runner:
             if not accounts.members(cfg):
                 return
             lc, holding = cfg["ldplayer"], getattr(self.store, "holding", None) or {}
-            for vm in sorted(set(accounts.hosts(cfg)) & set(self.ld.running()) - set(holding)):
+            for vm in sorted(set(accounts.hosts(cfg)) & set(self.ld.running())):
                 dev = Device(lc["adb"], vm, _serial(cfg, vm)).configure(lc)
+                if vm in holding:       # game cua lan chay truoc con mo -> khong ai co viec thi _close_idle_games tat
+                    if lc.get("game_package"):
+                        self.__dict__.setdefault("_left_open", {})[vm] = (dev, lc["game_package"])
+                    continue
                 if lc.get("game_package") and dev.app_alive(lc["game_package"]):
                     dev.force_stop(lc["game_package"])
                     log.info("May #%d: tat game cu (chua biet dang giu tai khoan nao)", vm)
@@ -556,40 +560,34 @@ class Runner:
                                 lambda i: dict(self.store.cfg_for(self.base_cfg, i)["modules"]),
                                 lambda i: self.store.cfg_for(self.base_cfg, i), now)
 
-    def _spawn_agent(self):
-        """May o che do agent co su kien den han -> 1 lan ghe agent. -> True neu da bat may."""
-        for idx in self._auto_ids():
-            if self._blocked(idx):
-                continue
+    def _close_idle_games(self, visits, now):
+        """26/12 (chu du an): khong tai khoan nao co viec -> TAT GAME (am force-stop, khong dung du lieu, may ao de bat)
+        cho toi luot ke. Chi tat game do luot ghe cua bot de mo, moi luot 1 lan (chu du an mo tay sau do thi de yen)."""
+        left = getattr(self, "_left_open", None)
+        if not left:
+            return
+        sc = self.store.cfg_for(self.base_cfg)["schedule"]
+        soon = float(sc.get("idle_close_min", 3) or 0) * 60
+        if not soon or self.queue:
+            return
+        need = sum(1 for v in visits if v.idx not in self._busy and v.at <= now + soon)
+        used = self.busy_vms() | set(getattr(self, "_held", None) or {})
+        for vm in sorted(set(left) - used)[need:]:
+            dev, pkg = left.pop(vm)
             try:
-                ev = self.agent.due_event(idx)
-            except Exception as e:
-                log.warning("Agent: khong doc duoc su kien may %d: %s", idx, e)
-                continue
-            if ev is not None:
-                steps = self._piggyback(idx)
-                log.info("Agent: ghe may %d (%s)%s", idx, ev.key, f" + buoc {','.join(steps)}" if steps else "")
-                self.store.runner(state="running")
-                self._spawn(idx, modules=set(steps), why=f"agent {ev.type.value}", mode="agent", agent_event=ev)
-                return True
-        return False
-
-    def _piggyback(self, idx, now=None):
-        """Buoc cu den han chay kem lan ghe agent (may da bat thi lam luon, khong de lan ghe sau)."""
-        try:
-            cfg = self.store.cfg_for(self.base_cfg, idx)
-            return scheduler.piggyback_steps(self.mem, idx, [n for n, _ in ORDER], dict(cfg["modules"]), cfg,
-                                             now or time.time())
-        except Exception as e:
-            log.warning("Khong tinh duoc buoc chay kem may %d: %s", idx, e)
-            return []
+                dev.force_stop(pkg)
+                nxt = min((v.at for v in visits if v.idx not in self._busy), default=None)
+                log.info("May #%d: khong tai khoan nao co viec -> tat game%s", vm,
+                         time.strftime(", luot ke %H:%M", time.localtime(nxt)) if nxt else "")
+            except Exception as e:      # noqa: BLE001 - tat game hong khong duoc lam chet vong lap
+                log.warning("May #%d: khong tat duoc game: %s", vm, e)
 
     def _agent_event(self, idx):
         """Lan ghe theo lich cu cua may agent: su kien agent den han thi lam luon trong lan ghe nay."""
         if not self.agent:
             return None
         try:
-            return self.agent.due_event(idx)
+            return self.agent.visit_event(idx)
         except Exception as e:
             log.warning("Agent: khong doc duoc su kien may %d: %s", idx, e)
             return None
@@ -610,8 +608,6 @@ class Runner:
                 self._timed_report(now)
                 if free and self._timed_spawn(now):   # P8-3: khung Dang nhap hen gio -> luot ngan cho may chua nhan
                     continue
-                if free and self.agent and self._spawn_agent():
-                    continue
                 visits = [v for v in self.plan_visits(now) if not self._blocked(v.idx)]
                 for v in visits:
                     self.store.update(v.idx, next_visit=v.at, next_why=v.why)
@@ -625,9 +621,8 @@ class Runner:
                     continue
                 cfg = self.store.cfg_for(self.base_cfg)
                 nxt = min((v.at for v in visits), default=now + 900)
-                if self.agent:   # may agent: thuc day dung luc su kien ke tiep (khong cho het idle_check_min)
-                    nxt = min([nxt] + [t for t in (self.agent.next_at(i) for i in self.base_cfg["instances"]
-                                                   if i not in self._busy) if t])
+                if free:
+                    self._close_idle_games(visits, now)
                 wait = max(30, min(nxt - now, scheduler.sched_cfg(cfg)["idle_check_min"] * 60))
                 wait = self._timed_wait_cap(now, wait)
                 if self._busy:
@@ -784,14 +779,19 @@ class Runner:
         from bot import screens
         lc = cfg["ldplayer"]
         t0, cap = time.time(), lc.get("launch_wait", 45)
-        time.sleep(min(cap, lc.get("launch_min_wait", 15)))
-        relaunched = False
+        first = min(cap, lc.get("launch_min_wait", 15))
+        time.sleep(first / 3)
+        if pkg and not ctx.dev.app_alive(pkg):       # 26/12: lenh runapp khong an -> biet sau 5 s, khong cho het 15 s
+            log.info("Game chua mo -> mo bang ADB")
+            ctx.dev.start_app(pkg)
+        time.sleep(first * 2 / 3)
+        relaunched = 0
         while time.time() - t0 < cap:
             # 2 may bat cung luc: lenh runapp den luc Android chua san sang -> game khong mo (#2, #3 2026-11-20 21:08)
-            if pkg and not relaunched and not ctx.dev.app_alive(pkg):
-                log.info("Game chua mo sau %.0f s -> mo lai", time.time() - t0)
-                self.ld.runapp(_vm(self, ctx.dev.idx), pkg)
-                relaunched, t0 = True, time.time()
+            if pkg and relaunched < 3 and not ctx.dev.app_alive(pkg):
+                log.info("Game chua mo sau %.0f s -> mo lai bang ADB", time.time() - t0)
+                ctx.dev.start_app(pkg)
+                relaunched, t0 = relaunched + 1, time.time()
                 time.sleep(min(cap, lc.get("launch_min_wait", 15)))
                 continue
             try:
@@ -1123,6 +1123,7 @@ class Runner:
                     ctx.after_swap = self._load_account(dev, vm, pkg, cfg, code)
                 self._holding(vm, idx)
             st.update(idx, status="running", step="mo game")
+            getattr(self, "_left_open", {}).pop(vm, None)
             with span("_runapp"):
                 self.ld.runapp(vm, pkg)
             with span("_wait_game"):
@@ -1165,6 +1166,10 @@ class Runner:
                 siphon.maybe_recall(ctx)
             except (Exception, Stuck) as e:
                 log.warning("Thu quan trai: loi %s", e)
+            try:          # 26/12: ngay chien tranh -> doi dang o mo ve sau 0h UTC thi goi ve ngay
+                war_recall.run(ctx)
+            except (Exception, Stuck) as e:
+                log.warning("Goi quan ve truoc ngay chien tranh: loi %s", e)
             hut = False
             if siphon.phase(st, idx) == siphon.GO:   # 05/12: nut tong -> may nay gui het quan ra roi tat
                 forced = True
@@ -1610,6 +1615,8 @@ class Runner:
             try:
                 # may dung chung de bat lien tuc (chu du an 07/12), chi tat khi luot hong de khoi dong sach
                 keep_on = bool(code) and vres in ("ok", "stopped")
+                if keep_on and vres == "ok" and not demo_mode:
+                    self.__dict__.setdefault("_left_open", {})[vm] = (dev, pkg)
                 if not (keep_on or demo_mode and (cfg.get("demo") or {}).get("keep_open", True)):   # hoc mau: de may mo
                     with span("_quit"):
                         self.ld.quit(vm)

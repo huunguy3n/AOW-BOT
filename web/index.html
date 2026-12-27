@@ -671,7 +671,7 @@ function ask(title, body, okText='Đồng ý', danger=false){
 
 const STATUS = {idle:['Chờ','ok'], running:['Đang chạy','run'], starting:['Đang bật máy','run'], error:['Lỗi','err'], stopped:['Đã dừng','wait']};
 const MST = {marching:'Đang đi', gathering:'Thu thập', returning:'Đang về', unknown:'?'};
-const RES = {metal:'Kim loại', food:'Thực phẩm', alloy:'Hợp kim', oil:'Dầu'};
+const RES = {metal:'Kim loại', food:'Thực phẩm', alloy:'Hợp kim', oil:'Dầu', ally:'Mỏ liên minh'};
 // 4 giai doan theo thu tu chay (chu du an chot 2026-11-21)
 const PHASES = [
   ['Tân thủ', ['tutorial']],
@@ -740,10 +740,11 @@ $('#kpis').addEventListener('click', e => { if (e.target.closest('[data-go]')) s
 function marchHTML(m){
   const t = now(), cd = at => `<span class="mono" data-at="${at}"></span>`;
   let line;
-  if (m.state==='marching') line = !m.arrive_at? 'đang tới mỏ' : m.arrive_at>t? `tới mỏ sau ${cd(m.arrive_at)}` : 'đã tới giờ đến mỏ · chờ cập nhật';
+  if (m.state==='marching') line = !m.arrive_at? 'đang tới mỏ' : m.arrive_at>t? `tới mỏ sau ${cd(m.arrive_at)}` : m.pred_done>t? `đang thu thập · dự kiến xong sau ${cd(m.pred_done)}` : 'đã tới giờ đến mỏ · chờ cập nhật';
   else if (m.state==='gathering') line = (m.gather_done? (m.gather_done>t? `xong sau ${cd(m.gather_done)}` : 'đã thu thập xong') : 'đang thu thập (chưa đọc giờ xong)') + (m.return_at? ` · về lúc <span class="mono">${clock(m.return_at)}</span>` : '');
   else if (m.state==='returning') line = !m.return_at? 'đang về (chưa đọc giờ về)' : m.return_at>t? `về sau ${cd(m.return_at)} (lúc <span class="mono">${clock(m.return_at)}</span>)` : 'đã tới giờ về thành · chờ cập nhật';
   else line = m.remaining!=null ? `còn ${dur(m.remaining)}` : 'chưa đọc được trạng thái';
+  if (!m.return_at && m.pred_return) line += ` · dự kiến về <span class="mono">${clock(m.pred_return)}</span>`;
   const mine = m.type? `${RES[m.type]||m.type} Lv.${m.level??'?'}${m.amount? ' · mỏ '+fmtN(m.amount):''}${m.load? ' · chở '+fmtN(m.load):''}` : '';
   const dep = m.depart_at, arr = m.arrive_at ?? (dep && m.travel? dep+m.travel : null);
   const gd = m.gather_done, ret = m.return_at ?? (gd && m.travel? gd+m.travel : null);

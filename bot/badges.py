@@ -27,6 +27,27 @@ def red_dots(img, roi=None, min_r=4, max_r=14, min_v=190, hue=6, min_fill=0.5, m
     return out
 
 
+_yy, _xx = np.mgrid[-12:12, -12:12]
+_dist = np.hypot(_xx + 0.5, _yy + 0.5)
+_IN, _RING = _dist <= 6, (_dist >= 9.5) & (_dist <= 11.5)
+
+
+def is_badge(img, x, y):
+    """Cham do HUD THAT = dia tron do (chu so trang ben trong), vanh ngoai khong con do. 26/12 (#1: chu thap do tren mai
+    benh vien bi mo nhu cham do ~400 lan / ngay moi tai khoan cong lai): do 4.337 cham tren 330 anh thanh pho - giu 3.989
+    cham that, loai 348 vat tren ban do (mai benh vien, thung hang, qua dua), khong nham cai nao. Thu lech 1 px."""
+    p = cv2.copyMakeBorder(img[max(0, y - 13):y + 13, max(0, x - 13):x + 13], max(0, 13 - y), max(0, y + 13 - img.shape[0]),
+                           max(0, 13 - x), max(0, x + 13 - img.shape[1]), cv2.BORDER_CONSTANT)
+    hot = p[..., 2] >= 190
+    red = hot & (p[..., 1] < 120) & (p[..., 0] < 120)
+    for dy in (0, -1, 1):
+        for dx in (0, -1, 1):
+            w = slice(1 + dy, 25 + dy), slice(1 + dx, 25 + dx)
+            if hot[w][_IN].mean() >= 0.95 and red[w][_RING].mean() <= 0.15:
+                return True
+    return False
+
+
 BADGE_R = 8          # ban kinh cham do / so do tren HUD (~16 px)
 
 

@@ -53,7 +53,8 @@ class Ctx:
 @pytest.fixture
 def label_ocr(monkeypatch):
     def use(ctx):
-        monkeypatch.setattr(defense.ocr, "text", lambda img, roi, *a, **k: ctx.labels.pop(0) if ctx.labels else "")
+        monkeypatch.setattr(defense.ocr, "text", lambda img, roi, *a, **k: ctx.labels.pop(0)
+                            if ctx.labels and roi != defense.ACTIVE_ROI else "")
     return use
 
 

@@ -177,34 +177,6 @@ def test_scheduler_keeps_gather_when_agent_is_on(tmp_path):
     assert "gather" in legacy.steps and "gather" in agent.steps and "gather" in blocked.steps
 
 
-def test_runner_spawns_agent_visit_for_due_event(tmp_path):
-    class Agent:
-        def due_event(self, idx):
-            return EV if idx == 1 else None
-
-    mods = {"reddots": True, "gather": True, "quests": True}
-
-    class Store:
-        def inst(self, idx):
-            return {"enabled": True}
-
-        def runner(self, **kw):
-            pass
-
-        def cfg_for(self, base, idx=None):     # may hoc mau (demo) bi loai khoi vong agent
-            return {"schedule": {"mode": "agent"}, "agent": {"enabled": True}, "modules": mods}
-    r = Runner.__new__(Runner)
-    r.base_cfg, r.store, r.agent, r._busy = {"instances": [0, 1]}, Store(), Agent(), {}
-    r.mem = Memory(str(tmp_path / "m.db"))
-    spawned = []
-    r._spawn = lambda idx, **kw: spawned.append((idx, kw))
-    assert r._spawn_agent()
-    (idx, kw), = spawned
-    assert idx == 1 and kw["mode"] == "agent" and kw["agent_event"] is EV
-    # lan ghe agent khong con bo qua cham do (chu du an 2026-11-21); thu thap van chay theo lich (24/12)
-    assert "reddots" in kw["modules"] and "gather" in kw["modules"]
-
-
 def test_agent_respects_step_switches(monkeypatch):
     calls = []
     for name in ("gather", "train", "research", "upgrade", "mainquest", "quests"):

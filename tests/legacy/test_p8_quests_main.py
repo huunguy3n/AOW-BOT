@@ -145,4 +145,3 @@ def test_settings_i1_scheduler_includes_quests(tmp_path):
     order = [n for n, _ in runner.ORDER]
     v = scheduler.decide_one(mem, 1, order, dict(cfg["modules"]), cfg, time.time())
     assert "quests" in v.steps
-    assert "quests" in scheduler.piggyback_steps(mem, 1, order, dict(cfg["modules"]), cfg, time.time())

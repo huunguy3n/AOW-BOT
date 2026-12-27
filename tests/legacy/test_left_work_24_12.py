@@ -42,7 +42,9 @@ def test_gold_purple_left_does_not_lock_until_refresh(run, cls, left):  # noqa: 
     m = Mem(intel_next_refresh=NOW + 8 * 3600)
     run(Ctx({(100, 200): cls}, mem=m), lambda *_: "unknown_target")
     until = m.fact(0, "intel_empty_until")
-    assert (until < NOW + 3600) if left else (until > NOW + 7 * 3600)
+    # 27/12: het viec -> cho moc ghim moi (co the la moc sinh ghim giua dot), khong phai thu lai sau 20 phut
+    assert bool(m.fact(0, "intel_left")) is left
+    assert (until < NOW + 3600) if left else until == min(NOW + 8 * 3600 + 30, intel_watch.next_spawn(NOW))
 
 
 def test_left_retries_are_limited_per_refresh():

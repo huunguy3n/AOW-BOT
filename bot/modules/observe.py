@@ -103,15 +103,16 @@ def read_builders(v, img):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def _link_dispatches(marches, disp, now, prev=()):
+def _link_dispatches(marches, disp, now, prev=(), fit=None):
     """Gan moi doi doc duoc voi lan gui cua no (luat thuan aowbot.domain.marches.link_dispatches) de web ve timeline va
     gather_dur hoc thoi gian. link 'sure' | 'guess'."""
-    for m, hit in zip(marches, link_dispatches(marches, disp, prev, now)):
+    for m, hit in zip(marches, link_dispatches(marches, disp, prev, now, fit)):
         if not hit:
             continue
         d, sure = hit
         m.update(depart_at=d["t"], type=d.get("type"), level=d.get("level"), amount=d.get("amount"),
-                 load=d.get("load"), travel=d.get("travel"), tab=d.get("tab"), link="sure" if sure else "guess")
+                 load=d.get("load"), travel=d.get("travel"), tab=d.get("tab"), heroes=d.get("heroes"),
+                 link="sure" if sure else "guess")
         if m["state"] == "marching" and d.get("travel") and not m.get("arrive_at"):
             m["arrive_at"] = d["t"] + d["travel"]
 
@@ -219,12 +220,19 @@ def run(ctx):
             elif r["state"] == "returning":
                 m["return_at"] = now + rem
         marches.append(m)
-    _link_dispatches(marches, st.get("dispatches") or [], now, st.get("marches") or [])
     mem_ = getattr(ctx, "mem", None)
+    caps = ctx.cfg.get("gather", {}).get("mine_caps") or {}
+    fit = None
+    if mem_ is not None and caps:
+        try:
+            fit = gather_dur.fitter(mem_, ctx.dev.idx, caps, now)
+        except Exception as e:      # noqa: BLE001 - thieu tri nho -> gan doi theo thu tu nhu cu
+            log.debug("gather_dur.fitter: %s", e)
+    _link_dispatches(marches, st.get("dispatches") or [], now, st.get("marches") or [], fit)
     if mem_ is not None and ctx.cfg.get("gather", {}).get("duration_memory", True):
         try:          # 11/12: nho thoi gian thu thap theo (loai, cap, tab) -> du doan gio xong cua doi dang di toi mo
             gather_dur.record(mem_, ctx.dev.idx, marches, now)
-            gather_dur.annotate(mem_, ctx.dev.idx, marches)
+            gather_dur.annotate(mem_, ctx.dev.idx, marches, caps)
         except Exception as e:      # noqa: BLE001 - tri nho khong duoc lam hong quan sat
             log.debug("gather_dur: %s", e)
     for m in marches:
@@ -283,7 +291,28 @@ def read_shield(img):
     blue = int(((hsv[..., 0] >= 85) & (hsv[..., 0] <= 110) & (hsv[..., 1] >= 90) & (hsv[..., 2] >= 150)).sum())
     if blue < 25:
         return {"state": "off", "left": None}
-    return {"state": "on", "left": parse_dur(ocr.text(img, SHIELD_TEXT, "0123456789d:", scale=4))}
+    left = read_shield_left(img)
+    return {"state": "on", "left": left if left is not None
+            else parse_dur(ocr.text(img, SHIELD_TEXT, "0123456789d:", scale=4))}
+
+
+def read_shield_left(img):
+    """26/12: chu XANH NGOC tren nen TRONG SUOT (cong trinh phia sau lot qua) - doc theo anh xam ra rong gan nhu moi lan (#11,
+    #12), bot khong biet han khien nen cu ghe lai de bat. Tach theo do 'xanh ngoc' = min(lam, luc) - do. 2 cach phai trung."""
+    x, y, w, h = SHIELD_TEXT
+    c = img[y:y + h, x:x + w].astype("int16")
+    cyan = (c[..., :2].min(axis=2) - c[..., 2]).clip(0, 255).astype("uint8")
+    votes = {}
+    for scale, thr in ((4, 0), (5, 0), (4, 60), (6, 0), (5, 45)):
+        g = cv2.resize(cyan, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+        b = cv2.threshold(g, thr, 255, cv2.THRESH_BINARY_INV + (0 if thr else cv2.THRESH_OTSU))[1]
+        b = cv2.cvtColor(cv2.copyMakeBorder(b, 10, 10, 10, 10, cv2.BORDER_CONSTANT, value=255), cv2.COLOR_GRAY2BGR)
+        v = parse_dur(ocr.text(b, (0, 0, b.shape[1], b.shape[0]), "0123456789d:", scale=1))
+        if v:
+            votes[v] = votes.get(v, 0) + 1
+            if votes[v] >= 2:
+                return v
+    return None
 
 
 STRICT = re.compile(r"(?:(\d{1,2})d:)?(\d{2}):(\d{2}):(\d{2})")

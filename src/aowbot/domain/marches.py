@@ -1,10 +1,11 @@
 """Luat ve doi hanh quan (quan doan). Mot luat, mot cho: bot/scheduler.py goi lai (A-FIX-1b)."""
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+RETURN_SLACK_S = 60.0   # hen ghe tre hon gio ve du doan 1 phut: toi som la mat 1 luot ghe
 CONFIDENT = 0.6   # do tin toi thieu cua dong ho doc duoc de coi luc ve la chac chan
 
 
@@ -81,9 +82,13 @@ def timers_from_rows(rows: Sequence[Mapping[str, Any]]) -> list[MarchTimer]:
     out: list[MarchTimer] = []
     for i, m in enumerate(rows):
         state = m.get("state")
-        if state == "marching" and m.get("arrive_at") and m.get("pred_done") and m.get("travel"):
+        if (m.get("pred_done") and m.get("travel")
+                and (m.get("arrive_at") if state == "marching" else state == "gathering" and not m.get("gather_done"))):
             # 11/12: biet du doan thoi gian thu thap (bot/gather_dur.py) -> hen ghe luc doi ve, khong ghe luc toi mo de doc gio
-            out.append(MarchTimer(i, "march", float(m["pred_done"]) + float(m["travel"]), "pred", 0.5))
+            # 26/12: pred_conf = tinh theo he so toc do da lap lai (domain.gathertime) -> tin nhu doc dong ho
+            conf = float(m.get("pred_conf") or 0.5)
+            slack = RETURN_SLACK_S if conf >= CONFIDENT else 0.0
+            out.append(MarchTimer(i, "march", float(m["pred_done"]) + float(m["travel"]) + slack, "pred", conf))
             continue
         if state == "marching" and m.get("arrive_at"):
             out.append(MarchTimer(i, "arrive", float(m["arrive_at"]), "ocr", 0.9))
@@ -138,13 +143,17 @@ def _kept_link(m: Mapping[str, Any], old: Sequence[Mapping[str, Any]],
 
 def link_dispatches(  # noqa: C901 - 4 luot gan theo thu tu tin cay
         rows: Sequence[Mapping[str, Any]], disp: Sequence[Mapping[str, Any]],
-        prev: Sequence[Mapping[str, Any]], now: float) -> list[tuple[Mapping[str, Any], bool] | None]:
+        prev: Sequence[Mapping[str, Any]], now: float,
+        fit: Callable[[Mapping[str, Any], float], float | None] | None = None,
+) -> list[tuple[Mapping[str, Any], bool] | None]:
     """Moi dong 'Hanh quan' -> (lan gui, chac chan?) | None.
 
     19/12: truoc day doi DANG THU THAP lay lan gui CU NHAT trong 24 gio (#4 gui 23:10 bi gan lan gui 17:38) -> gio xuat
     phat / loai mo / gio ve tren web sai va mau thoi gian thu thap phinh thanh 6-7 gio. Thu tu dung: (1) dang di: khop
     luc toi; (2) giu lien ket cua lan quan sat truoc khi gio xong trung nhau; (3) con lai: cac lan gui MOI NHAT da toi
-    noi, toi truoc xong truoc. 'chac chan' = False khi phai doan giua nhieu doi -> khong hoc thoi gian tu do."""
+    noi, toi truoc xong truoc. 'chac chan' = False khi phai doan giua nhieu doi -> khong hoc thoi gian tu do.
+    26/12: fit(lan gui, giay thu thap) -> lech so voi toc do da biet | None. Truoc buoc (3), dong nao co thoi gian dung
+    bang tru luong / toc do cua 1 lan gui thi la lan gui do (#1 co 5 doi cung o ngoai, gan theo thu tu hay nham)."""
     free = _active_dispatches(disp, now)
     out: list[tuple[Mapping[str, Any], bool] | None] = [None] * len(rows)
 
@@ -163,6 +172,13 @@ def link_dispatches(  # noqa: C901 - 4 luot gan theo thu tu tin cay
         if kept is not None:
             take(i, *kept)
     gone = {p["depart_at"] for p in old if p["gather_done"] + SAME_CLOCK_S < now}      # da xong tu lau -> dang / da ve
+    if fit is not None:
+        here = [i for i, m in enumerate(rows) if out[i] is None and m.get("state") == "gathering" and m.get("gather_done")]
+        cand = [(fit(d, float(rows[i]["gather_done"]) - _arrival(d)), i, d) for i in here for d in free
+                if d["t"] not in gone and _arrival(d) <= now + 60]
+        for _, i, d in sorted(((e, i, d) for e, i, d in cand if e is not None), key=lambda c: c[0]):
+            if out[i] is None and any(d is x for x in free):
+                take(i, d, True)
     left = [i for i, m in enumerate(rows) if out[i] is None and m.get("state") == "gathering"]
     ready = [d for d in free if d["t"] not in gone and _arrival(d) <= now + 60]
     pick = sorted(ready[:len(left)], key=_arrival)

@@ -80,15 +80,15 @@ CREATE INDEX IF NOT EXISTS obs_inst_t ON observations(inst, at);
 """
 
 
-def _js(v):
-    """Gia tri -> JSON ngan (bo qua thu khong serialize duoc)."""
+def _js(v, cap=2000):
+    """Gia tri -> JSON ngan (bo qua thu khong serialize duoc). cap None: khong cat (JSON bi cat = hong, doc lai mat het)."""
     if v is None:
         return None
     try:
         s = json.dumps(v, ensure_ascii=False, default=str)
     except Exception:
         s = json.dumps(str(v))
-    return s[:2000]
+    return s[:cap]
 
 
 class Memory:
@@ -131,6 +131,10 @@ class Memory:
                     c.execute(f"ALTER TABLE runs ADD COLUMN {col}")
                 except sqlite3.OperationalError:
                     pass
+            try:
+                c.execute("ALTER TABLE gather_secs ADD COLUMN heroes TEXT")   # 26/12: bo 3 tuong quyet dinh toc do thu thap
+            except sqlite3.OperationalError:
+                pass
             c.execute(f"PRAGMA user_version={VERSION}")
             self._local.c = c
         return c
@@ -177,7 +181,7 @@ class Memory:
     def log_observation(self, visit, inst, info):
         self._exec("INSERT INTO observations(visit, inst, at, march_used, march_total, marches, resources) VALUES (?,?,?,?,?,?,?)",
                    (visit, inst, info.get("resources_at") or time.time(), info.get("march_used"),
-                    info.get("march_total"), _js(info.get("marches")), _js(info.get("resources"))))
+                    info.get("march_total"), _js(info.get("marches"), None), _js(info.get("resources"))))
 
     def log_nav(self, visit, inst, step, rows):
         """Nhat ky goto() cua 1 buoc (giai doan C). changed = hanh dong CUA DONG NAY co lam man doi khong
@@ -273,8 +277,10 @@ class Memory:
 
     # ---------- facts ----------
     def set_fact(self, inst, key, value):
+        """26/12: KHONG cat gia tri - truoc day cat o 2.000 ky tu lam hong `research_tree` cua #1 #5 #8 #9 #11 (doc ra None ->
+        quen moi node da cham moc) va so bieu tuong `iconbook`."""
         self._exec("INSERT OR REPLACE INTO facts(inst, key, value, seen_at) VALUES (?,?,?,?)",
-                   (inst, key, _js(value), time.time()))
+                   (inst, key, _js(value, None), time.time()))
 
     def fact(self, inst, key, default=None):
         r = self.query("SELECT value FROM facts WHERE inst=? AND key=?", (inst, key))

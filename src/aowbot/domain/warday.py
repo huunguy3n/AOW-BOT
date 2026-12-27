@@ -188,6 +188,7 @@ DEFAULTS: Mapping[str, Any] = MappingProxyType({
     "reset_hour_utc": 0,         # gio reset server (UTC): ngay chien tranh = [reset thu 7, reset chu nhat)
     "lead_h": 2,                 # mo cua so (bat khien) truoc gio bat dau N gio
     "tail_min": 30,              # giu cua so them N phut sau khi het ngay (dong ho lech -> giu khien)
+    "recall_margin_min": 5,      # quan thu thap ve nha truoc gio G it nhat N phut
     "renew_before_min": 20,      # khien con <= N phut thi gia han
     "buy_gems": True,            # het vat pham thi mua bang kim cuong (chu du an 2026-11-23)
     "gem_cap": None,             # tran kim cuong / ngay chien tranh: None = khong gioi han (chu du an 2026-11-23)
@@ -390,6 +391,18 @@ def peace_cover(c: Mapping[str, Any], peace_at: float | None, day: float) -> flo
         return None
     ready = peace_at + float(c["peace_prep_min"]) * 60
     return ready + float(c["peace_hours"]) * 3600 if ready <= day else None
+
+
+def peace_override(c: Mapping[str, Any], until: float | None, seen_at: float | None,
+                   peace_at: float | None) -> float | None:
+    """26/12 (#11): Hiep uoc chuan bi xong thi TU GHI DE khien dang co, ke ca khien dai hon (chu trong game: "bao ho moi se
+    tu ghi de trang thai bao ho hien tai"). Han khien doc TRUOC luc do ma con qua moc -> han that la het Hiep uoc."""
+    if not until or not peace_at or not seen_at:
+        return until
+    ready = peace_at + float(c["peace_prep_min"]) * 60
+    if peace_at <= seen_at < ready < until:
+        return ready + float(c["peace_hours"]) * 3600
+    return until
 
 
 def peace_available(c: Mapping[str, Any], peace_at: float | None, now: float) -> bool:

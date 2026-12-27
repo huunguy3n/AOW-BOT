@@ -93,6 +93,10 @@ class Vision:
 
     PRIOR_MIN = 0.93   # chi tin vung nho khi khop rat chac (nut lap lai nhieu cho -> van tim ca man)
 
+    # 26/12 (#11, #12): nut "Dung" khien 12h khop nut "Dong" cua man ket qua tran 0,87 -> back_out bam "Dung" trong bang Bao Ho
+    # Chien Tranh, hop xac nhan hien ra va ket ca luot. Nut "Dong" that luon khop 1,0 (11/11 anh).
+    STRICT_TH = {"campaign/btn_done": 0.93}
+
     def find(self, img, name, th=None, roi=None):
         """Tra ve (cx, cy, score) hoac None. Thu ca bien the tu hoc (lay diem cao nhat).
         G2 (tri nho vi tri): khong co roi -> thu truoc vung +-60 px quanh lan tim thay gan nhat; khop >= 0,93 thi
@@ -109,6 +113,7 @@ class Vision:
                     self._eyes(name, b, th, img)
                     return b
         best = self.best(img, name, roi=roi)
+        th = max(th or self.th, self.STRICT_TH.get(name, 0))
         self._eyes(name, best, th, img)
         if best is None or best[2] < (th or self.th):
             return None

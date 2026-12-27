@@ -12,9 +12,9 @@ lai lam hien cham do moi. Buoc nay chay ngay truoc 'observe':
 """
 import logging, os, re, time
 import cv2
-from bot.badges import red_dots
+from bot.badges import is_badge, red_dots, stuck_dots
 from aowbot.domain import drain
-from bot import deadspots, scheduler, screens, stepgate, tapguard, visit
+from bot import iconbook, scheduler, screens, stepgate, tapguard, visit
 from bot.modules import notify, rewards, intel, campaign, daily, alliance, play, rebels, research, train, upgrade, chat
 
 log = logging.getLogger("aow")
@@ -41,7 +41,8 @@ def _left(img, v=None):
     v (Vision): them so tren icon "Qua lien minh" (goc phai duoi, nam trong vung mai/cong trinh bi bo) - chu du an 2026-11-22
     'chua lam xong cac muc do': so 60 tren icon qua lien minh khong bao gio duoc xu ly."""
     dots = red_dots(img, CITY)
-    out = [d for d in dots if is_hud_dot(d)]
+    stuck = stuck_dots(img)            # cham that dinh vao vat do phia sau: vanh ngoai co do, da kiem rieng
+    out = [d for d in dots if is_hud_dot(d) and (is_badge(img, *d) or d in stuck)]
     out += [d for d in hammer_dots(img) if not any(abs(d[0] - o[0]) < 12 and abs(d[1] - o[1]) < 12 for o in out)]
     g = v.find(img, "ally/icon_gift", th=0.8, roi=(330, 600, 210, 300)) if v is not None else None
     if g:
@@ -81,6 +82,9 @@ def is_hud_dot(d):
     if in_nhan_zone(d):
         return True                                    # P13d-1: icon "Nhan" (hop vang canh Chieu mo) - anh reddot_con_sot.png
     return x <= 170 or y >= 850 or (x >= 420 and y <= 460) or (x >= 480 and y >= 690)
+
+
+OPENED_S = 1.5       # mo mot bieu tuong luon cho >= 2,5 s; nhanh hon = chua cham gi
 
 
 def _order(dots):
@@ -536,11 +540,13 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
            if u > t_start}
     dead_n = dict((m.fact(idx, "reddots_dead_n") or {}) if m else {})
     ctx.ensure_city()
+    book = iconbook.Book(ctx)
     if m:
         vd = getattr(ctx, "visit_done", None) or {}
         seen = {_s2k(k) for k in (m.fact(idx, "reddots_seen") or [])}
-        left0 = _left(ctx.shot(), ctx.v)
-        new = [d for d in left0 if _key(d) not in seen and _k2s(_key(d)) not in old]
+        img0 = ctx.shot()
+        left0 = _left(img0, ctx.v)
+        new = [d for d in left0 if _k2s(_key(d)) not in old and (_key(d) not in seen or book.changed(img0, *d))]
         if final:
             # R3 (13/12; do 11-13/12: quet cuoi luot 57 s / lan, 274/399 lan chay): 'moi' = chua co luc ket thuc lan quet
             # chinh TRONG lan ghe nay (truoc day so voi reddots_seen - nay chi giu cham do da mo, se tinh du la moi)
@@ -582,7 +588,6 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
     temp = set()                    # R2: bo TAM (het quan, gather vua gui, de buoc rieng) -> lan ghe sau van tinh la moi
     use_notify = ctx.cfg.get("modules", {}).get("notify", True)
     left, timed_out, img = [], False, None
-    spots = deadspots.Spots(ctx, "reddots", ttl_h=rc.get("icon_dead_h", 4), half=16, off=(-18, 18))
     guard = tapguard.of(ctx)       # P12-2: toa do 2 lan vo hieu (ca o buoc khac trong lan ghe) -> bo qua
 
     def over():
@@ -655,11 +660,14 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
                 ignored.add(k)
                 log.info("Cham do %s @%d,%d: da lam buoc %s trong luot ghe nay - bo qua", kind, x, y, step)
                 continue
-            if kind == "generic" and spots.dead(img, x, y):              # 20/12: vo ich 2 lan lien o CAC LUOT GHE truoc
-                dead.add(k)
-                ignored.add(k)
-                log.info("Cham do %s @%d,%d: da mo 2 lan vo ich (tri nho xuyen luot ghe) - bo qua", kind, x, y)
-                continue
+            if kind == "generic":              # 26/12: bieu tuong da biet, so tren cham van nhu lan truoc -> chua co viec moi
+                go, why = book.check(img, x, y)
+                if not go:
+                    dead.add(k)
+                    ignored.add(k)
+                    log.info("Cham do %s @%d,%d: %s - bo qua", kind, x, y, why)
+                    continue
+                log.info("Cham do %s @%d,%d: mo (%s)", kind, x, y, why)
             if m and step and not must_open(kind):
                 g = stepgate.check(m, idx, step, ctx.cfg, time.time(), getattr(ctx, "visit_done", None))
                 if not g.run:   # P1: buoc rieng dang gian chu ky / chua du dieu kien -> mo icon cung vo ich
@@ -670,11 +678,13 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
             t_dot = time.time()
             n = _handle(ctx, kind, x, y)
             n = n if isinstance(n, int) else 0
-            spent[k] = spent.get(k, 0) + (time.time() - t_dot)
+            secs = time.time() - t_dot
+            spent[k] = spent.get(k, 0) + secs
             if step:
                 visit.note_ran(ctx, step, n, time.time())
-            if kind == "generic":
-                spots.note(img, x, y, n > 0)
+            if n or secs >= OPENED_S:          # luat rieng bo qua ngay (vd festival_skip) = chua mo -> khong ghi vao so
+                after = ctx.shot()
+                book.note(img, after, x, y, kind, n > 0, secs, _left(after, ctx.v))
             visit.mark(ctx, kind)       # P13-2: buoc sau (rewards / mission) khong mo lai cung icon trong lan ghe nay
             guard.record("reddot", x, y, n > 0, f"{kind} khong lam duoc gi")
             handled[k] = handled.get(k, 0) + 1

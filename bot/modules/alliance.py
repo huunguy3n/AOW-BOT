@@ -570,13 +570,11 @@ def ally_mine(ctx, late=False):
     if not mine_hq_ok(ctx):
         return 0
     from bot.modules import gather as _g
-    if _g.war_blocked(ctx):
-        log.info("Mo lien minh: ngay chien tranh - khong gui quan thu thap")
-        return 0
+    war = _g.war_blocked(ctx)          # chu du an 26/12: mo lien minh DUOC di ngay chien tranh (chi cam mo thuong)
     if ctx.march_full():
         log.info("Mo lien minh: het quan doan ranh - bo qua")
         return 0
-    if not late:
+    if not late and not war:           # ngay chien tranh buoc gather khong chay -> gui luon, khong hoan cuoi luot
         free = ctx.march_free()
         what = mine_decision(free)
         log.info("Mo lien minh: %d quan doan ranh -> %s", free,
@@ -596,12 +594,15 @@ def ally_mine(ctx, late=False):
         return 0
     if ctx.find("gather/btn_gather", fresh=False):
         ctx.tap_tpl("gather/btn_gather", wait=1.5, fresh=False)
-    from bot.modules import gather as _g
-    if _g.pick_legion(ctx, ctx.cfg.get("gather", {})) is None:   # 11/12 (chu du an): chon tab co tuong, khong luon bam Doi hinh de xuat
+    tab = _g.pick_legion(ctx, ctx.cfg.get("gather", {}))
+    if tab is None:   # 11/12 (chu du an): chon tab co tuong, khong luon bam Doi hinh de xuat
         ctx.back_out()
         ctx.ensure_city()
         return 0
+    travel = _g.read_travel(ctx.shot(), ctx.cfg.get("gather", {}))
     ok = ctx.tap_tpl("gather/btn_march", wait=2.0)
+    if ok:       # 26/12: ghi lan gui de biet dong hanh quan nao la mo lien minh (war_recall khong goi ve)
+        _g.record_dispatch(ctx, {"type": "ally", "level": None, "travel": travel, "t": time.time(), "tab": tab})
     log.info("Mo lien minh: %s", "gui 1 doi thu thap" if ok else "khong gui duoc")
     if ok:
         ctx.march_sent()

@@ -15,7 +15,7 @@ Thu tu uu tien (man chong len nhau: popup tren thanh pho...):
   unknown      khong nhan ra                     -> phim Back + luu mau vao logs/unknown/ de dan nhan
 Chi dung anh mau DA CO trong templates/ (thieu -> coi nhu khong thay, dung quy uoc vision.py).
 """
-import os, threading, time
+import json, os, threading, time
 import cv2, numpy as np
 
 from bot import perf, unlock_popup
@@ -57,6 +57,23 @@ def is_loading(img):
     return float(g.std()) < 6 or float(g.mean()) < 12
 
 
+GATE = (0.77, 0.95, 0.93, 0.78)      # ti le diem mau thep o 4 dai ngang (do 41 anh: lech <= 0,14; man khac >= 0,21)
+GATE_ROWS = ((0, 24), (24, 60), (900, 936), (936, 960))
+
+
+def is_gate(img):
+    """26/12: cua thep dang dong / mo khi chuyen canh. Truoc day la 'unknown' -> bam Back luc dang chuyen (ra hop thoai
+    "Roi tro choi?") va lam day kho man la. Mep tren va duoi cua cua luon dung yen."""
+    if img.shape[:2] != (960, 540):
+        return False
+    for (a, b), want in zip(GATE_ROWS, GATE):
+        h = cv2.cvtColor(img[a:b], cv2.COLOR_BGR2HSV)
+        got = ((h[..., 1] < 45) & (h[..., 2] > 70) & (h[..., 2] < 215)).mean()
+        if abs(float(got) - want) > 0.15:
+            return False
+    return True
+
+
 def identify(img, v):
     """-> (ten_man, chi_tiet) chi_tiet = (anh mau, (x, y, score)) neu co."""
     with perf.measure("identify"):
@@ -93,7 +110,7 @@ def _identify(img, v):
     n, p = _hit(v, img, BACK_KEY)
     if n:
         return "panel_key", (n, p)
-    if _find(v, img, SPLASH) or is_loading(img):
+    if _find(v, img, SPLASH) or is_loading(img) or is_gate(img):
         return "loading", None
     return "unknown", None
 
@@ -142,18 +159,48 @@ def dhash(img, n=8):
     return "".join("1" if b else "0" for b in bits)
 
 
+_unk_lock = threading.Lock()
+
+
 def save_unknown(img, idx, tag=""):
-    """Luu man la (bo trung theo dHash) de chu du an dan nhan / cat anh mau. Tra ve duong dan hoac None."""
+    """Luu man la de chu du an day / cat anh mau. Tra ve duong dan, None khi man nay da co trong kho.
+    26/12: kho day 300 anh tu 28/11 thi NGUNG luu -> nay bo anh lau khong gap nhat. Man da co (dHash lech <= 6 bit) ->
+    chi dem them trong index.json (gap nhieu = dang viet luat truoc; `python tools/learn.py unknown`)."""
     try:
-        os.makedirs(UNKNOWN_DIR, exist_ok=True)
-        h = hex(int(dhash(img), 2))[2:]
-        if any(f.startswith(h) for f in os.listdir(UNKNOWN_DIR)):
-            return None
-        if len(os.listdir(UNKNOWN_DIR)) >= UNKNOWN_MAX:
-            return None
-        path = os.path.join(UNKNOWN_DIR, f"{h}-i{idx}-{time.strftime('%Y%m%d-%H%M%S')}{('-' + tag) if tag else ''}.png")
-        cv2.imwrite(path, img)
-        return path
+        with _unk_lock:
+            os.makedirs(UNKNOWN_DIR, exist_ok=True)
+            hv = int(dhash(img), 2)
+            fs = [f for f in os.listdir(UNKNOWN_DIR) if f.endswith(".png")]
+            ip = os.path.join(UNKNOWN_DIR, "index.json")
+            try:
+                with open(ip, encoding="utf-8") as fh:
+                    idxs = json.load(fh)
+            except (OSError, ValueError):
+                idxs = {}
+            now = time.time()
+            for f in fs:
+                try:
+                    near = bin(int(f.split("-")[0], 16) ^ hv).count("1") <= 6
+                except ValueError:
+                    continue
+                if near:
+                    e = idxs.setdefault(f, {"n": 1})
+                    e["n"], e["at"] = e["n"] + 1, round(now)
+                    os.utime(os.path.join(UNKNOWN_DIR, f))
+                    name = None
+                    break
+            else:
+                fs.sort(key=lambda f: os.path.getmtime(os.path.join(UNKNOWN_DIR, f)))
+                for f in fs[:max(0, len(fs) - UNKNOWN_MAX + 1)]:
+                    os.remove(os.path.join(UNKNOWN_DIR, f))
+                    idxs.pop(f, None)
+                name = f"{hv:x}-i{idx}-{time.strftime('%Y%m%d-%H%M%S')}{('-' + tag) if tag else ''}.png"
+                cv2.imwrite(os.path.join(UNKNOWN_DIR, name), img)
+                idxs[name] = {"n": 1, "at": round(now), "step": tag, "inst": idx}
+            with open(ip + ".tmp", "w", encoding="utf-8") as fh:
+                json.dump(idxs, fh)
+            os.replace(ip + ".tmp", ip)
+            return os.path.join(UNKNOWN_DIR, name) if name else None
     except Exception:
         return None
 

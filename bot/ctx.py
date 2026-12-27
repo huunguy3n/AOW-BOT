@@ -2,7 +2,7 @@
 import os, re, time, random, logging, threading
 import cv2, numpy as np
 
-from bot import map_menu, perf, resources, tessapi, unlock_popup
+from bot import map_menu, pay_popup, perf, resources, tessapi, unlock_popup
 
 log = logging.getLogger("aow")
 MENU_WATCH = 3          # P13l: so khung chup sau 1 lan cham duoc kiem menu can cu nguoi choi / o dat trong
@@ -104,7 +104,7 @@ class Ctx:
             self._watch(self._img)
         if self._menu_watch > 0:        # P13l (t104u): cham vua mo menu can cu / dat trong -> dong NGAY
             self._menu_watch -= 1
-            if map_menu.dismiss_if_open(self, self._img):
+            if map_menu.dismiss_if_open(self, self._img) or pay_popup.dismiss(self, self._img):   # 27/12: bang nap tien
                 return self._img
         return self._img
 
@@ -355,6 +355,7 @@ class Ctx:
         """MOI lan cham cua Ctx di qua day -> True = KHONG cham:
           - nut "Den" cua popup mo khoa binh chung (P13k);
           - menu can cu nguoi choi / o dat trong dang mo (P13l: khong bao gio bam nut tren do; menu duoc dong ngay);
+          - bang nap tien that (27/12, pay_popup: chi bam X);
           - nut kim cuong cua popup "Thieu tai nguyen" / man "Bo sung tai nguyen" (P13l)."""
         if self.unlock_guard(x, y, img) or self.is_locked(x, y, img):
             return True
@@ -362,6 +363,11 @@ class Ctx:
         if img is None:
             return False
         if map_menu.dismiss_if_open(self, img):
+            return True
+        pay = pay_popup.find(img, self.v)
+        if pay:
+            log.warning("Chan cham @%d,%d: bang nap tien dang mo", x, y)
+            pay_popup.dismiss(self, img)
             return True
         if resources.forbidden(img, self.v, x, y):
             log.warning("Chan cham @%d,%d: nut kim cuong khi thieu tai nguyen (buoc %s)", x, y,
@@ -821,7 +827,7 @@ class Ctx:
         nut o 'cho chet' (cham >= 8 lan hau nhu khong an) -> Back luon. Tra ve True neu toi dich."""
         from bot import screens
         L = self.learner
-        prev, stale, pstale, guided = None, 0, 0, 0
+        prev, stale, pstale, guided, settle = None, 0, 0, 0, 0
         for _ in range(rounds):
             img = self.shot()
             scr, act, arg = screens.nav_action(img, self.v, target)
@@ -840,6 +846,14 @@ class Ctx:
                 if target == "world":
                     self._world_open(True)
                 return True
+            if scr == "unknown" and settle < 2:
+                # 26/12: man la dang chuyen dong (lop mo hien dan, cua mo) -> cho yen roi nhin lai, chua bam Back, chua luu
+                time.sleep(0.5)
+                if not screens.same(img, self.shot()):
+                    settle += 1
+                    self.nav[-1] = (scr, "wait", None)
+                    prev = img
+                    continue
             if scr == "unknown":
                 screens.save_unknown(img, self.dev.idx, getattr(self, "step", "") or "")
                 if guide and self._follow_unknown_guide(img):    # P14: lop phu huong dan -> lam theo roi di tiep

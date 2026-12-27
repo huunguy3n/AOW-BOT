@@ -76,6 +76,13 @@ def drop_obsolete(settings):
     return settings
 
 
+def legion_table(levels):
+    """(ham thuan) 26/12 (chu du an xoa bang rebels.legion_levels tren web: "da dat 25, 30 vi sao con can bang"): tai khoan
+    chinh chi can tuy chon rebels.levels -> quan doan 1 danh toi cap cao nhat, quan doan 2-5 danh cap thap nhat."""
+    lv = sorted(int(x) for x in levels)
+    return {str(k): lv[-1] if k == 1 else lv[0] for k in range(1, 6)}
+
+
 class Store:
     def __init__(self):
         self.state = _load("state.json", {"instances": {}, "runner": {}})
@@ -173,6 +180,9 @@ class Store:
             c["main_accounts"] = mains
             if idx is not None:
                 c["account"] = {**(c.get("account") or {}), "main": idx in mains}
+            rb = c.get("rebels") or {}
+            if idx in mains and rb.get("levels") and not rb.get("legion_levels"):
+                c["rebels"] = {**rb, "legion_levels": legion_table(rb["levels"])}
             # chu du an 09/12: buoc BAT BUOC luon bat (khong co cong tac tren web, settings.json khong tat duoc)
             req = c.get("modules_required") or []
             if req and isinstance(c.get("modules"), dict):

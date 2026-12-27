@@ -6,7 +6,7 @@ from pathlib import Path
 
 import cv2
 
-log = logging.getLogger("bot")
+log = logging.getLogger("aow")
 
 KNOWN, LEARNED = Path("templates/heroes"), Path("data/heroes")
 SLOTS = ((230, 95), (336, 148), (436, 95))      # goc tren-trai 3 the (tank / xe / linh), man 540x960
