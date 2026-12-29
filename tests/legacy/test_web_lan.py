@@ -79,3 +79,71 @@ def test_launch_web_lan(monkeypatch):
     main.launch_web(None, None, None, 8080, serve_fn=lambda *a: calls.append(a[3:]))
     assert calls == [(8080, "0.0.0.0", "pw"), (8080,)]
     assert main.build_parser().parse_args(["--web"]).lan is False
+
+
+def _get(c, pw=None, ip="192.168.1.50", cf=None, url=URL):
+    h = {**(_basic(pw) if pw else {}), **({"CF-Connecting-IP": cf} if cf else {})}
+    return c.get("/api/logs", base_url=url, environ_base={"REMOTE_ADDR": ip}, headers=h)
+
+
+def test_bruteforce_blocks_ip_even_with_right_password(monkeypatch):
+    monkeypatch.setattr(auth, "WRONG_PW_DELAY_S", 0)
+    c = _client()
+    codes = [_get(c, f"sai{i}").status_code for i in range(auth.MAX_FAILS)]
+    assert codes == [401] * (auth.MAX_FAILS - 1) + [429]
+    r = _get(c, "mat-khau-thu")
+    assert r.status_code == 429 and int(r.headers["Retry-After"]) > 800
+    assert _get(c, "mat-khau-thu", ip="192.168.1.51").status_code == 200
+
+
+def test_same_wrong_password_counts_once(monkeypatch):
+    monkeypatch.setattr(auth, "WRONG_PW_DELAY_S", 0)
+    c = _client()
+    for _ in range(20):
+        assert _get(c, "cu").status_code == 401
+        assert _get(c).status_code == 401
+    assert _get(c, "mat-khau-thu").status_code == 200
+
+
+def test_tunnel_counts_real_ip_and_lan_cannot_spoof(monkeypatch):
+    monkeypatch.setattr(auth, "WRONG_PW_DELAY_S", 0)
+    c = _client()
+    tunnel = {"ip": "127.0.0.1", "url": "https://abc.trycloudflare.com"}
+    for i in range(auth.MAX_FAILS):
+        _get(c, f"sai{i}", cf="203.0.113.7", **tunnel)
+    assert _get(c, "mat-khau-thu", cf="203.0.113.7", **tunnel).status_code == 429
+    assert _get(c, "mat-khau-thu", cf="203.0.113.8", **tunnel).status_code == 200
+    assert _get(c, url="http://localhost:8080", ip="127.0.0.1").status_code == 200
+    assert _get(c, url="http://localhost:8080", ip="127.0.0.1", cf="203.0.113.9").status_code == 401
+    for i in range(auth.MAX_FAILS):      # may LAN doi header lien tuc van bi dem chung mot IP
+        _get(c, f"sai{i}", cf=f"198.51.100.{i}")
+    assert _get(c, "mat-khau-thu", cf="198.51.100.99").status_code == 429
+
+
+def test_block_expires_and_doubles():
+    now = [0.0]
+    g = auth.Guard("dung", clock=lambda: now[0])
+    for wait in (auth.BLOCK_S, auth.BLOCK_S * 2):
+        for i in range(auth.MAX_FAILS):
+            last = g.check("a", f"sai{i}")
+        assert last == (429, wait)
+        now[0] += wait + 1
+    assert g.check("a", "dung") == (None, 0)
+
+
+def test_rate_limit_per_ip(monkeypatch):
+    monkeypatch.setattr(auth, "RATE_MAX", 3)
+    now = [0.0]
+    g = auth.Guard("dung", clock=lambda: now[0])
+    assert [g.check("a", "dung")[0] for _ in range(4)] == [None, None, None, 429]
+    assert g.check("b", "dung") == (None, 0)
+    now[0] += auth.RATE_WINDOW_S
+    assert g.check("a", "dung") == (None, 0)
+
+
+def test_tracked_ips_stay_bounded(monkeypatch):
+    monkeypatch.setattr(auth, "MAX_TRACKED", 50)
+    g = auth.Guard("dung")
+    for i in range(500):
+        g.check(str(i), None)
+    assert len(g.ips) <= 50
