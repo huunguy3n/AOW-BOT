@@ -1,0 +1,174 @@
+{
+ "ten": "Tạo đội",
+ "hoi_dap": [
+  {
+   "hoi": "how many squads do you have?",
+   "dap": [
+    "Two for now, third one at HQ 19",
+    "Not enough, still growing",
+    "Hai đội, chờ nhà chính 19 mở đội ba"
+   ]
+  },
+  {
+   "hoi": "tăng tướng nào trước?",
+   "dap": [
+    "Tướng trong đội chính trước",
+    "Mấy tướng hay ra trận thôi",
+    "The heroes in your main march"
+   ]
+  },
+  {
+   "hoi": "quân đoàn 1 mạnh hơn mấy đội kia không?",
+   "dap": [
+    "Có, tướng xịn mình dồn vào đó",
+    "Tất nhiên, đội chính mà",
+    "Yes, put the best heroes there"
+   ]
+  },
+  {
+   "hoi": "bạn có mấy quân đoàn rồi?",
+   "dap": [
+    "Hai thôi, nhà chính chưa đủ cấp",
+    "Đang cố lên cấp 19 để có đội 3",
+    "HQ 19 gives you the third one"
+   ]
+  },
+  {
+   "hoi": "đội hình xếp sao cho mạnh?",
+   "dap": [
+    "Tướng cam trước, rồi tới tím",
+    "Dồn tướng mạnh vào đội đầu",
+    "Orange heroes first, then purple"
+   ]
+  },
+  {
+   "hoi": "Đội của bạn đủ tướng chưa?",
+   "dap": [
+    "Đủ người, thiếu bản lĩnh",
+    "Enough heroes, not enough courage"
+   ],
+   "kieu_dap": {
+    "Đủ người, thiếu bản lĩnh": "hai",
+    "Enough heroes, not enough courage": "hai"
+   }
+  },
+  {
+   "hoi": "How many marches do you run?",
+   "dap": [
+    "Theo nhà chính mở được bấy nhiêu",
+    "As many as my HQ allows"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo nhà chính mở được bấy nhiêu": "chien_thuat",
+    "As many as my HQ allows": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My second team is the bench",
+   "dap": [
+    "Dự bị mà ra sân đánh thiệt",
+    "Benchwarmers with real wounds"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Dự bị mà ra sân đánh thiệt": "hai",
+    "Benchwarmers with real wounds": "hai"
+   }
+  },
+  {
+   "hoi": "Quân đoàn còn ô trống kìa",
+   "dap": [
+    "Bỏ tướng vào cho đủ đi",
+    "Fill that empty slot"
+   ],
+   "kieu_dap": {
+    "Bỏ tướng vào cho đủ đi": "ho_tro",
+    "Fill that empty slot": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Team chosen by pure vibes",
+   "dap": [
+    "Cảm giác bảo đúng là đúng",
+    "Vibes never lose, mostly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cảm giác bảo đúng là đúng": "hai",
+    "Vibes never lose, mostly": "hai"
+   }
+  },
+  {
+   "hoi": "Nên dồn tướng mạnh vào một đội?",
+   "dap": [
+    "Một đội thật mạnh trước đã",
+    "One strong march comes first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Một đội thật mạnh trước đã": "chien_thuat",
+    "One strong march comes first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you change teams often?",
+   "dap": [
+    "Có tướng mới thì xếp lại",
+    "Only when I get a new hero"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có tướng mới thì xếp lại": "chien_thuat",
+    "Only when I get a new hero": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội ba yếu quá trời",
+   "dap": [
+    "Đi mỏ thì yếu cũng được",
+    "Weak teams can still gather"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi mỏ thì yếu cũng được": "ho_tro",
+    "Weak teams can still gather": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Four legends and one tourist",
+   "dap": [
+    "Ông khách du lịch đứng sau cùng",
+    "The tourist stands at the back"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ông khách du lịch đứng sau cùng": "hai",
+    "The tourist stands at the back": "hai"
+   }
+  },
+  {
+   "hoi": "Đội chính của bạn đủ quân chưa?",
+   "dap": [
+    "Gần đầy, còn chút xíu",
+    "Almost full, a little more"
+   ],
+   "kieu_dap": {
+    "Gần đầy, còn chút xíu": "ho_tro",
+    "Almost full, a little more": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Where do spare heroes go?",
+   "dap": [
+    "Xếp vào đội đi mỏ",
+    "Into the gathering marches"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xếp vào đội đi mỏ": "chien_thuat",
+    "Into the gathering marches": "chien_thuat"
+   }
+  }
+ ]
+}

@@ -1,0 +1,162 @@
+{
+ "ten": "Đánh boss",
+ "tu_khoa": [
+  "boss"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Boss màn này khó dữ ta",
+   "dap": [
+    "Lên thêm lực chiến rồi quay lại",
+    "Power up a bit and retry"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên thêm lực chiến rồi quay lại": "chien_thuat",
+    "Power up a bit and retry": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The boss looked at me and laughed",
+   "dap": [
+    "Nó cười xong mình khóc luôn",
+    "It had a good reason to"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó cười xong mình khóc luôn": "hai",
+    "It had a good reason to": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Do I need a full squad for bosses?",
+   "dap": [
+    "Đầy quân chứ, thiếu là đuối",
+    "Yes, fill every slot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đầy quân chứ, thiếu là đuối": "chien_thuat",
+    "Yes, fill every slot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh boss còn đúng một chút máu",
+   "dap": [
+    "Một chút đó ám ảnh cả ngày",
+    "The last sliver always wins"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một chút đó ám ảnh cả ngày": "hai",
+    "The last sliver always wins": "hai"
+   }
+  },
+  {
+   "hoi": "Thua boss mấy lần rồi nè",
+   "dap": [
+    "Đợi mạnh thêm, nó đứng đó chờ mà",
+    "It will wait, come back stronger"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đợi mạnh thêm, nó đứng đó chờ mà": "ho_tro",
+    "It will wait, come back stronger": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Which troops handle bosses best?",
+   "dap": [
+    "Tank giữ trước cho lính đánh",
+    "Tanks up front, damage behind"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tank giữ trước cho lính đánh": "chien_thuat",
+    "Tanks up front, damage behind": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Boss down! Finally, after ages",
+   "dap": [
+    "Chúc mừng, đáng công chờ đợi",
+    "Well done, you earned it"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chúc mừng, đáng công chờ đợi": "ho_tro",
+    "Well done, you earned it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Có nên đánh khi báo khó thắng?",
+   "dap": [
+    "Thử được, mà coi báo cáo kỹ nha",
+    "Try once, then study the report"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thử được, mà coi báo cáo kỹ nha": "chien_thuat",
+    "Try once, then study the report": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Boss hôm nay còn đứng đó hả?",
+   "dap": [
+    "Vẫn đứng, vẫn cười",
+    "Still standing, still smug"
+   ],
+   "kieu_dap": {
+    "Vẫn đứng, vẫn cười": "hai",
+    "Still standing, still smug": "hai"
+   }
+  },
+  {
+   "hoi": "Do you save buffs for bosses?",
+   "dap": [
+    "Gom quân đầy trước khi tới nó",
+    "Arrive with a full squad"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gom quân đầy trước khi tới nó": "chien_thuat",
+    "Arrive with a full squad": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My army saw the boss and sighed",
+   "dap": [
+    "Thở dài tập thể",
+    "A group sigh"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thở dài tập thể": "hai",
+    "A group sigh": "hai"
+   }
+  },
+  {
+   "hoi": "Boss còn tí máu mà hết quân",
+   "dap": [
+    "Chút nữa thôi, lần sau dứt",
+    "Next run finishes it"
+   ],
+   "kieu_dap": {
+    "Chút nữa thôi, lần sau dứt": "ho_tro",
+    "Next run finishes it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Boss fight theme, my heartbeat",
+   "dap": [
+    "Trống ngực đánh theo nhạc",
+    "Drums in my chest"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trống ngực đánh theo nhạc": "hai",
+    "Drums in my chest": "hai"
+   }
+  }
+ ]
+}

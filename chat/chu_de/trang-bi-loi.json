@@ -1,0 +1,212 @@
+{
+ "ten": "Trang bị và lõi",
+ "tu_khoa": [
+  "trang bị",
+  "lõi",
+  "gear",
+  "core"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Cường hóa trang bị cho ai trước?",
+   "dap": [
+    "Ba tướng đội chính, đừng chia đều",
+    "Your top three heroes first"
+   ],
+   "kieu_dap": {
+    "Ba tướng đội chính, đừng chia đều": "chien_thuat",
+    "Your top three heroes first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Are cores worth upgrading?",
+   "dap": [
+    "Đáng, mỗi cấp cộng thêm chỉ số",
+    "Yes, every level adds stats"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng, mỗi cấp cộng thêm chỉ số": "chien_thuat",
+    "Yes, every level adds stats": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vật liệu cường hóa đi đâu hết rồi",
+   "dap": [
+    "Đi vào cái áo giáp hôm qua đó",
+    "You spent it all, remember?"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi vào cái áo giáp hôm qua đó": "hai",
+    "You spent it all, remember?": "ca_khia"
+   }
+  },
+  {
+   "hoi": "My hero finally wears real armor",
+   "dap": [
+    "Trước giờ đánh trận mặc áo thun",
+    "About time, he was cold"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trước giờ đánh trận mặc áo thun": "hai",
+    "About time, he was cold": "hai"
+   }
+  },
+  {
+   "hoi": "Trang bị với kỹ năng cái nào trước?",
+   "dap": [
+    "Cái nào có chấm đỏ thì làm trước",
+    "Start with what you can do now"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nào có chấm đỏ thì làm trước": "chien_thuat",
+    "Start with what you can do now": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Orange gear looks so good",
+   "dap": [
+    "Nhìn thôi cũng thấy mạnh lên",
+    "Shiny things give morale"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhìn thôi cũng thấy mạnh lên": "hai",
+    "Shiny things give morale": "hai"
+   }
+  },
+  {
+   "hoi": "Thiếu vật liệu hoài, nản ghê",
+   "dap": [
+    "Tích từ từ, chỗ nào cũng rơi mà",
+    "It drops bit by bit, hang on"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Tích từ từ, chỗ nào cũng rơi mà": "ho_tro",
+    "It drops bit by bit, hang on": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Should I swap gear between heroes?",
+   "dap": [
+    "Đổi cho đội ra trận là hợp lý",
+    "Put the best on who fights"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đổi cho đội ra trận là hợp lý": "chien_thuat",
+    "Put the best on who fights": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đồ của tướng bạn cam hết chưa?",
+   "dap": [
+    "Cam thì chưa, xanh đầy người",
+    "Not orange, very green"
+   ],
+   "kieu_dap": {
+    "Cam thì chưa, xanh đầy người": "hai",
+    "Not orange, very green": "hai"
+   }
+  },
+  {
+   "hoi": "Which piece do you upgrade first?",
+   "dap": [
+    "Món đang mặc của tướng chính",
+    "Whatever my main hero wears"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Món đang mặc của tướng chính": "chien_thuat",
+    "Whatever my main hero wears": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My hero dresses better than me",
+   "dap": [
+    "Ít ra có người ăn mặc đẹp",
+    "Someone in this base has style"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ít ra có người ăn mặc đẹp": "hai",
+    "Someone in this base has style": "hai"
+   }
+  },
+  {
+   "hoi": "Cường hóa hoài không đủ đồ",
+   "dap": [
+    "Gom thêm rồi làm một lượt",
+    "Save up and do it at once"
+   ],
+   "kieu_dap": {
+    "Gom thêm rồi làm một lượt": "ho_tro",
+    "Save up and do it at once": "ho_tro"
+   }
+  },
+  {
+   "hoi": "New armor, same bad luck",
+   "dap": [
+    "Giáp mới đâu chữa được số",
+    "Armor can't fix luck"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giáp mới đâu chữa được số": "hai",
+    "Armor can't fix luck": "hai"
+   }
+  },
+  {
+   "hoi": "Lõi nâng có thấy khác không?",
+   "dap": [
+    "Cộng từ từ, tích lại là rõ",
+    "Small gains that stack up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cộng từ từ, tích lại là rõ": "chien_thuat",
+    "Small gains that stack up": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do purple items still matter?",
+   "dap": [
+    "Dùng tạm ngon, chờ đồ tốt hơn",
+    "Fine until something better"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dùng tạm ngon, chờ đồ tốt hơn": "chien_thuat",
+    "Fine until something better": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ cường hóa nhầm món rồi",
+   "dap": [
+    "Vẫn có ích, đừng tiếc",
+    "It still adds value"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vẫn có ích, đừng tiếc": "ho_tro",
+    "It still adds value": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Shiny gear, shaky commander",
+   "dap": [
+    "Tay run mà đồ xịn",
+    "Fancy kit, nervous hands"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tay run mà đồ xịn": "hai",
+    "Fancy kit, nervous hands": "hai"
+   }
+  }
+ ]
+}

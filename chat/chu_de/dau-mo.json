@@ -1,0 +1,163 @@
+{
+ "ten": "Dầu mỏ",
+ "tu_khoa": [
+  "dầu",
+  "oil"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Dầu tự nhiên cạn lúc nào không hay",
+   "dap": [
+    "Gửi một đội đi mỏ dầu đi",
+    "Send a march to an oil mine"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gửi một đội đi mỏ dầu đi": "chien_thuat",
+    "Send a march to an oil mine": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Oil is running my whole base",
+   "dap": [
+    "Xăng tăng giá cả trong game",
+    "Fuel prices hit here too"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xăng tăng giá cả trong game": "hai",
+    "Fuel prices hit here too": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ dầu nên đi lúc nào?",
+   "dap": [
+    "Khi công trình bắt đầu đòi dầu",
+    "When upgrades start asking oil"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khi công trình bắt đầu đòi dầu": "chien_thuat",
+    "When upgrades start asking oil": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quên mất là game có dầu",
+   "dap": [
+    "Dầu buồn vì bị bỏ rơi đó",
+    "Oil feels very forgotten"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Dầu buồn vì bị bỏ rơi đó": "hai",
+    "Oil feels very forgotten": "hai"
+   }
+  },
+  {
+   "hoi": "Are oil mines worth a march?",
+   "dap": [
+    "Đáng nếu đang kẹt vì dầu",
+    "Yes, when oil blocks you"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng nếu đang kẹt vì dầu": "chien_thuat",
+    "Yes, when oil blocks you": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thiếu đúng dầu, mấy thứ kia đủ",
+   "dap": [
+    "Một chuyến là qua ải thôi",
+    "One trip and you're through"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Một chuyến là qua ải thôi": "ho_tro",
+    "One trip and you're through": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My oil tank is bone dry",
+   "dap": [
+    "Khô như câu chuyện cười của mình",
+    "Dry as my sense of humor"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khô như câu chuyện cười của mình": "hai",
+    "Dry as my sense of humor": "hai"
+   }
+  },
+  {
+   "hoi": "Dầu có bị thiếu nhiều không?",
+   "dap": [
+    "Cấp thấp thì ít, lên cao mới gắt",
+    "Mostly at higher levels"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cấp thấp thì ít, lên cao mới gắt": "chien_thuat",
+    "Mostly at higher levels": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ai biết gom dầu sao cho lẹ?",
+   "dap": [
+    "Đội tải lớn, mỏ cấp cao",
+    "Big load, high level mine"
+   ],
+   "kieu_dap": {
+    "Đội tải lớn, mỏ cấp cao": "ho_tro",
+    "Big load, high level mine": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you forget about oil?",
+   "dap": [
+    "Hay quên, tới lúc thiếu mới nhớ",
+    "Until the moment I need it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hay quên, tới lúc thiếu mới nhớ": "chien_thuat",
+    "Until the moment I need it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Black gold, slow gold",
+   "dap": [
+    "Vàng đen đi bộ về",
+    "It walks home slowly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vàng đen đi bộ về": "hai",
+    "It walks home slowly": "hai"
+   }
+  },
+  {
+   "hoi": "Dầu đủ mà thứ khác thiếu",
+   "dap": [
+    "Đổi đội sang mỏ đang thiếu",
+    "Send marches elsewhere"
+   ],
+   "kieu_dap": {
+    "Đổi đội sang mỏ đang thiếu": "ho_tro",
+    "Send marches elsewhere": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My base runs on hopes and oil",
+   "dap": [
+    "Hy vọng thì dư, dầu thì không",
+    "Plenty of hope, no oil"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hy vọng thì dư, dầu thì không": "hai",
+    "Plenty of hope, no oil": "hai"
+   }
+  }
+ ]
+}

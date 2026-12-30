@@ -1,0 +1,163 @@
+{
+ "ten": "Hành quân",
+ "tu_khoa": [
+  "hành quân",
+  "march time"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Quân đi gì mà chậm thế không biết",
+   "dap": [
+    "Tụi nó vừa đi vừa ngắm cảnh",
+    "Scenic route, I suppose"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tụi nó vừa đi vừa ngắm cảnh": "hai",
+    "Scenic route, I suppose": "hai"
+   }
+  },
+  {
+   "hoi": "How long until your march returns?",
+   "dap": [
+    "Coi đồng hồ trên đội là biết",
+    "The timer on the march says"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi đồng hồ trên đội là biết": "chien_thuat",
+    "The timer on the march says": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My troops walk like penguins",
+   "dap": [
+    "Cánh cụt đi còn nhanh hơn",
+    "Penguins would arrive first"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cánh cụt đi còn nhanh hơn": "hai",
+    "Penguins would arrive first": "hai"
+   }
+  },
+  {
+   "hoi": "Gọi quân về sớm có mất gì không?",
+   "dap": [
+    "Mất phần chưa đào xong thôi",
+    "You lose the rest of the haul"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mất phần chưa đào xong thôi": "chien_thuat",
+    "You lose the rest of the haul": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chờ quân về sốt ruột quá",
+   "dap": [
+    "Đi làm việc khác, quay lại là tới",
+    "Do something else meanwhile"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi làm việc khác, quay lại là tới": "ho_tro",
+    "Do something else meanwhile": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Can speed buffs help marches?",
+   "dap": [
+    "Có vật phẩm thì nhanh hơn hẳn",
+    "Speed items make a difference"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có vật phẩm thì nhanh hơn hẳn": "chien_thuat",
+    "Speed items make a difference": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội đi xa cả buổi chưa về",
+   "dap": [
+    "Chắc ghé quán dọc đường rồi",
+    "They stopped for snacks"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc ghé quán dọc đường rồi": "hai",
+    "They stopped for snacks": "hai"
+   }
+  },
+  {
+   "hoi": "Đi mỏ xa có đáng không?",
+   "dap": [
+    "Cấp cao thì đáng, mà tính giờ",
+    "Worth it for high levels"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cấp cao thì đáng, mà tính giờ": "chien_thuat",
+    "Worth it for high levels": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội bạn đi tới đâu rồi?",
+   "dap": [
+    "Nửa đường và nửa tâm hồn",
+    "Halfway there, spiritually too"
+   ],
+   "kieu_dap": {
+    "Nửa đường và nửa tâm hồn": "hai",
+    "Halfway there, spiritually too": "hai"
+   }
+  },
+  {
+   "hoi": "Do you pick close targets?",
+   "dap": [
+    "Gần thì đỡ tốn giờ đi về",
+    "Closer saves a lot of time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gần thì đỡ tốn giờ đi về": "chien_thuat",
+    "Closer saves a lot of time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My march is on a world tour",
+   "dap": [
+    "Lưu diễn chưa thấy về",
+    "Still on tour"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lưu diễn chưa thấy về": "hai",
+    "Still on tour": "hai"
+   }
+  },
+  {
+   "hoi": "Gửi nhầm chỗ xa quá",
+   "dap": [
+    "Gọi về rồi gửi chỗ gần",
+    "Recall and pick nearer"
+   ],
+   "kieu_dap": {
+    "Gọi về rồi gửi chỗ gần": "ho_tro",
+    "Recall and pick nearer": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Walking, the slowest weapon",
+   "dap": [
+    "Địch chờ mỏi cả chân",
+    "The enemy gets bored waiting"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Địch chờ mỏi cả chân": "hai",
+    "The enemy gets bored waiting": "hai"
+   }
+  }
+ ]
+}

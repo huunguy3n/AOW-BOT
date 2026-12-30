@@ -1,0 +1,198 @@
+{
+ "ten": "Tình báo",
+ "hoi_dap": [
+  {
+   "hoi": "finished your intel missions?",
+   "dap": [
+    "Yes, waiting for the refresh",
+    "Gold ones first, then the rest",
+    "Làm xong rồi, chờ đợt làm mới"
+   ]
+  },
+  {
+   "hoi": "tiếp tế trong Tình báo có làm không?",
+   "dap": [
+    "Có, làm trước cho nhanh",
+    "Có chứ, dễ mà có quà",
+    "Yes, do those first, they are quick"
+   ]
+  },
+  {
+   "hoi": "Tình báo làm mới lúc nào vậy?",
+   "dap": [
+    "Trong bảng có ghi giờ làm mới đó",
+    "Mỗi ngày mấy đợt, nhìn đồng hồ ấy",
+    "The board shows the refresh time"
+   ]
+  },
+  {
+   "hoi": "ghim Tình báo nên làm màu nào trước?",
+   "dap": [
+    "Vàng với tím trước nha",
+    "Màu xịn trước, xanh để sau",
+    "Gold and purple first"
+   ]
+  },
+  {
+   "hoi": "làm Tình báo hôm nay chưa?",
+   "dap": [
+    "Xong rồi, chờ đợt mới",
+    "Còn vài ghim vàng nữa",
+    "Check the board, new pins come often"
+   ]
+  },
+  {
+   "hoi": "Tình báo hôm nay nhiều việc ghê",
+   "dap": [
+    "Làm ghim xịn trước đi bạn",
+    "Do the rare pins first"
+   ],
+   "kieu_dap": {
+    "Làm ghim xịn trước đi bạn": "ho_tro",
+    "Do the rare pins first": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Which intel pin do you take?",
+   "dap": [
+    "Vàng với tím trước, quà ngon",
+    "Gold and purple give more"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vàng với tím trước, quà ngon": "chien_thuat",
+    "Gold and purple give more": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "So many pins, so little stamina",
+   "dap": [
+    "Kim đầy bản đồ, người thì xỉu",
+    "A map full of chores"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kim đầy bản đồ, người thì xỉu": "hai",
+    "A map full of chores": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh tình báo mà thua hoài",
+   "dap": [
+    "Bỏ qua màu đó, mạnh hơn rồi làm",
+    "Skip it until you grow"
+   ],
+   "kieu_dap": {
+    "Bỏ qua màu đó, mạnh hơn rồi làm": "ho_tro",
+    "Skip it until you grow": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I am a supply box delivery man",
+   "dap": [
+    "Shipper chiến trường đây rồi",
+    "Certified battlefield courier"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Shipper chiến trường đây rồi": "hai",
+    "Certified battlefield courier": "hai"
+   }
+  },
+  {
+   "hoi": "Làm hết rồi chờ bao lâu?",
+   "dap": [
+    "Bảng có đồng hồ làm mới đó",
+    "The panel shows the refresh time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bảng có đồng hồ làm mới đó": "chien_thuat",
+    "The panel shows the refresh time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you use potions for intel?",
+   "dap": [
+    "Có dư thì dùng, không mua",
+    "Only spare ones, never buy"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có dư thì dùng, không mua": "chien_thuat",
+    "Only spare ones, never buy": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quân bận hết, không làm được",
+   "dap": [
+    "Đội về là làm tiếp",
+    "Resume when a march returns"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đội về là làm tiếp": "ho_tro",
+    "Resume when a march returns": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Intel says, go hit something",
+   "dap": [
+    "Tin mật mà đánh công khai",
+    "Very secret, very loud"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tin mật mà đánh công khai": "hai",
+    "Very secret, very loud": "hai"
+   }
+  },
+  {
+   "hoi": "Ghim nào quà ngon nhất vậy?",
+   "dap": [
+    "Bấm vào coi quà trước khi đi",
+    "Tap to preview the reward"
+   ],
+   "kieu_dap": {
+    "Bấm vào coi quà trước khi đi": "chien_thuat",
+    "Tap to preview the reward": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The map is covered in chores",
+   "dap": [
+    "Việc nhà phiên bản chiến trường",
+    "Housework with tanks"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Việc nhà phiên bản chiến trường": "hai",
+    "Housework with tanks": "hai"
+   }
+  },
+  {
+   "hoi": "Should I clear weak pins too?",
+   "dap": [
+    "Rảnh sức thì làm cho sạch",
+    "If stamina allows, sure"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Rảnh sức thì làm cho sạch": "chien_thuat",
+    "If stamina allows, sure": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ghim xịn mà đánh không nổi",
+   "dap": [
+    "Để đó, mạnh hơn quay lại",
+    "Return when you're stronger"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Để đó, mạnh hơn quay lại": "ho_tro",
+    "Return when you're stronger": "ho_tro"
+   }
+  }
+ ]
+}

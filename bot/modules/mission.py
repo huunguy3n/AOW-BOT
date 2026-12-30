@@ -523,6 +523,8 @@ def festival_tab(ctx, tab_x=None):
       * tab khac CUA SU KIEN NAY (24/12): 0, khong quet chung (truoc day bam vao muc tra phi / bi khoa).
     -> so lan nhan | None (khong phai man su kien: de hub quet nhu cu)."""
     img = ctx.shot()
+    if ctx.v.find(img, "welfare/title", roi=(150, 5, 240, 45), th=0.8):
+        return None         # 28/12: TT phuc loi > "Qua dang nhap" cung co cot Mien phi / Su thi -> bi nham la "Le hoi", nhan 0
     if pass_screen(img):
         return pass_free(ctx)
     g = ctx.v.find(img, "mission/gift_icon", roi=GIFT_ROI, th=GIFT_ICON_TH)

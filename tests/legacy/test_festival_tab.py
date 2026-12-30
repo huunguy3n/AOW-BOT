@@ -94,7 +94,7 @@ def test_hub_cards_true_still_checks_festival():
 
     from bot.modules import notify
     src = inspect.getsource(notify.hub)
-    assert "None if cards else mission.festival_tab" not in src and "mission.festival_tab(ctx, x - 30)" in src
+    assert "None if cards else mission.festival_tab" not in src and "mission.festival_tab(ctx, tx)" in src
 
 
 def test_daily_tab_never_taps_dice_rewards():

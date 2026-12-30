@@ -1,0 +1,135 @@
+{
+ "ten": "Đấu trường",
+ "hoi_dap": [
+  {
+   "hoi": "done with your arena fights?",
+   "dap": [
+    "Yes, used all the free ones",
+    "Not yet, looking for weaker ones",
+    "Đánh hết lượt miễn phí rồi"
+   ]
+  },
+  {
+   "hoi": "chọn đối thủ Đấu trường sao cho dễ?",
+   "dap": [
+    "Chọn người lực chiến thấp hơn mình",
+    "Không ai yếu hơn thì bấm Làm mới",
+    "Pick someone with lower power than you"
+   ]
+  },
+  {
+   "hoi": "đánh Đấu trường chưa?",
+   "dap": [
+    "Rồi, đủ lượt miễn phí",
+    "Chưa, để lát vào đánh",
+    "Free tries every day, don't skip them"
+   ]
+  },
+  {
+   "hoi": "Đấu trường hôm nay thắng thua sao?",
+   "dap": [
+    "Thắng hai thua một, tạm ổn",
+    "Two wins and one lesson"
+   ],
+   "kieu_dap": {
+    "Thắng hai thua một, tạm ổn": "hai",
+    "Two wins and one lesson": "hai"
+   }
+  },
+  {
+   "hoi": "How do you pick an opponent?",
+   "dap": [
+    "Lực chiến thấp hơn mình mà đánh",
+    "Lower power than mine, simple"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lực chiến thấp hơn mình mà đánh": "chien_thuat",
+    "Lower power than mine, simple": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My arena team panicked",
+   "dap": [
+    "Run tay run chân hết rồi",
+    "Stage fright, poor things"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Run tay run chân hết rồi": "hai",
+    "Stage fright, poor things": "hai"
+   }
+  },
+  {
+   "hoi": "Toàn gặp người mạnh hơn mình",
+   "dap": [
+    "Làm mới danh sách thử xem",
+    "Refresh and look again"
+   ],
+   "kieu_dap": {
+    "Làm mới danh sách thử xem": "ho_tro",
+    "Refresh and look again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Undefeated today, skipped fighting",
+   "dap": [
+    "Không đánh thì không thua, đỉnh",
+    "Genius level strategy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Không đánh thì không thua, đỉnh": "hai",
+    "Genius level strategy": "hai"
+   }
+  },
+  {
+   "hoi": "Đổi đội hình có lật kèo không?",
+   "dap": [
+    "Có khi lật thật, thử đi",
+    "Sometimes it flips the result"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có khi lật thật, thử đi": "chien_thuat",
+    "Sometimes it flips the result": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you use all free tries?",
+   "dap": [
+    "Dùng hết, không để phí lượt",
+    "Always, never waste free ones"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dùng hết, không để phí lượt": "chien_thuat",
+    "Always, never waste free ones": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Rớt hạng buồn quá",
+   "dap": [
+    "Hạng lên xuống là chuyện thường",
+    "Ranks come and go, relax"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Hạng lên xuống là chuyện thường": "ho_tro",
+    "Ranks come and go, relax": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Đối thủ tên lạ mà đánh quen tay",
+   "dap": [
+    "Chắc kiếp trước từng đánh nhau",
+    "Old rivals from another life"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc kiếp trước từng đánh nhau": "hai",
+    "Old rivals from another life": "hai"
+   }
+  }
+ ]
+}

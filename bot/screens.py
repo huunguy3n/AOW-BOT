@@ -74,6 +74,12 @@ def is_gate(img):
     return True
 
 
+def is_android(img):
+    """29/12: man hinh chinh LDPlayer / "Tablet is starting..." - nen gan den mot mau, khong phai man game (kho man la dem 72 lan)."""
+    h = cv2.cvtColor(cv2.resize(img, (54, 96), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2HSV)
+    return bool(((h[..., 1] < 25) & (h[..., 2] > 12) & (h[..., 2] < 70)).mean() > 0.8)
+
+
 def identify(img, v):
     """-> (ten_man, chi_tiet) chi_tiet = (anh mau, (x, y, score)) neu co."""
     with perf.measure("identify"):
@@ -167,6 +173,8 @@ def save_unknown(img, idx, tag=""):
     26/12: kho day 300 anh tu 28/11 thi NGUNG luu -> nay bo anh lau khong gap nhat. Man da co (dHash lech <= 6 bit) ->
     chi dem them trong index.json (gap nhieu = dang viet luat truoc; `python tools/learn.py unknown`)."""
     try:
+        if is_android(img):
+            return None
         with _unk_lock:
             os.makedirs(UNKNOWN_DIR, exist_ok=True)
             hv = int(dhash(img), 2)

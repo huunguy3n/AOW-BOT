@@ -1,5 +1,5 @@
 """Ngu canh cho moi tai khoan: chup man hinh, tim & cham anh mau, dieu huong chung."""
-import os, re, time, random, logging, threading
+import functools, os, re, time, random, logging, threading
 import cv2, numpy as np
 
 from bot import map_menu, pay_popup, perf, resources, tessapi, unlock_popup
@@ -16,6 +16,26 @@ class UnderAttack(BaseException):
 class Stuck(BaseException):
     """Watchdog: man hinh dung yen qua lau / buoc chay qua gio. Ke thua BaseException de cac
     'except Exception' trong module khong nuot mat; runner bat rieng va khoi dong lai game."""
+
+
+class Yielded(BaseException):
+    """Chu du an 28/12: bam "Them tai khoan" tren web -> luot dang chay tren may do ngat NGAY (moi khung Ctx.shot() deu
+    kiem), khong cho xong buoc. BaseException: 'except Exception' trong module khong nuot."""
+
+
+def no_break(fn):
+    """Ham dang tieu kim cuong / bat khien (ctx la tham so dau): lam cho xong roi moi nhuong may."""
+    @functools.wraps(fn)
+    def run(ctx, *a, **kw):
+        if not isinstance(ctx, Ctx):
+            return fn(ctx, *a, **kw)
+        n = ctx.hold_break
+        ctx.hold_break = n + 1
+        try:
+            return fn(ctx, *a, **kw)
+        finally:
+            ctx.hold_break = n
+    return run
 
 
 OUTSIDE = (12, 480)     # P12-6: diem ngoai popup (mep trai giua man, popup thuong cach mep >= 25 px)
@@ -79,6 +99,7 @@ class Ctx:
     # ---------- co ban ----------
     def shot(self):
         from bot import steer
+        self.check_yield()
         if (self.cfg.get("battle") or {}).get("pause_others", False):   # 09/12: mac dinh KHONG dung may kia (truoc: cho toi 150 s)
             steer.wait_battle()   # may kia dang lai quan -> nhuong CPU
         # Tang toc (04/12): 'if find(a) or find(b)' / tap_tpl ngay sau find chup lai 0,4 s du CHUA co thao tac nao ->
@@ -107,6 +128,24 @@ class Ctx:
             if map_menu.dismiss_if_open(self, self._img) or pay_popup.dismiss(self, self._img):   # 27/12: bang nap tien
                 return self._img
         return self._img
+
+    give_way, _give_owner, hold_break, defending = None, None, 0, False     # 28/12: nhuong may (watch_yield)
+
+    def watch_yield(self, why):
+        """why() -> ly do phai nhuong may ngay | None. Chi ngat LUONG goi ham nay (luong nen dung ctx khong bi ngat)."""
+        self.give_way, self._give_owner = why, threading.get_ident()
+
+    def must_yield(self):
+        """Ly do phai nhuong may ngay | None (dang bat khien / dang mua thi de lam xong)."""
+        if self.give_way is None or self.defending or self.hold_break:
+            return None
+        return self.give_way()
+
+    def check_yield(self):
+        if self.give_way is not None and threading.get_ident() == self._give_owner:
+            why = self.must_yield()
+            if why:
+                raise Yielded(why)
 
     def arm_attack_watch(self, on=True):
         """Bat canh gac tan cong cho LUONG hien tai (luong lai quan / luong nen chup bang ctx khong bi ngat)."""
@@ -330,7 +369,7 @@ class Ctx:
         hp = self.human_pause
         if hp is None:
             return 0.0
-        waited = hp.wait(why or f"o buoc {self.step}")
+        waited = hp.wait(why or f"o buoc {self.step}", check=getattr(self, "check_yield", None))
         if waited:
             self.wd_reset(self.step_limit)   # thoi gian cho chu khong tinh vao watchdog cua buoc
             self._img = None
@@ -1279,10 +1318,17 @@ class Ctx:
         st = self.store.inst(self.dev.idx) if getattr(self, "store", None) else {}
         return st.get("march_total")
 
+    def troops_home(self):
+        """30/12: vua bi tan cong va da co khien -> coi nhu khong con quan doan ranh (khong gui quan di dau)."""
+        from bot import scheduler
+        return bool(scheduler.home_until(getattr(self, "mem", None), self.dev.idx, time.time()))
+
     def march_full(self):
         """Het doi hanh quan? Chu du an 2026-11-21: so quan doan toi da = so hanh dong ngoai the gioi cung luc
         (phan quan, tinh bao, thu thap, tan cong/cuop deu can 1 quan doan) -> x/y day thi DUNG moi viec the gioi.
         Doc man hien tai; khong thay o "Hanh quan" -> so doc gan nhat (<15 phut) -> state.json (<20 phut)."""
+        if self.troops_home():
+            return True
         v = self.read_marches()
         if v:
             return v[0] >= v[1]
@@ -1298,6 +1344,8 @@ class Ctx:
     def march_free(self):
         """P13b: so quan doan RANH (total - used). Doc man hien tai -> so doc gan nhat (<15 phut) -> state.json (<20 phut).
         KHONG doc duoc so nao -> 1 (coi nhu tai khoan chi con 1 quan doan ranh: cach an toan, khong gui som)."""
+        if self.troops_home():
+            return 0
         v = self.read_marches()
         if v:
             return max(v[1] - v[0], 0)

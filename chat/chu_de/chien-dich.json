@@ -1,0 +1,190 @@
+{
+ "ten": "Chiến dịch",
+ "hoi_dap": [
+  {
+   "hoi": "stuck on a campaign stage?",
+   "dap": [
+    "Yeah, need more power first",
+    "Dodging those rollers is hard",
+    "Ừ, lên lực chiến thêm rồi đánh tiếp"
+   ]
+  },
+  {
+   "hoi": "né con lăn gai trong Chiến dịch khó ghê",
+   "dap": [
+    "Chạy sớm qua làn khác nha",
+    "Ừ, chậm tay là mất nửa đội",
+    "Switch lanes early, those rollers hurt"
+   ]
+  },
+  {
+   "hoi": "kẹt màn Chiến dịch thì làm gì?",
+   "dap": [
+    "Lên tướng với lính rồi quay lại",
+    "Nhận quà treo máy trước đã",
+    "Upgrade heroes and troops, then come back"
+   ]
+  },
+  {
+   "hoi": "Chiến dịch tới màn mấy rồi?",
+   "dap": [
+    "Đang kẹt một màn khó quá",
+    "Đi từ từ, lực chiến chưa đủ",
+    "Stuck on a tough one right now"
+   ]
+  },
+  {
+   "hoi": "Hôm nay đẩy được mấy màn rồi?",
+   "dap": [
+    "Được hai màn rồi tắc tị",
+    "Two stages, then a brick wall"
+   ],
+   "kieu_dap": {
+    "Được hai màn rồi tắc tị": "hai",
+    "Two stages, then a brick wall": "hai"
+   }
+  },
+  {
+   "hoi": "When do you retry a lost stage?",
+   "dap": [
+    "Lên tướng hoặc lính xong mới đánh",
+    "After a hero or troop upgrade"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên tướng hoặc lính xong mới đánh": "chien_thuat",
+    "After a hero or troop upgrade": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "This stage and I have history",
+   "dap": [
+    "Ân oán lâu năm rồi chớ gì",
+    "A long and painful history"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ân oán lâu năm rồi chớ gì": "hai",
+    "A long and painful history": "hai"
+   }
+  },
+  {
+   "hoi": "Kẹt màn này ba hôm rồi",
+   "dap": [
+    "Nghỉ đó đi, mạnh lên rồi quay lại",
+    "Leave it, grow, then return"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nghỉ đó đi, mạnh lên rồi quay lại": "ho_tro",
+    "Leave it, grow, then return": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Chiến dịch cho quà gì đáng nhất?",
+   "dap": [
+    "Tài nguyên với đồ treo máy",
+    "Resources and better idle loot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tài nguyên với đồ treo máy": "chien_thuat",
+    "Resources and better idle loot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My squad took the scenic route",
+   "dap": [
+    "Đi ngắm cảnh đụng luôn gai",
+    "Straight into the spikes"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi ngắm cảnh đụng luôn gai": "hai",
+    "Straight into the spikes": "hai"
+   }
+  },
+  {
+   "hoi": "Steer yourself or just watch?",
+   "dap": [
+    "Tự lái ăn cổng được nhiều hơn",
+    "Steering catches more buffs"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tự lái ăn cổng được nhiều hơn": "chien_thuat",
+    "Steering catches more buffs": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh xong màn khó, run cả tay",
+   "dap": [
+    "Giỏi quá, làm ly nước đi",
+    "Great job, breathe a little"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giỏi quá, làm ly nước đi": "ho_tro",
+    "Great job, breathe a little": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Màn sau nhìn lực chiến đã thấy ngán",
+   "dap": [
+    "Cứ thử, biết đâu dính hên",
+    "Give it a shot, you never know"
+   ],
+   "kieu_dap": {
+    "Cứ thử, biết đâu dính hên": "ho_tro",
+    "Give it a shot, you never know": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Qua được màn kẹt lâu chưa?",
+   "dap": [
+    "Chưa, đang dưỡng quân",
+    "Not yet, resting the troops"
+   ],
+   "kieu_dap": {
+    "Chưa, đang dưỡng quân": "ho_tro",
+    "Not yet, resting the troops": "ho_tro"
+   }
+  },
+  {
+   "hoi": "The rollers breed at night",
+   "dap": [
+    "Càng ngày càng đông gai",
+    "A spiky baby boom"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Càng ngày càng đông gai": "hai",
+    "A spiky baby boom": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh lại liền có khá hơn không?",
+   "dap": [
+    "Lái khác đi là khác kết quả",
+    "A different route changes things"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lái khác đi là khác kết quả": "chien_thuat",
+    "A different route changes things": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "One more try, famous words",
+   "dap": [
+    "Câu này mở đầu mọi thảm kịch",
+    "Every tragedy starts there"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Câu này mở đầu mọi thảm kịch": "hai",
+    "Every tragedy starts there": "hai"
+   }
+  }
+ ]
+}

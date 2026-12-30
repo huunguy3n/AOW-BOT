@@ -1,0 +1,211 @@
+{
+ "ten": "Lính, xe, tank",
+ "tu_khoa": [
+  "xe tăng",
+  "infantry",
+  "vehicle"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Bạn thích tank, xe hay lính bộ?",
+   "dap": [
+    "Tank đứng đầu chịu đòn, mình mê",
+    "Infantry hits hard, I like that"
+   ],
+   "kieu_dap": {
+    "Tank đứng đầu chịu đòn, mình mê": "chien_thuat",
+    "Infantry hits hard, I like that": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Who should stand in front?",
+   "dap": [
+    "Tank đỡ trước, lính bộ để sau",
+    "Tanks first, they can take it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tank đỡ trước, lính bộ để sau": "chien_thuat",
+    "Tanks first, they can take it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lính bộ nhà mình chạy nhanh lắm",
+   "dap": [
+    "Chạy nhanh về bệnh viện đó hả",
+    "Mostly running to the hospital"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chạy nhanh về bệnh viện đó hả": "hai",
+    "Mostly running to the hospital": "ca_khia"
+   }
+  },
+  {
+   "hoi": "My tanks are slow but proud",
+   "dap": [
+    "Chậm mà ngầu thì vẫn là ngầu",
+    "Slow tank, big dreams"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chậm mà ngầu thì vẫn là ngầu": "hai",
+    "Slow tank, big dreams": "hai"
+   }
+  },
+  {
+   "hoi": "Nên nuôi đều ba loại không?",
+   "dap": [
+    "Nuôi đều thì đội nào cũng có quân",
+    "Even training keeps squads full"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nuôi đều thì đội nào cũng có quân": "chien_thuat",
+    "Even training keeps squads full": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do vehicles matter much?",
+   "dap": [
+    "Xe đứng giữa, đừng bỏ bê nha",
+    "They do, the middle row counts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xe đứng giữa, đừng bỏ bê nha": "chien_thuat",
+    "They do, the middle row counts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quân mình còn ít quá",
+   "dap": [
+    "Luyện mỗi ngày vài mẻ là đông",
+    "A few batches a day adds up"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Luyện mỗi ngày vài mẻ là đông": "ho_tro",
+    "A few batches a day adds up": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Tank mình nhìn như cục gạch",
+   "dap": [
+    "Cục gạch có bánh xích thì đúng",
+    "A very tough brick, at least"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cục gạch có bánh xích thì đúng": "ca_khia",
+    "A very tough brick, at least": "hai"
+   }
+  },
+  {
+   "hoi": "Đội bạn nhiều tank hay nhiều xe?",
+   "dap": [
+    "Nhiều thương binh nhất",
+    "Mostly wounded, honestly"
+   ],
+   "kieu_dap": {
+    "Nhiều thương binh nhất": "hai",
+    "Mostly wounded, honestly": "hai"
+   }
+  },
+  {
+   "hoi": "Which troop trains fastest for you?",
+   "dap": [
+    "Coi giờ trên trại là biết",
+    "Check each camp timer"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi giờ trên trại là biết": "chien_thuat",
+    "Check each camp timer": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My tanks parked like decoration",
+   "dap": [
+    "Triển lãm xe tăng miễn phí",
+    "Free tank museum"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Triển lãm xe tăng miễn phí": "hai",
+    "Free tank museum": "hai"
+   }
+  },
+  {
+   "hoi": "Lính bộ chết nhiều quá",
+   "dap": [
+    "Cho tank đứng trước đỡ đòn",
+    "Let tanks take the hits"
+   ],
+   "kieu_dap": {
+    "Cho tank đứng trước đỡ đòn": "ho_tro",
+    "Let tanks take the hits": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Vehicle gang, where are you",
+   "dap": [
+    "Đang kẹt ở bùn hết rồi",
+    "Stuck in the mud again"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đang kẹt ở bùn hết rồi": "hai",
+    "Stuck in the mud again": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên bỏ hẳn một loại lính?",
+   "dap": [
+    "Đừng, ba loại bổ nhau",
+    "No, the three work together"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đừng, ba loại bổ nhau": "chien_thuat",
+    "No, the three work together": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "What does your front row hold?",
+   "dap": [
+    "Tank, cho nó trâu",
+    "Tanks, the sturdy wall"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tank, cho nó trâu": "chien_thuat",
+    "Tanks, the sturdy wall": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Luyện mãi không đủ một đội",
+   "dap": [
+    "Mẻ nào cũng cộng vào, từ từ",
+    "Each batch counts"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Mẻ nào cũng cộng vào, từ từ": "ho_tro",
+    "Each batch counts": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Tank says hello, rudely",
+   "dap": [
+    "Chào bằng một phát đại bác",
+    "A very loud hello"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chào bằng một phát đại bác": "hai",
+    "A very loud hello": "hai"
+   }
+  }
+ ]
+}

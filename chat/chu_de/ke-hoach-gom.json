@@ -1,0 +1,164 @@
+{
+ "ten": "Để dành tài nguyên",
+ "tu_khoa": [
+  "để dành",
+  "stockpile",
+  "save"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Để dành nhiều có bị cướp không?",
+   "dap": [
+    "Kho đầy mà không khiên dễ bị ghé",
+    "Full and unshielded invites raids"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Kho đầy mà không khiên dễ bị ghé": "chien_thuat",
+    "Full and unshielded invites raids": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I hoard like a squirrel",
+   "dap": [
+    "Sóc còn không chăm bằng bạn",
+    "A very armed squirrel"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sóc còn không chăm bằng bạn": "hai",
+    "A very armed squirrel": "hai"
+   }
+  },
+  {
+   "hoi": "Gói trong túi có bị cướp không?",
+   "dap": [
+    "Chưa mở thì nằm yên trong túi",
+    "Unopened packs stay in your bag"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chưa mở thì nằm yên trong túi": "chien_thuat",
+    "Unopened packs stay in your bag": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Gom cả tuần xài một phút",
+   "dap": [
+    "Phút huy hoàng nhất tuần đó",
+    "The best minute of the week"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phút huy hoàng nhất tuần đó": "hai",
+    "The best minute of the week": "hai"
+   }
+  },
+  {
+   "hoi": "How much should I keep on hand?",
+   "dap": [
+    "Đủ cho việc kế tiếp là vừa",
+    "Just enough for the next job"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đủ cho việc kế tiếp là vừa": "chien_thuat",
+    "Just enough for the next job": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Gom hoài mà cứ bị cướp",
+   "dap": [
+    "Tiêu liền tay hoặc bật khiên nha",
+    "Spend fast or shield up"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Tiêu liền tay hoặc bật khiên nha": "ho_tro",
+    "Spend fast or shield up": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Rich for one glorious second",
+   "dap": [
+    "Giàu trong chớp mắt, đã ghê",
+    "Blink and it's gone"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giàu trong chớp mắt, đã ghê": "hai",
+    "Blink and it's gone": "hai"
+   }
+  },
+  {
+   "hoi": "Nên mở gói tài nguyên lúc nào?",
+   "dap": [
+    "Ngay trước khi bấm nâng cấp",
+    "Just before you hit upgrade"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngay trước khi bấm nâng cấp": "chien_thuat",
+    "Just before you hit upgrade": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Gom đủ để nâng chưa bạn?",
+   "dap": [
+    "Đủ một phần ba giấc mơ",
+    "A third of the dream"
+   ],
+   "kieu_dap": {
+    "Đủ một phần ba giấc mơ": "hai",
+    "A third of the dream": "hai"
+   }
+  },
+  {
+   "hoi": "How do you save for big builds?",
+   "dap": [
+    "Không mở gói cho tới lúc bấm",
+    "Keep packs sealed until needed"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không mở gói cho tới lúc bấm": "chien_thuat",
+    "Keep packs sealed until needed": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My piggy bank is a warehouse",
+   "dap": [
+    "Heo đất bọc thép",
+    "An armored piggy bank"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Heo đất bọc thép": "hai",
+    "An armored piggy bank": "hai"
+   }
+  },
+  {
+   "hoi": "Sắp đủ thì lại bị đánh",
+   "dap": [
+    "Bật khiên lúc đang gom đồ",
+    "Shield while saving up"
+   ],
+   "kieu_dap": {
+    "Bật khiên lúc đang gom đồ": "ho_tro",
+    "Shield while saving up": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Saving is hard, spending is art",
+   "dap": [
+    "Tiêu tiền là năng khiếu",
+    "Spending comes naturally"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tiêu tiền là năng khiếu": "hai",
+    "Spending comes naturally": "hai"
+   }
+  }
+ ]
+}

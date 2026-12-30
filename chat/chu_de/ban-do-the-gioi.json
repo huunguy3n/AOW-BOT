@@ -1,0 +1,164 @@
+{
+ "ten": "Bản đồ",
+ "tu_khoa": [
+  "bản đồ",
+  "tọa độ",
+  "map"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Bản đồ rộng quá, tìm mỏ đâu đây?",
+   "dap": [
+    "Dùng nút tìm kiếm cho lẹ",
+    "Use the search button"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dùng nút tìm kiếm cho lẹ": "chien_thuat",
+    "Use the search button": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I got lost on the world map",
+   "dap": [
+    "Bấm về căn cứ là hết lạc",
+    "Tap your base to get home"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bấm về căn cứ là hết lạc": "hai",
+    "Tap your base to get home": "hai"
+   }
+  },
+  {
+   "hoi": "How do I mark a good spot?",
+   "dap": [
+    "Ghi lại tọa độ là chắc nhất",
+    "Write down the coordinates"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ghi lại tọa độ là chắc nhất": "chien_thuat",
+    "Write down the coordinates": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Kéo bản đồ mãi mỏi cả tay",
+   "dap": [
+    "Ngón tay đi phượt mệt ghê",
+    "My thumb needs a vacation"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngón tay đi phượt mệt ghê": "hai",
+    "My thumb needs a vacation": "hai"
+   }
+  },
+  {
+   "hoi": "Is it safer away from the center?",
+   "dap": [
+    "Xa giữa thường yên hơn đó",
+    "The outskirts are usually calmer"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xa giữa thường yên hơn đó": "chien_thuat",
+    "The outskirts are usually calmer": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mới chơi nhìn bản đồ choáng quá",
+   "dap": [
+    "Cứ bắt đầu từ quanh nhà là được",
+    "Start exploring near your base"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cứ bắt đầu từ quanh nhà là được": "ho_tro",
+    "Start exploring near your base": "ho_tro"
+   }
+  },
+  {
+   "hoi": "So many neighbours out there",
+   "dap": [
+    "Toàn hàng xóm thích ghé thăm",
+    "Some of them want your stuff"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Toàn hàng xóm thích ghé thăm": "hai",
+    "Some of them want your stuff": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Gần giữa bản đồ có gì hay?",
+   "dap": [
+    "Cơ giáp cấp cao hay ở đó",
+    "Higher level mechs live there"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cơ giáp cấp cao hay ở đó": "chien_thuat",
+    "Higher level mechs live there": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bản đồ chỗ bạn đông không?",
+   "dap": [
+    "Đông như giờ tan tầm",
+    "Rush hour every hour"
+   ],
+   "kieu_dap": {
+    "Đông như giờ tan tầm": "hai",
+    "Rush hour every hour": "hai"
+   }
+  },
+  {
+   "hoi": "Do you watch your neighbours?",
+   "dap": [
+    "Ngó sơ để biết ai quanh mình",
+    "A quick look now and then"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngó sơ để biết ai quanh mình": "chien_thuat",
+    "A quick look now and then": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "So much map, so little me",
+   "dap": [
+    "Bé tí giữa trời đất",
+    "Tiny in a big world"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bé tí giữa trời đất": "hai",
+    "Tiny in a big world": "hai"
+   }
+  },
+  {
+   "hoi": "Kéo một hồi lạc mất nhà",
+   "dap": [
+    "Bấm nút về căn cứ là xong",
+    "Use the home button"
+   ],
+   "kieu_dap": {
+    "Bấm nút về căn cứ là xong": "ho_tro",
+    "Use the home button": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Explorer mode, no snacks",
+   "dap": [
+    "Thám hiểm bụng đói",
+    "Hungry exploration"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thám hiểm bụng đói": "hai",
+    "Hungry exploration": "hai"
+   }
+  }
+ ]
+}

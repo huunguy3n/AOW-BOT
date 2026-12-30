@@ -1,0 +1,164 @@
+{
+ "ten": "Lịch tuần",
+ "tu_khoa": [
+  "thứ hai",
+  "thứ bảy",
+  "weekly"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Thứ mấy thì nên đi mỏ nhiều?",
+   "dap": [
+    "Đầu tuần gom cho khỏe",
+    "Early week is good for gathering"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đầu tuần gom cho khỏe": "chien_thuat",
+    "Early week is good for gathering": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Weekends are for surviving",
+   "dap": [
+    "Cuối tuần sống sót là thắng",
+    "Survive first, brag later"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cuối tuần sống sót là thắng": "hai",
+    "Survive first, brag later": "hai"
+   }
+  },
+  {
+   "hoi": "Tuần này mục tiêu là gì?",
+   "dap": [
+    "Lên thêm một công trình là vui",
+    "One solid upgrade is enough"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên thêm một công trình là vui": "chien_thuat",
+    "One solid upgrade is enough": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Monday again, resources again",
+   "dap": [
+    "Thứ hai xin đừng thiếu kim loại",
+    "Monday will not forgive you"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thứ hai xin đừng thiếu kim loại": "hai",
+    "Monday will not forgive you": "ca_khia"
+   }
+  },
+  {
+   "hoi": "What do you save for the weekend?",
+   "dap": [
+    "Khiên với ít tăng tốc",
+    "Shields and a few speedups"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên với ít tăng tốc": "chien_thuat",
+    "Shields and a few speedups": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tuần này bận, ít vào được",
+   "dap": [
+    "Bật khiên rồi cứ lo việc đi",
+    "Shield up and handle life"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bật khiên rồi cứ lo việc đi": "ho_tro",
+    "Shield up and handle life": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Weekly reset, fresh disappointment",
+   "dap": [
+    "Thất vọng mới tinh, chưa bóc tem",
+    "Brand new chances to lose"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thất vọng mới tinh, chưa bóc tem": "hai",
+    "Brand new chances to lose": "hai"
+   }
+  },
+  {
+   "hoi": "Phần thưởng tuần nhận khi nào?",
+   "dap": [
+    "Xem trong bảng sự kiện đó bạn",
+    "The event panel lists it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xem trong bảng sự kiện đó bạn": "chien_thuat",
+    "The event panel lists it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tuần này ai bận đi đâu không?",
+   "dap": [
+    "Mình vẫn đều, bạn yên tâm",
+    "I'm around as usual"
+   ],
+   "kieu_dap": {
+    "Mình vẫn đều, bạn yên tâm": "ho_tro",
+    "I'm around as usual": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Which day do you play most?",
+   "dap": [
+    "Ngày rảnh, thường là cuối tuần",
+    "Weekends, when I'm free"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngày rảnh, thường là cuối tuần": "chien_thuat",
+    "Weekends, when I'm free": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My calendar says train troops",
+   "dap": [
+    "Lịch đời toàn lính",
+    "A very military calendar"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lịch đời toàn lính": "hai",
+    "A very military calendar": "hai"
+   }
+  },
+  {
+   "hoi": "Tuần này đuối quá trời",
+   "dap": [
+    "Chơi nhẹ thôi, nhận quà là đủ",
+    "Just claim and rest"
+   ],
+   "kieu_dap": {
+    "Chơi nhẹ thôi, nhận quà là đủ": "ho_tro",
+    "Just claim and rest": "ho_tro"
+   }
+  },
+  {
+   "hoi": "New week, same empty warehouse",
+   "dap": [
+    "Truyền thống không đổi",
+    "Some things never change"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Truyền thống không đổi": "hai",
+    "Some things never change": "hai"
+   }
+  }
+ ]
+}

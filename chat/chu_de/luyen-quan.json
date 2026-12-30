@@ -1,0 +1,210 @@
+{
+ "ten": "Luyện quân",
+ "tu_khoa": [
+  "trai linh",
+  "mẻ lính"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Trại lính trống là phí đó nha",
+   "dap": [
+    "Cảm ơn, mình xếp mẻ mới liền",
+    "Right, never leave it idle"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cảm ơn, mình xếp mẻ mới liền": "ho_tro",
+    "Right, never leave it idle": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Training queue never ends, huh?",
+   "dap": [
+    "Hết mẻ này tới mẻ khác luôn",
+    "Endless, like my patience"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hết mẻ này tới mẻ khác luôn": "hai",
+    "Endless, like my patience": "hai"
+   }
+  },
+  {
+   "hoi": "Should I train high tiers only?",
+   "dap": [
+    "Cấp cao lâu hơn, cân giờ rồi luyện",
+    "Mix it, high tiers take longer"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cấp cao lâu hơn, cân giờ rồi luyện": "chien_thuat",
+    "Mix it, high tiers take longer": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lính mới ra lò ngơ ngác ghê",
+   "dap": [
+    "Cho đi mỏ tập sự trước cho quen",
+    "First job: carry rocks home"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cho đi mỏ tập sự trước cho quen": "hai",
+    "First job: carry rocks home": "hai"
+   }
+  },
+  {
+   "hoi": "Luyện trước khi ngủ có lời không?",
+   "dap": [
+    "Có, ngủ dậy là có quân mới",
+    "Yes, you wake up to new troops"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, ngủ dậy là có quân mới": "chien_thuat",
+    "Yes, you wake up to new troops": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My camp smells like fresh recruits",
+   "dap": [
+    "Mùi lính mới là mùi của hy vọng",
+    "Hope they last one battle"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mùi lính mới là mùi của hy vọng": "hai",
+    "Hope they last one battle": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Đội một còn thiếu lính nè",
+   "dap": [
+    "Luyện đúng loại đang thiếu là xong",
+    "Train the type you're missing"
+   ],
+   "kieu_dap": {
+    "Luyện đúng loại đang thiếu là xong": "chien_thuat",
+    "Train the type you're missing": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Numbers feel small compared to yours",
+   "dap": [
+    "Ai cũng bắt đầu từ ít mà",
+    "Everyone starts small here"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ai cũng bắt đầu từ ít mà": "ho_tro",
+    "Everyone starts small here": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Mẻ lính mới ra lò chưa?",
+   "dap": [
+    "Còn đang nướng, chờ chút",
+    "Still in the oven"
+   ],
+   "kieu_dap": {
+    "Còn đang nướng, chờ chút": "hai",
+    "Still in the oven": "hai"
+   }
+  },
+  {
+   "hoi": "How do you never forget training?",
+   "dap": [
+    "Vào game là bấm trại trước",
+    "Camps first every login"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào game là bấm trại trước": "chien_thuat",
+    "Camps first every login": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My camp is a noisy school",
+   "dap": [
+    "Toàn học sinh cá biệt",
+    "Full of troublemakers"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Toàn học sinh cá biệt": "hai",
+    "Full of troublemakers": "hai"
+   }
+  },
+  {
+   "hoi": "Luyện xong để đó quên lấy",
+   "dap": [
+    "Ghé trại bấm một cái là xong",
+    "One tap collects them"
+   ],
+   "kieu_dap": {
+    "Ghé trại bấm một cái là xong": "ho_tro",
+    "One tap collects them": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Drill sergeant mode on",
+   "dap": [
+    "Hít đất hai trăm cái đi",
+    "Drop and give me twenty"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hít đất hai trăm cái đi": "hai",
+    "Drop and give me twenty": "hai"
+   }
+  },
+  {
+   "hoi": "Luyện cấp thấp cho nhanh được không?",
+   "dap": [
+    "Được khi cần đông gấp",
+    "Fine when you need numbers"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Được khi cần đông gấp": "chien_thuat",
+    "Fine when you need numbers": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you train during war day?",
+   "dap": [
+    "Có khiên thì cứ luyện",
+    "Sure, behind a shield"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có khiên thì cứ luyện": "chien_thuat",
+    "Sure, behind a shield": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lương thực không đủ để luyện",
+   "dap": [
+    "Luyện ít một rồi bù sau",
+    "Train a smaller batch"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Luyện ít một rồi bù sau": "ho_tro",
+    "Train a smaller batch": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Ten thousand fresh recruits",
+   "dap": [
+    "Mười ngàn cái miệng mới",
+    "Ten thousand new stomachs"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mười ngàn cái miệng mới": "hai",
+    "Ten thousand new stomachs": "hai"
+   }
+  }
+ ]
+}

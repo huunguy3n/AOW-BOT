@@ -1,0 +1,174 @@
+{
+ "ten": "Thắng trận",
+ "tu_khoa": [
+  "thắng",
+  "victory"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Thắng rồi cả nhà ơi, vui quá",
+   "dap": [
+    "Chúc mừng, ăn mừng đi thôi",
+    "Congrats, well fought"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chúc mừng, ăn mừng đi thôi": "ho_tro",
+    "Congrats, well fought": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Flawless victory, well, almost",
+   "dap": [
+    "Gần như hoàn hảo là bao xa",
+    "Almost counts in my book"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Gần như hoàn hảo là bao xa": "hai",
+    "Almost counts in my book": "hai"
+   }
+  },
+  {
+   "hoi": "Thắng sát nút có đáng khoe không?",
+   "dap": [
+    "Đáng chứ, thắng là thắng",
+    "A win is a win"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng chứ, thắng là thắng": "chien_thuat",
+    "A win is a win": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh thắng mà không biết vì sao",
+   "dap": [
+    "Khỏi hỏi, cứ nhận thôi",
+    "Don't question the miracle"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khỏi hỏi, cứ nhận thôi": "hai",
+    "Don't question the miracle": "hai"
+   }
+  },
+  {
+   "hoi": "I beat that stage after many tries",
+   "dap": [
+    "Kiên trì ghê, nể thiệt",
+    "Persistence pays, nicely done"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Kiên trì ghê, nể thiệt": "ho_tro",
+    "Persistence pays, nicely done": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Should I keep the winning lineup?",
+   "dap": [
+    "Giữ lại, đang ngon thì đừng đổi",
+    "Keep it, don't touch magic"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ lại, đang ngon thì đừng đổi": "chien_thuat",
+    "Keep it, don't touch magic": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quân về đủ không thiếu một ai",
+   "dap": [
+    "Tối nay mở tiệc trong doanh trại",
+    "Party at the barracks tonight"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tối nay mở tiệc trong doanh trại": "hai",
+    "Party at the barracks tonight": "hai"
+   }
+  },
+  {
+   "hoi": "Thắng xong nên làm gì tiếp?",
+   "dap": [
+    "Chữa lính rồi nhận thưởng nha",
+    "Heal up and collect rewards"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chữa lính rồi nhận thưởng nha": "chien_thuat",
+    "Heal up and collect rewards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hôm nay thắng được trận nào chưa?",
+   "dap": [
+    "Thắng được cơn buồn ngủ",
+    "Defeated my nap, barely"
+   ],
+   "kieu_dap": {
+    "Thắng được cơn buồn ngủ": "hai",
+    "Defeated my nap, barely": "hai"
+   }
+  },
+  {
+   "hoi": "What feels best after a win?",
+   "dap": [
+    "Nhìn lính về đông đủ",
+    "Seeing troops return safe"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhìn lính về đông đủ": "chien_thuat",
+    "Seeing troops return safe": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Victory dance in the barracks",
+   "dap": [
+    "Lính nhảy còn tệ hơn đánh",
+    "They dance worse than they fight"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lính nhảy còn tệ hơn đánh": "hai",
+    "They dance worse than they fight": "hai"
+   }
+  },
+  {
+   "hoi": "Thắng màn khó nhất từ trước tới giờ",
+   "dap": [
+    "Đỉnh quá, khao liên minh đi",
+    "Amazing, well done"
+   ],
+   "kieu_dap": {
+    "Đỉnh quá, khao liên minh đi": "ho_tro",
+    "Amazing, well done": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Winning is a lovely surprise",
+   "dap": [
+    "Bất ngờ cả chỉ huy",
+    "Even I was shocked"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bất ngờ cả chỉ huy": "hai",
+    "Even I was shocked": "hai"
+   }
+  },
+  {
+   "hoi": "Thắng xong có khoe trong này không?",
+   "dap": [
+    "Khoe đi, mọi người vui cùng",
+    "Share it, we'll cheer"
+   ],
+   "kieu_dap": {
+    "Khoe đi, mọi người vui cùng": "ho_tro",
+    "Share it, we'll cheer": "ho_tro"
+   }
+  }
+ ]
+}

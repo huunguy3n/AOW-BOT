@@ -1,0 +1,152 @@
+{
+ "ten": "Vật liệu nâng cấp",
+ "tu_khoa": [
+  "vật liệu",
+  "material"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Vật liệu cường hóa kiếm ở đâu?",
+   "dap": [
+    "Sự kiện với đánh quái có đó",
+    "Events and monster fights"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Sự kiện với đánh quái có đó": "chien_thuat",
+    "Events and monster fights": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Short one material, classic story",
+   "dap": [
+    "Thiếu một món là thiếu cả đời",
+    "The missing one never drops"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thiếu một món là thiếu cả đời": "hai",
+    "The missing one never drops": "hai"
+   }
+  },
+  {
+   "hoi": "Do you hoard upgrade materials?",
+   "dap": [
+    "Giữ cho tướng chính, không xài lẻ",
+    "Saving them for main heroes"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ cho tướng chính, không xài lẻ": "chien_thuat",
+    "Saving them for main heroes": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Túi đầy đồ mà thiếu đúng món cần",
+   "dap": [
+    "Định luật túi đồ đó bạn",
+    "The first law of inventory"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Định luật túi đồ đó bạn": "hai",
+    "The first law of inventory": "hai"
+   }
+  },
+  {
+   "hoi": "Đổi vật liệu dư được không?",
+   "dap": [
+    "Tùy tiệm sự kiện, vào ngó thử",
+    "Check the event exchange shop"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tùy tiệm sự kiện, vào ngó thử": "chien_thuat",
+    "Check the event exchange shop": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cày mãi chưa rơi món cần",
+   "dap": [
+    "Cố thêm, sắp đủ rồi đó",
+    "Keep at it, it will drop"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cố thêm, sắp đủ rồi đó": "ho_tro",
+    "Keep at it, it will drop": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My bag is a junk museum",
+   "dap": [
+    "Vé tham quan bao nhiêu vậy",
+    "Admission is free today"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vé tham quan bao nhiêu vậy": "hai",
+    "Admission is free today": "hai"
+   }
+  },
+  {
+   "hoi": "Nên đổi đồ gì trong tiệm trước?",
+   "dap": [
+    "Đổi món khó kiếm trước tiên",
+    "Grab the rarest items first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đổi món khó kiếm trước tiên": "chien_thuat",
+    "Grab the rarest items first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đủ vật liệu nâng món mới chưa?",
+   "dap": [
+    "Đủ trong tưởng tượng",
+    "In theory, yes"
+   ],
+   "kieu_dap": {
+    "Đủ trong tưởng tượng": "hai",
+    "In theory, yes": "hai"
+   }
+  },
+  {
+   "hoi": "Which activity drops materials?",
+   "dap": [
+    "Coi phần thưởng từng sự kiện",
+    "Check each event's rewards"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi phần thưởng từng sự kiện": "chien_thuat",
+    "Check each event's rewards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I farm one item for a week",
+   "dap": [
+    "Trung thành với một món đồ",
+    "Loyal to a single screw"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trung thành với một món đồ": "hai",
+    "Loyal to a single screw": "hai"
+   }
+  },
+  {
+   "hoi": "Materials: everywhere but mine",
+   "dap": [
+    "Nhà ai cũng có trừ nhà mình",
+    "Everyone has it except me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhà ai cũng có trừ nhà mình": "hai",
+    "Everyone has it except me": "hai"
+   }
+  }
+ ]
+}

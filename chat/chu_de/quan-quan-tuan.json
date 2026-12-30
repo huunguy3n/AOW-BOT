@@ -1,0 +1,150 @@
+{
+ "ten": "Quán quân tuần",
+ "hoi_dap": [
+  {
+   "hoi": "cược Quán quân tuần có tốn kim cương không?",
+   "dap": [
+    "Không, chỉ dùng điểm sự kiện",
+    "Dùng điểm thôi, không mất gì",
+    "No, only event points"
+   ]
+  },
+  {
+   "hoi": "cược Quán quân tuần chưa?",
+   "dap": [
+    "Rồi, chọn bên nhiều người chọn",
+    "Chưa, để mình vào xem trận",
+    "Go with the side most people pick"
+   ]
+  },
+  {
+   "hoi": "Quán quân tuần cược ai chưa?",
+   "dap": [
+    "Cược theo số đông cho đỡ đau",
+    "I follow the crowd, less pain"
+   ],
+   "kieu_dap": {
+    "Cược theo số đông cho đỡ đau": "hai",
+    "I follow the crowd, less pain": "hai"
+   }
+  },
+  {
+   "hoi": "Do you bet on the favorite?",
+   "dap": [
+    "Theo bên được chọn nhiều hơn",
+    "The popular side usually"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo bên được chọn nhiều hơn": "chien_thuat",
+    "The popular side usually": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I lost my points with confidence",
+   "dap": [
+    "Thua mà tự tin vẫn đẹp",
+    "Confidently wrong is still style"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thua mà tự tin vẫn đẹp": "hai",
+    "Confidently wrong is still style": "hai"
+   }
+  },
+  {
+   "hoi": "Đội mình đoán thua rồi",
+   "dap": [
+    "Điểm sự kiện thôi, có gì đâu",
+    "Just event points, relax"
+   ],
+   "kieu_dap": {
+    "Điểm sự kiện thôi, có gì đâu": "ho_tro",
+    "Just event points, relax": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Fortune teller mode activated",
+   "dap": [
+    "Thầy bói đoán trật hết trơn",
+    "This oracle needs glasses"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thầy bói đoán trật hết trơn": "hai",
+    "This oracle needs glasses": "hai"
+   }
+  },
+  {
+   "hoi": "Nên cược hết hay chừa lại?",
+   "dap": [
+    "Mỗi trận có trần, cứ canh",
+    "Each match has a limit anyway"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mỗi trận có trần, cứ canh": "chien_thuat",
+    "Each match has a limit anyway": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "When does the next match open?",
+   "dap": [
+    "Đồng hồ trong tab có ghi",
+    "The tab shows a countdown"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đồng hồ trong tab có ghi": "chien_thuat",
+    "The tab shows a countdown": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cược hết điểm rồi",
+   "dap": [
+    "Chờ đợt sau kiếm lại thôi",
+    "Earn more next round"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chờ đợt sau kiếm lại thôi": "ho_tro",
+    "Earn more next round": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My champion fell, so did I",
+   "dap": [
+    "Ngã cùng nhau mới là tình nghĩa",
+    "True loyalty right there"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngã cùng nhau mới là tình nghĩa": "hai",
+    "True loyalty right there": "hai"
+   }
+  },
+  {
+   "hoi": "Cược xong hồi hộp chưa?",
+   "dap": [
+    "Hồi hộp như chờ xổ số",
+    "Lottery level nerves"
+   ],
+   "kieu_dap": {
+    "Hồi hộp như chờ xổ số": "hai",
+    "Lottery level nerves": "hai"
+   }
+  },
+  {
+   "hoi": "Do you follow the suggestion?",
+   "dap": [
+    "Theo gợi ý cho lẹ",
+    "The suggested bet is quick"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo gợi ý cho lẹ": "chien_thuat",
+    "The suggested bet is quick": "chien_thuat"
+   }
+  }
+ ]
+}

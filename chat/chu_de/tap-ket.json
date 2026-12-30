@@ -1,0 +1,258 @@
+{
+ "ten": "Tập kết",
+ "tu_khoa": [
+  "tập kết",
+  "rally"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Rally tính giờ sao cho đủ người?",
+   "dap": [
+    "Để ba phút cho mọi người kịp vào",
+    "Give people a few minutes to join"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để ba phút cho mọi người kịp vào": "chien_thuat",
+    "Give people a few minutes to join": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Save your troops for the next rally!",
+   "dap": [
+    "Để dành mà toàn quên đem đi",
+    "Good call, keep a march free"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Để dành mà toàn quên đem đi": "hai",
+    "Good call, keep a march free": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Join a rally or start one?",
+   "dap": [
+    "Đủ mạnh thì mở, chưa thì theo",
+    "Join first if you're still small"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đủ mạnh thì mở, chưa thì theo": "chien_thuat",
+    "Join first if you're still small": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tập kết mà tới trễ là thói quen",
+   "dap": [
+    "Tới lúc xong trận mới tới hả",
+    "Fashionably late, as always"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tới lúc xong trận mới tới hả": "ca_khia",
+    "Fashionably late, as always": "hai"
+   }
+  },
+  {
+   "hoi": "What power do rally teams need?",
+   "dap": [
+    "Coi mức đề xuất của mục tiêu",
+    "Check what the target suggests"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi mức đề xuất của mục tiêu": "chien_thuat",
+    "Check what the target suggests": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình yếu quá ngại vào tập kết",
+   "dap": [
+    "Đội nào cũng góp sức được mà",
+    "Any squad helps, don't worry"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đội nào cũng góp sức được mà": "ho_tro",
+    "Any squad helps, don't worry": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My march is always one second short",
+   "dap": [
+    "Một giây định mệnh luôn đó",
+    "One second, the classic enemy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một giây định mệnh luôn đó": "hai",
+    "One second, the classic enemy": "hai"
+   }
+  },
+  {
+   "hoi": "Đội hình này nhìn hơi căng đấy",
+   "dap": [
+    "Đổi tướng rồi tính lại cho chắc",
+    "Swap a hero and check again"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đổi tướng rồi tính lại cho chắc": "chien_thuat",
+    "Swap a hero and check again": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Có ai mở tập kết không vậy?",
+   "dap": [
+    "Đang tính mở, chờ xíu nha",
+    "About to start one"
+   ],
+   "kieu_dap": {
+    "Đang tính mở, chờ xíu nha": "ho_tro",
+    "About to start one": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How long should a rally wait?",
+   "dap": [
+    "Vài phút là đủ người vào",
+    "A few minutes usually"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vài phút là đủ người vào": "chien_thuat",
+    "A few minutes usually": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I joined and forgot my troops",
+   "dap": [
+    "Đi tay không cũng có mặt",
+    "Attendance without an army"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi tay không cũng có mặt": "hai",
+    "Attendance without an army": "hai"
+   }
+  },
+  {
+   "hoi": "Tập kết thiếu người quá",
+   "dap": [
+    "Để mình gửi thêm một đội",
+    "I'll add a march"
+   ],
+   "kieu_dap": {
+    "Để mình gửi thêm một đội": "ho_tro",
+    "I'll add a march": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Rally leader, carry us please",
+   "dap": [
+    "Gánh được tới đâu hay tới đó",
+    "No promises, only marching"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Gánh được tới đâu hay tới đó": "hai",
+    "No promises, only marching": "hai"
+   }
+  },
+  {
+   "hoi": "Nên vào tập kết bằng đội mấy?",
+   "dap": [
+    "Đội mạnh đang rảnh là tốt",
+    "Your strongest free one"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội mạnh đang rảnh là tốt": "chien_thuat",
+    "Your strongest free one": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do rallies give better loot?",
+   "dap": [
+    "Quà ngon hơn đánh lẻ nhiều",
+    "Better than going solo"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quà ngon hơn đánh lẻ nhiều": "chien_thuat",
+    "Better than going solo": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ mất đợt tập kết rồi",
+   "dap": [
+    "Lát có đợt nữa thôi",
+    "Another one will come"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lát có đợt nữa thôi": "ho_tro",
+    "Another one will come": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Three minutes of pure suspense",
+   "dap": [
+    "Căng hơn chờ kết quả thi",
+    "Worse than waiting for exams"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Căng hơn chờ kết quả thi": "hai",
+    "Worse than waiting for exams": "hai"
+   }
+  },
+  {
+   "hoi": "Tập kết đủ người chưa vậy?",
+   "dap": [
+    "Còn một chỗ, vô lẹ",
+    "One slot left, hurry"
+   ],
+   "kieu_dap": {
+    "Còn một chỗ, vô lẹ": "ho_tro",
+    "One slot left, hurry": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you join or stay home?",
+   "dap": [
+    "Đội rảnh thì vào góp vui",
+    "If a march is free, I join"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội rảnh thì vào góp vui": "chien_thuat",
+    "If a march is free, I join": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My march arrives fashionably",
+   "dap": [
+    "Đến trễ cho sang",
+    "Elegant lateness"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đến trễ cho sang": "hai",
+    "Elegant lateness": "hai"
+   }
+  },
+  {
+   "hoi": "Cảm ơn đã vào tập kết",
+   "dap": [
+    "Có quà chung, vui cả nhà",
+    "Shared loot, happy everyone"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Có quà chung, vui cả nhà": "ho_tro",
+    "Shared loot, happy everyone": "ho_tro"
+   }
+  }
+ ]
+}

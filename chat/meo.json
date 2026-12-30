@@ -1,0 +1,876 @@
+{
+ "_huong_dan": "Mẹo cho tài khoản chính chia sẻ (tài khoản khác thỉnh thoảng). Mỗi dòng là một cặp [tiếng Việt, tiếng Anh], mỗi câu tối đa 60 ký tự. Tài khoản ở Việt Nam chỉ gửi câu Việt, tài khoản ở nước ngoài chỉ gửi câu Anh (chat/tinh_cach.json). Bot xoay vòng theo chủ đề (phần trước \" - \" trong ten), nên thêm chủ đề mới là thêm một nhóm.",
+ "nhom": [
+  {
+   "ten": "Sát thương - công thức (đo từ báo cáo trận)",
+   "cau": [
+    [
+     "Sát thương = công x (1+ST) / (thủ x máu x (1+giảm))",
+     "Damage = ATK x (1+dmg) / (DEF x HP x (1+red))"
+    ],
+    [
+     "Công = (1 + công riêng loại) x (1 + công toàn diện)",
+     "ATK = (1 + unit atk%) x (1 + all-unit atk%)"
+    ],
+    [
+     "% nhỏ nhất đang có thì nâng vào đó lời nhất",
+     "Raise your lowest % first, it gives the most"
+    ],
+    [
+     "Công 500% thêm 10% chỉ mạnh thêm 1,7%",
+     "At 500% attack, +10% adds only 1.7% power"
+    ],
+    [
+     "ST gây ra 50% thêm 10% thì mạnh thêm 6,7%",
+     "At 50% damage bonus, +10% adds 6.7% damage"
+    ],
+    [
+     "Công toàn diện 140% thêm 10% thì mạnh thêm 4,2%",
+     "At 140% all-unit atk, +10% adds 4.2%"
+    ],
+    [
+     "Giảm sát thương 100% là chỉ ăn nửa sát thương",
+     "100% damage reduction means half damage taken"
+    ],
+    [
+     "Thủ và máu nhân nhau, nâng đều cả hai lời hơn",
+     "DEF and HP multiply, so raise both evenly"
+    ],
+    [
+     "Hai lần cộng 10% nhân nhau là 21%, không phải 20%",
+     "Two separate +10% buffs multiply to 21%"
+    ],
+    [
+     "20% công nhân 20% máu thì mạnh gấp 1,44 lần",
+     "+20% ATK and +20% HP make you 1.44x stronger"
+    ]
+   ]
+  },
+  {
+   "ten": "Sát thương - số lính",
+   "cau": [
+    [
+     "Thêm 10% lính thì mạnh thêm khoảng 20%",
+     "10% more troops is about 20% more power"
+    ],
+    [
+     "Gấp đôi lính thì mạnh gần gấp 3,7 lần",
+     "Double the troops is about 3.7x the power"
+    ],
+    [
+     "Gấp đôi lính, mỗi đòn mạnh thêm khoảng 84%",
+     "Double the troops, each hit is about 84% harder"
+    ],
+    [
+     "Cùng số lính, xe và lính hạ gấp gần 2 lần tank",
+     "Same count, cars and infantry kill ~2x tanks"
+    ],
+    [
+     "Đội chưa đầy sức chứa thì thêm lính trước đã",
+     "Fill your march capacity before anything else"
+    ]
+   ]
+  },
+  {
+   "ten": "Sát thương - thứ tự",
+   "cau": [
+    [
+     "Tank đỡ đòn trước, rồi xe, cuối cùng là lính",
+     "Tanks take hits first, then cars, then infantry"
+    ],
+    [
+     "Tank là hàng trước, nâng thủ và máu cho tank trước",
+     "Tanks are the front line, give them DEF and HP"
+    ],
+    [
+     "Bạo kích thật = xác suất của mình trừ mức giảm của địch",
+     "Real crit rate = your crit minus enemy crit resist"
+    ],
+    [
+     "Địch giảm chí mạng cao hơn mình thì không có bạo kích",
+     "If enemy crit resist beats your crit, you never crit"
+    ],
+    [
+     "Kỹ năng đánh cả hàng sau, xe và lính cũng cần thủ, máu",
+     "Skills hit the back rows, cars and infantry need HP too"
+    ],
+    [
+     "Đòn thường ít tới xe và lính, nâng công cho hai loại này",
+     "Basic hits rarely reach cars and infantry, give them ATK"
+    ],
+    [
+     "Tank chết sớm thì xe và lính lãnh đòn thay",
+     "Once tanks fall, cars and infantry get hit"
+    ],
+    [
+     "Hết 25 lượt mà nhà còn lính là giữ được",
+     "Hold 25 rounds and the defender wins"
+    ],
+    [
+     "Hai bên ngang nhau ở mỏ thì hết 25 lượt là hòa",
+     "Even fight on a mine? After 25 rounds it is a draw"
+    ],
+    [
+     "Mình 71% chí mạng mà địch giảm 69% thì chỉ còn 2%",
+     "71% crit vs 69% crit resist leaves you just 2%"
+    ],
+    [
+     "Nâng giảm chí mạng ngang mức địch là hết bị bạo kích",
+     "Match the enemy crit rate with resist and take no crits"
+    ]
+   ]
+  },
+  {
+   "ten": "Sát thương - tướng",
+   "cau": [
+    [
+     "Đội mạnh: kỹ năng chiếm 50-70% số lính hạ được",
+     "In strong marches skills do 50-70% of the kills"
+    ],
+    [
+     "Có tướng tốt thì lên kỹ năng tướng đó trước",
+     "Got a strong hero? level its skills first"
+    ],
+    [
+     "Có trận Tanya hạ 61% số lính địch của cả đội",
+     "In one fight Tanya made 61% of all our kills"
+    ],
+    [
+     "Thư, Số liệu thống kê, xem tướng nào hạ nhiều nhất",
+     "Open the mail stats to see which hero kills most"
+    ],
+    [
+     "Đề xuất chỉ chọn tướng lực chiến cao, không xét bộ",
+     "Auto-lineup picks by power, not by hero set"
+    ]
+   ]
+  },
+  {
+   "ten": "Chỉ số gốc theo bậc lính (đọc ở nhà huấn luyện 29/12)",
+   "cau": [
+    [
+     "T10 hơn T9 ở độ trâu: tank thêm 25% máu, công chỉ 10%",
+     "T10 tank vs T9: +25% HP, but only +10% attack"
+    ],
+    [
+     "Lính bộ T10 công gốc 124, tank T10 chỉ 77",
+     "T10 infantry base attack is 124, T10 tank only 77"
+    ],
+    [
+     "Tank T10 trâu gấp 2,5 lần lính bộ T10 nếu tính thủ x máu",
+     "By DEF x HP, a T10 tank is 2.5x tougher than infantry"
+    ],
+    [
+     "Lính bộ đánh đau nhất nhưng mỏng nhất, để hàng sau là đúng",
+     "Infantry hits hardest but is the squishiest troop"
+    ],
+    [
+     "Tank T10: công 77, thủ 90, máu 25",
+     "T10 tank base stats: 77 ATK, 90 DEF, 25 HP"
+    ],
+    [
+     "Xe T10: công 94, thủ 65, máu 22",
+     "T10 car base stats: 94 ATK, 65 DEF, 22 HP"
+    ],
+    [
+     "Lính bộ T10: công 124, thủ 53, máu 17",
+     "T10 infantry base stats: 124 ATK, 53 DEF, 17 HP"
+    ],
+    [
+     "Lên T10 thì lính bộ thêm 31% máu, 18% công so với T9",
+     "T10 infantry gets +31% HP and +18% ATK over T9"
+    ],
+    [
+     "Xe chạy nhanh nhất: tốc độ 14, tank và lính bộ chỉ 8",
+     "Cars are the fastest: speed 14, tanks and infantry 8"
+    ],
+    [
+     "Buff % nhân lên chỉ số gốc, bậc lính càng cao càng lời",
+     "% buffs multiply base stats, so higher tiers gain more"
+    ]
+   ]
+  },
+  {
+   "ten": "T10",
+   "cau": [
+    [
+     "Lính T10 đáng 30 lực chiến mỗi con, T9 khoảng 20",
+     "A T10 is worth about 30 power, a T9 about 20"
+    ],
+    [
+     "Tank T10 trâu hơn tank T9 khoảng 54%, tính thủ x máu",
+     "T10 tanks are 54% tougher than T9 by DEF x HP"
+    ],
+    [
+     "Xe T10 trâu hơn xe T9 khoảng 62%, lời nhất ba loại",
+     "T10 vehicles are 62% tougher than T9, the best jump"
+    ],
+    [
+     "Lính bộ T10 trâu hơn T9 khoảng 41%, công thêm 18%",
+     "T10 infantry: 41% tougher than T9, 18% more attack"
+    ],
+    [
+     "Lên T10 lời ở độ trâu nhiều hơn là ở công",
+     "Going T10 pays off more in toughness than attack"
+    ],
+    [
+     "Đội mình thay T9 bằng T10 hết: 226M lên 242M",
+     "My march went from 226M to 242M once it was all T10"
+    ],
+    [
+     "Có T10 rồi thì xếp đầy T10 trước, thiếu mới bù T9",
+     "Fill the march with T10 first, then top up with T9"
+    ]
+   ]
+  },
+  {
+   "ten": "Máy bay",
+   "cau": [
+    [
+     "Đổi đúng máy bay mà đội mình thêm hơn 30M lực chiến",
+     "Swapping the plane alone gave my march over 30M power"
+    ],
+    [
+     "Máy bay tự hạ ít lính, đáng giá là chỉ số cộng cho đội",
+     "Planes kill few troops, their stat bonus is the real gain"
+    ],
+    [
+     "Đánh Cơ giáp 25, máy bay Hạc chỉ hạ 0,5% số lính",
+     "Vs a Lv.25 mech, my transport plane got 0.5% of kills"
+    ],
+    [
+     "Máy bay tốt nhất để cho đội đánh, đội đi mỏ khỏi cần",
+     "Best plane goes to the fighting march, not the miners"
+    ],
+    [
+     "Mỗi máy bay chỉ theo một đội, đội mạnh chọn trước",
+     "One plane, one march: let your strongest pick first"
+    ],
+    [
+     "Máy bay có 6 thành phần, mỗi cái có sao riêng",
+     "A plane has 6 components, each with its own stars"
+    ],
+    [
+     "Máy bay cộng thẳng công, thủ, máu cho đội mang nó",
+     "A plane adds its ATK, DEF and HP % to its own march"
+    ],
+    [
+     "Hắc Ưng cấp 76 của mình cộng 59% công cho cả đội",
+     "My Lv.76 Black Eagle gives its march 59% more attack"
+    ],
+    [
+     "Hắc Ưng cứ 5 lượt cho cả quân thêm 40% công một lượt",
+     "Black Eagle: every 5 turns, 40% more ATK for one turn"
+    ],
+    [
+     "Máy bay cộng cho đội 54% thủ với 54% máu nữa đó",
+     "A good plane also adds 54% DEF and 54% HP"
+    ]
+   ]
+  },
+  {
+   "ten": "Chip máy bay",
+   "cau": [
+    [
+     "Báo cáo trận có mục chip của địch, xem mà học theo",
+     "Battle reports show enemy chips, good for learning"
+    ],
+    [
+     "Chip gắn cho máy bay đội chính trước, đội phụ sau",
+     "Chips go to your main march's plane first"
+    ],
+    [
+     "Thua trận nhớ so tiến hóa máy bay và cường hóa chip",
+     "Lost a fight? Compare plane evolution and chip levels"
+    ],
+    [
+     "Chip Vũ khí cam cấp 10 thêm gần 40% tỉ lệ chí mạng",
+     "Orange weapon chip at Lv.10: almost 40% crit chance"
+    ],
+    [
+     "Chip Động lực cam cấp 10 thêm gần 40% ST chí mạng",
+     "Orange engine chip at Lv.10: almost 40% crit damage"
+    ],
+    [
+     "Chip Vũ khí đi cặp với Động lực: chí mạng nhiều và đau",
+     "Pair weapon and engine chips: more crits, harder crits"
+    ],
+    [
+     "Chip Giáp cam cấp 10 giảm gần 40% khả năng bị chí mạng",
+     "Armor chip at Lv.10 cuts enemy crit chance by 40%"
+    ],
+    [
+     "Đi mỏ xa thì lắp chip tốc độ, cấp 10 thêm 31,85%",
+     "Far mines? The speed chip adds 31.85% at Lv.10"
+    ],
+    [
+     "Chip Lõi trọng lực cấp 10 thêm 239k tải, hợp đi mỏ",
+     "Gravity core chip at Lv.10 adds 239k load for mining"
+    ],
+    [
+     "Chip Ma trận thám hiểm cho mỗi tướng thêm 15.936 quân",
+     "Expedition chip lets each hero lead 15,936 more troops"
+    ],
+    [
+     "Đạn tam giác đánh cả đội địch, mỗi cấp thêm 8,4%",
+     "Delta bomb chip hits all enemies, +8.4% per level"
+    ],
+    [
+     "Cùng cấp 10, chip Lõi cam hơn tím 20%, ô khác hơn 43%",
+     "At Lv.10 orange beats purple by 20% on core, 43% elsewhere"
+    ],
+    [
+     "Chip tím cấp 10 vẫn hơn chip cam cấp 1, đừng thay vội",
+     "A Lv.10 purple chip still beats a Lv.1 orange one"
+    ],
+    [
+     "Chip Vũ khí cấp 10: tím gần 28% chí mạng, cam gần 40%",
+     "Weapon chip Lv.10: purple gives 28% crit, orange 40%"
+    ],
+    [
+     "Chip Giáp cam mỗi cấp thêm 2,68%, tím thêm 1,88%",
+     "Orange armor chip: +2.68% per level, purple only 1.88%"
+    ],
+    [
+     "Cường hóa chip cộng thẳng vào số của chip, không nhân",
+     "Chip boost is added on top of the chip, not multiplied"
+    ],
+    [
+     "Chip Giáp cam cấp 10 với cường hóa +5 lên tới 75%",
+     "Orange armor chip at Lv.10 with boost +5 reaches 75%"
+    ]
+   ]
+  },
+  {
+   "ten": "Tiến bậc",
+   "cau": [
+    [
+     "Tiến bậc máy bay 250 mở ô chip Động lực",
+     "Plane evolution 250 unlocks the engine chip slot"
+    ],
+    [
+     "Tiến bậc 450 mới mở ô chip Radar, ô cuối cùng",
+     "The last chip slot, radar, needs plane evolution 450"
+    ],
+    [
+     "Tiến bậc máy bay mốc 350 được cường hóa chip +3",
+     "Plane evolution 350 gives chip boost +3"
+    ],
+    [
+     "Đạn tam giác cam: cường hóa +3 thêm 52,8%, +5 là 112,8%",
+     "Orange delta bomb: boost +3 adds 52.8%, +5 adds 112.8%"
+    ],
+    [
+     "Tiến bậc máy bay tối đa 1000, mốc 750 là chip +5",
+     "Plane evolution caps at 1000, chip +5 comes at 750"
+    ]
+   ]
+  },
+  {
+   "ten": "Lõi",
+   "cau": [
+    [
+     "Lõi cấp 1 cho 5%, mỗi cấp thêm 2%, cấp 11 là 25%",
+     "Core Lv.1 gives 5%, each level +2%, Lv.11 gives 25%"
+    ],
+    [
+     "Mỗi loại lính có 6 lõi, full cấp 11 là 150% sát thương",
+     "6 cores per troop type: all Lv.11 means 150% damage"
+    ],
+    [
+     "Lõi vừa tăng sát thương gây ra vừa giảm sát thương chịu",
+     "Cores raise damage dealt and cut damage taken alike"
+    ],
+    [
+     "Mỗi cấp lõi thêm gần 38k lực chiến, cấp nào cũng vậy",
+     "Every core level adds almost 38k power, low or high"
+    ],
+    [
+     "Từ lõi 3, mỗi cấp tốn thêm 20 sổ tay với 100 bản vẽ",
+     "From core Lv.3, each level costs 20 and 100 more"
+    ],
+    [
+     "Lõi 3 lên 4 tốn 80 sổ tay và 100 bản vẽ lõi",
+     "Core Lv.3 to 4 costs 80 manuals and 100 blueprints"
+    ],
+    [
+     "Lõi 6 lên 7 tốn 140 sổ tay và 400 bản vẽ lõi",
+     "Core Lv.6 to 7 costs 140 manuals and 400 blueprints"
+    ],
+    [
+     "Cấp lõi nào cũng thêm 2% mà càng cao càng đắt, nâng đều",
+     "Each core level is +2% but pricier, so level them evenly"
+    ]
+   ]
+  },
+  {
+   "ten": "Trang bị chỉ huy",
+   "cau": [
+    [
+     "Mũ với găng tăng cho tank, cả công lẫn thủ",
+     "Helmet and gloves boost tanks, both ATK and DEF"
+    ],
+    [
+     "Áo với giày tăng cho xe tăng, cả công lẫn thủ",
+     "Vest and boots boost vehicles, both ATK and DEF"
+    ],
+    [
+     "Kính với súng tăng cho quân lính, cả công lẫn thủ",
+     "Goggles and gun boost infantry, both ATK and DEF"
+    ],
+    [
+     "Trang bị chỉ huy mỗi sao thêm 4% công và 4% thủ",
+     "Commander gear: each star adds 4% ATK and 4% DEF"
+    ],
+    [
+     "Truyền thuyết 66%, lên tới T2 3 sao là 110%",
+     "Legendary gear is 66%, T2 with 3 stars reaches 110%"
+    ],
+    [
+     "Mỗi sao trang bị chỉ huy thêm khoảng 23k lực chiến",
+     "Each commander gear star adds about 23k power"
+    ],
+    [
+     "Chất đánh bóng luôn bằng 1% số hợp kim phải tốn",
+     "The polish cost is always 1% of the alloy cost"
+    ],
+    [
+     "Hiếm lên 1 sao tốn 8k hợp kim, Truyền thuyết tốn 27k",
+     "First star: 8k alloy on Rare, 27k on Legendary"
+    ],
+    [
+     "Để dành bản vẽ xanh: T1 từ 2 lên 3 sao cần 300 tấm",
+     "Save blueprints: T1 from 2 to 3 stars needs 300"
+    ],
+    [
+     "Đủ 6 món Truyền thuyết thêm 9% công cả ba loại lính",
+     "6 Legendary pieces: +9% ATK for all three troop types"
+    ],
+    [
+     "Trang bị chỉ huy có 26 nấc, từ 10% lên tới 110%",
+     "Commander gear has 26 steps, from 10% up to 110%"
+    ],
+    [
+     "Đủ 3 món Truyền thuyết thêm 9% thủ cả ba loại lính",
+     "3 Legendary pieces: +9% DEF for all three troop types"
+    ],
+    [
+     "Đủ 6 món cùng bậc có thêm công, mỗi nấc 0,5%",
+     "A full 6-piece set adds ATK, 0.5% more per step"
+    ],
+    [
+     "Đủ bộ 6 món: từ 2% ở bậc Tốt lên 14,5% khi full",
+     "6-piece set bonus runs from 2% up to 14.5% at max"
+    ],
+    [
+     "Trang bị chỉ huy full cho mỗi loại lính 234,5% công thủ",
+     "Maxed commander gear: 234.5% ATK and DEF per type"
+    ]
+   ]
+  },
+  {
+   "ten": "Trang bị tướng",
+   "cau": [
+    [
+     "Trang bị dồn cho 3 tướng đội chính trước, đừng chia đều",
+     "Gear up your 3 main heroes first, don't spread it"
+    ],
+    [
+     "Báo cáo trận có so trang bị từng tướng hai bên",
+     "Battle reports compare gear hero by hero"
+    ],
+    [
+     "Tướng có ô trang bị độc quyền, đủ mảnh thì kích hoạt",
+     "Exclusive gear slot: activate it once you have the parts"
+    ],
+    [
+     "Ô trang bị nào cấp thấp nhất thì cường hóa ô đó trước",
+     "Upgrade your lowest gear slot first"
+    ],
+    [
+     "Trang bị tướng +100 cho 30,5% công, mỗi Lv thêm 10%",
+     "Hero gear at +100 gives 30.5% attack, each Lv adds 10%"
+    ],
+    [
+     "Trang bị tướng rèn tối đa Lv.20, gấp ba lúc chưa rèn",
+     "Hero gear forges up to Lv.20, triple the unforged stats"
+    ],
+    [
+     "Một Lv rèn bằng khoảng 11 cấp cường hóa trang bị tướng",
+     "One forge Lv equals about 11 enhance levels on hero gear"
+    ],
+    [
+     "Hai ô bên phải tăng công, bên trái tăng HP với thủ",
+     "Right two gear slots add attack, left ones HP and defense"
+    ],
+    [
+     "Đủ 4 món +100 Lv.5 là thêm 91,5% công cho tướng đó",
+     "Four +100 Lv.5 pieces add 91.5% attack for that hero"
+    ],
+    [
+     "Đồ độc quyền tối đa +10, S3 lúc đó thêm 81,4% công",
+     "Exclusive gear caps at +10, an S3 hero gets 81.4% attack"
+    ],
+    [
+     "Đồ độc quyền +10 của tướng S4 thêm 101,75% công và HP",
+     "S4 exclusive gear at +10 adds 101.75% attack and HP"
+    ],
+    [
+     "Đồ độc quyền +2 mới mở kỹ năng tăng công cả quân đoàn",
+     "Exclusive gear at +2 unlocks the legion attack skill"
+    ],
+    [
+     "Rèn trang bị tướng lên Lv.n tốn n x 10 đá rèn",
+     "Forging hero gear to Lv.n costs n x 10 refined stones"
+    ],
+    [
+     "Một món rèn từ 0 tới Lv.20 hết 2.100 đá rèn",
+     "One gear piece from Lv.0 to Lv.20 takes 2,100 forge stones"
+    ],
+    [
+     "Độc quyền lên +n tốn n x 5 mảnh, đủ +10 là 275 mảnh",
+     "Exclusive gear to +n costs n x 5 shards, 275 for +10"
+    ],
+    [
+     "Rèn Lv.1 chỉ 10 đá mà được 10%, rải đều món trước",
+     "Forge Lv.1 costs only 10 stones for 10%, spread it first"
+    ],
+    [
+     "Cường hóa +40 lên 41 tốn 350, +87 lên 88 tốn 1.205",
+     "Enhancing +40 to 41 takes 350 exp, +87 to 88 takes 1,205"
+    ]
+   ]
+  },
+  {
+   "ten": "Bộ tướng S",
+   "cau": [
+    [
+     "Tướng cấp cao lạc bộ thua tướng S cấp thấp đủ bộ",
+     "A full S set beats higher level heroes with no set"
+    ],
+    [
+     "Phá bộ S để nhét tướng cấp 70 chỉ thêm 2,4M, không đáng",
+     "Breaking an S set for a Lv.70 hero gave me only 2.4M"
+    ],
+    [
+     "Nút Đề xuất hay phá bộ S, xếp xong nhớ coi lại",
+     "The Recommend button can break S sets, double check"
+    ],
+    [
+     "Đủ bộ S trước, rồi hãy tính chuyện cấp với sao",
+     "Complete the S set first, then worry about levels"
+    ]
+   ]
+  },
+  {
+   "ten": "Tướng S5 S6",
+   "cau": [
+    [
+     "S6 là bộ ba Tank Búa Sắt, V4 và Natasha",
+     "The S6 trio is Iron Hammer tank, V4 and Natasha"
+    ],
+    [
+     "Đủ ba tướng S6: sát thương kỹ năng cả đội thêm 12%",
+     "Full S6 trio: hero skill damage goes up by 12%"
+    ],
+    [
+     "Đủ ba tướng S5: sức tấn công toàn đội thêm 12%",
+     "Full S5 trio: the whole team gets 12% more attack"
+    ],
+    [
+     "Đủ ba tướng S4: tốc độ chiến đấu thêm 10%",
+     "Full S4 trio: battle speed goes up by 10%"
+    ],
+    [
+     "Kỹ năng dẫn quân mỗi cấp: S4 10%, S5 12%, S6 14%",
+     "Lead skills per level: S4 10%, S5 12%, S6 14%"
+    ],
+    [
+     "Kỹ năng dẫn quân cấp 5: S4 50%, S5 60%, S6 70%",
+     "Lead skills at Lv.5: S4 50%, S5 60%, S6 70%"
+    ],
+    [
+     "Tank Búa Sắt S6 cấp 5 giảm tới 70% sát thương cả quân",
+     "S6 Iron Hammer at Lv.5 cuts damage taken by 70%"
+    ],
+    [
+     "Natasha cấp 5 có 80% làm choáng một mục tiêu",
+     "Natasha at Lv.5 has an 80% chance to stun a target"
+    ],
+    [
+     "Thiếu một tướng là mất luôn đồng hành, gom đủ ba đã",
+     "Miss one hero and the combo is off, collect all three"
+    ]
+   ]
+  },
+  {
+   "ten": "Sát thương - thực tế",
+   "cau": [
+    [
+     "Lực chiến đề xuất không phải mức chắc thắng hay thua",
+     "Suggested power is not a sure win or loss"
+    ],
+    [
+     "Đội 45M từng thắng Cơ giáp cấp 25 đề xuất 73M",
+     "A 45M march beat a Lv.25 mech asking for 73M"
+    ],
+    [
+     "Thua thì xem báo cáo trong thư rồi đổi tướng",
+     "After a loss, read the report and swap heroes"
+    ],
+    [
+     "Mỗi lính T10 bị thương làm tụt khoảng 30 lực chiến",
+     "Each wounded T10 drops about 30 power"
+    ],
+    [
+     "Cơ giáp cấp 30 có 1,8 triệu lính, cấp 25 có 390k",
+     "Mech Lv.30 has 1.8M troops, Lv.25 has 390k"
+    ],
+    [
+     "Đội 334k lính hạ Cơ giáp 30, chỉ 0,8% lính ngã",
+     "A 334k march beat mech Lv.30 losing only 0.8%"
+    ]
+   ]
+  },
+  {
+   "ten": "Thương binh",
+   "cau": [
+    [
+     "Đánh nhà người khác, lính ngã là chết, không vào viện",
+     "Attack a base and your fallen troops all die"
+    ],
+    [
+     "Lính chết hồi sinh được 60% ở TT Phục chế",
+     "60% of dead troops can be revived"
+    ],
+    [
+     "Đánh nhà mất 1000 lính thì 400 lính mất hẳn",
+     "Lose 1000 attacking a base, 400 are gone for good"
+    ],
+    [
+     "Nhà bị đánh: lính ngã vào viện, viện đầy là chết",
+     "Base attacked: wounded over hospital space die"
+    ],
+    [
+     "Nâng bệnh viện để nhà bị đánh ít chết lính hơn",
+     "Bigger hospital means fewer deaths at home"
+    ],
+    [
+     "Đánh ở mỏ, nửa lính ngã vào viện, nửa hồi ngay",
+     "On mines half the fallen heal at once"
+    ],
+    [
+     "Đánh quái, tập kết: 95% lính ngã hồi ngay",
+     "Vs rebels and rallies 95% heal at once"
+    ],
+    [
+     "Đánh U Linh: 30% lính ngã chết, 35% vào viện",
+     "U Linh: 30% of the fallen die, 35% to hospital"
+    ],
+    [
+     "Đánh cờ: 30% lính ngã chết, 49% vào viện",
+     "Flag attack: 30% die, 49% go to hospital"
+    ],
+    [
+     "Giữ cờ: 30% lính ngã chết, chỉ 28% vào viện",
+     "Flag defense: 30% die, 28% go to hospital"
+    ],
+    [
+     "Phản quân tập kích, lính ngã hồi lại hết",
+     "Rebel raids on you: all fallen troops heal"
+    ]
+   ]
+  },
+  {
+   "ten": "Thu thập - thời gian",
+   "cau": [
+    [
+     "Giờ đi mỏ = 2 lần giờ đường + trữ lượng / tốc độ",
+     "Gather time = travel x2 + amount / speed"
+    ],
+    [
+     "Tốc độ gốc kim loại, lương thực khoảng 162k mỗi giờ",
+     "Base metal and food speed is about 162k/hour"
+    ],
+    [
+     "Tốc độ gốc hợp kim khoảng 7.500 mỗi giờ",
+     "Base alloy speed is about 7,500/hour"
+    ],
+    [
+     "Tốc độ gốc dầu khoảng 31k mỗi giờ",
+     "Base oil speed is about 31k/hour"
+    ],
+    [
+     "Mỏ kim loại cấp 4 tốc độ gốc mất gần 2 giờ",
+     "Metal Lv.4 takes almost 2h at base speed"
+    ],
+    [
+     "Mỏ kim loại cấp 7 tốc độ gốc mất hơn 6 giờ",
+     "Metal Lv.7 takes over 6h at base speed"
+    ],
+    [
+     "Mỏ kim loại cấp 8 tốc độ gốc mất hơn 8 giờ",
+     "Metal Lv.8 takes over 8h at base speed"
+    ],
+    [
+     "Tăng 25% tốc độ thu thì giờ chỉ giảm 20%",
+     "+25% gather speed cuts time by only 20%"
+    ],
+    [
+     "Tăng 50% tốc độ thu thì giờ giảm 1/3, không phải 1/2",
+     "+50% gather speed cuts time by 1/3, not half"
+    ],
+    [
+     "Tăng 100% tốc độ thu thì giờ mới giảm một nửa",
+     "You need +100% gather speed to halve the time"
+    ]
+   ]
+  },
+  {
+   "ten": "Thu thập - trữ lượng",
+   "cau": [
+    [
+     "Mỏ kim loại cấp 1 tới 4 mỗi cấp gấp đôi cấp trước",
+     "Metal mines double each level from Lv.1 to 4"
+    ],
+    [
+     "Mỏ kim loại cấp 5 có 560k, cấp 6 có 800k",
+     "Metal Lv.5 holds 560k, Lv.6 holds 800k"
+    ],
+    [
+     "Mỏ kim loại cấp 7 có 1,04 triệu, cấp 8 có 1,32 triệu",
+     "Metal Lv.7 holds 1.04M, Lv.8 holds 1.32M"
+    ],
+    [
+     "Mỏ hợp kim cấp 7 có 65k, cấp 8 có 82,5k",
+     "Alloy Lv.7 holds 65k, Lv.8 holds 82.5k"
+    ],
+    [
+     "Mỏ dầu cấp 7 có 260k, cấp 8 có 330k",
+     "Oil Lv.7 holds 260k, Lv.8 holds 330k"
+    ],
+    [
+     "1 hợp kim nặng bằng 20 kim loại khi tính tải trọng",
+     "1 alloy weighs as much as 20 metal"
+    ],
+    [
+     "Đội chở 1,3 triệu kim loại thì chở được 65k hợp kim",
+     "A 1.3M metal load carries 65k alloy"
+    ],
+    [
+     "Tải trọng nhỏ hơn trữ lượng thì chọn mỏ thấp hơn",
+     "Load below the mine amount? pick a lower mine"
+    ]
+   ]
+  },
+  {
+   "ten": "Thu thập - đường đi",
+   "cau": [
+    [
+     "Đường 10 phút, đào 15 phút: chỉ 43% thời gian là đào",
+     "10m travel, 15m dig: only 43% is digging"
+    ],
+    [
+     "Đường 10 phút, đào 2 giờ: 86% thời gian là đào",
+     "10m travel, 2h dig: 86% is digging"
+    ],
+    [
+     "Mỏ gần mà nhỏ lỗ giờ đường hơn mỏ to vừa sức chở",
+     "Small mines waste more time on travel"
+    ],
+    [
+     "Đi ngủ thì gửi mỏ to, đang online thì gửi mỏ nhỏ",
+     "Big mines before sleep, small ones when online"
+    ],
+    [
+     "Lệch 30 ô ngang, 40 ô dọc là cách 50 ô đường thẳng",
+     "30 tiles across and 40 down is 50 tiles away"
+    ]
+   ]
+  },
+  {
+   "ten": "Thể lực, phản quân",
+   "cau": [
+    [
+     "1 thể lực hồi trong 5 phút, một ngày được 288",
+     "1 stamina per 5 minutes, 288 a day"
+    ],
+    [
+     "Tập kết Cơ giáp tốn 30 thể lực, chờ hồi 2 giờ rưỡi",
+     "A mech rally costs 30 stamina, 2.5h to regain"
+    ],
+    [
+     "Cơ giáp chỉ có cấp 1, 5, 10, 15, cứ thế cách 5",
+     "Mech levels are 1, 5, 10, 15 and so on"
+    ],
+    [
+     "Cơ giáp cấp càng cao càng gần tọa độ 280, 280",
+     "Higher mechs spawn closer to 280, 280"
+    ]
+   ]
+  },
+  {
+   "ten": "Khiên, chiến tranh",
+   "cau": [
+    [
+     "Hiệp ước: 1 giờ chuẩn bị, 8 bảo hộ, 14 hồi, vòng 23 giờ",
+     "Peace treaty: 1h prep, 8h shield, 14h cooldown"
+    ],
+    [
+     "Hiệp ước chỉ che khoảng 35% ngày, còn lại dùng khiên",
+     "The treaty covers only about 35% of a day"
+    ],
+    [
+     "Khiên mới thay khiên cũ, không cộng giờ",
+     "A new shield replaces the old one, no stacking"
+    ],
+    [
+     "Ngày chiến tranh, quân ở mỏ thường nên về trước 7h sáng",
+     "War day: bring gatherers home before 00:00 UTC"
+    ]
+   ]
+  },
+  {
+   "ten": "Thưởng",
+   "cau": [
+    [
+     "Tỉ lệ 5%, quay 10 lần thì 40% ra ít nhất một",
+     "5% rate: 10 pulls give a 40% chance"
+    ],
+    [
+     "Tỉ lệ 5%, quay 14 lần mới hơn 50% ra ít nhất một",
+     "5% rate: you need 14 pulls to pass 50%"
+    ],
+    [
+     "Giá mỗi món = tổng giá gói / số món, so rồi hãy đổi",
+     "Compare price per item before you trade"
+    ],
+    [
+     "Ghim Tình báo vàng, tím làm trước vì quà nhiều hơn",
+     "Do gold and purple intel first, better loot"
+    ],
+    [
+     "Xe cướp ngon nhất là xe cam, tím chở pha lê xanh",
+     "Best trucks to raid: gold or purple with crystal"
+    ]
+   ]
+  },
+  {
+   "ten": "Phát triển",
+   "cau": [
+    [
+     "Từ nhà chính cấp 19 có 3 quân đoàn, thêm 50% số đội",
+     "HQ 19 gives a 3rd legion, 50% more marches"
+    ],
+    [
+     "Thợ nghỉ 2 giờ mỗi ngày là mất hơn 8% tốc độ xây",
+     "2 idle builder hours a day is 8% lost speed"
+    ],
+    [
+     "Tăng tướng hay nâng Sảnh chiến tranh thì thêm sức chứa",
+     "Hero levels and War Hall add march size"
+    ]
+   ]
+  }
+ ]
+}

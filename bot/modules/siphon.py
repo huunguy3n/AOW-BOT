@@ -49,6 +49,7 @@ DEFAULTS = {
     "max_drag_px": 640,     # px moi vong goto_tile (4 khuc pan_px)
     "jac_default": [[-0.01875, 0.0], [0.0, 0.01875]],   # live #2 03/12: luoi thang, ~53 px / o
     "use_bag": True,
+    "spend_gems": True,     # 28/12: tieu het kim cuong cua farm (siphon_gems) - chi trong luot hut
     "bag_max_uses": 40,     # tong lan "Dung" toi da / lan hut
     # Chu du an 07/12 ("Yes, revisit"): may dang out van duoc ghe lai moi chung nay phut -> quan doan thu thap da ve
     # can cu thi gui di lai (can cu luon trong quan). 0 = tat.
@@ -664,6 +665,9 @@ def _use_row(ctx, row, list_img):
     ctx.dismiss_reward(1)                     # live #2 03/12: hang y~520 dung ngay, khong co bang so luong
     after = resources.read_storage(ctx.shot(), ctx.v)
     up = resources.storage_up(before, after)
+    if not up and big:                        # 28/12: kho hien "12.9M" -> goi nho khong lam doi so; het chong thi nut "Dung" mat
+        n0, n1 = (len(resources.find_list(i, ctx.v)) for i in (list_img, ctx.shot()))
+        up = n1 < n0
     log.info("Hut tai nguyen: dung goi @%d,%d (so luong %s), kho %s -> %s", *row,
              cnt if big else "khong co bang", before[0], after[0])
     if not up:
@@ -679,10 +683,16 @@ def use_bag(ctx):
     used = 0
     for tab in TABS:
         ctx.tap(*tab, wait=1.2)
+        scrolled = False
         while used < cap:
             rows, list_img = resources._wait(ctx, resources.find_list, looks=3)
             if not rows:
-                break
+                if scrolled:
+                    break
+                scrolled = True               # goi to (5M...) nam duoi man hinh
+                ctx.dev.swipe(250, 850, 250, 350, 400)
+                time.sleep(0.8)
+                continue
             ok = _use_row(ctx, rows[0], list_img)
             used += 1
             if not ok:
@@ -743,7 +753,11 @@ def run(ctx):
             SHIELDED: "can cu dang co khien (bot khong go khien)"}[why])
         res["result"] = why
     else:
-        if c["use_bag"]:
+        if c["spend_gems"]:         # chu du an 28/12: dung het kim cuong + goi trong tui, mua Tiem VIP, mua dao cu
+            from bot.modules import siphon_gems
+            got = siphon_gems.run(ctx)
+            res["bag"], res["gems"] = got["bag"], got["gems"]
+        elif c["use_bag"]:
             res["bag"] = use_bag(ctx)
         if needs_base(ctx.cfg):
             base = read_base(ctx)

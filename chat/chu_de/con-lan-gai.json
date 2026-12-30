@@ -1,0 +1,222 @@
+{
+ "ten": "Con lăn gai",
+ "tu_khoa": [
+  "con lăn",
+  "roller",
+  "spikes"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Con lăn đó lại tông mình rồi",
+   "dap": [
+    "Nó nhớ mặt bạn rồi đó",
+    "That roller has a crush on you"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó nhớ mặt bạn rồi đó": "hai",
+    "That roller has a crush on you": "ca_khia"
+   }
+  },
+  {
+   "hoi": "How do you dodge the rollers?",
+   "dap": [
+    "Thấy từ xa là lách sang làn khác",
+    "Move early, late dodges fail"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thấy từ xa là lách sang làn khác": "chien_thuat",
+    "Move early, late dodges fail": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My squad loves running into spikes",
+   "dap": [
+    "Lính bạn thích cảm giác mạnh",
+    "Bold strategy, painful results"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lính bạn thích cảm giác mạnh": "hai",
+    "Bold strategy, painful results": "hai"
+   }
+  },
+  {
+   "hoi": "Lần nào cũng dính gai, nản",
+   "dap": [
+    "Nhìn xa hơn đội quân một chút",
+    "Watch ahead, not your feet"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhìn xa hơn đội quân một chút": "ho_tro",
+    "Watch ahead, not your feet": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Gates or rollers, what comes first?",
+   "dap": [
+    "Né gai trước, ăn cổng tính sau",
+    "Stay alive, then grab buffs"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Né gai trước, ăn cổng tính sau": "chien_thuat",
+    "Stay alive, then grab buffs": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Qua được hết gai mà hết quân",
+   "dap": [
+    "Sạch gai mà sạch luôn lính",
+    "Zero spikes, zero soldiers"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sạch gai mà sạch luôn lính": "hai",
+    "Zero spikes, zero soldiers": "ca_khia"
+   }
+  },
+  {
+   "hoi": "That was the closest dodge ever",
+   "dap": [
+    "Tim mình cũng né theo luôn",
+    "My heart dodged with you"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tim mình cũng né theo luôn": "hai",
+    "My heart dodged with you": "hai"
+   }
+  },
+  {
+   "hoi": "Đi mép đường có an toàn không?",
+   "dap": [
+    "Không hẳn, gai lăn tới mép đó",
+    "Not really, edges get hit too"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không hẳn, gai lăn tới mép đó": "chien_thuat",
+    "Not really, edges get hit too": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Trận nãy né được mấy con lăn?",
+   "dap": [
+    "Né được cái hụt, dính cái thật",
+    "Dodged the fake, hit the real one"
+   ],
+   "kieu_dap": {
+    "Né được cái hụt, dính cái thật": "hai",
+    "Dodged the fake, hit the real one": "hai"
+   }
+  },
+  {
+   "hoi": "Do you switch lanes early?",
+   "dap": [
+    "Sớm thì kịp, muộn là dính",
+    "Early or never"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Sớm thì kịp, muộn là dính": "chien_thuat",
+    "Early or never": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Those spikes and I are close now",
+   "dap": [
+    "Thân tới mức ôm nhau",
+    "Hugging every single time"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thân tới mức ôm nhau": "hai",
+    "Hugging every single time": "hai"
+   }
+  },
+  {
+   "hoi": "Lái mà tay cứ trễ nhịp",
+   "dap": [
+    "Tập vài trận là quen mắt",
+    "Practice builds the rhythm"
+   ],
+   "kieu_dap": {
+    "Tập vài trận là quen mắt": "ho_tro",
+    "Practice builds the rhythm": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Roller: one, squad: zero",
+   "dap": [
+    "Con lăn vô địch giải năm nay",
+    "Reigning champion"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Con lăn vô địch giải năm nay": "hai",
+    "Reigning champion": "hai"
+   }
+  },
+  {
+   "hoi": "Né gai xong lại đâm rào",
+   "dap": [
+    "Thoát hang hùm gặp rào gai",
+    "Out of spikes, into fences"
+   ],
+   "kieu_dap": {
+    "Thoát hang hùm gặp rào gai": "hai",
+    "Out of spikes, into fences": "hai"
+   }
+  },
+  {
+   "hoi": "Is it better to stay in the middle?",
+   "dap": [
+    "Giữa đường thì còn chỗ né hai bên",
+    "Middle leaves room both ways"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữa đường thì còn chỗ né hai bên": "chien_thuat",
+    "Middle leaves room both ways": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Màn này gai dày đặc quá",
+   "dap": [
+    "Đi chậm mắt, nhìn khe hở",
+    "Look for the gaps"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi chậm mắt, nhìn khe hở": "ho_tro",
+    "Look for the gaps": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I named the roller Bob",
+   "dap": [
+    "Bob nay lại đi làm",
+    "Bob never takes a day off"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bob nay lại đi làm": "hai",
+    "Bob never takes a day off": "hai"
+   }
+  },
+  {
+   "hoi": "Ai né hết gai cả trận chưa?",
+   "dap": [
+    "Có, trong giấc mơ đêm qua",
+    "Once, in a very nice dream"
+   ],
+   "kieu_dap": {
+    "Có, trong giấc mơ đêm qua": "hai",
+    "Once, in a very nice dream": "hai"
+   }
+  }
+ ]
+}

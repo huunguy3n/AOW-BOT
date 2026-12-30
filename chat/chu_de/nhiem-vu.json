@@ -1,0 +1,258 @@
+{
+ "ten": "Nhiệm vụ",
+ "tu_khoa": [
+  "nhiệm vụ",
+  "quest",
+  "mission"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nhiệm vụ Chương làm tới đâu rồi?",
+   "dap": [
+    "Đang kẹt một dòng đòi nâng nhà",
+    "One line left, the hardest one"
+   ],
+   "kieu_dap": {
+    "Đang kẹt một dòng đòi nâng nhà": "chien_thuat",
+    "One line left, the hardest one": "hai"
+   }
+  },
+  {
+   "hoi": "Are quests worth following?",
+   "dap": [
+    "Có, vừa quà vừa đúng hướng",
+    "Yes, good rewards and a clear path"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, vừa quà vừa đúng hướng": "chien_thuat",
+    "Yes, good rewards and a clear path": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Game bảo gì mình làm nấy",
+   "dap": [
+    "Ngoan nhất liên minh là đây",
+    "Very obedient commander"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngoan nhất liên minh là đây": "hai",
+    "Very obedient commander": "hai"
+   }
+  },
+  {
+   "hoi": "Quest says train troops again",
+   "dap": [
+    "Nó đói lính chứ không phải mình",
+    "The quest is never satisfied"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đói lính chứ không phải mình": "hai",
+    "The quest is never satisfied": "hai"
+   }
+  },
+  {
+   "hoi": "Nút Đến đưa mình đi đâu vậy?",
+   "dap": [
+    "Đưa tới đúng chỗ cần làm đó",
+    "Straight to what needs doing"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đưa tới đúng chỗ cần làm đó": "chien_thuat",
+    "Straight to what needs doing": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nhiều nhiệm vụ quá, rối ghê",
+   "dap": [
+    "Nhận quà dòng xong trước đã",
+    "Claim the finished ones first"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhận quà dòng xong trước đã": "ho_tro",
+    "Claim the finished ones first": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Which rewards chests matter?",
+   "dap": [
+    "Rương điểm năng động ngày nào cũng có",
+    "The daily activity chests"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Rương điểm năng động ngày nào cũng có": "chien_thuat",
+    "The daily activity chests": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mở rương toàn đồ lặt vặt",
+   "dap": [
+    "Lặt vặt mà miễn phí là quý",
+    "Free junk is still free"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lặt vặt mà miễn phí là quý": "hai",
+    "Free junk is still free": "hai"
+   }
+  },
+  {
+   "hoi": "Còn mấy nhiệm vụ nữa xong chương?",
+   "dap": [
+    "Còn đúng cái khó nhất",
+    "Just the nastiest one"
+   ],
+   "kieu_dap": {
+    "Còn đúng cái khó nhất": "hai",
+    "Just the nastiest one": "hai"
+   }
+  },
+  {
+   "hoi": "Do you follow the quest bar?",
+   "dap": [
+    "Theo cho khỏi lạc hướng",
+    "It keeps me on track"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo cho khỏi lạc hướng": "chien_thuat",
+    "It keeps me on track": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The quest asks for miracles",
+   "dap": [
+    "Đòi đánh cái mình đánh không lại",
+    "Fight what I can't beat"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đòi đánh cái mình đánh không lại": "hai",
+    "Fight what I can't beat": "hai"
+   }
+  },
+  {
+   "hoi": "Nhiệm vụ đòi lính mà thiếu lương",
+   "dap": [
+    "Đi mỏ một chuyến rồi làm",
+    "Gather first, then finish it"
+   ],
+   "kieu_dap": {
+    "Đi mỏ một chuyến rồi làm": "ho_tro",
+    "Gather first, then finish it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Claim button, my only boss",
+   "dap": [
+    "Sếp duy nhất mình nghe lời",
+    "The only order I enjoy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sếp duy nhất mình nghe lời": "hai",
+    "The only order I enjoy": "hai"
+   }
+  },
+  {
+   "hoi": "Rương nhiệm vụ ngày có gì?",
+   "dap": [
+    "Tài nguyên với tăng tốc nhỏ",
+    "Resources and small speedups"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tài nguyên với tăng tốc nhỏ": "chien_thuat",
+    "Resources and small speedups": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Are main quests worth rushing?",
+   "dap": [
+    "Quà tốt, làm được thì làm",
+    "Good loot, no need to rush"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quà tốt, làm được thì làm": "chien_thuat",
+    "Good loot, no need to rush": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Kẹt một nhiệm vụ cả ngày",
+   "dap": [
+    "Làm cái khác trước, rồi quay lại",
+    "Do other things, come back"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Làm cái khác trước, rồi quay lại": "ho_tro",
+    "Do other things, come back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Quest done, brain off",
+   "dap": [
+    "Xong cái là não nghỉ",
+    "Mission complete, nap time"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xong cái là não nghỉ": "hai",
+    "Mission complete, nap time": "hai"
+   }
+  },
+  {
+   "hoi": "Nhiệm vụ này bảo đánh phiến quân",
+   "dap": [
+    "Theo nút Đến là tới chỗ",
+    "The go button takes you there"
+   ],
+   "kieu_dap": {
+    "Theo nút Đến là tới chỗ": "ho_tro",
+    "The go button takes you there": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you claim rewards in bulk?",
+   "dap": [
+    "Xong dòng nào nhận dòng đó",
+    "I claim each one as it finishes"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xong dòng nào nhận dòng đó": "chien_thuat",
+    "I claim each one as it finishes": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quest log longer than my patience",
+   "dap": [
+    "Kéo mỏi tay chưa hết",
+    "It never ends, scrolling"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kéo mỏi tay chưa hết": "hai",
+    "It never ends, scrolling": "hai"
+   }
+  },
+  {
+   "hoi": "Another reward, another chore",
+   "dap": [
+    "Vòng lặp hạnh phúc",
+    "A happy little loop"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vòng lặp hạnh phúc": "hai",
+    "A happy little loop": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "ten": "Hợp kim",
+ "tu_khoa": [
+  "hợp kim",
+  "alloy"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Hợp kim chậm như đợi lương",
+   "dap": [
+    "Lương còn về nhanh hơn đó",
+    "Payday comes sooner"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lương còn về nhanh hơn đó": "hai",
+    "Payday comes sooner": "hai"
+   }
+  },
+  {
+   "hoi": "Alloy mines and my patience ran out",
+   "dap": [
+    "Kiên nhẫn cũng là tài nguyên đó",
+    "Patience is the rarest ore"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kiên nhẫn cũng là tài nguyên đó": "hai",
+    "Patience is the rarest ore": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên ưu tiên mỏ hợp kim không?",
+   "dap": [
+    "Nên, vì gom nó lâu nhất",
+    "Yes, it's the slowest to gather"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nên, vì gom nó lâu nhất": "chien_thuat",
+    "Yes, it's the slowest to gather": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "One alloy, two alloy, still poor",
+   "dap": [
+    "Đếm tiếp đi, còn lâu mới đủ",
+    "Keep counting, hero"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đếm tiếp đi, còn lâu mới đủ": "hai",
+    "Keep counting, hero": "hai"
+   }
+  },
+  {
+   "hoi": "What eats the most alloy?",
+   "dap": [
+    "Công trình cao với nghiên cứu sâu",
+    "High buildings and deep research"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Công trình cao với nghiên cứu sâu": "chien_thuat",
+    "High buildings and deep research": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hợp kim thiếu hoài không lên được",
+   "dap": [
+    "Đội tải lớn đi mỏ đó trước",
+    "Send your biggest haul there"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đội tải lớn đi mỏ đó trước": "ho_tro",
+    "Send your biggest haul there": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hợp kim trong túi để làm gì?",
+   "dap": [
+    "Để lúc thiếu chút xíu thì mở",
+    "For when you're just short"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để lúc thiếu chút xíu thì mở": "chien_thuat",
+    "For when you're just short": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Shiny metal, shy metal",
+   "dap": [
+    "Sáng mà khó gần ghê",
+    "Pretty but hard to get"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sáng mà khó gần ghê": "hai",
+    "Pretty but hard to get": "hai"
+   }
+  },
+  {
+   "hoi": "Hợp kim gom được nhiêu rồi?",
+   "dap": [
+    "Được đủ để làm cái muỗng",
+    "Enough for one spoon"
+   ],
+   "kieu_dap": {
+    "Được đủ để làm cái muỗng": "hai",
+    "Enough for one spoon": "hai"
+   }
+  },
+  {
+   "hoi": "Is alloy your bottleneck?",
+   "dap": [
+    "Lúc cần thì toàn thiếu nó",
+    "It blocks me quite often"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lúc cần thì toàn thiếu nó": "chien_thuat",
+    "It blocks me quite often": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Alloy, the shy resource",
+   "dap": [
+    "E thẹn không chịu ra",
+    "Hiding from commanders"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "E thẹn không chịu ra": "hai",
+    "Hiding from commanders": "hai"
+   }
+  },
+  {
+   "hoi": "Đội đi mỏ hợp kim lâu quá",
+   "dap": [
+    "Loại này chậm, chịu khó chờ",
+    "It is slow, be patient"
+   ],
+   "kieu_dap": {
+    "Loại này chậm, chịu khó chờ": "ho_tro",
+    "It is slow, be patient": "ho_tro"
+   }
+  },
+  {
+   "hoi": "One day I will be alloy rich",
+   "dap": [
+    "Ngày đó chắc còn xa",
+    "Someday, far far away"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngày đó chắc còn xa": "hai",
+    "Someday, far far away": "hai"
+   }
+  },
+  {
+   "hoi": "Ai dư hợp kim cho vay không?",
+   "dap": [
+    "Cho vay được mỗi lời động viên",
+    "I can lend you a kind word"
+   ],
+   "kieu_dap": {
+    "Cho vay được mỗi lời động viên": "hai",
+    "I can lend you a kind word": "hai"
+   }
+  }
+ ]
+}

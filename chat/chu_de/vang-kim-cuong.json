@@ -1,0 +1,212 @@
+{
+ "ten": "Vàng và kim cương",
+ "tu_khoa": [
+  "kim cương",
+  "vàng",
+  "gems"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Kim cương nên để dành làm gì?",
+   "dap": [
+    "Để mua khiên lúc nguy cấp",
+    "Emergency shields, always"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để mua khiên lúc nguy cấp": "chien_thuat",
+    "Emergency shields, always": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Wallet power is the strongest buff",
+   "dap": [
+    "Ví mình đang ở chế độ tiết kiệm",
+    "My wallet is on low battery"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ví mình đang ở chế độ tiết kiệm": "hai",
+    "My wallet is on low battery": "hai"
+   }
+  },
+  {
+   "hoi": "Nút nạp cứ nháy mắt với mình",
+   "dap": [
+    "Nháy lại đi rồi tính",
+    "Every sale button loves me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nháy lại đi rồi tính": "ca_khia",
+    "Every sale button loves me": "hai"
+   }
+  },
+  {
+   "hoi": "Should I spend gems to speed up?",
+   "dap": [
+    "Đừng, chờ chút là xong mà",
+    "Just wait, time is free"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đừng, chờ chút là xong mà": "chien_thuat",
+    "Just wait, time is free": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "F2P gang, we're still alive!",
+   "dap": [
+    "Còn sống, và còn thiếu kim loại",
+    "F2P forever, hold the line"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Còn sống, và còn thiếu kim loại": "hai",
+    "F2P forever, hold the line": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Vàng xài vào đâu cho hợp?",
+   "dap": [
+    "Góp công nghệ liên minh là hợp",
+    "Donate it to alliance tech"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Góp công nghệ liên minh là hợp": "chien_thuat",
+    "Donate it to alliance tech": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My gems and I are inseparable",
+   "dap": [
+    "Tiết kiệm vậy là thành đại gia",
+    "A dragon guarding its hoard"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tiết kiệm vậy là thành đại gia": "hai",
+    "A dragon guarding its hoard": "hai"
+   }
+  },
+  {
+   "hoi": "Không nạp thì theo sao nổi",
+   "dap": [
+    "Chơi đều vẫn lên, không vội",
+    "Steady play still gets far"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chơi đều vẫn lên, không vội": "ho_tro",
+    "Steady play still gets far": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Kim cương ai còn nhiều không?",
+   "dap": [
+    "Còn đủ để ngắm thôi",
+    "Enough to look at"
+   ],
+   "kieu_dap": {
+    "Còn đủ để ngắm thôi": "hai",
+    "Enough to look at": "hai"
+   }
+  },
+  {
+   "hoi": "What do you never buy?",
+   "dap": [
+    "Tăng tốc bằng kim cương",
+    "Diamond speedups, never"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tăng tốc bằng kim cương": "chien_thuat",
+    "Diamond speedups, never": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I guard three gems with my life",
+   "dap": [
+    "Ba viên gia truyền",
+    "Family heirlooms, all three"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ba viên gia truyền": "hai",
+    "Family heirlooms, all three": "hai"
+   }
+  },
+  {
+   "hoi": "Lỡ tay xài kim cương mất rồi",
+   "dap": [
+    "Lần sau nhìn kỹ nút hơn",
+    "Read the button next time"
+   ],
+   "kieu_dap": {
+    "Lần sau nhìn kỹ nút hơn": "ho_tro",
+    "Read the button next time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Free gems taste like victory",
+   "dap": [
+    "Ngọt hơn thắng trận",
+    "Sweeter than winning"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngọt hơn thắng trận": "hai",
+    "Sweeter than winning": "hai"
+   }
+  },
+  {
+   "hoi": "Vàng kiếm ở đâu nhiều?",
+   "dap": [
+    "Mỏ, quà với nhiệm vụ",
+    "Mines, gifts and quests"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mỏ, quà với nhiệm vụ": "chien_thuat",
+    "Mines, gifts and quests": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Should gems go to shields?",
+   "dap": [
+    "Lúc nguy cấp thì đáng lắm",
+    "In an emergency, definitely"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lúc nguy cấp thì đáng lắm": "chien_thuat",
+    "In an emergency, definitely": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Kim cương về không rồi",
+   "dap": [
+    "Nhiệm vụ cho lại từ từ",
+    "Quests slowly refill them"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhiệm vụ cho lại từ từ": "ho_tro",
+    "Quests slowly refill them": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Diamond hands, literally",
+   "dap": [
+    "Nắm chặt không buông",
+    "Holding until the end"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nắm chặt không buông": "hai",
+    "Holding until the end": "hai"
+   }
+  }
+ ]
+}

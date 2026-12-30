@@ -1,0 +1,166 @@
+{
+ "ten": "Sự kiện",
+ "hoi_dap": [
+  {
+   "hoi": "any good events today?",
+   "dap": [
+    "Daily missions there give free gifts",
+    "Just doing the free parts",
+    "Có nhiệm vụ ngày nhận quà miễn phí đó"
+   ]
+  },
+  {
+   "hoi": "xúc xắc Săn kho báu tung chưa?",
+   "dap": [
+    "Tung hết rồi, quà cũng tạm",
+    "Chưa, đang gom thêm xúc xắc",
+    "All dice rolled, decent rewards"
+   ]
+  },
+  {
+   "hoi": "đánh người tuyết chưa?",
+   "dap": [
+    "Ném hết bóng tuyết rồi",
+    "Chưa, để vào ném liền",
+    "Used up all my snowballs"
+   ]
+  },
+  {
+   "hoi": "sự kiện mới có gì hay không?",
+   "dap": [
+    "Có nhiệm vụ ngày nhận quà đó",
+    "Mình chỉ làm phần miễn phí thôi",
+    "Daily event missions have free gifts"
+   ]
+  },
+  {
+   "hoi": "Sự kiện mới làm tới đâu rồi?",
+   "dap": [
+    "Mới đọc xong luật, đã mệt",
+    "Just read the rules, exhausted"
+   ],
+   "kieu_dap": {
+    "Mới đọc xong luật, đã mệt": "hai",
+    "Just read the rules, exhausted": "hai"
+   }
+  },
+  {
+   "hoi": "Which event is worth it?",
+   "dap": [
+    "Cái nào quà miễn phí nhiều",
+    "The one with free rewards"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nào quà miễn phí nhiều": "chien_thuat",
+    "The one with free rewards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Snowballs, dice, what a war",
+   "dap": [
+    "Chiến tranh kiểu nghỉ lễ đó",
+    "A very festive battlefield"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chiến tranh kiểu nghỉ lễ đó": "hai",
+    "A very festive battlefield": "hai"
+   }
+  },
+  {
+   "hoi": "Sự kiện nhiều quá làm không xuể",
+   "dap": [
+    "Chọn một hai cái mình thích",
+    "Pick a couple and enjoy"
+   ],
+   "kieu_dap": {
+    "Chọn một hai cái mình thích": "ho_tro",
+    "Pick a couple and enjoy": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I roll dice like a champion",
+   "dap": [
+    "Vô địch đi lùi thì có",
+    "Champion of rolling ones"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vô địch đi lùi thì có": "hai",
+    "Champion of rolling ones": "hai"
+   }
+  },
+  {
+   "hoi": "Nhiệm vụ sự kiện có reset không?",
+   "dap": [
+    "Cái theo ngày thì mai có lại",
+    "Daily ones come back tomorrow"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái theo ngày thì mai có lại": "chien_thuat",
+    "Daily ones come back tomorrow": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you finish the whole event?",
+   "dap": [
+    "Được tới đâu hay tới đó",
+    "As far as free play takes me"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Được tới đâu hay tới đó": "chien_thuat",
+    "As far as free play takes me": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Sự kiện sắp hết mà chưa xong",
+   "dap": [
+    "Nhận mấy quà đang có trước",
+    "Claim what you already earned"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhận mấy quà đang có trước": "ho_tro",
+    "Claim what you already earned": "ho_tro"
+   }
+  },
+  {
+   "hoi": "New icon on the right, again",
+   "dap": [
+    "Cột đó dài hơn nhà chính",
+    "That column never stops growing"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cột đó dài hơn nhà chính": "hai",
+    "That column never stops growing": "hai"
+   }
+  },
+  {
+   "hoi": "Sự kiện hôm nay đánh gì vậy?",
+   "dap": [
+    "Mở bảng coi nhiệm vụ ngày",
+    "Open the daily tasks"
+   ],
+   "kieu_dap": {
+    "Mở bảng coi nhiệm vụ ngày": "chien_thuat",
+    "Open the daily tasks": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Christmas came with tanks",
+   "dap": [
+    "Ông già tuyết lái xe tăng",
+    "Santa brought artillery"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ông già tuyết lái xe tăng": "hai",
+    "Santa brought artillery": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+ "ten": "Tuyển tướng",
+ "tu_khoa": [
+  "chiêu mộ",
+  "recruit",
+  "rng"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "RNG hates me, no orange again",
+   "dap": [
+    "Số hên còn đang đi đường mỏ",
+    "The orange ones heard about you"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Số hên còn đang đi đường mỏ": "hai",
+    "The orange ones heard about you": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Got another lucky hero pull today!",
+   "dap": [
+    "Khoe vừa thôi, có người đang khóc",
+    "Please stop, my RNG is crying"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khoe vừa thôi, có người đang khóc": "ca_khia",
+    "Please stop, my RNG is crying": "hai"
+   }
+  },
+  {
+   "hoi": "Nên gom phiếu rồi mới quay không?",
+   "dap": [
+    "Gom đủ mười rồi quay một lượt",
+    "Save up, then pull ten at once"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gom đủ mười rồi quay một lượt": "chien_thuat",
+    "Save up, then pull ten at once": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ten tickets, zero heroes, classic",
+   "dap": [
+    "Mười phiếu đổi mười bài học",
+    "Failed the pull, succeeded at crying"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mười phiếu đổi mười bài học": "hai",
+    "Failed the pull, succeeded at crying": "hai"
+   }
+  },
+  {
+   "hoi": "Quay ra trùng tướng hoài",
+   "dap": [
+    "Trùng thì ra mảnh, vẫn có ích mà",
+    "Duplicates still give shards"
+   ],
+   "kieu_dap": {
+    "Trùng thì ra mảnh, vẫn có ích mà": "chien_thuat",
+    "Duplicates still give shards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Never getting a good hero",
+   "dap": [
+    "Ráng chờ, hên tới lúc nào không hay",
+    "Your day will come, keep saving"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ráng chờ, hên tới lúc nào không hay": "ho_tro",
+    "Your day will come, keep saving": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Mình khấn trước khi quay tướng",
+   "dap": [
+    "Khấn vậy mà vẫn ra tím hả",
+    "Did praying help at all?"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khấn vậy mà vẫn ra tím hả": "ca_khia",
+    "Did praying help at all?": "hai"
+   }
+  },
+  {
+   "hoi": "Purple heroes really like me",
+   "dap": [
+    "Tím cũng đẹp, coi như hợp mệnh",
+    "Purple gang, we stick together"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tím cũng đẹp, coi như hợp mệnh": "hai",
+    "Purple gang, we stick together": "hai"
+   }
+  },
+  {
+   "hoi": "Có ai quay được tướng cam chưa?",
+   "dap": [
+    "Cam thì không, cam chịu thì có",
+    "Got patience, not orange"
+   ],
+   "kieu_dap": {
+    "Cam thì không, cam chịu thì có": "hai",
+    "Got patience, not orange": "hai"
+   }
+  },
+  {
+   "hoi": "Where do tickets come from?",
+   "dap": [
+    "Sự kiện với quà hằng ngày",
+    "Events and daily gifts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Sự kiện với quà hằng ngày": "chien_thuat",
+    "Events and daily gifts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Pulled a hero I already own",
+   "dap": [
+    "Người quen ghé thăm đó",
+    "An old friend visiting"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Người quen ghé thăm đó": "hai",
+    "An old friend visiting": "hai"
+   }
+  },
+  {
+   "hoi": "Hết phiếu rồi mà chưa ưng",
+   "dap": [
+    "Gom đợt nữa rồi quay",
+    "Save another round"
+   ],
+   "kieu_dap": {
+    "Gom đợt nữa rồi quay": "ho_tro",
+    "Save another round": "ho_tro"
+   }
+  },
+  {
+   "hoi": "The animation got my hopes up",
+   "dap": [
+    "Ánh sáng lừa tình",
+    "That glow lied to me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ánh sáng lừa tình": "hai",
+    "That glow lied to me": "hai"
+   }
+  },
+  {
+   "hoi": "Phiếu cao cấp nên dùng khi nào?",
+   "dap": [
+    "Khi đủ mười lượt cho gọn",
+    "When you have a full ten"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khi đủ mười lượt cho gọn": "chien_thuat",
+    "When you have a full ten": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you pull during events?",
+   "dap": [
+    "Canh sự kiện quay được thêm quà",
+    "Yes, for the bonus points"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Canh sự kiện quay được thêm quà": "chien_thuat",
+    "Yes, for the bonus points": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Người ta hên còn mình thì không",
+   "dap": [
+    "Chậm mà chắc, rồi cũng có",
+    "Your turn will come"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chậm mà chắc, rồi cũng có": "ho_tro",
+    "Your turn will come": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Gacha gods, I offer snacks",
+   "dap": [
+    "Cúng gì cũng được, đừng cúng kho",
+    "Offer anything but metal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cúng gì cũng được, đừng cúng kho": "hai",
+    "Offer anything but metal": "hai"
+   }
+  },
+  {
+   "hoi": "Are you saving tickets now?",
+   "dap": [
+    "Đang gom, chưa đủ mười",
+    "Saving up, not ten yet"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đang gom, chưa đủ mười": "chien_thuat",
+    "Saving up, not ten yet": "chien_thuat"
+   }
+  }
+ ]
+}

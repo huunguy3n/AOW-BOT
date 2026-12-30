@@ -556,6 +556,19 @@ class Device:
         if enter:
             self._cmd("shell", "input", "keyevent", "66")
 
+    def type_text(self, ldconsole, s):
+        """29/12: go chu CO DAU vao o dang co tieu diem ('input text' cua Android khong nhan chu tieng Viet) - LDPlayer
+        `action call.input`. Chi dung cho loi chao chat (bot/modules/chat.py); nguoi goi doc lai o nhap truoc khi gui."""
+        self.act_seq = getattr(self, "act_seq", 0) + 1
+        subprocess.run([ldconsole, "action", "--index", str(self.vm), "--key", "call.input", "--value", s],
+                       capture_output=True, timeout=20)
+
+    def delete_chars(self, n):
+        self.act_seq = getattr(self, "act_seq", 0) + 1
+        self._cmd("shell", "input", "keyevent", "123")
+        for _ in range(int(n)):
+            self._cmd("shell", "input", "keyevent", "67")
+
     def back(self):
         self.act_seq = getattr(self, "act_seq", 0) + 1
         self.backs = getattr(self, "backs", 0) + 1       # bot/human.py: phim Back cua bot, khong phai cua nguoi

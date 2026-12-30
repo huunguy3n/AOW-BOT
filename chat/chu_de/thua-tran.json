@@ -1,0 +1,175 @@
+{
+ "ten": "Thua trận",
+ "tu_khoa": [
+  "thua",
+  "defeat"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Thua sấp mặt luôn mọi người ơi",
+   "dap": [
+    "Xoa đầu cái, trận sau gỡ",
+    "Pat on the back, try again"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xoa đầu cái, trận sau gỡ": "ho_tro",
+    "Pat on the back, try again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Defeat screen and I know each other",
+   "dap": [
+    "Bạn thân lâu năm rồi chớ gì",
+    "You two should get married"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bạn thân lâu năm rồi chớ gì": "hai",
+    "You two should get married": "ca_khia"
+   }
+  },
+  {
+   "hoi": "What to fix after a loss?",
+   "dap": [
+    "Xem hàng nào chết nhanh nhất",
+    "Find which row fell first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xem hàng nào chết nhanh nhất": "chien_thuat",
+    "Find which row fell first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thua mà còn được quà an ủi",
+   "dap": [
+    "Quà đó là nước mắt đóng hộp",
+    "Consolation in a box"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Quà đó là nước mắt đóng hộp": "hai",
+    "Consolation in a box": "hai"
+   }
+  },
+  {
+   "hoi": "Đổi tướng hay luyện thêm lính?",
+   "dap": [
+    "Thiếu lính thì bù, đủ rồi đổi tướng",
+    "Fill troops first, then swap"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thiếu lính thì bù, đủ rồi đổi tướng": "chien_thuat",
+    "Fill troops first, then swap": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mất hết ý chí chiến đấu rồi",
+   "dap": [
+    "Đi mỏ một vòng cho tỉnh",
+    "Go gather, clear your head"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi mỏ một vòng cho tỉnh": "ho_tro",
+    "Go gather, clear your head": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I blame the camera angle",
+   "dap": [
+    "Mình thì đổ cho cái bàn",
+    "I blame my left thumb"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mình thì đổ cho cái bàn": "hai",
+    "I blame my left thumb": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên đánh lại liền không?",
+   "dap": [
+    "Đổi gì đó rồi hãy đánh lại",
+    "Change something before retrying"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đổi gì đó rồi hãy đánh lại": "chien_thuat",
+    "Change something before retrying": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vừa thua trận, ai an ủi với",
+   "dap": [
+    "Thua keo này bày keo khác",
+    "The next one is yours"
+   ],
+   "kieu_dap": {
+    "Thua keo này bày keo khác": "ho_tro",
+    "The next one is yours": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How do you take a loss?",
+   "dap": [
+    "Coi báo cáo, sửa một thứ",
+    "Read the report, fix one thing"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi báo cáo, sửa một thứ": "chien_thuat",
+    "Read the report, fix one thing": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I retreated with great dignity",
+   "dap": [
+    "Chạy mà vẫn đẹp đội hình",
+    "A very stylish retreat"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chạy mà vẫn đẹp đội hình": "hai",
+    "A very stylish retreat": "hai"
+   }
+  },
+  {
+   "hoi": "Thua sát nút, tiếc hùi hụi",
+   "dap": [
+    "Chút nữa thôi, mạnh thêm là được",
+    "So close, a little more power"
+   ],
+   "kieu_dap": {
+    "Chút nữa thôi, mạnh thêm là được": "ho_tro",
+    "So close, a little more power": "ho_tro"
+   }
+  },
+  {
+   "hoi": "We lost but looked amazing",
+   "dap": [
+    "Đẹp trai không cứu được trận",
+    "Style points only"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đẹp trai không cứu được trận": "hai",
+    "Style points only": "hai"
+   }
+  },
+  {
+   "hoi": "Who else lost a fight today?",
+   "dap": [
+    "Mình nè, đang chữa lính",
+    "Me, still patching up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mình nè, đang chữa lính": "chien_thuat",
+    "Me, still patching up": "chien_thuat"
+   }
+  }
+ ]
+}

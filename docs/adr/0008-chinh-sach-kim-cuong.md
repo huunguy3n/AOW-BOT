@@ -23,3 +23,8 @@ Bot **không bao giờ** bấm: nút tốn kim cương ("Huấn luyện ngay", "
 - Vẫn **đóng khi lỗi**: không đọc được số vật phẩm hoặc số kim cương thì không bấm, không đủ kim cương thì không bấm.
 - Mỗi lần mua: log `MUA khien ...` + `KIM CUONG: may #N tieu X (nguon shield_war)` và ghi bảng `gem_ev` (memory.db). `python tools/report_ro.py --24h` cộng theo nguồn; nguồn khác `shield` / `shield_war` = vi phạm.
 - Phát hiện ngày chiến tranh: lịch (`warday.weekdays`, `warday.reset_hour_utc`) + công tắc tay `warday.mode` (auto / on / off, có trên web) + bảng thông báo / banner "Giai đoạn N" (tùy chọn). Dấu hiệu chỉ **thêm** ngày, không bớt; cửa sổ mở sớm `lead_h` giờ và đóng muộn `tail_min` phút (không chắc → giữ khiên).
+
+## Sửa đổi 2026-12-28 — hút tài nguyên (quyết định của chủ dự án)
+- Khi chủ dự án bấm "Hút tài nguyên", farm được chọn **tiêu hết kim cương** mua thực phẩm, kim loại, hợp kim: Tiệm VIP trước, còn dư thì mục "Dùng đạo cụ" (loại ít nhất trước, hợp kim ×20). Công tắc `siphon.spend_gems`.
+- Chỉ trong lượt hút, không bao giờ ở tài khoản chính; không bấm gói tiền thật. Giá đỏ, sai tiêu đề hoặc không đọc được số → không mua.
+- Ghi `gem_ev` nguồn `siphon`; không tính vào trần khiên `defense.gem_cap_daily`.

@@ -19,20 +19,10 @@ from bot import buttons, ocr
 
 log = logging.getLogger("aow")
 
-# 24/12 (anh chu du an): o the tren danh sach Tuong, trai -> phai, tren -> duoi (hang 4 chi lo mot phan)
-SLOT_X = (69, 203, 336, 470)
-SLOT_Y = (172, 392, 612, 800)
-HEROES_PER_LEGION = 3
 LIMIT_ROI = (40, 735, 450, 52)      # "Dieu kien tang cap: Xuong kien truc dat cap N" (chu do) tren man chi tiet
 DUNG_RX = r"(?:^|\W)d\w{0,2}ng(?:\W|$)"          # "Dung" (OCR mat dau)
 ALL_RX = r"t\w{0,2}t\s*c\w?"                       # "... tat ca"
 DAO_CU_RX = re.compile(r"\bd\w{0,2}o\s*c\w{0,2}\b")  # chu "Dung dao cu" (dong kim cuong)
-
-
-def slots(legions):
-    """Cac o tuong duoc tang cap theo thu tu = so quan doan x 3 (2 quan doan = 6 tuong). -> [(x, y)]."""
-    cells = [(x, y) for y in SLOT_Y for x in SLOT_X]
-    return cells[:max(0, int(legions)) * HEROES_PER_LEGION]
 
 
 def capped(img, roi=LIMIT_ROI):

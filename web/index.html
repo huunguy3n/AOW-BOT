@@ -3,30 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%231f6e58%22/%3E%3Cg%20transform%3D%22translate%283%203%29%20scale%28.75%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%228%22%20width%3D%2216%22%20height%3D%2212%22%20rx%3D%223%22/%3E%3Cpath%20d%3D%22M12%208V4M8%204h8M9%2013v1M15%2013v1M9%2017h6M2%2013v3M22%2013v3%22/%3E%3C/g%3E%3C/svg%3E">
 <title>AOW Bot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* light theme: nen xam rat nhat, the trang, chu slate dam (tuong phan >= 4.5:1) */
-  --bg:#f4f6f9; --bg2:#eef1f5; --card:#ffffff; --card2:#f7f9fb; --hover:#eef2f7; --line:#e3e8ef; --line2:#cfd7e2;
-  --text:#0f172a; --text2:#334155; --muted:#526075; --faint:#6b7889;
-  --accent:#15803d; --accent-hi:#166534; --accent-ink:#ffffff; --accent-soft:#e7f6ec; --accent-line:#a7dcb8;
-  --blue:#1d4ed8; --blue-soft:#e8efff; --blue-line:#b7c9f5;
-  --warn:#b45309; --warn-soft:#fff4e0; --warn-line:#f3cf8c; --warn-ink:#7c3a06;
-  --bad:#c62828; --bad-soft:#fdecec; --bad-line:#f2b8b8; --bad-ink:#8f1d1d;
-  --purple:#7e22ce; --siphon-soft:#f1e6fc; --siphon-line:#d3b3f0; --off:#94a3b8;
-  --shadow:0 1px 2px rgba(15,23,42,.05),0 1px 3px rgba(15,23,42,.04);
-  --shadow-lg:0 12px 32px rgba(15,23,42,.16);
+  /* bang mau theo thiet ke Stitch "Precision Telemetry" (nen sang, xanh la ngoc) */
+  --bg:#f4f5f0; --bg2:#edf1ec; --card:#fcfdfb; --card2:#f4f6f1; --hover:#e9efe9; --line:#dde4dd; --line2:#cbd5cd;
+  --text:#26302b; --text2:#3a453f; --muted:#515e57; --faint:#66726b;
+  --accent:#1f6e58; --accent-hi:#175543; --accent-ink:#ffffff; --accent-soft:#dcf2e8; --accent-line:#a9d8c3;
+  --blue:#2b62b8; --blue-soft:#e3eefc; --blue-line:#b3cbee;
+  --warn:#9a5311; --warn-soft:#fdf1df; --warn-line:#eecb95; --warn-ink:#6d3b0e;
+  --bad:#b53838; --bad-soft:#fbe4e4; --bad-line:#e9b4b4; --bad-ink:#7a1f1f;
+  --purple:#7e22ce; --siphon-soft:#f1e6fc; --siphon-line:#d3b3f0; --off:#98a49c;
+  --shadow:0 1px 2px rgba(38,48,43,.05);
+  --shadow-lg:0 12px 32px rgba(38,48,43,.16);
   --r:12px; --r-sm:8px;
-  --sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"Fira Code",ui-monospace,Consolas,monospace;
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Source Code Pro",ui-monospace,Consolas,monospace;
   --ease:cubic-bezier(.2,.7,.3,1);
 }
 *{box-sizing:border-box}
 html{color-scheme:light}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:13.5px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
@@ -37,11 +38,13 @@ button{cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* ---------- header ---------- */
-header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+header{position:sticky;top:0;z-index:20;background:rgba(252,253,251,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
 .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 20px;max-width:1600px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.2px;margin-right:6px}
-.brand .logo{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
-.runner{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.brand .logo{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)}
+.runner{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue)}
+.runner.off{background:var(--bg2);color:var(--muted)}
+.runner .sub{color:inherit!important;opacity:.85}
 .runner b{font-weight:600}
 .runner .sub{color:var(--muted);font-size:12.5px}
 .spacer{flex:1}
@@ -87,66 +90,71 @@ section[data-view].show{display:block}
 .badge.off{background:var(--bg2);color:var(--faint)}
 
 /* ---------- KPI ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0;box-shadow:var(--shadow)}
-.kpi .k{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px;font-weight:500}
-.kpi .v{font-size:20px;font-weight:600;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .s{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi.hot{border-color:var(--bad-line);background:var(--bad-soft)} .kpi.hot .v{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;min-width:0;box-shadow:var(--shadow)}
+.kpi .k{display:flex;align-items:center;justify-content:space-between;gap:7px;color:var(--muted);font-size:12.5px;font-weight:500}
+.kpi .v{font-size:24px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{color:var(--muted);font-size:12px}
+.kpi.run .v{color:var(--blue)}
+.kpi.hot{border-color:var(--bad-line);background:var(--bad-soft)} .kpi.hot .v,.kpi.hot .k{color:var(--bad)}
 
-/* ---------- may: list + detail ---------- */
-/* danh sach may = vung cuon rieng, cao bang man hinh; chi so + chi tiet o cot ben phai */
-section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100vh - var(--hh,110px) - 16px);max-height:calc(100dvh - var(--hh,110px) - 16px)}
-.list .panel-h{position:sticky;top:0;z-index:2;background:var(--card)}
-@media (min-width:1021px){
-  section[data-view=may].show{display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;align-items:start}
-  section[data-view=may] .kpis{grid-column:2;grid-row:1}
-  section[data-view=may] .detail{grid-column:2;grid-row:2;min-width:0}
-  section[data-view=may] .list{grid-column:1;grid-row:1 / span 2;margin-bottom:0;position:sticky;top:calc(var(--hh,110px) + 12px);
-    height:calc(100vh - var(--hh,110px) - 30px);height:calc(100dvh - var(--hh,110px) - 30px);max-height:none}
-}
-.irow.siphon{background:var(--siphon-soft);border-left-color:var(--purple);box-shadow:inset 0 0 0 1px var(--siphon-line)}
-.irow.siphon:hover{background:var(--siphon-soft)}
-.irow.siphon.sel{border-left-width:6px}
-.tag.main{background:#fdf0d0;color:#8a5a00}
-.tag.siphon{background:var(--purple);color:#fff;border-color:var(--purple)}
-/* hut tai nguyen: cho gui = cam, da gui = tim, dang thu ve = xanh duong */
-.irow.siphon.sp-go,.irow.siphon.sp-go:hover{background:var(--warn-soft);border-left-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn-line)}
-.irow.siphon.sp-back,.irow.siphon.sp-back:hover{background:var(--blue-soft);border-left-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue-line)}
-.sp-go .tag.siphon{background:var(--warn);border-color:var(--warn)}
-.sp-back .tag.siphon{background:var(--blue);border-color:var(--blue)}
+/* ---------- can chu y ---------- */
+.attn{background:var(--card);border:1px solid var(--bad-line);border-radius:var(--r);padding:6px 14px;margin-bottom:12px}
+.attn[hidden],.running[hidden]{display:none}
+.attn h2,.sec-h{margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.attn h2{display:flex;align-items:center;gap:8px;color:var(--bad);padding:6px 0}
+.attn h2 b{background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:11px}
+.attn ul{list-style:none;margin:0;padding:0;max-height:230px;overflow:auto}
+.attn li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.attn li>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.attn li a{color:inherit;font-weight:600;text-decoration:none} .attn li a:hover{text-decoration:underline}
+
+/* ---------- dang chay ---------- */
+.running{margin-bottom:12px}
+.sec-h{color:var(--muted);margin-bottom:6px}
+.runs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}
+.runc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:10px 14px;border-radius:var(--r);
+  background:var(--card);border:1px solid var(--blue-line);min-width:0}
+.runc:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.runc .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.runc .s{color:var(--muted);font-size:12.5px} .runc .s b{color:var(--blue);font-weight:600}
+.bar-run{height:4px;border-radius:2px;background:var(--blue-soft);overflow:hidden;position:relative}
+.bar-run:after{content:"";position:absolute;inset:0 65% 0 0;background:var(--blue);border-radius:2px;animation:slide 1.6s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(186%)}}
+
+/* ---------- luoi tai khoan ---------- */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .panel-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.panel-h h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
-.irow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line);
-  border-left:3px solid transparent;transition:background .15s}
-.irow:last-child{border-bottom:0;border-radius:0 0 var(--r) var(--r)}
+.panel-h h2{margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+section[data-view=may] .list{margin-bottom:12px}
+#ilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(206px,100%),1fr));gap:8px;padding:10px}
+.irow{display:flex;flex-direction:column;gap:5px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);
+  min-width:0;transition:background .15s,border-color .15s}
 .irow:hover{background:var(--hover)}
-.irow.sel{background:var(--accent-soft);border-left-color:var(--accent)}
+.irow.sel{background:var(--accent-soft);border-color:var(--accent)}
+.irow.att{border-color:var(--bad-line);border-left:4px solid var(--bad)}
 .irow.off .sel-btn{opacity:.55}
-.sel-btn{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;padding:2px 0;border-radius:6px}
-.sel-btn:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.cfg-btn{all:unset;cursor:pointer;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--muted)}
-.cfg-btn:hover{color:var(--text);background:var(--hover)}
+.irow .top{display:flex;align-items:center;gap:8px;min-width:0}
+.irow .top .nm{all:unset;cursor:pointer;flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow .top .nm:focus-visible,.sel-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.sel-btn{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cfg-btn{all:unset;cursor:pointer;display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:7px;color:var(--muted)}
+.cfg-btn:hover{color:var(--text);background:var(--bg2)}
 .cfg-btn:focus-visible{outline:2px solid var(--blue)}
-#ownDlg{width:min(520px,calc(100vw - 24px))}
-#ownB{max-height:min(70vh,640px);overflow:auto;padding-top:6px}
-#vmDlg{width:min(600px,calc(100vw - 24px))}
-#vmB{max-height:min(68vh,620px);overflow:auto}
-.vmrow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
-.vmrow .m{flex:1 1 220px;min-width:0}
-.vmrow .m small{display:block;color:var(--faint);font-size:12.5px;line-height:1.5}
-.vmrow .m small.bad{color:var(--warn-ink)}
-.vmrow input{width:20px;height:20px;margin-top:2px}
-.irow .l1{display:flex;align-items:center;gap:8px;min-width:0}
-.irow .l1 .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
-.irow .l2{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;min-width:0}
-.irow .l2 span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.irow .l2 .why{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;display:block}
+.irow .l2{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;min-width:0;white-space:nowrap}
+.irow .l2 .why{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.irow .tags{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
 .irow .warnicon{color:var(--bad);display:inline-flex}
-.irow .tags{display:flex;gap:4px;flex-wrap:wrap}
-.irow .errline{color:var(--bad-ink);font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.irow.att{border-left-color:var(--bad)} .irow.att.sel{border-left-color:var(--accent)}
+.irow .errline{color:var(--bad-ink);font-size:11.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.irow.siphon{background:var(--siphon-soft);border-color:var(--siphon-line);border-left:4px solid var(--purple)}
+.irow.siphon.sel{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple)}
+.tag.main{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)}
+.tag.siphon{background:var(--purple);color:#fff;border-color:var(--purple)}
+/* hut tai nguyen: cho gui = cam, da gui = tim, dang thu ve = xanh duong */
+.irow.siphon.sp-go{background:var(--warn-soft);border-color:var(--warn-line);border-left-color:var(--warn)}
+.irow.siphon.sp-back{background:var(--blue-soft);border-color:var(--blue-line);border-left-color:var(--blue)}
+.sp-go .tag.siphon{background:var(--warn);border-color:var(--warn)}
+.sp-back .tag.siphon{background:var(--blue);border-color:var(--blue)}
 .tag.bad{border-color:var(--bad-line);background:var(--bad-soft);color:var(--bad-ink);font-weight:600}
 .idx{font-family:var(--mono);font-size:12px;color:var(--faint)}
 
@@ -162,7 +170,7 @@ section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behav
 .sw.sm input:checked+span:before{transform:translateX(14px)}
 
 /* detail */
-.detail{display:flex;flex-direction:column;gap:16px;min-width:0}
+.detail{display:flex;flex-direction:column;gap:12px;min-width:0}
 .dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px}
 .dh h1{margin:0;font-size:20px;font-weight:600;display:flex;align-items:center;gap:10px;min-width:0}
 .meta{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:0 16px 14px}
@@ -174,13 +182,14 @@ section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behav
 .alert.wait{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn-ink)} .alert.wait .ico{color:var(--warn)}
 .alert .act{margin-left:auto}
 .alert a{color:inherit}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
-@media (max-width:1280px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@media (max-width:1180px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
 .pb{padding:14px 16px}
-.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .res .hl{grid-column:1 / -1}
 .res div{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 10px;min-width:0}
-.res span{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.res span{display:block;font-size:11.5px;color:var(--muted)}
 .res b{display:block;font-family:var(--mono);font-size:17px;font-weight:500;margin-top:1px}
 .res .hl b{color:var(--accent)}
 .sub-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 8px;font-size:13px;color:var(--muted)}
@@ -192,7 +201,7 @@ section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behav
 .st.marching{color:var(--blue)} .st.gathering{color:var(--accent)} .st.returning{color:var(--warn)}
 .tl{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:8px 0 4px;position:relative}
 .tl>i{display:block;height:100%}
-.tl .go{background:#3b82f6} .tl .ga{background:#22a55a} .tl .rt{background:#e8a23a}
+.tl .go{background:var(--blue)} .tl .ga{background:var(--accent)} .tl .rt{background:#d0912f}
 .tl .unk{opacity:.35;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.7) 4px 8px)}
 .tl .now{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text);border-radius:1px}
 .tlt{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11.5px;color:var(--muted)}
@@ -209,11 +218,11 @@ section[data-view=may] .list{margin-bottom:16px;overflow-y:auto;overscroll-behav
 .tag.good{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent)}
 .tag.info{border-color:var(--blue-line);background:var(--blue-soft);color:var(--blue)}
 .stats tr.phr td{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--faint);background:var(--bg2);padding:6px 12px}
-.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;padding:0 16px 16px}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;min-width:0;display:flex;flex-direction:column;gap:3px;border-top:3px solid var(--line2)}
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px 14px}
+.pc{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;display:flex;flex-direction:column;gap:3px;border-top:3px solid var(--line2)}
 .pc.t-ok{border-top-color:var(--accent)} .pc.t-run{border-top-color:var(--blue)} .pc.t-wait{border-top-color:var(--warn)} .pc.t-bad{border-top-color:var(--bad)} .pc.t-na{border-top-color:var(--line2)}
 .pc .k{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px;font-weight:500}
-.pc .v{font-size:19px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .v{font-size:17px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .v.mono{font-weight:500}
 .pc .s{color:var(--muted);font-size:12.5px;line-height:1.5}
 .pc .s b{color:var(--text2);font-weight:500}
@@ -243,7 +252,7 @@ table.ovw{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
 .pct.good{color:var(--accent)} .pct.mid{color:var(--warn-ink)} .pct.bad{color:var(--bad)}
 .hist{display:inline-flex;gap:1.5px;vertical-align:middle}
 .hist i{width:4px;height:12px;border-radius:1px;background:var(--line2)}
-.hist i.O{background:#22a55a} .hist i.M{background:var(--off)} .hist i.W{background:#e8a23a} .hist i.E{background:var(--bad)} .hist i.S{background:var(--purple)}
+.hist i.O{background:var(--accent)} .hist i.M{background:var(--off)} .hist i.W{background:#d0912f} .hist i.E{background:var(--bad)} .hist i.S{background:var(--purple)}
 a.statc:hover .pct{text-decoration:underline}
 .legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
@@ -393,13 +402,11 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 .kpi a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .kpi .s{white-space:normal;overflow-wrap:anywhere}
 .kpi.hot{border-width:2px}
-.prog{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1100px){.prog{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pc .v{white-space:normal;overflow-wrap:anywhere}
 .pc.t-bad{background:var(--bad-soft);border-color:var(--bad-line);border-top-color:var(--bad)}
 .pc.t-wait{border-top-width:4px}
 #eyImg:not([src]),#eyImg[src=""]{display:none!important}
-@media (min-width:1360px){.prog{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:641px) and (max-width:1020px){#ilist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}#ilist .irow{border-right:1px solid var(--line);border-radius:0}}
 .detail,.irow{scroll-margin-top:calc(var(--hh,110px) + 8px)}
 
 /* ---------- bang tien do thanh the khi man hep ---------- */
@@ -418,7 +425,7 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 
 /* ---------- di dong ---------- */
 @media (max-width:640px){
-  header{top:calc(-1 * var(--barh,0px));backdrop-filter:none;background:#fff}
+  header{top:calc(-1 * var(--barh,0px));backdrop-filter:none;background:var(--card)}
   .bar,main{padding-left:12px;padding-right:12px}
   .bar{gap:8px;padding-top:8px;padding-bottom:6px}
   .bar .spacer{display:none}
@@ -426,9 +433,10 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   .runner{flex:1;min-width:0;gap:8px}
   .runner b{white-space:nowrap}
   .runner .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-  .actions{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-  .actions .btn{padding:0 4px;font-size:12px;white-space:normal;line-height:1.2}
-  .actions .ico,.hide-sm{display:none}
+  .actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .actions .btn{padding:0 6px;font-size:12.5px;white-space:normal;line-height:1.2}
+  .actions .btn:last-child:nth-child(odd){grid-column:1/-1}
+  .hide-sm{display:none}
   nav.tabs{padding:0 4px;scrollbar-width:none}
   nav.tabs::-webkit-scrollbar{display:none}
   nav.tabs a{padding:12px 10px;gap:5px}
@@ -440,7 +448,11 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   .kpi .v{font-size:18px;white-space:normal}
   .kpi .s{font-size:12px}
   .kpi.hot{order:-1}
+  .attn li{flex-wrap:wrap}
+  #ilist{grid-template-columns:minmax(0,1fr)}
+  .cfg-btn{width:40px;height:40px}
   .list .panel-h .faint{display:none}
+  .prog{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dh{padding:12px;gap:10px}
   .dh .spacer{display:none}
   .dh h1{width:100%;font-size:18px;flex-wrap:wrap}
@@ -491,24 +503,257 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
   .seg button{box-sizing:border-box;display:inline-flex;align-items:center}
   .sw input{left:-6px;top:-12px;width:calc(100% + 12px);height:calc(100% + 24px)}
 }
+/* cot chi tiet hep: moc gio moi dong 1 cai, ten buoc khong bi bieu do ep cut */
+.tlt{grid-template-columns:minmax(0,1fr)}
+.cols>.panel{min-width:0}
+.mods .hist{display:none}
+.mod .lb span{white-space:normal}
+.marches{max-height:560px;overflow:auto}
+.brand .logo .ico{width:19px;height:19px}
+.ava{position:relative;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);flex:none}
+.ava .ico{width:19px;height:19px}
+.ava b{position:absolute;right:-6px;bottom:-5px;background:var(--accent);color:#fff;border-radius:999px;padding:0 5px;font:600 10.5px/15px var(--mono)}
+.pc .k .ico{box-sizing:content-box;padding:5px;border-radius:7px;background:var(--accent-soft);color:var(--accent)}
+.res span{display:flex;align-items:center;gap:6px}
+.res .r-metal .ico{color:#64727d}.res .r-food .ico{color:var(--warn)}.res .r-oil .ico{color:var(--bad)}
+.res .r-gold .ico{color:#a57c0a}.res .r-gems .ico{color:var(--blue)}.res .r-alloy .ico,.res .r-power .ico{color:var(--accent)}
+.st .ico,.runc .s .ico,.sec-h .ico,.tag .ico{vertical-align:-2px}
+.mod .lb .ico{color:var(--muted)}
+/* ===== chi tiet tai khoan theo thiet ke: 1 the lon, dong dau, 4 o gon, 3 cot ===== */
+.det{padding:12px}
+.det .dh{padding:0 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line);gap:8px}
+.det .dh h1{font-size:18px;gap:6px;margin-right:4px}
+.det .dh .idx{font-size:15px}
+.det .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:var(--bg2);color:var(--muted);font-size:12px;min-width:0;overflow-wrap:anywhere}
+.chip.good{background:var(--accent-soft);color:var(--accent)} .chip.info{background:var(--blue-soft);color:var(--blue)}
+.chip.warn{background:var(--warn-soft);color:var(--warn-ink)}
+.det .alerts{padding:0 0 10px}
+.det .prog{padding:0 0 10px;gap:8px}
+.det .pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-top-width:1px}
+.det .pc.t-bad{border-color:var(--bad-line)}
+.sq{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--bg2);color:var(--muted);flex:none}
+.det .pc .sq{width:32px;height:32px;background:var(--accent-soft);color:var(--accent)}
+.det .pc.t-run .sq{background:var(--blue-soft);color:var(--blue)}
+.det .pc.t-wait .sq{background:var(--warn-soft);color:var(--warn)}
+.det .pc.t-bad .sq{background:#fff;color:var(--bad)}
+.det .pc.t-na .sq{background:var(--bg2);color:var(--faint)}
+.det .pc .k{font-size:11px;font-weight:700}
+.det .pc .v{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det .pc .pm{min-width:0}
+.det .pr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11.5px;color:var(--muted)}
+.det .pf{display:flex;align-items:center;gap:5px;min-height:14px;max-width:130px}
+.det .pf em{color:var(--warn);font-style:normal}
+.det .rn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:inline-flex;gap:3px} .dots i{width:7px;height:7px;border-radius:50%;background:var(--line2)} .dots i.on{background:var(--accent)}
+.pc.t-run .dots i.on{background:var(--blue)}
+.det .cols{gap:10px;align-items:stretch}
+.box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;display:flex;flex-direction:column}
+.box-h{display:flex;align-items:center;gap:6px;padding:0 2px 8px;font-size:13px}
+.box-h b{font-weight:600} .box-h>:last-child{margin-left:auto;font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.det .res{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.det .res div{display:flex;align-items:center;gap:7px;padding:5px 8px;background:var(--card);border-radius:var(--r-sm)}
+.det .res span:not(.sq){font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;min-width:0}
+.det .res b{margin:0 0 0 auto;font-size:13px}
+.det .res .r-food .sq{background:var(--warn-soft)} .det .res .r-oil .sq{background:var(--bad-soft)}
+.det .res .r-gems .sq{background:var(--blue-soft)} .det .res .r-alloy .sq{background:var(--accent-soft)} .det .res .r-gold .sq{background:var(--warn-soft)}
+.det .marches{gap:6px;max-height:330px;overflow:auto}
+.det .march{display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--card)}
+.det .march .mb{flex:1;min-width:0}
+.det .march .top{font-size:12px;column-gap:8px;row-gap:0;flex-wrap:wrap}
+.det .march .top b{font-weight:600} .det .march .top span{margin-left:auto;color:var(--muted)}
+.det .march.marching .top b{color:var(--blue)} .det .march.returning .top b{color:var(--warn)}
+.det .march .tl{margin:3px 0 1px;height:5px}
+.march .sq.r-food{background:var(--warn-soft);color:var(--warn)} .march .sq.r-metal{color:#64727d}
+.march .sq.r-oil{background:var(--bad-soft);color:var(--bad)} .march .sq.r-alloy{background:var(--accent-soft);color:var(--accent)}
+.march .sq.r-none{background:var(--blue-soft);color:var(--blue)}
+.det .sched{margin-top:6px;font-size:12px} .det .sched b{margin-left:auto;font-weight:500;color:var(--blue)}
+.det .mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.det .mod{display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);min-width:0}
+.det .mod.cur{background:var(--blue-soft);border-color:var(--blue-line)}
+.det .mod .ico{color:var(--accent)}
+.det .mod .lb{display:block;flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det .mod .statc{font-size:11px;flex:none}
+.det .mod .tag{flex:none;font-size:10.5px;padding:0 5px}
+@media (max-width:1100px){.det .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.det .cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.det{padding:10px}.det .dh h1{width:auto;flex:1;min-width:0}.det .res div{gap:5px;padding:5px}.det .res .sq{width:20px;height:20px}.det .res span:not(.sq){font-size:11px}.det .res b{font-size:12px}.det .dh .btn{flex:1;min-height:40px}.det .prog{grid-template-columns:minmax(0,1fr)}}
+/* ===== 4 tab theo thiet ke ===== */
+.seg.pills{border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap;background:var(--card);border-color:var(--line)}
+.seg.pills:empty{display:none}
+.seg.pills button{border-radius:999px;padding:4px 12px;font-size:12.5px}
+.seg.pills button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.search.narrow{flex:0 1 220px}
+.ovw tbody tr.r-run td{background:#eef4fc} .ovw tbody tr.r-due td{background:#fdf7ec}
+.ovw thead th{background:var(--bg2)}
+.ovw .cell .a,.ovw .cell .b{font-family:var(--mono)}
+.ovw .cell .a{font-size:12.5px} .ovw .cell .b{font-size:11.5px}
+.ovw th,.ovw td{padding:8px 12px}
+.stat-head{padding:12px 14px;margin-bottom:12px}
+.sh-top,.sh-bot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sh-top small{display:block;font-size:12px;color:var(--muted)}
+.sh-bot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.sq .ico{width:14px;height:14px}
+.stat-head .sh-top>.sq{width:32px;height:32px;background:var(--accent-soft);color:var(--accent)}
+.sh-bot .chips{display:flex;gap:6px;flex-wrap:wrap}
+.stats thead th{background:var(--bg2)}
+.stats td:first-child .ico{color:var(--muted);vertical-align:-2px}
+.ogrid{columns:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;margin-bottom:12px}
+.ocol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ocol .ogrp{margin:0}
+@media (max-width:1150px){.ogrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.ogrid{grid-template-columns:minmax(0,1fr)}}
+.ogrp summary.panel-h{gap:8px;padding:8px 12px}
+.ogrp summary h2{text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--text)}
+.ogrp summary .sq{background:var(--accent-soft);color:var(--accent)}
+.opt-list{display:flex;flex-direction:column;gap:6px;padding:8px}
+.opt-list .opt{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2);padding:6px 9px;gap:8px;min-height:42px}
+.opt-list .opt>.ico{color:var(--accent)}
+.opt-list .opt[hidden]{display:none}
+.opt-list .opt>label:first-of-type{flex:1;min-width:0;font-size:12.5px;color:var(--text2)}
+.opt-list .opt.wide>label:first-of-type{flex-basis:calc(100% - 24px)}
+.opt-list .opt select{max-width:150px;font-size:12.5px}
+.opt-list .opt input[type=number]{width:76px}
+.opt-list .order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%}
+.opt-list .order button{justify-content:flex-start;border-radius:var(--r-sm)}
+#optHidden .ogrp summary::after{margin-left:auto}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2)}
+.hrow .hk{min-width:0;font-size:12.5px} .hrow .hk small{display:block;color:var(--faint);font-size:11px}
+.hrow .hf{display:flex;gap:6px;flex:1;min-width:220px;flex-wrap:wrap}
+.hrow .hidv{flex:1;min-width:110px;background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-size:12px}
+.hrow .hd{flex-basis:100%;font-size:11px;overflow-wrap:anywhere}
+.follow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text2);font-size:12.5px}
+.log{padding:0;white-space:normal}
+.ll{display:grid;grid-template-columns:64px 72px 34px minmax(0,1fr);gap:8px;align-items:start;padding:3px 12px;border-bottom:1px solid var(--line)}
+.ll .lt{color:var(--muted)}
+.ll .lv{justify-self:center;background:var(--bg2);border-radius:999px;padding:0 8px;font-size:10.5px;color:var(--muted)}
+.ll .li b{background:var(--blue-soft);color:var(--blue);border-radius:4px;padding:0 4px;font-weight:600}
+.ll .lm{overflow-wrap:anywhere;white-space:pre-wrap}
+.ll .lm.full{grid-column:1/-1}
+.ll.w .lv{background:var(--warn-soft);color:var(--warn-ink)} .ll.e .lv{background:var(--bad-soft);color:var(--bad-ink)}
+.log .ll.w{background:#fdf7ec;color:var(--text2)} .log .ll.e{background:var(--bad-soft);color:var(--bad-ink)}
+.stats th,.stats td{padding:7px 8px}
+.stats .statc{gap:4px}
+.stats .hist{gap:1px}
+.stats .hist i{width:3px}
+.stats .pct{min-width:32px;font-size:11px}
+.stats td:first-child{white-space:normal;min-width:170px;max-width:200px}
+@media (max-width:640px){
+  .ovw tbody tr.r-run{background:#eef4fc} .ovw tbody tr.r-due{background:#fdf7ec} .ovw tbody tr.r-run td,.ovw tbody tr.r-due td{background:none}
+  .search.narrow{flex:1 1 100%}
+  .seg.pills{border-radius:14px}
+  .opt-tools>.spacer{display:none}
+  .stats td:first-child .ico{display:none}
+  .ll{grid-template-columns:auto auto auto minmax(0,1fr);gap:2px 8px;padding:5px 10px} .ll .lm{grid-column:1/-1}
+  .opt-list .opt select{max-width:46vw}
+}
+/* ===== hop thoai theo thiet ke ===== */
+dialog.dlg{border-radius:14px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog.dlg.wide,#vmDlg.dlg{width:min(780px,calc(100vw - 24px))}
+dialog.dlg[open]{display:flex;flex-direction:column;overflow:hidden}
+dialog.dlg form{display:flex;flex-direction:column;min-height:0;flex:1}
+.dlg-h,.dlg-f{flex:none}
+.dlg-b{overflow:auto;min-height:0}
+.dlg-h{padding:12px 16px}
+.dlg-h .sq{width:32px;height:32px;flex:none;background:var(--accent-soft);color:var(--accent)}
+.dlg-h .sq.bad{background:var(--bad-soft);color:var(--bad)}
+.dlg-t{flex:1;min-width:0} .dlg-t h3{font-size:15px} .dlg-t small{display:block;font-size:12px;color:var(--muted)} .dlg-t small:empty{display:none}
+.dlg-b{padding:14px 16px;font-size:13.5px}
+.dlg-b h4.dlg-sec{margin:14px 0 8px;font-size:13px;color:var(--text)}
+.dlg-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
+.dlg-2 h4.dlg-sec{margin-top:0}
+.picks{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.picks.num{flex-direction:row;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2);cursor:pointer}
+.pick:hover{border-color:var(--accent-line)}
+.pick:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.pick.dis{opacity:.55;cursor:not-allowed}
+.pick input{flex:none;accent-color:var(--accent);width:16px;height:16px;margin:0}
+.pick .sq{width:28px;height:28px;flex:none;background:var(--bg2);color:var(--accent)}
+.pick .pm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pick small{font-size:12px;color:var(--muted);line-height:1.35} .pick small.bad{color:var(--bad)}
+.pick.swi{padding:6px 10px}
+.pick.swi .pm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.pick.swi .pm>b{min-width:74px}
+.pick.swi .pm>small{flex-basis:100%}
+.pick.swi input{appearance:none;width:34px;height:20px;border-radius:999px;background:var(--line2);position:relative;cursor:pointer;transition:background .15s}
+.pick.swi input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.pick.swi input:checked{background:var(--accent)} .pick.swi input:checked::after{left:16px}
+.pick.swi:has(input:checked){border-color:var(--accent-line);background:var(--card2)}
+.rchips{display:flex;gap:4px;flex-wrap:wrap}
+.rc{display:inline-flex;align-items:center;gap:4px;padding:0 7px;border-radius:5px;background:var(--bg2);font-family:var(--mono);font-size:11.5px}
+.rc .ico{width:12px;height:12px}
+.rc.r-metal .ico{color:#64727d} .rc.r-food .ico{color:var(--warn)} .rc.r-oil .ico{color:var(--bad)} .rc.r-gems .ico{color:var(--blue)}
+.pick-bar{display:flex;align-items:center;gap:4px;margin:10px 0 4px;font-size:12px}
+.note-box{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;margin:0 0 10px;border-radius:var(--r-sm);background:var(--blue-soft);color:var(--blue);font-size:12.5px}
+.picks+.note-box,.dlg-2+.note-box,.fields+.note-box{margin:10px 0 0}
+.note-box .ico{flex:none;margin-top:2px}
+.note-box.warn{background:var(--warn-soft);color:var(--warn-ink)}
+ol.steps{margin:0 0 4px;padding-left:20px;display:flex;flex-direction:column;gap:5px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.fields input{background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:6px 10px;min-height:34px;width:100%;box-sizing:border-box}
+.vmstat{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.vmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.vmgrid .vmrow{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2);margin:0}
+.vmgrid .vmrow.on{border-color:var(--accent-line);border-top:3px solid var(--accent)}
+.vh{display:flex;align-items:center;gap:8px} .vh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vtag{font-family:var(--mono);font-size:11.5px;padding:1px 7px;border-radius:999px;background:var(--blue);color:#fff}
+.vmrow small{font-size:12px;color:var(--muted)} .vmrow small.bad{color:var(--bad)} .vmrow small.ok{color:var(--accent)}
+.vuse{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px}
+.vact{display:flex;gap:6px;flex-wrap:wrap}
+.vmpar{display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+#ownB{display:flex;flex-direction:column;gap:6px}
+#ownB .opt.own{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2);padding:8px 10px;margin:0}
+#ownB .order{width:100%}
+@media (max-width:640px){
+  .dlg-2,.fields{grid-template-columns:minmax(0,1fr)}
+  .dlg-2 section+section h4.dlg-sec{margin-top:14px}
+}
+.srv-h{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted);padding:6px 2px 0}
+.srv-h b,.srv-r b{font-family:var(--mono);font-weight:500;background:var(--bg2);border-radius:999px;padding:0 7px;margin-left:4px}
+.ovw tr.srv-r td{background:var(--bg2);font-size:12px;font-weight:600;color:var(--muted);padding:6px 12px}
+.pick.swi .pm>b{min-width:96px}
+.ll{grid-template-columns:64px 72px 140px minmax(0,1fr)}
+.ll .li{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){
+  .ll{grid-template-columns:auto auto auto minmax(0,1fr)}
+  .ovw tbody tr.srv-r{display:block;padding:0} .ovw tbody tr.srv-r td{display:block;padding:6px 14px}
+}
+/* tai khoan chinh: to khung thay cho ngoi sao */
+.irow.main,.runc.main{border:2px solid #d9a441;background:#fdf5e3}
+.irow.main:hover{background:#fbefd3}
+.irow.main.att{border-left:4px solid var(--bad)}
+.irow.main.sel{box-shadow:0 0 0 2px var(--accent)}
+.ovw tbody tr.r-main td:first-child{box-shadow:inset 4px 0 0 #d9a441}
+.stats thead th.th-main{background:#fdf0d2;box-shadow:inset 0 3px 0 #d9a441}
+/* ten co may chu dai hon: cho xuong dong trong the tong */
+.kpi .v:has(.kn){white-space:normal;overflow:visible;font-size:16px;line-height:1.5}
+.kpi .v .kn{white-space:nowrap;margin-right:8px}
+.irow .erri{display:inline-grid;place-items:center;color:var(--bad)}
+/* the co may dang chay: nen xanh duong (cung mau dong 'Buoc' va bang Tien do) */
+.irow.run,.irow.run:hover{background:var(--blue-soft);border-color:var(--blue)}
+.irow.run.main{border-color:#d9a441}
+.irow.run.att{border-left:4px solid var(--bad)}
+.irow.run.sel{box-shadow:0 0 0 2px var(--accent)}
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><span class="logo" data-ico="server"></span><span class="bname">AOW Bot</span></div>
+    <div class="brand"><span class="logo"><span data-ico="bot"></span></span><span class="bname">AOW Bot</span></div>
     <div class="runner" role="status" aria-live="polite"><span class="dot" id="rdot"></span><b id="rtext">Đang tải…</b><span class="sub" id="rinfo"></span></div>
     <span class="spacer"></span>
     <div class="actions">
     <button class="btn primary" id="btnStart" title="Chạy vòng tự động lần lượt qua các máy đang bật auto"><span data-ico="play"></span><span>Bắt đầu <span class="hide-sm">vòng </span>auto</span></button>
     <button class="btn danger" id="btnStop" title="Dừng sau bước đang chạy (an toàn)"><span data-ico="stop"></span>Dừng</button>
-    <button class="btn" id="btnSiphon" title="Chọn máy farm: đăng nhập, dùng gói tài nguyên, gửi hết quân ra ngoài để tài khoản chính đánh"><span data-ico="truck"></span><span id="siphonTxt">Hút tài nguyên</span></button>
-    <button class="btn" id="btnAddAcc" title="Nạp tài khoản game mới vào bot: chọn máy, bot nhường máy, bạn đăng nhập trong game rồi bấm Lưu"><span data-ico="server"></span><span id="addAccTxt">Thêm tài khoản</span></button>
-    <button class="btn" id="btnVms" title="Đổi số máy LDPlayer: xem máy nào sẵn sàng, chọn máy chạy tài khoản, tạo thêm máy"><span data-ico="sliders"></span>Máy LDPlayer</button>
+    <button class="btn" id="btnSiphon" title="Chọn máy farm: đăng nhập, dùng HẾT kim cương và gói tài nguyên trong túi để mua tài nguyên, gửi hết quân ra ngoài để tài khoản chính đánh"><span data-ico="truck"></span><span id="siphonTxt">Hút tài nguyên</span></button>
+    <button class="btn" id="btnAddAcc" title="Nạp tài khoản game mới vào bot: chọn máy, bot nhường máy, bạn đăng nhập trong game rồi bấm Lưu"><span data-ico="userplus"></span><span id="addAccTxt">Thêm tài khoản</span></button>
+    <button class="btn" id="btnVms" title="Đổi số máy LDPlayer: xem máy nào sẵn sàng, chọn máy chạy tài khoản, tạo thêm máy"><span data-ico="devices"></span>Máy LDPlayer</button>
     </div>
   </div>
   <nav class="tabs" aria-label="Trang">
-    <a href="#may" data-tab="may"><span data-ico="server"></span>Máy<span class="count" id="cntErr" hidden></span></a>
+    <a href="#may" data-tab="may"><span data-ico="monitor"></span>Máy<span class="count" id="cntErr" hidden></span></a>
     <a href="#tientrinh" data-tab="tientrinh"><span data-ico="clock"></span>Tiến độ</a>
     <a href="#thongke" data-tab="thongke"><span data-ico="chart"></span>Thống kê</a>
     <a href="#tuychon" data-tab="tuychon"><span data-ico="sliders"></span>Tuỳ chọn</a>
@@ -521,49 +766,61 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 <main>
   <section data-view="may">
     <div class="kpis" id="kpis"></div>
+    <div class="attn" id="attn" hidden></div>
+    <div class="running" id="running" hidden></div>
     <div class="panel list">
-      <div class="panel-h"><h2>Danh sách máy</h2><span class="spacer"></span><span class="faint" style="font-size:12px">công tắc = có trong vòng auto</span></div>
+      <div class="panel-h"><h2>Danh sách máy</h2><span class="count-pill" id="nOn"></span><span class="spacer"></span><span class="faint" style="font-size:12px">công tắc = có trong vòng auto · bấm thẻ để xem chi tiết bên dưới</span></div>
       <div id="ilist"></div>
     </div>
     <div class="detail" id="detail"></div>
   </section>
 
   <section data-view="tientrinh">
-    <div class="panel">
-      <div class="panel-h" style="flex-wrap:wrap"><h2>Tiến độ các máy</h2><span class="faint" style="font-size:12px">đếm ngược theo giờ bot đọc được lần cuối · bấm tên máy để xem chi tiết</span></div>
-      <div class="tbl-wrap" id="ovw"></div>
+    <div class="opt-tools">
+      <div class="seg pills" role="group" aria-label="Lọc máy" id="ovwF"></div>
+      <span class="spacer"></span>
+      <span class="faint note" style="font-size:12px">Đếm ngược theo lần đọc cuối · bấm tên máy để xem chi tiết</span>
+      <label class="search narrow"><span data-ico="search"></span><span class="sr">Tìm máy</span><input id="ovwq" type="search" placeholder="Tìm máy…"></label>
     </div>
+    <div class="panel"><div class="tbl-wrap" id="ovw"></div></div>
   </section>
 
   <section data-view="thongke">
-    <div class="panel">
-      <div class="panel-h" style="flex-wrap:wrap">
-        <h2>Tỉ lệ thành công theo bước</h2><span class="faint" style="font-size:12px">20 lần gần nhất · rê chuột để xem chi tiết, bấm để xem ảnh lỗi</span>
+    <div class="panel stat-head">
+      <div class="sh-top">
+        <span class="sq"><span data-ico="chart"></span></span>
+        <div><b>Tỉ lệ thành công theo bước</b><small>20 lần gần nhất · rê chuột xem chi tiết, bấm ô lỗi để xem ảnh</small></div>
         <span class="spacer"></span>
-        <button class="btn sm ghost" id="btnResetStats"><span data-ico="rotate"></span>Đặt lại</button>
+        <div class="seg pills" role="group" aria-label="Chọn nhóm máy" id="statPages"></div>
+        <button class="btn sm" id="btnResetStats"><span data-ico="rotate"></span>Đặt lại</button>
       </div>
-      <div class="pb" style="padding-bottom:6px"><div class="legend" id="legend"></div></div>
-      <div class="tbl-wrap" id="stats"></div>
+      <div class="sh-bot"><div class="legend" id="legend"></div><span class="spacer"></span><div id="statSum" class="chips"></div></div>
     </div>
+    <div class="panel"><div class="tbl-wrap" id="stats"></div></div>
   </section>
 
   <section data-view="tuychon">
     <div class="opt-tools">
       <label class="search"><span data-ico="search"></span><span class="sr">Tìm tuỳ chọn</span><input id="optq" type="search" placeholder="Tìm tuỳ chọn…"></label>
-      <span class="faint note" style="font-size:12.5px">Áp dụng cho mọi máy · lưu ngay khi đổi · ô số lưu khi rời ô hoặc Enter</span>
+      <span class="chip good note" id="optScope"></span>
+      <span class="spacer"></span>
+      <span class="chip" id="optCount"></span>
     </div>
     <div class="ogrid" id="opts"></div>
     <div id="optHidden"></div>
-    <p class="faint" style="font-size:12.5px">Cài đặt khác không hiện ở đây: sửa trong <span class="mono">config.yaml</span>. Tuỳ chọn riêng từng máy nằm ở tab Máy.</p>
+    <p class="faint" style="font-size:12.5px">Cài đặt khác không hiện ở đây: sửa trong <span class="mono">config.yaml</span>. Tuỳ chọn riêng từng máy nằm ở tab Máy. Ô số lưu khi rời ô hoặc Enter.</p>
   </section>
 
   <section data-view="nhatky">
     <div class="opt-tools">
-      <div class="seg" role="group" aria-label="Lọc mức" id="logLv">
+      <div class="seg pills" role="group" aria-label="Lọc mức" id="logLv">
         <button aria-pressed="true" data-lv="all">Tất cả</button><button aria-pressed="false" data-lv="w">Cảnh báo + lỗi</button><button aria-pressed="false" data-lv="e">Chỉ lỗi</button>
       </div>
-      <label class="search"><span data-ico="search"></span><span class="sr">Lọc nhật ký</span><input id="logq" type="search" placeholder="Lọc theo chữ…"></label>
-      <label style="display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px"><span class="sw sm"><input type="checkbox" id="logFollow" checked><span></span></span>Tự cuộn xuống</label>
+      <label class="search"><span data-ico="search"></span><span class="sr">Lọc nhật ký</span><input id="logq" type="search" placeholder="Lọc theo chữ hoặc #máy…"></label>
+      <label class="follow"><span class="sw sm"><input type="checkbox" id="logFollow" checked><span></span></span>Tự cuộn xuống</label>
+      <span class="spacer"></span>
+      <span class="chip good" id="logInfo"></span>
+      <button class="btn sm" id="logClear" title="Chỉ ẩn các dòng đang hiện trên màn hình, không xoá file nhật ký"><span data-ico="x"></span><span id="logClearTxt">Xoá màn hình</span></button>
     </div>
     <div class="panel"><div class="log" id="log" tabindex="0" aria-label="Nhật ký bot"></div></div>
   </section>
@@ -573,7 +830,7 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 <!-- hop thoai xac nhan dung chung -->
 <dialog class="dlg" id="ask" aria-labelledby="askT">
   <form method="dialog">
-    <div class="dlg-h"><h3 id="askT"></h3></div>
+    <div class="dlg-h"><span class="sq" id="askIco"></span><div class="dlg-t"><h3 id="askT"></h3><small id="askS"></small></div></div>
     <div class="dlg-b" id="askB"></div>
     <div class="dlg-f"><button class="btn" value="no">Huỷ</button><button class="btn primary" value="yes" id="askOk"></button></div>
   </form>
@@ -581,13 +838,13 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 
 <!-- tuy chon rieng 1 may: mo bang nut cai dat tren danh sach may -->
 <dialog class="dlg" id="ownDlg" aria-labelledby="ownT">
-  <div class="dlg-h"><h3 id="ownT"></h3><button class="dlg-x" id="ownX" aria-label="Đóng">✕</button></div>
+  <div class="dlg-h"><span class="sq"><span data-ico="sliders"></span></span><div class="dlg-t"><h3 id="ownT"></h3><small>Chỉ áp dụng cho tài khoản này · tự lưu</small></div><button class="dlg-x" id="ownX" aria-label="Đóng">✕</button></div>
   <div class="dlg-b" id="ownB"></div>
 </dialog>
 
 <!-- cai dat may LDPlayer khi doi so instance -->
 <dialog class="dlg" id="vmDlg" aria-labelledby="vmT">
-  <div class="dlg-h"><h3 id="vmT">Máy LDPlayer</h3><button class="dlg-x" id="vmX" aria-label="Đóng">✕</button></div>
+  <div class="dlg-h"><span class="sq"><span data-ico="devices"></span></span><div class="dlg-t"><h3 id="vmT">Máy LDPlayer</h3><small id="vmS">Máy ảo dùng để chạy tài khoản</small></div><button class="dlg-x" id="vmX" aria-label="Đóng">✕</button></div>
   <div class="dlg-b" id="vmB"></div>
   <div class="dlg-f"><button class="btn primary" id="vmSave">Lưu danh sách máy</button></div>
 </dialog>
@@ -597,6 +854,25 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 <script>
 // ===== icon (SVG kieu Lucide) =====
 const ICONS = {
+  bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 4h8M9 13v1M15 13v1M9 17h6M2 13v3M22 13v3"/>',
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  devices:'<rect x="2" y="4" width="14" height="11" rx="2"/><path d="M6 20h6M9 15v5"/><rect x="16" y="9" width="6" height="11" rx="1.5"/>',
+  userplus:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',
+  bank:'<path d="M3 21h18M4 10h16M12 3 3 8h18zM6 10v8M10 10v8M14 10v8M18 10v8"/>',
+  medal:'<circle cx="12" cy="15" r="6"/><path d="M9 9.8 6 2h4l2 5 2-5h4l-3 7.8M12 13v4"/>',
+  flag:'<path d="M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1"/>',
+  food:'<path d="M4 2v7a3 3 0 0 0 6 0V2M7 2v20M20 15V2c-3 1-5 4-5 9v4zM20 15v7"/>',
+  metal:'<path d="M7 9h10l4 10H3zM9 9l1-4h4l1 4"/>',
+  oil:'<path d="M12 2.7 6.3 8.4a8 8 0 1 0 11.4 0z"/>',
+  coin:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  alloy:'<path d="M12 2 21 7v10l-9 5-9-5V7z"/><circle cx="12" cy="12" r="3"/>',
+  swords:'<path d="m4 4 11 11M4 4v4M4 4h4M20 4 9 15M20 4v4M20 4h-4M13 17l6-6M5 11l6 6M16 14l4 6M8 14l-4 6"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  medic:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  grad:'<path d="M22 10 12 5 2 10l10 5zM6 12v5c3 3 9 3 12 0v-5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  expand:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  game:'<rect x="2" y="6" width="20" height="12" rx="6"/><path d="M7 10v4M5 12h4M15 13h.01M18 11h.01"/>',
   server:'<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
   play:'<polygon points="6 3 20 12 6 21 6 3"/>', stop:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
   chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
@@ -627,6 +903,12 @@ const ICONS = {
 const ico = (n, cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 document.querySelectorAll('[data-ico]').forEach(el => el.outerHTML = ico(el.dataset.ico));
 
+// icon cho tung buoc (khoa la = bot)
+const STEP_ICO = {warday:'swords', tutorial:'grad', shield:'shield', teams:'users', play:'game', heal:'medic', upgrade:'hammer', construct:'hammer',
+  quests:'hammer', mainquest:'hammer', expand:'expand', gather:'truck', observe:'eye', notify:'alert', reddots:'alert', rewards:'gift',
+  collect_city:'gift', daily:'gift', mission:'gift', intel:'target', research:'flask', train:'users', alliance:'flag', campaign:'swords', rebels:'target'};
+const stepIco = k => STEP_ICO[k] || 'bot';
+
 // ===== tien ich =====
 const $ = s => document.querySelector(s);
 const post = async (u, b) => { const r = await fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b||{})});
@@ -650,23 +932,27 @@ function toast(msg, err){ const d=document.createElement('div'); d.textContent=m
 async function act(fn, ok, btn){
   if (btn) { if (btn.getAttribute('aria-busy')==='true') return; btn.setAttribute('aria-busy','true'); btn.disabled = true; }
   try { await fn(); if (ok) toast(ok); }
-  catch(e){ toast('Không gửi được lệnh: '+e.message, true); ['#ilist','#detail','#opts','#ownB'].forEach(s => $(s)._h = null); }
+  catch(e){ toast('Không gửi được lệnh: '+e.message, true); ['#ilist','#detail','#attn','#opts','#ownB'].forEach(s => $(s)._h = null); }
   finally { if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; } }
   load();
 }
-// nhu ask nhung tra returnValue cua nut da bam ('yes' | 'no' | value nut khac trong body) -> Promise<string>
-function askv(title, body, okText='Đồng ý', danger=false){
+// dau hop thoai: icon + dong phu + be rong
+function dlgOpen(title, body, okText, danger, o){
   const d = $('#ask'); $('#askT').textContent = title; $('#askB').innerHTML = body;
+  $('#askS').textContent = o.sub || ''; $('#askIco').innerHTML = ico(o.icon || (danger? 'warn' : 'list'), 'sm');
+  $('#askIco').className = 'sq' + (danger? ' bad' : ''); d.classList.toggle('wide', !!o.wide);
   const ok = $('#askOk'); ok.textContent = okText; ok.className = 'btn ' + (danger? 'danger' : 'primary');
   d.returnValue = ''; d.showModal(); ok.focus();
+  return d;
+}
+// nhu ask nhung tra returnValue cua nut da bam ('yes' | 'no' | value nut khac trong body) -> Promise<string>
+function askv(title, body, okText='Đồng ý', danger=false, o={}){
+  const d = dlgOpen(title, body, okText, danger, o);
   return new Promise(res => d.addEventListener('close', () => res(d.returnValue), {once:true}));
 }
 // hop thoai xac nhan dung chung (thay confirm/alert cua trinh duyet) -> Promise<bool>
-function ask(title, body, okText='Đồng ý', danger=false){
-  const d = $('#ask'); $('#askT').textContent = title; $('#askB').innerHTML = body;
-  const ok = $('#askOk'); ok.textContent = okText; ok.className = 'btn ' + (danger? 'danger' : 'primary');
-  d.returnValue = ''; d.showModal(); ok.focus();
-  return new Promise(res => d.addEventListener('close', () => res(d.returnValue==='yes'), {once:true}));
+function ask(title, body, okText='Đồng ý', danger=false, o={}){
+  return askv(title, body, okText, danger, o).then(v => v==='yes');
 }
 
 const STATUS = {idle:['Chờ','ok'], running:['Đang chạy','run'], starting:['Đang bật máy','run'], error:['Lỗi','err'], stopped:['Đã dừng','wait']};
@@ -702,7 +988,10 @@ function stepTag(i, k){
 }
 // cong tac gop (config modules_merged, vd upgrade gom construct + quests): cac buoc con hien chung 1 dong voi buoc cha
 const parentOf = k => (Object.entries((S && S.merged)||{}).find(([,ks]) => ks.includes(k))||[k])[0];
-const lab = k => (S && Object.fromEntries([...S.modules, ['observe','Quan sát']])[parentOf(k)]) || k;
+const STEP_VI = {intel:'Tình báo', reddots:'Chấm đỏ', notify:'Thông báo', rewards:'Nhận quà', collect_city:'Thu trong thành', daily:'Nhiệm vụ ngày',
+  mainquest:'Nhiệm vụ chính', construct:'Xây công trình', quests:'Nhiệm vụ Chương', train:'Huấn luyện', research:'Nghiên cứu', alliance:'Liên minh',
+  campaign:'Chiến dịch', rebels:'Phản quân', mission:'Sứ mệnh', shield:'Khiên'};
+const lab = k => (S && Object.fromEntries([...S.modules, ['observe','Quan sát']])[parentOf(k)]) || STEP_VI[k] || k;
 // gop so lieu cua buoc cha + cac buoc con thanh 1 (bieu do: moi buoc vai lan gan nhat)
 function statOf(stats, k){
   const ss = [k, ...((S.merged||{})[k]||[])].map(x => stats[x]).filter(Boolean);
@@ -713,7 +1002,6 @@ function statOf(stats, k){
   return {...out, last_at: l.last_at, last_dur: l.last_dur, bad_at: b.bad_at, bad_shot: b.bad_shot, bad_note: b.bad_note};
 }
 const instStatus = i => i.enabled===false && !['running','starting'].includes(i.status) ? ['Tắt auto','off'] : (STATUS[i.status] || [i.status||'Chờ','']);
-const needsAttention = i => !!(i.last_error || i.status==='error' || (i.backoff||[]).length);
 
 // ===== tab (deep link: #may/4, #thongke, #tuychon, #nhatky) =====
 let tab = 'may', sel = null;
@@ -733,21 +1021,21 @@ new ResizeObserver(() => { const r = document.documentElement.style;
   r.setProperty('--hh', (matchMedia('(max-width:640px)').matches? $('nav.tabs').offsetHeight : $('header').offsetHeight) + 'px');
   r.setProperty('--barh', $('header .bar').offsetHeight + 'px'); }).observe($('header'));
 // may hep: danh sach nam tren chi tiet -> chon may thi cuon xuong chi tiet
-function showDetail(){ if (matchMedia('(max-width:1020px)').matches) requestAnimationFrame(() => $('#detail').scrollIntoView({block:'start'})); }
-$('#kpis').addEventListener('click', e => { if (e.target.closest('[data-go]')) showDetail(); });
+// chi tiet nam duoi luoi tai khoan: chon may thi cuon xuong
+function showDetail(){ requestAnimationFrame(() => $('#detail').scrollIntoView({block:'start'})); }
 
 // ===== hanh quan =====
 function marchHTML(m){
-  const t = now(), cd = at => `<span class="mono" data-at="${at}"></span>`;
-  let line;
-  if (m.state==='marching') line = !m.arrive_at? 'đang tới mỏ' : m.arrive_at>t? `tới mỏ sau ${cd(m.arrive_at)}` : m.pred_done>t? `đang thu thập · dự kiến xong sau ${cd(m.pred_done)}` : 'đã tới giờ đến mỏ · chờ cập nhật';
-  else if (m.state==='gathering') line = (m.gather_done? (m.gather_done>t? `xong sau ${cd(m.gather_done)}` : 'đã thu thập xong') : 'đang thu thập (chưa đọc giờ xong)') + (m.return_at? ` · về lúc <span class="mono">${clock(m.return_at)}</span>` : '');
-  else if (m.state==='returning') line = !m.return_at? 'đang về (chưa đọc giờ về)' : m.return_at>t? `về sau ${cd(m.return_at)} (lúc <span class="mono">${clock(m.return_at)}</span>)` : 'đã tới giờ về thành · chờ cập nhật';
-  else line = m.remaining!=null ? `còn ${dur(m.remaining)}` : 'chưa đọc được trạng thái';
-  if (!m.return_at && m.pred_return) line += ` · dự kiến về <span class="mono">${clock(m.pred_return)}</span>`;
-  const mine = m.type? `${RES[m.type]||m.type} Lv.${m.level??'?'}${m.amount? ' · mỏ '+fmtN(m.amount):''}${m.load? ' · chở '+fmtN(m.load):''}` : '';
+  const t = now();
+  const mine = m.type? `${RES[m.type]||m.type} Lv.${m.level??'?'}` : (MST[m.state]||m.state);
   const dep = m.depart_at, arr = m.arrive_at ?? (dep && m.travel? dep+m.travel : null);
   const gd = m.gather_done, ret = m.return_at ?? (gd && m.travel? gd+m.travel : null);
+  const at = (label, v) => `${label} <span class="mono">${clock(v)}</span>`;
+  let when;
+  if (m.state==='marching') when = !m.arrive_at? 'đang tới mỏ' : m.arrive_at>t? at('Tới', m.arrive_at) : m.pred_done>t? at('Dự kiến xong', m.pred_done) : 'chờ cập nhật';
+  else if (m.state==='gathering') when = !gd? 'đang thu thập' : gd>t? at('Xong', gd) : ret? at('Về', ret) : 'đã thu xong';
+  else if (m.state==='returning') when = !m.return_at? 'đang về' : m.return_at>t? at('Về', m.return_at) : 'chờ cập nhật';
+  else when = m.remaining!=null? 'còn '+dur(m.remaining) : 'chưa đọc được';
   const go = (dep && arr)? arr-dep : m.travel, ga = (arr && gd)? gd-arr : null, rt = (gd && ret)? ret-gd : m.travel;
   const known = [go, ga, rt].filter(x => x>0), avg = known.length? known.reduce((a,b)=>a+b,0)/known.length : 1;
   const w = [go>0?go:avg, ga>0?ga:avg*2, rt>0?rt:avg], tot = w[0]+w[1]+w[2];
@@ -757,9 +1045,11 @@ function marchHTML(m){
   else if (m.state==='returning' && ret) pos = w[0]+w[1] + Math.min(1,1-(ret-t)/w[2])*w[2];
   const seg = (cls, x, ok) => `<i class="${cls}${ok?'':' unk'}" style="width:${(100*x/tot).toFixed(1)}%"></i>`;
   const bar = `<div class="tl" aria-hidden="true">${seg('go',w[0],go>0)}${seg('ga',w[1],ga>0)}${seg('rt',w[2],rt>0)}${pos!=null? `<span class="now" style="left:${(100*pos/tot).toFixed(1)}%"></span>`:''}</div>`;
-  const tt = `<div class="tlt"><span>Xuất phát <b>${dep? clock(dep):'?'}</b></span><span>Tới mỏ <b>${arr? clock(arr):'?'}</b></span><span>Thu thập xong <b>${gd? clock(gd):'?'}</b></span><span>Về thành <b>${ret? clock(ret):'?'}</b></span></div>`;
-  return `<div class="march"><div class="top"><span class="st ${m.state}">${MST[m.state]||m.state}${m.provisional?' · vừa gửi':''}</span><span>${line}</span></div>
-    ${mine? `<div class="muted" style="font-size:12.5px">${mine}</div>`:''}${bar}${tt}</div>`;
+  const amt = [m.load? 'chở '+fmtN(m.load):'', m.amount? 'mỏ '+fmtN(m.amount):''].filter(Boolean).join(' · ');
+  const tip = `${MST[m.state]||m.state}${m.provisional?' · vừa gửi':''}${amt? ' · '+amt:''}\nXuất phát ${dep? clock(dep):'?'}\nTới mỏ ${arr? clock(arr):'?'}\nThu thập xong ${gd? clock(gd):'?'}\nVề thành ${ret? clock(ret):'?'}`;
+  const icon = {metal:'metal',food:'food',alloy:'alloy',oil:'oil',ally:'users'}[m.type]||'truck';
+  return `<div class="march ${m.state}" title="${esc(tip)}"><span class="sq r-${m.type||'none'}">${ico(icon,'sm')}</span><div class="mb">
+    <div class="top"><b>${mine}</b><span>${when}</span></div>${bar}</div></div>`;
 }
 
 // ===== thong ke 1 o =====
@@ -777,23 +1067,50 @@ function statHTML(s){
 }
 
 // ===== KPI =====
+const isRunning = i => ['running','starting'].includes(i.status);
+// ly do can chu y cua 1 may: loi, buoc bi tam bo, khong khien luc nguy hiem
+function attnReasons(i){
+  const out = [];
+  if (i.last_error || i.status==='error') out.push({text: i.last_error || 'Máy đang lỗi'});
+  (i.backoff||[]).forEach(b => out.push({text: `Tạm bỏ bước ${lab(b.step)} tới ${clock(b.until)}`, act: 'unbackoff', step: b.step, btn: 'Bỏ tạm dừng'}));
+  const sh = progOf(i).shield;
+  if (i.enabled && sh.tone==='bad') out.push({text: sh.off ? 'Chưa bảo hộ khiên' : 'Không rõ khiên lúc nguy hiểm', act: 'shield', btn: 'Bật khiên'});
+  return out;
+}
+const needsAttention = i => attnReasons(i).length > 0;
 function kpisHTML(){
   const R = S.runner, I = S.instances, nOn = I.filter(i=>i.enabled).length;
-  const running = I.filter(i => ['running','starting'].includes(i.status));
+  const running = I.filter(isRunning);
   const att = I.filter(needsAttention);
   const smart = I.some(i=>i.smart);
   const nexts = I.filter(i => i.enabled && i.next_visit && !running.includes(i)).sort((a,b)=>a.next_visit-b.next_visit);
-  const k = (icon, key, v, s, cls='') => `<div class="kpi ${cls}"><div class="k">${ico(icon,'sm')}${key}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const k = (icon, key, v, s, cls='') => `<div class="kpi ${cls}"><div class="k">${key}${ico(icon,'sm')}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   const day = I.some(i=>i.week==='war')? '<b style="color:var(--bad)">Ngày chiến tranh — giữ khiên</b>' : I.some(i=>i.week==='gather')? 'Hôm nay: ngày thu thập' : smart? 'chế độ thông minh (theo trí nhớ)' : 'chế độ cố định';
-  return k('server','Máy trong auto', `${nOn}<span class="faint" style="font-size:15px"> / ${I.length}</span>`, day)
-    + k('zap','Đang chạy', running.length? running.map(i=>'#'+i.idx).join(', ') : '—',
-        running.length? running.map(i => i.step? lab(i.step) : (STATUS[i.status]||[''])[0]).join(', ') : (R.alive? 'không có máy nào đang chạy' : 'vòng auto đang dừng'))
-    + k('cal', smart? 'Ghé tiếp' : 'Vòng tới', smart? (nexts[0]? '#'+nexts[0].idx+' · '+until(nexts[0].next_visit) : '—') : (R.next_cycle? clock(R.next_cycle) : '—'),
-        smart? (nexts[1]? 'sau đó #'+nexts[1].idx+' '+until(nexts[1].next_visit) : '') : (R.cycle_min!=null? 'vòng trước '+R.cycle_min+' phút' : ''))
-    + k('alert','Cần chú ý', att.length || '0', att.length? att.map(i=>`<a href="#may/${i.idx}" data-go="${i.idx}">#${i.idx}</a>`).join(' · ') : 'không có lỗi', att.length? 'hot':'');
+  return k('server','Tài khoản trong auto', `${nOn}<span class="faint" style="font-size:15px"> / ${I.length}</span>`, day)
+    + k('zap','Đang chạy', running.length? running.map(i=>`<span class="kn">${esc(i.nick)}</span>`).join(' ') : '—',
+        running.length? running.map(i => i.step? lab(i.step) : (STATUS[i.status]||[''])[0]).join(', ') : (R.alive? 'không có máy nào đang chạy' : 'vòng auto đang dừng'), 'run')
+    + k('cal', smart? 'Ghé tiếp' : 'Vòng tới', smart? (nexts[0]? `<span class="kn">${esc(nexts[0].nick)}</span> · `+until(nexts[0].next_visit) : '—') : (R.next_cycle? clock(R.next_cycle) : '—'),
+        smart? (nexts[1]? 'sau đó '+esc(nexts[1].nick)+' '+until(nexts[1].next_visit) : '') : (R.cycle_min!=null? 'vòng trước '+R.cycle_min+' phút' : ''))
+    + k('alert','Cần chú ý', att.length || '0', att.length? 'xem danh sách bên dưới' : 'không có lỗi', att.length? 'hot':'');
+}
+function attnHTML(){
+  const rows = S.instances.flatMap(i => attnReasons(i).map(r => `<li data-idx="${i.idx}"><span class="dot err"></span>
+    <span><a href="#may/${i.idx}" data-go="${i.idx}" title="${idTitle(i)}">${esc(i.nick)}</a> — ${esc(r.text)}</span>
+    ${r.act? `<button class="btn sm ${r.act==='shield'?'danger':''}" data-act="${r.act}" ${r.step? `data-step="${esc(r.step)}"`:''}>${ico(r.act==='shield'?'shield':'play','sm')}${r.btn}</button>`
+           : `<a class="btn sm" href="#may/${i.idx}" data-go="${i.idx}">${ico('eye','sm')}Xem</a>`}</li>`));
+  return rows.length ? `<h2>${ico('alert','sm')}Cần chú ý <b>${rows.length}</b></h2><ul>${rows.join('')}</ul>` : '';
+}
+function runningHTML(){
+  const list = S.instances.filter(isRunning);
+  if (!list.length) return '';
+  return `<div class="sec-h">${ico('rotate','sm')} Đang chạy song song (${list.length})</div><div class="runs">${list.map(i => `<button class="runc ${i.main?'main':''}" data-go="${i.idx}">
+    <span class="t"><span class="dot run"></span>${esc(i.nick)}</span>
+    <span class="s">${i.step? ico(stepIco(parentOf(i.step)),'sm')+' Bước: <b>'+esc(lab(i.step))+'</b>' : esc((STATUS[i.status]||[''])[0])}</span>
+    <span class="bar-run" aria-hidden="true"></span></button>`).join('')}</div>`;
 }
 
 // ===== danh sach may =====
+function srvTitle(i){ const p = i.profile||{}; return `Server #${i.server}${p.server_name? ' · '+p.server_name:''}${p.name? ' · nhân vật '+(p.ally? '['+p.ally+'] ':'')+p.name:''}`; }
 function rowHTML(i){
   const [stText, stCls] = instStatus(i), r = i.resources||{};
   const run = ['running','starting'].includes(i.status);
@@ -801,24 +1118,23 @@ function rowHTML(i){
     : `<span title="Lực chiến">${ico('power','sm')}<span class="mono">${fmtN(r.power)}</span></span>`
       + (i.hq_level? `<span title="Nhà chính">${ico('home','sm')}${i.hq_level}</span>` : '')
       + `<span class="why">${i.smart && i.enabled && i.next_visit? 'ghé '+until(i.next_visit) : 'chạy '+ago(i.last_run)}</span>`;
-  const att = needsAttention(i);
-  const tags = (i.main? '<span class="tag main">★ Tài khoản chính</span>' : '') + (i.mode==='demo'? '<span class="tag info">học mẫu</span>' : i.mode==='follow'? '<span class="tag info">làm theo</span>' : '')
+  const reasons = attnReasons(i), att = reasons.length > 0;
+  const tags = (i.mode==='demo'? '<span class="tag info">học mẫu</span>' : i.mode==='follow'? '<span class="tag info">làm theo</span>' : '')
     + (i.week==='war'? '<span class="tag bad" title="Cửa sổ ngày chiến tranh: giữ khiên liên tục, cấm thu thập">⚔ chiến tranh</span>' : '')
     + (i.agent==='on'? '<span class="tag info">agent</span>' : '');
   const sp = (i.siphon||{}).phase;   // dang hut tai nguyen -> doi mau the
   const spTag = sp? `<span class="tag siphon">⇪ Hút tài nguyên · ${sp==='go'? 'chờ gửi quân' : sp==='back'? 'đang thu quân' : 'đã gửi quân'}</span>` : '';
-  const why = !att? '' : i.last_error || (i.backoff||[]).map(x => 'Tạm bỏ '+lab(x.step)).join(' · ') || 'Máy đang lỗi';
-  return `<div class="irow ${i.idx===sel?'sel':''} ${i.enabled?'':'off'} ${att?'att':''} ${sp?'siphon sp-'+sp:''}" data-idx="${i.idx}">
-    <label class="sw" title="Đưa máy #${i.idx} vào vòng auto"><input type="checkbox" data-act="enable" ${i.enabled?'checked':''} aria-label="Auto máy #${i.idx}"><span></span></label>
-    <button class="sel-btn" data-act="select" aria-pressed="${i.idx===sel}" aria-label="Xem máy #${i.idx}${why? ', cần chú ý: '+esc(why):''}">
-      <span class="l1"><span class="idx">#${i.idx}</span><span class="nm">${esc(i.name||('Instance '+i.idx))}</span>
-        ${att? `<span class="warnicon">${ico('alert','sm')}</span>`:''}
-        <span class="badge ${stCls}"><span class="dot ${stCls}"></span>${stText}</span></span>
+  const why = reasons.map(r => r.text).join(' · ');
+  return `<div class="irow ${i.main?'main':''} ${run?'run':''} ${i.idx===sel?'sel':''} ${i.enabled?'':'off'} ${att?'att':''} ${sp?'siphon sp-'+sp:''}" data-idx="${i.idx}">
+    <div class="top">
+      <button class="nm" data-act="select" aria-pressed="${i.idx===sel}" title="${idTitle(i)}">${esc(i.nick)}</button>
+      <button class="cfg-btn" data-act="cfg" title="Cài đặt riêng ${esc(i.nick)}" aria-label="Cài đặt riêng ${esc(i.nick)}">${ico('sliders','sm')}</button>
+      <label class="sw sm" title="Đưa ${esc(i.nick)} vào vòng auto"><input type="checkbox" data-act="enable" ${i.enabled?'checked':''} aria-label="Auto ${esc(i.nick)}"><span></span></label>
+    </div>
+    <button class="sel-btn" data-act="select" aria-label="Xem ${esc(i.nick)}${why? ', cần chú ý: '+esc(why):''}">
       <span class="l2">${l2}</span>
-      ${spTag||tags? `<span class="tags">${spTag}${tags}</span>`:''}
-      ${why? `<span class="errline" title="${esc(why)}">${esc(why)}</span>`:''}
-    </button>
-    <button class="cfg-btn" data-act="cfg" title="Cài đặt riêng máy #${i.idx}" aria-label="Cài đặt riêng máy #${i.idx}">${ico('sliders','sm')}</button></div>`;
+      <span class="tags"><span class="badge ${stCls}"><span class="dot ${stCls}"></span>${stText}</span>${spTag}${tags}${why? `<span class="erri" role="img" title="${esc(why)}" aria-label="${esc(why)}">${ico('alert','sm')}</span>`:''}</span>
+    </button></div>`;
 }
 
 // ===== chi tiet 1 may =====
@@ -871,59 +1187,69 @@ function progOf(i){
 }
 function progCards(i){
   const P = progOf(i);
-  const card = (tone, icon, title, v, s, at) => `<div class="pc t-${tone}"><div class="k">${ico(icon,'sm')}${title}</div><div class="v">${v}</div><div class="s">${s}</div>${oldTag(at)}</div>`;
-  // xay dung
-  const B = P.build, b = P.b;
-  const bs = (b? `Thợ xây: <b class="mono">${b.busy}</b> bận / <b class="mono">${b.max}</b>` : 'Chưa đọc số thợ xây')
-    + (B.list && B.list.length>1 ? `<br>Hàng chờ: ${B.list.map(x => cdn(x)).join(' · ')}` : '')
-    + (P.qBusy ? `<br>NV chính bận tới ${hhmm(P.qBusy)}${i.mainquest_busy_why? ' ('+esc(i.mainquest_busy_why)+')':''}` : '');
-  const build = card(B.tone, 'hammer', 'Xây dựng',
-    B.main ? cdn(B.main) : B.idle ? 'Đang rảnh' : 'Chưa rõ',
-    B.main ? `Xong lúc <b>${hhmm(B.main)}</b><br>${bs}` : B.idle ? `Không có công trình đang xây<br>${bs}` : `Không thấy thanh tiến độ trên thành phố<br>${bs}`,
-    i.shield && i.shield.at);
-  // nghien cuu
-  const R = P.res;
-  const research = card(R.tone, 'flask', 'Nghiên cứu',
-    R.until ? cdn(R.until) : R.idle ? 'Đang rảnh' : R.locked ? 'Chưa mở' : 'Chưa rõ',
-    R.until ? `${R.name? '<b>'+esc(R.name)+'</b><br>' : ''}Xong lúc <b>${hhmm(R.until)}</b>`
-      : R.idle ? 'Hàng nghiên cứu trống — bước Nghiên cứu sẽ chọn node tiếp theo'
-      : R.locked ? `Viện nghiên cứu mở từ nhà chính cấp 8 (đang ${i.hq_level})` : 'Bot chưa đọc được hàng nghiên cứu', R.at);
+  const tip = parts => esc(parts.filter(Boolean).join('\n'));
+  const dots = (n, max) => max? `<span class="dots">${Array.from({length:Math.min(max,6)},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><span class="mono">${n}/${max}</span>` : '';
+  const card = (tone, icon, title, v, when, foot, t, at) => `<div class="pc t-${tone}" title="${t}"><span class="sq">${ico(icon)}</span>
+    <div class="pm"><div class="k">${title}</div><div class="v">${v}</div></div>
+    <div class="pr"><span class="mono">${when||'–'}</span><span class="pf">${at && now()-at>6*3600? '<em>số liệu cũ</em>' : foot||''}</span></div></div>`;
+  const read = at => at? `Đo lúc ${clock(at)} (${ago(at)})` : '';
   // khien
   const S_ = P.shield;
   const shield = card(S_.tone, 'shield', 'Khiên',
-    S_.on ? (S_.until ? cdn(S_.until, 'hết khiên') : 'Đang bảo hộ') : S_.off ? 'Chưa bảo hộ' : 'Chưa rõ',
-    (S_.on && S_.until ? `Hết lúc <b>${hhmm(S_.until)}</b>` : S_.off ? 'Hiệp ước hòa bình 8h miễn phí cần 1h chuẩn bị' : S_.on ? 'Đang có khiên' : 'Bot chưa đọc được trạng thái khiên')
-      + (S_.attack ? `<br><span style="color:var(--bad)">Bị tấn công lúc ${clock(S_.attack)}</span>` : '')
-      + (i.last_defense ? `<br>Lần bật gần nhất ${clock(i.last_defense.t)}: ${esc(i.last_defense.shield)}` : ''), S_.at);
+    S_.on? (S_.until? cdn(S_.until, 'hết khiên') : 'Đang bảo hộ') : S_.off? 'Chưa bảo hộ' : 'Chưa rõ',
+    S_.until? clock(S_.until) : '', S_.attack? '<em>bị tấn công</em>' : '',
+    tip([S_.off? 'Hiệp ước hòa bình 8h miễn phí cần 1h chuẩn bị' : '', S_.attack? 'Bị tấn công lúc '+clock(S_.attack) : '',
+      i.last_defense? `Lần bật gần nhất ${clock(i.last_defense.t)}: ${i.last_defense.shield}` : '', read(S_.at)]), S_.at);
+  // xay dung
+  const B = P.build, b = P.b;
+  const build = card(B.tone, 'hammer', 'Xây dựng', B.main? cdn(B.main, 'chờ ghé') : B.idle? 'Đang rảnh' : 'Chưa rõ',
+    B.main? clock(B.main) : '', b? dots(b.busy, b.max) : '',
+    tip([b? `Thợ xây: ${b.busy} bận / ${b.max}` : 'Chưa đọc số thợ xây', B.list && B.list.length>1? 'Hàng chờ: '+B.list.map(clock).join(' · ') : '',
+      P.qBusy? `NV chính bận tới ${clock(P.qBusy)}${i.mainquest_busy_why? ' ('+i.mainquest_busy_why+')':''}` : '', read(i.shield && i.shield.at)]), i.shield && i.shield.at);
+  // nghien cuu
+  const R = P.res;
+  const research = card(R.tone, 'flask', 'Nghiên cứu', R.until? cdn(R.until, 'chờ ghé') : R.idle? 'Đang rảnh' : R.locked? 'Chưa mở' : 'Chưa rõ',
+    R.until? clock(R.until) : '', R.name? `<span class="rn">${esc(R.name)}</span>` : '',
+    tip([R.name, R.idle? 'Hàng nghiên cứu trống' : '', R.locked? `Viện nghiên cứu mở từ nhà chính cấp 8 (đang ${i.hq_level})` : '', read(R.at)]), R.at);
   // thu thap
   const G = P.gather, c = G.cnt;
   const parts = [c.marching && c.marching+' đang đi', c.gathering && c.gathering+' thu thập', c.returning && c.returning+' đang về'].filter(Boolean).join(' · ');
-  const gather = card(G.tone, 'truck', 'Thu thập',
-    G.next ? cdn(G.next[0]) : G.tone==='wait' ? 'Còn đội rảnh' : 'Không có đội',
-    `Hành quân <b class="mono">${G.used}/${G.total ?? '?'}</b>${parts? ' · '+parts : ''}`
-      + (G.next ? `<br>Sắp tới: <b>${G.next[1]}</b> lúc ${clock(G.next[0])}` : '')
-      + (G.visit ? `<br>Hẹn ghé <b>${clock(G.visit.at)}</b> đọc giờ thu thập` : ''), i.resources_at);
+  const gather = card(G.tone, 'truck', 'Thu thập', G.next? cdn(G.next[0], 'chờ ghé') : G.tone==='wait'? 'Còn đội rảnh' : 'Không có đội',
+    G.next? clock(G.next[0]) : '', dots(G.used, G.total),
+    tip([parts, G.next? `Sắp tới: ${G.next[1]} lúc ${clock(G.next[0])}` : '', G.visit? `Hẹn ghé ${clock(G.visit.at)} đọc giờ thu thập` : '', read(i.resources_at)]), i.resources_at);
   return shield + build + research + gather;
 }
 // o gon cho bang tong hop
+let ovwF = 'all';
+const OVW_F = {all:['Tất cả', () => true], run:['Đang chạy', i => isRunning(i)], shield:['Có khiên', i => !!progOf(i).shield.on],
+  due:['Đến lượt', i => !!(i.enabled && i.next_visit && i.next_visit <= now() && !isRunning(i))]};
 function ovwHTML(){
   const cell = (tone, a, b) => `<div class="cell t-${tone}"><span class="a">${a}</span>${b? `<span class="b">${b}</span>`:''}</div>`;
-  const rows = S.instances.map(i => {
+  const q = $('#ovwq').value.trim().toLowerCase();
+  const list = S.instances.filter(OVW_F[ovwF][1]).filter(i => !q || ('#'+i.idx+' '+i.code+' '+i.nick+' s'+i.server).toLowerCase().includes(q));
+  if (!list.length) return '<div class="pb empty">Không có máy nào khớp.</div>';
+  const nextIdx = (S.instances.filter(i => i.enabled && i.next_visit && !isRunning(i)).sort((a,b)=>a.next_visit-b.next_visit)[0]||{}).idx;
+  const row = i => {
     const P = progOf(i), B = P.build, R = P.res, Sh = P.shield, G = P.gather;
     const [stText, stCls] = instStatus(i);
-    return `<tr>
-      <td><div class="who"><a href="#may/${i.idx}">#${i.idx} ${esc(i.name||'')}</a><span class="badge ${stCls}" style="align-self:flex-start"><span class="dot ${stCls}"></span>${stText}${i.step && ['running','starting'].includes(i.status)? ' · '+esc(lab(i.step)):''}</span></div></td>
-      <td data-l="Xây dựng">${B.main ? cell(B.tone, cdn(B.main), 'xong '+hhmm(B.main)+(B.list.length>1? ' · +'+(B.list.length-1)+' hàng':'')) : B.idle ? cell('ok','Rảnh','không có công trình') : cell('na','Chưa rõ','không thấy thanh tiến độ')}</td>
+    const running = isRunning(i), due = i.idx===nextIdx;
+    return `<tr class="${i.main?'r-main ':''}${running? 'r-run' : due? 'r-due' : ''}">
+      <td><div class="who"><a href="#may/${i.idx}" title="${idTitle(i)}">${esc(i.nick)}</a><span class="badge ${stCls}" style="align-self:flex-start"><span class="dot ${stCls}"></span>${stText}${i.step && running? ' · '+esc(lab(i.step)):''}</span></div></td>
+      <td data-l="Xây dựng">${B.main ? cell(B.tone, cdn(B.main,'xong · chờ ghé'), 'xong '+hhmm(B.main)+(B.list.length>1? ' · +'+(B.list.length-1)+' hàng':'')) : B.idle ? cell('ok','Rảnh','không có công trình') : cell('na','Chưa rõ','không thấy thanh tiến độ')}</td>
       <td data-l="Nghiên cứu">${R.until ? cell(R.tone, cdn(R.until), (R.name? esc(R.name)+' · ':'')+'xong '+hhmm(R.until)) : R.idle ? cell('wait','Đang rảnh','hàng nghiên cứu trống') : R.locked ? cell('na','Chưa mở','cần nhà chính 8 (đang '+i.hq_level+')') : cell('na','Chưa rõ','')}</td>
       <td data-l="Khiên">${Sh.on ? cell('ok', Sh.until? cdn(Sh.until,'hết khiên') : 'Đang bảo hộ', Sh.until? 'hết '+hhmm(Sh.until):'') : Sh.off ? cell('wait','Chưa bảo hộ','') : cell('na','Chưa rõ','')}${Sh.attack? `<div class="cell t-bad"><span class="a">Bị tấn công ${clock(Sh.attack)}</span></div>`:''}</td>
       <td data-l="Thu thập">${G.next ? cell(G.tone, cdn(G.next[0]), G.next[1]+' · '+G.used+'/'+(G.total??'?')+' đội') : cell(G.tone, G.used+'/'+(G.total??'?')+' đội', G.tone==='wait'? 'còn đội rảnh' : 'không có đội ngoài thành')}</td>
       <td data-l="Ghé tiếp">${i.enabled && i.next_visit ? cell('run', until(i.next_visit), esc((i.next_why||'').split(';')[0])) : cell('na', i.enabled? '–':'Tắt auto','')}</td>
-    </tr>`; }).join('');
+    </tr>`; };
+  const rows = bySrv(list, t => `<tr class="srv-r"><td colspan="6">${t}</td></tr>`, row);
   return `<table class="ovw"><thead><tr><th>Máy</th><th>${ico('hammer','sm')} Xây dựng</th><th>${ico('flask','sm')} Nghiên cứu</th><th>${ico('shield','sm')} Khiên</th><th>${ico('truck','sm')} Thu thập</th><th>${ico('cal','sm')} Ghé tiếp</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function ovwTabs(){
+  return Object.entries(OVW_F).map(([k,[label,fn]]) => `<button data-f="${k}" aria-pressed="${k===ovwF}">${label} (${S.instances.filter(fn).length})</button>`).join('');
 }
 
 function detailHTML(i){
-  if (!i) return `<div class="panel pb empty">Chọn một máy ở danh sách bên trái.</div>`;
+  if (!i) return `<div class="panel pb empty">Chọn một máy ở danh sách bên trên.</div>`;
   const [stText, stCls] = instStatus(i), r = i.resources||{};
   const run = ['running','starting'].includes(i.status);
   const ms = i.marches||[];
@@ -933,75 +1259,113 @@ function detailHTML(i){
      `<button class="btn sm" data-act="unbackoff" data-step="${esc(b.step)}">Bỏ tạm dừng</button>`]));
   if (i.mainquest_need_power) alerts.push(['','pause', `NV chính chờ lực chiến ≥ <b class="mono">${fmtN(i.mainquest_need_power)}</b> (hiện ${fmtN(r.power)} · ${esc(i.mainquest_block_reason||'')})`]);
   if (i.tutorial_wait_until && i.tutorial_wait_until > now()) alerts.push(['','pause', `Tân thủ chờ tới ${clock(i.tutorial_wait_until)}${i.tutorial_need_power? ' (cần lực chiến '+fmtN(i.tutorial_need_power)+')':''}`]);
-  if (i.last_defense && now() - i.last_defense.t < 86400) alerts.push(['wait','shield', `Phòng thủ lúc ${clock(i.last_defense.t)}: ${esc(i.last_defense.shield)}`]);
-  const sp = i.siphon||{}, sl = i.siphon_last;
-  if (sp.phase) alerts.push(['wait','shield', `${esc(SIPHON_PHASE[sp.phase]||sp.phase)}${sp.base? ' · căn cứ <b class="mono">X:'+sp.base[0]+' Y:'+sp.base[1]+'</b>' : ''}`]);
-  if (sp.farm && sl) alerts.push(['','truck', `Hút tài nguyên lần cuối ${clock(sl.t)}: ${esc(SIPHON_TXT[sl.result]||sl.result)} · ${sl.legions||0} quân đoàn cắm trại · ${sl.bag||0} lần dùng gói${sl.base? ' · căn cứ X:'+sl.base[0]+' Y:'+sl.base[1] : ''}`]);
+  // thong tin phu thanh cac the nho o dau, chi tiet xem khi re chuot
+  const chip = (cls, icon, text, t) => `<span class="chip ${cls}"${t? ` title="${esc(t)}"`:''}>${ico(icon,'sm')}${text}</span>`;
+  const sp = i.siphon||{}, sl = i.siphon_last, pf = i.profile||{};
   const gems = i.gems_spent ? (Object.values(i.gems_spent)[0]||0) : 0;
+  const idle = i.march_total!=null? Math.max(0, i.march_total-(i.march_used||0)) : 0;
+  const chips = [
+    i.server? chip('', 'flag', `S${i.server}${pf.name? ' · '+esc((pf.ally? '['+pf.ally+'] ':'')+pf.name):''}`, srvTitle(i)) : '',
+    chip('good', 'bank', fmtN(r.power), 'Lực chiến'),
+    `<span class="badge ${stCls}"><span class="dot ${stCls}"></span>${stText}${run && i.step? ' · '+esc(lab(i.step)):''}</span>`,
+    chip('', 'hist', ago(i.last_run)+(i.watchdog_restarts? ' · WD '+i.watchdog_restarts:''), 'Chạy lần cuối'+(i.watchdog_restarts? ' · số lần watchdog khởi động lại game':'')),
+    i.smart && i.next_visit? chip('info', 'cal', until(i.next_visit), 'Ghé tiếp '+clock(i.next_visit)+(i.next_why? '\nLý do: '+i.next_why:'')) : '',
+    idle? chip('warn', 'truck', idle+' đội rảnh') : '',
+    gems? chip('', 'gem', gems, 'Kim cương đã tiêu hôm nay') : '',
+    sp.phase? chip('warn', 'truck', esc(SIPHON_PHASE[sp.phase]||sp.phase), sp.base? `Căn cứ X:${sp.base[0]} Y:${sp.base[1]}` : '') : '',
+    sp.farm && sl? chip('', 'truck', 'Hút TN lần cuối', `${clock(sl.t)}: ${SIPHON_TXT[sl.result]||sl.result} · ${sl.legions||0} quân đoàn đã gửi · ${sl.bag||0} lần dùng gói${sl.gems? ' · đã tiêu '+sl.gems.toLocaleString('vi-VN')+' kim cương':''}${sl.base? ' · căn cứ X:'+sl.base[0]+' Y:'+sl.base[1]:''}`) : '',
+    i.last_defense && now()-i.last_defense.t < 86400? chip('warn', 'shield', 'Phòng thủ', `${clock(i.last_defense.t)}: ${i.last_defense.shield}`) : '',
+  ].join('');
   const st = i.stats||{};
   const cur = run ? parentOf(i.step) : null;
   const keys = S.modules.map(([k]) => k);
+  const SHORT = {warday:'Chiến tranh', shield:'Khiên sớm', teams:'Tạo đội', play:'Lối chơi', heal:'Chữa thương', upgrade:'Xây dựng', expand:'Mở rộng', gather:'Gửi quân'};
   const modRow = k => { const l = lab(k), n = keys.indexOf(k), obs = k==='observe';
     return `<div class="mod ${obs||i.modules[k]?'':'dis'} ${cur===k?'cur':''}">
-      <span class="n">${obs? '∞' : n+1}</span>
-      <span class="lb">${cur===k? ico('zap','sm') : ''}<span>${l}</span>${stepTag(i,k)}</span>
+      ${ico(cur===k? 'zap' : stepIco(k),'sm')}
+      <span class="lb" title="${esc(l)}">${obs? '∞' : (n+1)+'.'} ${SHORT[k]||l}</span>
+      ${k==='rebels'? stepTag(i,k) : ''}
       ${statHTML(statOf(st,k))}
-      ${obs? '<span style="width:34px"></span>' : `<label class="sw sm" title="${i.modules[k]?'Tắt':'Bật'} bước ${l}"><input type="checkbox" data-act="mod" data-mod="${k}" ${i.modules[k]?'checked':''} aria-label="Bước ${l}"><span></span></label>`}
+      ${obs? '<span class="tag" title="Luôn chạy cuối lượt">cuối</span>' : `<label class="sw sm" title="${i.modules[k]?'Tắt':'Bật'} bước ${l}"><input type="checkbox" data-act="mod" data-mod="${k}" ${i.modules[k]?'checked':''} aria-label="Bước ${l}"><span></span></label>`}
     </div>`; };
-  const modRows = phased([...keys, 'observe']).map(([t,ks]) => `<div class="ph">${t}</div>` + ks.map(modRow).join('')).join('');
+  const modRows = [...keys, 'observe'].map(modRow).join('');
+  const nMod = keys.filter(k => i.modules[k]).length;
   const gv = gatherVisit(i);
+  const nextRead = gv? gv.at : i.next_visit;
+  const ld = i.last_dispatch;
+  const ldTip = ld? `Lần gửi gần nhất: ${RES[ld.type]||ld.type} Lv.${ld.level} · mỏ ${fmtN(ld.amount)} · chở ${fmtN(ld.load)} · ${ago(ld.t)}` : '';
+  const chipRes = (key, icon, label) => `<div class="r-${key}"><span class="sq">${ico(icon,'sm')}</span><span>${label}</span><b>${fmtN(r[key])}</b></div>`;
 
-  return `<div class="panel">
+  return `<div class="panel det">
     <div class="dh">
-      <h1><span class="idx" style="font-size:15px">#${i.idx}</span>${esc(i.name||('Instance '+i.idx))}</h1>
-      <span class="badge ${stCls}"><span class="dot ${stCls}"></span>${stText}${run && i.step? ' · '+esc(lab(i.step)):''}</span>
+      <span class="ava" title="Nhà chính">${ico('medal')}${i.hq_level? `<b>${i.hq_level}</b>`:''}</span>
+      <h1 title="${idTitle(i)}">${esc(i.nick)}</h1>
+      <div class="chips">${chips}</div>
       <span class="spacer"></span>
-      <button class="btn warn" data-act="shield" title="Bật máy và bật khiên ngay (theo tuỳ chọn Khiên &amp; kim cương)">${ico('shield')}Bật khiên</button>
-      <button class="btn" data-act="run" ${run?'disabled':''} title="Đưa máy này lên đầu hàng đợi, chạy ngay khi có chỗ trống">${ico('zap')}Đưa lên ưu tiên</button>
+      <button class="btn sm warn" data-act="shield" title="Bật máy và bật khiên ngay (theo tuỳ chọn Khiên &amp; kim cương)">${ico('shield','sm')}Bật khiên</button>
+      <button class="btn sm" data-act="run" ${run?'disabled':''} title="Đưa máy này lên đầu hàng đợi, chạy ngay khi có chỗ trống">${ico('zap','sm')}Ưu tiên</button>
     </div>
-    <div class="meta">
-      <span>${ico('hist','sm')}Chạy lần cuối: ${ago(i.last_run)}</span>
-      ${i.smart && i.next_visit? `<span title="${esc(i.next_why||'')}">${ico('cal','sm')}Ghé tiếp: ${until(i.next_visit)}</span>`:''}
-      ${i.watchdog_restarts? `<span title="Số lần watchdog khởi động lại game">${ico('rotate','sm')}Watchdog: ${i.watchdog_restarts}</span>`:''}
-      ${gems? `<span>${ico('gem','sm')}Đã tiêu hôm nay: ${gems}</span>`:''}
-    </div>
-    ${i.smart && i.next_why? `<div class="meta faint" style="margin-top:-8px;font-size:12px">Lý do ghé: ${esc(i.next_why)}</div>`:''}
     ${alerts.length? `<div class="alerts">${alerts.map(([c,ic,t,a]) => `<div class="alert ${c}">${ico(ic)}<span>${t}</span>${a? `<span class="act">${a}</span>`:''}</div>`).join('')}</div>`:''}
-    <div class="prog" aria-label="Tiến độ xây dựng, nghiên cứu, khiên, thu thập">${progCards(i)}</div>
-  </div>
-  <div class="cols">
-    <div class="panel pb">
-      <div class="sub-h"><span>Tài nguyên</span><span class="faint">cập nhật ${ago(i.resources_at)}</span></div>
-      <div class="res">
-        <div class="hl"><span>Lực chiến</span><b>${fmtN(r.power)}</b></div>
-        <div><span>Kim loại</span><b>${fmtN(r.metal)}</b></div>
-        <div><span>Thực phẩm</span><b>${fmtN(r.food)}</b></div>
-        <div><span>Dầu mỏ</span><b>${fmtN(r.oil)}</b></div>
-        <div><span>Vàng</span><b>${fmtN(r.gold)}</b></div>
-        <div><span>Kim cương</span><b>${fmtN(r.gems)}</b></div>
-        <div><span>Hợp kim</span><b>${fmtN(r.alloy)}</b></div>
+    <div class="prog" aria-label="Tiến độ khiên, xây dựng, nghiên cứu, thu thập">${progCards(i)}</div>
+    <div class="cols">
+      <div class="box">
+        <div class="box-h">${ico('list','sm')}<b>Tài nguyên</b><span class="faint" title="Cập nhật lúc ${clock(i.resources_at)}">${ico('clock','sm')} ${ago(i.resources_at)}</span></div>
+        <div class="res">
+          ${chipRes('metal','metal','Kim loại')}${chipRes('food','food','Thực phẩm')}${chipRes('oil','oil','Dầu mỏ')}${chipRes('gold','coin','Vàng')}${chipRes('gems','gem','Kim cương')}${chipRes('alloy','alloy','Hợp kim')}
+        </div>
       </div>
-      <div class="sub-h"><span style="display:inline-flex;gap:6px;align-items:center">${ico('truck','sm')}Hành quân</span><span class="mono">${i.march_used??0} / ${i.march_total??'?'}</span></div>
-      <div class="marches">${ms.length? ms.map(marchHTML).join('') : '<div class="empty">Không có đội nào ngoài thành.</div>'}</div>
-      ${gv? `<div class="sched">${ico('cal','sm')}<span>Hẹn ghé đọc giờ thu thập lúc <b class="mono">${clock(gv.at)}</b> — đội cuối tới mỏ ${clock(gv.last)} + 1 phút. Giờ về = thu thập xong + thời gian đi của đội đó.</span></div>`:''}
-      ${i.last_dispatch? `<div class="faint" style="font-size:12px;margin-top:8px">Lần gửi gần nhất: ${RES[i.last_dispatch.type]||i.last_dispatch.type} Lv.${i.last_dispatch.level} · mỏ ${fmtN(i.last_dispatch.amount)} · chở ${fmtN(i.last_dispatch.load)} · ${ago(i.last_dispatch.t)}</div>`:''}
-    </div>
-    <div class="panel pb">
-      <div class="sub-h"><span>Các bước theo thứ tự chạy</span></div>
-      <div class="mods">${modRows}</div>
+      <div class="box">
+        <div class="box-h">${ico('truck','sm')}<b>Hành quân</b><span class="count-pill">${i.march_used??0}/${i.march_total??'?'} đội</span></div>
+        <div class="marches">${ms.length? ms.map(marchHTML).join('') : '<div class="empty">Không có đội nào ngoài thành.</div>'}</div>
+        ${nextRead? `<div class="sched" title="${esc(ldTip)}">${ico('clock','sm')}<span>Hẹn đọc kế tiếp</span><b class="mono">${clock(nextRead)}</b></div>`:''}
+      </div>
+      <div class="box">
+        <div class="box-h">${ico('sliders','sm')}<b>Options nhiệm vụ</b><span class="faint">${nMod}/${keys.length} bật</span></div>
+        <div class="mods">${modRows}</div>
+      </div>
     </div>
   </div>`;
 }
 
 // ===== bang thong ke =====
+let statPage = 0;
+const STAT_PER = 7;
+const statInsts = () => S.instances.filter(i => i.stats && Object.keys(i.stats).length);
 function statsHTML(){
   const rows = [...S.modules, ['observe','Quan sát']];
-  const insts = S.instances.filter(i => i.stats && Object.keys(i.stats).length);
-  if (!insts.length) return '<div class="pb empty">Chưa có số liệu — chạy 1 lượt để bắt đầu thống kê.</div>';
-  const used = rows.filter(([k]) => insts.some(i => statOf(i.stats,k)));
-  return `<table class="stats"><thead><tr><th>Bước</th>${insts.map(i=>`<th><a href="#may/${i.idx}" style="color:inherit">#${i.idx}<span class="who-name"> ${esc(i.name||'')}</span></a>${i.watchdog_restarts? ` <span title="số lần watchdog khởi động lại game" class="faint">↻${i.watchdog_restarts}</span>`:''}</th>`).join('')}</tr></thead><tbody>`
+  const all = statInsts();
+  if (!all.length) return '<div class="pb empty">Chưa có số liệu — chạy 1 lượt để bắt đầu thống kê.</div>';
+  const pages = statPages();
+  statPage = Math.min(statPage, pages.length - 1);
+  const insts = pages[statPage].list;
+  const used = rows.filter(([k]) => all.some(i => statOf(i.stats,k)));
+  return `<table class="stats"><thead><tr><th>Bước</th>${insts.map(i=>`<th class="${i.main?'th-main':''}"><a href="#may/${i.idx}" style="color:inherit" title="${idTitle(i)}">${esc(i.nick)}</a>${i.watchdog_restarts? ` <span title="số lần watchdog khởi động lại game" class="faint">· ${i.watchdog_restarts}</span>`:''}</th>`).join('')}</tr></thead><tbody>`
     + phased(used.map(([k]) => k)).map(([t,ks]) => `<tr class="phr"><td colspan="${insts.length+1}">${t}</td></tr>`
-      + ks.map(k => `<tr><td>${lab(k)}</td>${insts.map(i=>`<td>${statHTML(statOf(i.stats,k))}</td>`).join('')}</tr>`).join('')).join('') + '</tbody></table>';
+      + ks.map(k => `<tr><td>${ico(stepIco(k),'sm')} ${lab(k)}</td>${insts.map(i=>`<td>${statHTML(statOf(i.stats,k))}</td>`).join('')}</tr>`).join('')).join('') + '</tbody></table>';
+}
+function statPages(){
+  const all = statInsts(), out = [];
+  [...new Set(all.map(i => i.server||0))].forEach(s => {
+    const g = all.filter(i => (i.server||0)===s), n = Math.ceil(g.length/STAT_PER);
+    for (let p=0; p<n; p++) out.push({label:(s? 'S'+s : 'Chưa rõ') + (n>1? ` · ${p*STAT_PER+1}–${Math.min(g.length,(p+1)*STAT_PER)}` : ''), list:g.slice(p*STAT_PER, (p+1)*STAT_PER)});
+  });
+  return out;
+}
+function statPagesHTML(){
+  const pages = statPages();
+  return pages.length < 2? '' : pages.map((p,k) => `<button data-p="${k}" aria-pressed="${k===statPage}">${p.label}</button>`).join('');
+}
+// on dinh chung = ti le 'O' tren moi lich su; can chu y = buoc thap nhat
+function statSumHTML(){
+  const keys = [...S.modules.map(([k])=>k), 'observe'], by = {};
+  let ok = 0, tot = 0;
+  statInsts().forEach(i => keys.forEach(k => { const s = statOf(i.stats,k); if (!s || !s.hist) return;
+    const o = [...s.hist].filter(c=>c==='O').length; ok += o; tot += s.hist.length;
+    const b = by[k] || (by[k] = [0,0]); b[0] += o; b[1] += s.hist.length; }));
+  if (!tot) return '';
+  const low = Object.entries(by).sort((a,b) => a[1][0]/a[1][1] - b[1][0]/b[1][1])[0];
+  const pct = Math.round(low[1][0]*100/low[1][1]);
+  return `<span class="chip good">Ổn định chung: ${(ok*100/tot).toFixed(1)}%</span>` + (pct<95? `<span class="chip warn">Cần chú ý: ${esc(lab(low[0]))} (${pct}%)</span>` : '');
 }
 $('#legend').innerHTML = [['var(--accent)','ổn'],['var(--faint)','thiếu ảnh mẫu'],['var(--warn)','có ảnh lỗi'],['var(--bad)','lỗi'],['var(--purple)','kẹt → khởi động lại']]
   .map(([c,t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
@@ -1010,18 +1374,25 @@ $('#legend').innerHTML = [['var(--accent)','ổn'],['var(--faint)','thiếu ản
 // tuy chon rieng may (panel may): bat/tat hoac thu tu (gather.priority); own = may dang ghi de gia tri chung
 function orderBtns(o){
   const val = o.value||[], all = [...val, ...o.choices.map(c=>c[0]).filter(c=>!val.includes(c))], L = Object.fromEntries(o.choices);
-  return all.map(c=>`<button data-c="${c}" class="${val.includes(c)?'':'off'}" aria-pressed="${val.includes(c)}">${val.includes(c)? (val.indexOf(c)+1)+'. ':''}${L[c]}</button>`).join('');
+  return all.map(c=>`<button data-c="${c}" class="${val.includes(c)?'':'off'}" aria-pressed="${val.includes(c)}">${MINE_ICO[c]? ico(MINE_ICO[c],'sm')+' ':''}${val.includes(c)? (val.indexOf(c)+1)+'. ':''}${L[c]}</button>`).join('');
 }
 function ownOptHTML(o){
   const id = 'own_'+o.key.replace(/\W/g,'_');
-  if (o.type==='order') return `<div class="opt own wide"><label>${esc(o.label)} <span class="faint">${o.own? '· riêng máy này' : '· chưa đặt riêng'}</span></label>
+  if (o.type==='order') return `<div class="opt own wide"><label>${esc(o.label.replace(/^★\s*/,''))} <span class="faint">${o.own? '· riêng máy này' : '· chưa đặt riêng'}</span></label>
     <div class="order" data-own="${o.key}">${orderBtns(o)}</div>
     <span class="hint">Bấm: bật/tắt (bật lại = xuống cuối)${o.own? ` · <button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button>` : ''}</span></div>`;
-  if (o.type==='select') return `<div class="opt own wide"><label for="${id}">${esc(o.label)}</label>
+  if (o.type==='select') return `<div class="opt own wide"><label for="${id}">${esc(o.label.replace(/^★\s*/,''))}</label>
     <select id="${id}" data-own="${o.key}">${o.choices.map(([v,l])=>`<option value="${v}" ${String(v)===String(o.value)?'selected':''}>${esc(l)}</option>`).join('')}</select>
     ${o.own? `<span class="hint"><button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button></span>` : ''}</div>`;
-  return `<div class="opt own"><label for="${id}">${esc(o.label)}</label><label class="sw"><input id="${id}" type="checkbox" data-act="own" data-own="${o.key}" ${o.value?'checked':''}><span></span></label></div>`;
+  return `<div class="opt own"><label for="${id}">${esc(o.label.replace(/^★\s*/,''))}</label><label class="sw"><input id="${id}" type="checkbox" data-act="own" data-own="${o.key}" ${o.value?'checked':''}><span></span></label></div>`;
 }
+const OPT_ICO = {'gather.priority':'truck', 'rebels.daily_target':'target', 'rebels.join_mech_rally':'users', 'campaign.only_predicted_win':'swords',
+  'notify.intel_use_potions':'zap', 'notify.intel_max_potions':'medic', 'recruit.use_tickets':'gift', 'rewards.use_vip_items':'medal',
+  'defense.shield_on_attack':'shield', 'defense.shield_hours':'clock', 'defense.shield_buy_gems':'gem', 'defense.gem_cap_daily':'gem',
+  'defense.evacuate_troops':'truck', 'warday.mode':'swords', 'warday.buy_gems':'gem', 'warday.renew_before_min':'hist',
+  'schedule.mode':'brain', 'schedule.parallel':'devices', 'schedule.max_gap_min':'cal', 'schedule.gather_retry_min':'rotate', 'speed.wait_scale':'zap'};
+const GROUP_ICO = {'Quân & tài nguyên':'truck', 'Đánh trận':'swords', 'Dùng vật phẩm':'gift', 'Khiên & kim cương':'shield', 'Lịch chạy':'clock'};
+const MINE_ICO = {metal:'metal', food:'food', alloy:'alloy', oil:'oil'};
 function optHTML(o){
   const soon = (o.ready ? '' : '<span class="soon-tag">sắp có</span>')
     + (o.mixed ? '<span class="soon-tag" title="settings.json / config.yaml đang đặt hai khoá khác nhau; bật hoặc tắt sẽ ghi cả hai">đang bật một phần</span>' : '');
@@ -1035,7 +1406,7 @@ function optHTML(o){
   }
   else input = `<input id="${id}" type="number" data-key="${o.key}" data-type="${o.type}" value="${o.value??''}" min="${o.min??''}" max="${o.max??''}" step="${o.step||1}">`;
   const hint = o.hint ? `<small>${esc(o.hint)}</small>` : '';
-  return `<div class="opt ${o.ready?'':'soon'} ${o.type==='order'?'wide':''}" data-q="${esc((o.label+' '+(o.hint||'')+' '+o.key).toLowerCase())}"><label for="${id}">${esc(o.label)}${soon}${hint}</label>${input}</div>`;
+  return `<div class="opt ${o.ready?'':'soon'} ${o.type==='order'?'wide':''}" data-q="${esc((o.label+' '+(o.hint||'')+' '+o.key).toLowerCase())}">${ico(OPT_ICO[o.key]||'sliders','sm')}<label for="${id}">${esc(o.label)}${soon}${hint}</label>${input}</div>`;
 }
 // nhom gap/mo: dien thoai mac dinh gap het (chi thay ten nhom), man rong mo het; lua chon nho trong localStorage
 let ogOpen = {};
@@ -1043,8 +1414,17 @@ try { ogOpen = JSON.parse(localStorage.getItem('ogOpen')) || {}; } catch(e){}
 const groupOpen = name => name in ogOpen ? ogOpen[name] : !matchMedia('(max-width:640px)').matches;
 function renderOpts(){
   const box = $('#opts');
+  $('#optScope').textContent = `Áp dụng cho ${S.instances.length} máy · tự lưu`;
+  $('#optCount').textContent = `${S.options.reduce((a,g)=>a+g.items.length,0)} tuỳ chọn`;
   if (document.activeElement && box.contains(document.activeElement) && ['INPUT','SELECT'].includes(document.activeElement.tagName)) return;
-  put(box, S.options.map(g => `<details class="panel ogrp" data-group="${esc(g.group)}" ${groupOpen(g.group)?'open':''}><summary class="panel-h"><h2>${esc(g.group)}</h2><span class="n">${g.items.length} mục</span></summary>${g.items.map(optHTML).join('')}</details>`).join(''));
+  const card = g => `<details class="panel ogrp" data-group="${esc(g.group)}" ${groupOpen(g.group)?'open':''}><summary class="panel-h"><span class="sq">${ico(GROUP_ICO[g.group]||'sliders','sm')}</span><h2>${esc(g.group)}</h2><span class="n">${g.items.length} mục</span></summary><div class="opt-list">${g.items.map(optHTML).join('')}</div></details>`;
+  // cot theo thiet ke: nhom "Dung vat pham" nam duoi "Quan & tai nguyen"
+  const by = Object.fromEntries(S.options.map(g => [g.group, g]));
+  const want = [['Quân & tài nguyên','Dùng vật phẩm'], ['Đánh trận'], ['Khiên & kim cương'], ['Lịch chạy']];
+  const cols = want.map(c => c.map(n => by[n]).filter(Boolean));
+  const rest = S.options.filter(g => !want.flat().includes(g.group));
+  if (rest.length) cols[3].push(...rest);
+  put(box, cols.map(c => `<div class="ocol">${c.map(card).join('')}</div>`).join(''));
   filterOpts();
 }
 // gia tri trong settings.json ma web khong cho sua: van co hieu luc nen phai thay duoc
@@ -1053,14 +1433,16 @@ function renderHidden(){
   const show = v => esc(v===null||v===undefined ? '–' : typeof v==='object' ? JSON.stringify(v) : String(v));
   const opt = (r, v) => { const c = (r.choices||[]).find(x => x[0]===v); return c? `${esc(c[1])} - ${esc(String(v))}` : show(v); };
   const field = r => {
-    const a = `class="mono hidv" style="flex:1;min-width:110px" data-scope="${esc(String(r.scope))}" data-key="${esc(r.key)}" data-str="${typeof r.value==='string'?1:''}" aria-label="${esc(r.label||r.key)}"`;
+    const a = `class="mono hidv" data-scope="${esc(String(r.scope))}" data-key="${esc(r.key)}" data-str="${typeof r.value==='string'?1:''}" aria-label="${esc(r.label||r.key)}"`;
     if (!r.choices) return `<input ${a} value="${esc(typeof r.value==='object'? JSON.stringify(r.value) : String(r.value))}">`;
     const list = r.choices.some(x => x[0]===r.value)? r.choices : [[r.value, 'Đang lưu'], ...r.choices];
     return `<select ${a}>${list.map(x => `<option value="${esc(String(x[0]))}" ${x[0]===r.value?'selected':''}>${esc(x[1])} - ${esc(String(x[0]))}</option>`).join('')}</select>`;
   };
-  const edit = r => `<div style="display:flex;gap:6px;flex-wrap:wrap">${field(r)}<button type="button" class="btn" data-hid="save">Lưu</button><button type="button" class="btn" data-hid="del" title="Bỏ ghi đè, dùng lại config.yaml">Xoá</button></div>`;
-  put($('#optHidden'), !rows.length ? '' : `<details class="panel ogrp" data-group="_hidden" ${ogOpen._hidden?'open':''}><summary class="panel-h" style="flex-wrap:wrap"><h2>Đang đè từ data/settings.json</h2><span class="n">${rows.length} khoá</span></summary><div class="faint" style="font-size:12px;padding:6px 14px">Đang có hiệu lực · sửa rồi bấm Lưu, hoặc Xoá để dùng lại config.yaml</div>
-    <div class="tbl-wrap"><table class="stats"><thead><tr><th>Phạm vi</th><th>Tuỳ chọn</th><th>Đang dùng</th><th>config.yaml</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.scope==='global'? 'Chung' : '#'+r.scope}</td><td>${esc(r.label||r.key)}${r.label && r.label!==r.key? `<div class="faint mono" style="font-size:11px">${esc(r.key)}</div>` : ''}</td><td>${edit(r)}</td><td class="mono faint">${opt(r, r.default)}</td></tr>`).join('')}</tbody></table></div></details>`);
+  const row = r => `<div class="hrow"><span class="tag">${r.scope==='global'? 'Chung' : esc(nick(r.scope))}</span>
+    <span class="hk" title="config.yaml: ${opt(r, r.default)}">${esc(r.label||r.key)}${r.label && r.label!==r.key? `<small class="mono">${esc(r.key)}</small>` : ''}</span>
+    <span class="hf">${field(r)}<button type="button" class="btn sm primary" data-hid="save">Lưu</button><button type="button" class="btn sm danger" data-hid="del" title="Bỏ ghi đè, dùng lại config.yaml">Xoá</button></span>
+    <span class="faint mono hd">config.yaml: ${opt(r, r.default)}</span></div>`;
+  put($('#optHidden'), !rows.length ? '' : `<details class="panel ogrp" data-group="_hidden" ${ogOpen._hidden?'open':''}><summary class="panel-h"><span class="sq">${ico('list','sm')}</span><h2>Đang đè từ data/settings.json</h2><span class="chip info">${rows.length} khoá đang hiệu lực</span></summary>${rows.map(row).join('')}</details>`);
 }
 $('#optHidden').addEventListener('click', e => {
   const b = e.target.closest('[data-hid]'); if (!b) return;
@@ -1089,12 +1471,22 @@ document.addEventListener('click', e => {
 });
 
 // ===== nhat ky =====
-let logLv = 'all';
+let logLv = 'all', logCut = null;
+$('#logClear').onclick = () => { logCut = logCut? null : (LOG[LOG.length-1]||null); renderLog(); };
 function renderLog(){
   const box = $('#log'), q = $('#logq').value.trim().toLowerCase();
-  const lines = LOG.filter(x => (logLv==='all' || (logLv==='w' ? /WARNING|ERROR/.test(x) : /ERROR/.test(x))) && (!q || x.toLowerCase().includes(q)));
+  const from = logCut? LOG.lastIndexOf(logCut)+1 : 0;     // "Xoa man hinh": chi an dong cu
+  const lines = LOG.slice(from).filter(x => (logLv==='all' || (logLv==='w' ? /WARNING|ERROR/.test(x) : /ERROR/.test(x))) && (!q || (x+' '+x.replace(/\[#(\d+)\]/g, (m,n) => nick(n))).toLowerCase().includes(q)));
   const hl = s => q ? esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'), m => `<mark>${m}</mark>`) : esc(s);
-  put(box, lines.length ? lines.map(x => `<div class="${/ERROR/.test(x)?'e':/WARNING/.test(x)?'w':''}">${hl(x)}</div>`).join('') : '<span class="faint">Không có dòng nào khớp.</span>');
+  const line = x => {
+    const m = x.match(/^(\d\d:\d\d:\d\d)\s+([A-Z]+)\s+(?:\[#(\d+)\]\s+)?([\s\S]*)$/);
+    const tone = /ERROR/.test(x)?'e':/WARNING/.test(x)?'w':'';
+    if (!m) return `<div class="ll ${tone}"><span class="lm full">${hl(x)}</span></div>`;
+    return `<div class="ll ${tone}"><span class="lt">${m[1]}</span><span class="lv">${m[2]}</span><span class="li">${m[3]!=null? `<b title="#${m[3]}">${esc(nick(m[3]))}</b>`:''}</span><span class="lm">${hl(m[4])}</span></div>`;
+  };
+  put(box, lines.length ? lines.map(line).join('') : '<div class="pb faint">Không có dòng nào để hiện.</div>');
+  $('#logInfo').textContent = `${lines.length} dòng`;
+  $('#logClearTxt').textContent = logCut? 'Hiện lại' : 'Xoá màn hình';
   if ($('#logFollow').checked) box.scrollTop = box.scrollHeight;
 }
 $('#logLv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; logLv = b.dataset.lv;
@@ -1106,6 +1498,7 @@ function render(){
   const R = S.runner, alive = R.alive;
   const st = !alive ? ['Đã dừng','off'] : R.state==='waiting' ? ['Đang nghỉ','wait'] : R.state==='single' ? ['Chạy 1 máy','run'] : ['Đang chạy','run'];
   $('#rdot').className = 'dot ' + st[1]; $('#rtext').textContent = 'Vòng auto: ' + st[0];
+  $('.runner').classList.toggle('off', !alive);
   const nOn = S.instances.filter(i=>i.enabled).length;
   $('#rinfo').textContent = alive && R.state==='waiting' && R.next_cycle ? (R.cycle_min!=null ? `· vòng tới ${clock(R.next_cycle)}` : `· lần ghé tới ${clock(R.next_cycle)}`)
     : !alive ? `· bấm ▶ để chạy ${nOn} máy` : (R.since? `· từ ${ago(R.since)}` : '');
@@ -1122,10 +1515,12 @@ function render(){
   }
   if (tab==='may') {
     put($('#kpis'), kpisHTML());
-    put($('#ilist'), S.instances.map(rowHTML).join(''));
+    for (const [id, html] of [['#attn', attnHTML()], ['#running', runningHTML()]]) { put($(id), html); $(id).hidden = !html; }
+    $('#nOn').textContent = `${nOn}/${S.instances.length} bật`;
+    put($('#ilist'), bySrv(S.instances, t => `<div class="srv-h">${t}</div>`, rowHTML));
     put($('#detail'), detailHTML(S.instances.find(i=>i.idx===sel)));
-  } else if (tab==='tientrinh') put($('#ovw'), ovwHTML());
-  else if (tab==='thongke') put($('#stats'), statsHTML());
+  } else if (tab==='tientrinh') { put($('#ovwF'), ovwTabs()); put($('#ovw'), ovwHTML()); }
+  else if (tab==='thongke') { put($('#stats'), statsHTML()); put($('#statPages'), statPagesHTML()); put($('#statSum'), statSumHTML()); }
   else if (tab==='tuychon') { renderOpts(); renderHidden(); }
   else if (tab==='nhatky') renderLog();
   renderOwn();
@@ -1136,15 +1531,38 @@ let ownIdx = null;
 function renderOwn(){
   if (!$('#ownDlg').open) return;
   const i = S.instances.find(x=>x.idx===ownIdx); if (!i) return $('#ownDlg').close();
-  $('#ownT').textContent = `Cài đặt riêng · #${i.idx} ${i.name||''}`;
+  $('#ownT').textContent = `Cài đặt riêng · ${i.nick}`;
   put($('#ownB'), (i.options||[]).map(ownOptHTML).join('') || '<div class="empty">Máy này không có tuỳ chọn riêng.</div>');
 }
 function openOwn(idx){ ownIdx = idx; $('#ownB')._h = null; $('#ownDlg').showModal(); renderOwn(); }
 function tick(){ document.querySelectorAll('[data-at]').forEach(el => { const s = el.dataset.at - now(); el.textContent = isNaN(s) ? '–' : s<=0 && el.dataset.done ? el.dataset.done : left(s); }); }
 
+// ten hien thi = ten nhan vat trong game (chua doc duoc thi ma kho); thu tu = theo may chu, tai khoan chinh len dau nhom
+function prepare(){
+  const seen = {};
+  S.instances.forEach(i => {
+    const [code, vm] = (i.name||'').split(' · máy #');
+    i.code = code || ('#'+i.idx); i.vmNo = vm ?? null;
+    i.nick = ((i.profile||{}).name||'').replace(/[\s\-–—_.|]+$/,'').trim() || i.code;
+    if (i.server) i.nick = '[S'+i.server+'] '+i.nick;
+    seen[i.nick] = (seen[i.nick]||0) + 1;
+  });
+  S.instances.forEach(i => { if (seen[i.nick] > 1) i.nick += ' ('+i.code+')'; });
+  const order = [...new Set(S.instances.map(i => i.server||0))];
+  S.instances.sort((a,b) => order.indexOf(a.server||0) - order.indexOf(b.server||0) || (b.main?1:0) - (a.main?1:0));
+}
+const nick = idx => ((S && S.instances.find(i => i.idx===+idx))||{}).nick || '#'+idx;
+const idTitle = i => esc('#'+i.idx+' · '+i.code+(i.vmNo!=null? ' · đang trên máy LDPlayer #'+i.vmNo : ''));
+function srvHead(list, i){
+  const g = list.filter(x => (x.server||0)===(i.server||0)), name = g.map(x => (x.profile||{}).server_name).find(Boolean);
+  return `${i.server? 'Máy chủ S'+i.server : 'Chưa rõ máy chủ'}${name? ' · '+esc(name):''} <b>${g.length}</b>`;
+}
+// chen dong tieu de truoc tai khoan dau tien cua moi may chu
+const bySrv = (list, head, item) => list.map((i, k) => (!k || (list[k-1].server||0)!==(i.server||0) ? head(srvHead(list, i)) : '') + item(i)).join('');
+
 async function load(){
   try {
-    const r = await fetch('/api/state'); S = await r.json(); skew = S.now - Date.now()/1000;
+    const r = await fetch('/api/state'); S = await r.json(); skew = S.now - Date.now()/1000; prepare();
     LOG = (await (await fetch('/api/logs?n=400')).json()).lines;
     $('#offline').classList.remove('show'); render();
   } catch(e) { $('#offline').classList.add('show'); $('#rtext').textContent = 'Mất kết nối bot'; $('#rdot').className='dot err'; }
@@ -1156,18 +1574,20 @@ function vmHTML(){
   const sel = [...vmSel].sort((a,b)=>a-b), busy = VM.locked ? 'disabled' : '';
   const rows = VM.vms.map(v => {
     const bad = [v.display_ok===false && 'màn hình chưa đúng 540×960', v.adb_ok===false && 'chưa bật ADB', v.root===false && 'chưa bật root'].filter(Boolean);
-    const held = VM.holding[v.vm];
-    return `<div class="vmrow"><input type="checkbox" id="vm${v.vm}" data-vm="${v.vm}" ${vmSel.has(v.vm)?'checked':''} ${busy} aria-label="Máy #${v.vm} chạy tài khoản">
-      <div class="m"><label for="vm${v.vm}"><b>#${v.vm}</b> ${esc(v.name)}</label> <span class="faint">· ${v.running?'đang bật':'đang tắt'}</span>
-        <small class="${bad.length?'bad':''}">${bad.length? '⚠ '+bad.join(' · ') : v.root===null ? 'Không đọc được cấu hình' : '✓ màn hình, ADB, root đúng'}</small>
-        <small>${held!=null? 'Đang giữ tài khoản #'+held : 'Chưa giữ tài khoản nào'}</small></div>
-      ${bad.length && !v.running ? `<button class="btn" data-fix="${v.vm}" ${busy}>Chỉnh cho đúng</button>` : ''}
-      <button class="btn" data-copy="${v.vm}" title="Tạo máy mới giống máy này" ${busy}>Chép</button></div>`;
+    const held = VM.holding[v.vm], on = vmSel.has(v.vm);
+    return `<div class="vmrow ${on? 'on':''}">
+      <div class="vh"><span class="vtag">#${v.vm}</span><b>${esc(v.name)}</b><span class="chip ${v.running? 'info':''}">${v.running?'Đang bật':'Đang tắt'}</span></div>
+      <small class="${bad.length?'bad':'ok'}">${bad.length? '⚠ '+bad.join(' · ') : v.root===null ? 'Không đọc được cấu hình' : '✓ màn hình, ADB, root đúng'}</small>
+      <small>${held!=null? 'Đang giữ tài khoản '+esc(nick(held)) : 'Chưa giữ tài khoản nào'}</small>
+      <label class="vuse" for="vm${v.vm}">Chạy tài khoản<span class="sw sm"><input type="checkbox" id="vm${v.vm}" data-vm="${v.vm}" ${on?'checked':''} ${busy} aria-label="Máy #${v.vm} chạy tài khoản"><span></span></span></label>
+      <div class="vact">${bad.length && !v.running ? `<button class="btn sm" data-fix="${v.vm}" ${busy}>Chỉnh cho đúng</button>` : ''}
+      <button class="btn sm" data-copy="${v.vm}" title="Tạo máy mới giống máy này" ${busy}>Chép máy</button></div></div>`;
   }).join('');
-  return `${VM.locked? `<p class="cell t-wait" style="margin:0 0 8px">${esc(VM.locked)}</p>` : ''}
-    <p class="faint" style="margin:0 0 8px">Tick máy dùng để chạy tài khoản. ${VM.accounts.length} tài khoản tự chia vào máy đang rảnh, không gắn cố định máy nào. Muốn thêm máy: bấm <b>Chép</b> ở một máy đang dùng (bản chép có sẵn game, root, cấu hình).
-    Đang chạy cùng lúc tối đa <b>${VM.parallel}</b> · ổ đĩa LDPlayer còn <b>${VM.free_gb ?? '?'} GB</b>.</p>${rows}
-    <label style="display:flex;gap:8px;align-items:center;padding-top:10px;border-top:1px solid var(--line)"><input type="checkbox" id="vmPar" ${vmPar?'checked':''} ${busy}> Đặt "Số máy chạy cùng lúc" = ${sel.length}</label>`;
+  return `${VM.locked? `<div class="note-box warn">${ico('warn','sm')}<span>${esc(VM.locked)}</span></div>` : ''}
+    <div class="vmstat"><span class="chip good">${sel.length}/${VM.vms.length} máy chạy tài khoản</span><span class="chip">Cùng lúc tối đa ${VM.parallel}</span><span class="chip">${VM.accounts.length} tài khoản</span><span class="chip">Ổ đĩa còn ${VM.free_gb ?? '?'} GB</span></div>
+    <div class="vmgrid">${rows}</div>
+    <p class="faint" style="margin:10px 0">Tài khoản tự chia vào máy đang rảnh, không gắn cố định máy nào. Muốn thêm máy: bấm <b>Chép máy</b> ở một máy đang dùng (bản chép có sẵn game, root, cấu hình).</p>
+    <label class="vmpar"><input type="checkbox" id="vmPar" ${vmPar?'checked':''} ${busy}> Đặt "Số máy chạy cùng lúc" = ${sel.length}</label>`;
 }
 function drawVm(){ $('#vmB').innerHTML = vmHTML(); $('#vmSave').disabled = !!VM.locked || !vmSel.size; }
 function setVm(v){ VM = v; vmSel = new Set(v.hosts.filter(h => v.vms.some(x=>x.vm===h))); drawVm(); }
@@ -1177,6 +1597,10 @@ $('#btnVms').onclick = async () => {
   catch(e){ $('#vmB').textContent = 'Không đọc được: '+e.message; }
 };
 $('#vmX').onclick = () => $('#vmDlg').close();
+$('#askB').addEventListener('click', e => {
+  const b = e.target.closest('[data-all]'); if (!b) return;
+  b.parentElement.nextElementSibling.querySelectorAll('input[type=checkbox]').forEach(x => x.checked = !!b.dataset.all);
+});
 $('#vmB').addEventListener('change', e => {
   if (e.target.id==='vmPar') { vmPar = e.target.checked; return; }
   const vm = +e.target.dataset.vm; if (e.target.checked) vmSel.add(vm); else vmSel.delete(vm); drawVm();
@@ -1206,7 +1630,7 @@ $('#ilist').addEventListener('click', e => {
 $('#ilist').addEventListener('change', e => {
   const b = e.target; if (b.dataset.act!=='enable') return;
   const idx = +b.closest('.irow').dataset.idx;
-  act(() => post(`/api/instance/${idx}/enable`, {enabled: b.checked}), `Máy #${idx}: ${b.checked? 'đã đưa vào' : 'đã bỏ khỏi'} vòng auto`);
+  act(() => post(`/api/instance/${idx}/enable`, {enabled: b.checked}), `${nick(idx)}: ${b.checked? 'đã đưa vào' : 'đã bỏ khỏi'} vòng auto`);
 });
 const SIPHON_PHASE = {go:'Hút tài nguyên: chờ đăng nhập gửi quân ra', out:'Đang hút tài nguyên: quân đã ra, máy tạm dừng vòng lặp, không bật khiên',
   back:'Hút tài nguyên: chờ đăng nhập thu quân về'};
@@ -1214,13 +1638,18 @@ const SIPHON_PHASE = {go:'Hút tài nguyên: chờ đăng nhập gửi quân ra'
 const siphonList = () => S.instances.filter(i => (i.siphon||{}).phase && i.siphon.phase !== 'back');
 $('#btnSiphon').onclick = async e => {
   const b = e.currentTarget, on = siphonList();
-  const chk = (list, checked) => list.map(i => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" name="sph" value="${i.idx}" ${checked?'checked':''}> <b>#${i.idx}</b> ${esc(i.name||'')}${i.siphon_last && i.siphon_last.result && i.siphon_last.result!=='ok' ? ' <span class="faint">· lần trước: '+esc(SIPHON_TXT[i.siphon_last.result]||i.siphon_last.result)+'</span>' : ''}</label>`).join('');
+  const SPH_RES = [['metal','metal','Kim loại'], ['food','food','Thực phẩm'], ['alloy','alloy','Hợp kim'], ['oil','oil','Dầu'], ['gems','gem','Kim cương']];
+  const chk = (list, checked) => `<div class="pick-bar"><span class="faint">${list.length} máy</span><span class="spacer"></span><button type="button" class="btn sm ghost" data-all="1">Chọn tất cả</button><button type="button" class="btn sm ghost" data-all="">Bỏ chọn</button></div>
+    <div class="picks">${bySrv(list, t => `<div class="srv-h">${t}</div>`, i => { const r = i.resources||{}, last = i.siphon_last && i.siphon_last.result;
+      return `<label class="pick swi"><span class="pm"><b title="${idTitle(i)}">${esc(i.nick)}</b><span class="rchips">${SPH_RES.filter(([k]) => r[k]!=null).map(([k,ic,t]) => `<span class="rc r-${k}" title="${t}">${ico(ic,'sm')}${fmtN(r[k])}</span>`).join('') || '<span class="faint">chưa đọc được tài nguyên</span>'}</span>${last && last!=='ok'? `<small class="bad">lần trước: ${esc(SIPHON_TXT[last]||last)}</small>`:''}</span><input type="checkbox" name="sph" value="${i.idx}" ${checked?'checked':''}></label>`; })}</div>`;
+  const mains = S.instances.filter(i => i.main);
+  const to = mains.length? `<div class="note-box">${ico('bank','sm')}<span>Tài khoản chính (không bị hút): ${mains.map(i => `<b>${esc(i.nick)}</b>`).join(', ')}</span></div>` : '';
   const picked = () => [...$('#askB').querySelectorAll('input[name=sph]:checked')].map(x => +x.value);
   if (on.length) {
     // 05/12: may hong luot gui quan (game khong mo...) -> them lai vao dot dang hut ma khong phai thu quan ca dot
     const idle = S.instances.filter(i => (i.siphon||{}).farm && !(i.siphon||{}).phase);
-    const add = idle.length ? `<p style="margin:12px 0 4px"><b>Hoặc thêm máy</b> vào đợt hút (đánh dấu rồi bấm <i>Thêm máy</i>):</p>${chk(idle, false)}<button class="btn" value="add" style="margin-top:6px">Thêm máy</button>` : '';
-    const v = await askv('Thu quân về?', `<p style="margin:0">Các máy ${on.map(i => '<b>#'+i.idx+'</b>'+(i.siphon.phase==='go'?' (chờ gửi quân)':'')).join(', ')} sẽ đăng nhập, <b>thu mọi quân đoàn đồn trú</b> về căn cứ rồi chạy tiếp vòng lặp (bật khiên lại như thường). Máy còn chờ gửi quân thì bỏ khỏi đợt.</p>${add}`, 'Thu quân về');
+    const add = idle.length ? `<h4 class="dlg-sec">Hoặc thêm máy vào đợt hút</h4>${chk(idle, false)}<button class="btn" value="add">Thêm máy đã chọn</button>` : '';
+    const v = await askv('Thu quân về?', `<p style="margin:0">Các máy ${on.map(i => '<b>'+esc(i.nick)+'</b>'+(i.siphon.phase==='go'?' (chờ gửi quân)':'')).join(', ')} sẽ đăng nhập, <b>thu mọi quân đoàn đồn trú</b> về căn cứ rồi chạy tiếp vòng lặp (bật khiên lại như thường). Máy còn chờ gửi quân thì bỏ khỏi đợt.</p>${add}`, 'Thu quân về', false, {icon:'truck', wide:!!idle.length, sub:on.length+' máy đang trong đợt hút'});
     if (v==='yes') act(() => post('/api/siphon', {action:'stop'}), 'Đã xếp các máy thu quân về', b);
     if (v==='add') { const ids = picked();
       if (!ids.length) { toast('Chưa chọn máy nào', true); return; }
@@ -1230,7 +1659,10 @@ $('#btnSiphon').onclick = async e => {
   const ok = S.instances.filter(i => (i.siphon||{}).farm);
   if (!ok.length) { toast('Không có máy farm nào (tài khoản chính không hút được)', true); return; }
   const rows = chk(ok, true);
-  if (!await ask('Hút tài nguyên về tài khoản chính', `<p style="margin:0 0 8px">Máy được chọn sẽ lần lượt đăng nhập, <b>dùng hết gói tài nguyên</b> trong túi, gửi <b>mọi quân đoàn</b> ra cắm trại cách căn cứ 10 ô, rồi <b>tạm dừng vòng lặp, không bật khiên</b> để bạn đánh từ tài khoản chính. Xong thì bấm lại nút này để thu quân về.</p><p class="faint" style="margin:0 0 8px">Không làm nếu máy đang có khiên hoặc là ngày chiến tranh.</p>${rows}`, 'Bắt đầu hút')) return;
+  if (!await ask('Hút tài nguyên về tài khoản chính', `${to}<ol class="steps">
+      <li>Máy được chọn lần lượt đăng nhập, <b>tiêu hết kim cương và dùng hết gói tài nguyên</b> trong túi (mua thực phẩm, kim loại, hợp kim ở Tiệm VIP rồi mục Dùng đạo cụ; <b>không hoàn lại được</b>).</li>
+      <li>Gửi <b>mọi quân đoàn</b> đi thu thập, rồi <b>tạm dừng vòng lặp, không bật khiên</b> để bạn đánh từ tài khoản chính.</li>
+      <li>Xong thì bấm lại nút này để thu quân về. Ngày chiến tranh thì bot không làm, giữ khiên.</li></ol>${rows}`, 'Bắt đầu hút', false, {icon:'truck', wide:true, sub:'Chọn máy farm cần hút'})) return;
   const ids = picked();
   if (!ids.length) { toast('Chưa chọn máy nào', true); return; }
   act(() => post('/api/siphon', {action:'start', insts: ids}), `Đã xếp ${ids.length} máy đi hút tài nguyên`, b);
@@ -1238,7 +1670,7 @@ $('#btnSiphon').onclick = async e => {
 // ===== Them tai khoan (chu du an 21/12): chon may -> bot nhuong may -> nap tai khoan trong game -> Luu so tai khoan =====
 let AA = {phase:'idle'};
 const AA_ACTIVE = ['cho_may','chuan_bi','cho_nguoi_dung','dang_luu'];
-const AA_PH = {cho_may:'chờ lượt bot xong', chuan_bi:'đang bật máy / mở game', cho_nguoi_dung:'chờ bạn nạp tài khoản', dang_luu:'đang lưu'};
+const AA_PH = {cho_may:'đang ngắt lượt bot', chuan_bi:'đang bật máy / mở game', cho_nguoi_dung:'chờ bạn nạp tài khoản', dang_luu:'đang lưu'};
 async function loadAddAcc(){
   try { AA = await (await fetch('/api/accounts/add')).json(); } catch(e) { return; }
   const on = AA_ACTIVE.includes(AA.phase);
@@ -1252,10 +1684,13 @@ $('#btnAddAcc').onclick = async e => {
   const b = e.currentTarget; await loadAddAcc();
   if (AA_ACTIVE.includes(AA.phase)) { toast(`Đang thêm tài khoản trên máy #${AA.vm} — dùng thanh phía trên để Lưu / Hủy`); return; }
   if (!(AA.vms||[]).length) { toast('Chưa bật nhiều tài khoản trên 1 máy (accounts.members rỗng)', true); return; }
-  const vms = AA.vms.map((v, k) => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aavm" value="${v.vm}" ${v.ok? '' : 'disabled'} ${v.ok && !AA.vms.slice(0,k).some(x => x.ok)? 'checked' : ''}> <b>Máy #${v.vm}</b>${v.why? ' <span class="faint">· '+esc(v.why)+'</span>' : v.wait? ' <span class="faint">· đang có lượt bot, sẽ chờ lượt đó xong</span>' : ''}</label>`).join('');
-  const kinds = `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aakind" value="guest" checked> <span><b>Khách mới</b> <span class="faint">— game tạo khách mới; bạn bấm "Tài khoản" (góc trên phải) chọn <b>S32</b>, không bấm "Bắt đầu trò chơi mới"</span></span></label>
-    <label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aakind" value="link"> <span><b>Tài khoản liên kết email</b> <span class="faint">— bot nạp khách nháp ${esc(AA.draft||'')}, bạn bấm avatar → "Đổi tài khoản" → email + mã</span></span></label>`;
-  const v = await askv('Thêm tài khoản', `<p style="margin:0 0 6px"><b>Chọn máy</b> (bot có ${AA.vms.length} máy LDPlayer để nạp tài khoản · được chạy cùng lúc tối đa ${AA.limit}):</p>${vms}<p style="margin:12px 0 6px"><b>Cách nạp</b>:</p>${kinds}<p class="faint" style="margin:10px 0 0">Bot lưu tài khoản đang trên máy vào kho trước, rồi mới nhường máy cho bạn.</p>`, 'Bắt đầu');
+  const def = AA.vms.find(x => x.ok && !x.wait) || AA.vms.find(x => x.ok);
+  const vms = AA.vms.map(v => `<label class="pick ${v.ok? '':'dis'}"><input type="radio" name="aavm" value="${v.vm}" ${v.ok? '' : 'disabled'} ${v===def? 'checked':''}><span class="pm"><b>Máy #${v.vm}</b><small>${esc(v.why || (v.wait? 'đang có lượt bot, sẽ ngắt ngay' : 'đang rảnh'))}</small></span><span class="chip ${!v.ok? '' : v.wait? 'warn' : 'good'}">${!v.ok? 'Không dùng được' : v.wait? 'Đang bận' : 'Sẵn sàng'}</span></label>`).join('');
+  const kinds = `<label class="pick"><input type="radio" name="aakind" value="guest" checked><span class="sq">${ico('userplus','sm')}</span><span class="pm"><b>Khách mới</b><small>Game tạo khách mới; bạn bấm "Tài khoản" (góc trên phải) chọn <b>S32</b>, không bấm "Bắt đầu trò chơi mới".</small></span></label>
+    <label class="pick"><input type="radio" name="aakind" value="link"><span class="sq">${ico('users','sm')}</span><span class="pm"><b>Tài khoản liên kết email</b><small>Bot nạp khách nháp ${esc(AA.draft||'')}; bạn bấm avatar → "Đổi tài khoản" → email + mã.</small></span></label>`;
+  const v = await askv('Thêm tài khoản', `<div class="dlg-2"><section><h4 class="dlg-sec">1. Chọn máy LDPlayer</h4><div class="picks">${vms}</div></section>
+    <section><h4 class="dlg-sec">2. Cách nạp tài khoản</h4><div class="picks">${kinds}</div></section></div>
+    <div class="note-box">${ico('shield','sm')}<span>Bot lưu tài khoản đang trên máy vào kho trước, rồi mới nhường máy cho bạn.</span></div>`, 'Bắt đầu', false, {icon:'userplus', wide:true, sub:`Được chạy cùng lúc tối đa ${AA.limit} máy`});
   if (v !== 'yes') return;
   const vm = $('#askB').querySelector('input[name=aavm]:checked'), kind = $('#askB').querySelector('input[name=aakind]:checked');
   if (!vm) { toast('Không có máy nào chọn được', true); return; }
@@ -1264,11 +1699,11 @@ $('#btnAddAcc').onclick = async e => {
 $('#addAccSave').onclick = async e => {
   const b = e.currentTarget; await loadAddAcc();
   const fr = AA.free||[];
-  const opts = fr.map((f, k) => `<label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="aan" value="${f.n}" ${k? '' : 'checked'}> <b>#${f.n}</b></label>`).join('');
-  const v = await askv('Lưu tài khoản vào bot', `<p style="margin:0 0 6px">Đã vào được thành phố bằng tài khoản mới trên máy #${AA.vm}? Chọn <b>số tài khoản</b>:</p>${opts}
-    <label style="display:block;margin:10px 0 4px">Hoặc số khác: <input id="aanX" type="number" min="0" style="width:90px"></label>
-    <label style="display:block;margin:6px 0">Mã trong kho: <input id="aaCode" placeholder="để trống = accNN" style="width:160px"></label>
-    <p class="faint" style="margin:8px 0 0">Bot tắt game để chép file định danh vào kho (2 ổ đĩa), rồi tài khoản vào vòng auto.</p>`, 'Lưu');
+  const opts = `<div class="picks num">${fr.map((f, k) => `<label class="pick"><input type="radio" name="aan" value="${f.n}" ${k? '' : 'checked'}><b>#${f.n}</b></label>`).join('')}</div>`;
+  const v = await askv('Lưu tài khoản vào bot', `<p style="margin:0 0 10px">Đã vào được thành phố bằng tài khoản mới trên máy #${AA.vm}? Chọn <b>số tài khoản</b>:</p>${opts}
+    <div class="fields"><label>Hoặc số khác<input id="aanX" type="number" min="0"></label>
+    <label>Mã trong kho<input id="aaCode" placeholder="để trống = accNN"></label></div>
+    <div class="note-box">${ico('shield','sm')}<span>Bot tắt game để chép file định danh vào kho (2 ổ đĩa), rồi tài khoản vào vòng auto.</span></div>`, 'Lưu', false, {icon:'userplus', sub:`Máy #${AA.vm}`});
   if (v !== 'yes') return;
   const x = $('#aanX').value.trim(), r = $('#askB').querySelector('input[name=aan]:checked');
   const number = x !== '' ? +x : r ? +r.value : null;
@@ -1283,19 +1718,24 @@ $('#addAccCancel').onclick = async e => {
 setInterval(loadAddAcc, 3000);
 const SIPHON_TXT = {ok:'xong', not_farm:'tài khoản chính', warday:'ngày chiến tranh — giữ khiên', shielded:'căn cứ đang có khiên — không làm',
   no_base:'không đọc được tọa độ căn cứ', no_tile:'không gửi được quân đoàn nào', error:'lỗi'};
-$('#detail').addEventListener('click', async e => {
-  const b = e.target.closest('button[data-act]'); if (!b) return;
-  const idx = sel;
-  if (b.dataset.act==='run') act(() => post(`/api/instance/${idx}/run`), `Đã đưa máy #${idx} lên ưu tiên`, b);
-  if (b.dataset.act==='shield' && await ask(`Bật khiên cho máy #${idx}?`,
+// nut hanh dong 1 may, dung chung cho chi tiet va danh sach "Can chu y"
+async function instAct(idx, b){
+  if (b.dataset.act==='run') act(() => post(`/api/instance/${idx}/run`), `Đã đưa ${nick(idx)} lên ưu tiên`, b);
+  if (b.dataset.act==='shield' && await ask(`Bật khiên cho ${nick(idx)}?`,
       'Bot sẽ bật máy và dùng vật phẩm khiên. Nếu hết vật phẩm, có thể <b>tiêu kim cương</b> (trong trần/ngày ở Tuỳ chọn → Khiên &amp; kim cương).', 'Bật khiên'))
-    act(() => post(`/api/instance/${idx}/shield`), `Đã gửi lệnh bật khiên cho #${idx}`, b);
+    act(() => post(`/api/instance/${idx}/shield`), `Đã gửi lệnh bật khiên cho ${nick(idx)}`, b);
   if (b.dataset.act==='unbackoff') act(() => post(`/api/instance/${idx}/unbackoff`, {step: b.dataset.step}), 'Đã bỏ tạm dừng', b);
+}
+$('#detail').addEventListener('click', e => { const b = e.target.closest('button[data-act]'); if (b) instAct(sel, b); });
+$('#attn').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (b) return instAct(+b.closest('li').dataset.idx, b);
+  if (e.target.closest('[data-go]')) showDetail();
 });
+$('#running').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { location.hash = 'may/'+b.dataset.go; showDetail(); } });
 $('#detail').addEventListener('change', async e => {
   const b = e.target;
   if (b.dataset.act!=='mod') return;
-  act(() => post(`/api/instance/${sel}/module`, {name:b.dataset.mod, on:b.checked}), `#${sel}: ${b.checked?'bật':'tắt'} ${lab(b.dataset.mod)}`);
+  act(() => post(`/api/instance/${sel}/module`, {name:b.dataset.mod, on:b.checked}), `${nick(sel)}: ${b.checked?'bật':'tắt'} ${lab(b.dataset.mod)}`);
 });
 $('#ownX').onclick = () => $('#ownDlg').close();
 $('#ownDlg').addEventListener('click', e => { if (e.target===e.currentTarget) e.currentTarget.close(); });   // bam ra ngoai de dong
@@ -1307,19 +1747,19 @@ $('#ownB').addEventListener('change', e => {
     const c = o && o.choices.find(x=>String(x[0])===b.value); if (!c) return;
     value = c[0]; b.blur();
   }
-  act(() => post(`/api/instance/${idx}/option`, {key: b.dataset.own, value}), `#${idx}: đã lưu tuỳ chọn riêng`);
+  act(() => post(`/api/instance/${idx}/option`, {key: b.dataset.own, value}), `${nick(idx)}: đã lưu tuỳ chọn riêng`);
 });
 $('#ownB').addEventListener('click', e => {
   const idx = ownIdx;
   const r = e.target.closest('[data-act="own-reset"]');
-  if (r) return act(() => post(`/api/instance/${idx}/option`, {key: r.dataset.own, value: null}), `#${idx}: bỏ đặt riêng`);
+  if (r) return act(() => post(`/api/instance/${idx}/option`, {key: r.dataset.own, value: null}), `${nick(idx)}: bỏ đặt riêng`);
   const b = e.target.closest('.order[data-own] button'); if (!b) return;
   const key = b.parentElement.dataset.own, i = S.instances.find(x=>x.idx===idx), o = (i?.options||[]).find(x=>x.key===key);
   if (!o) return;
   let val = [...(o.value||[])], c = b.dataset.c;
   val = e.shiftKey ? [c, ...val.filter(x=>x!==c)] : val.includes(c) ? val.filter(x=>x!==c) : [...val, c];
   if (!val.length) return toast('Phải giữ ít nhất 1 mục (muốn bỏ thì bấm "Bỏ đặt riêng")', true);
-  act(() => post(`/api/instance/${idx}/option`, {key, value: val}), `#${idx}: đã lưu ${o.label.split(':')[0]}`);
+  act(() => post(`/api/instance/${idx}/option`, {key, value: val}), `${nick(idx)}: đã lưu ${o.label.split(':')[0]}`);
 });
 $('#opts').addEventListener('change', e => {
   const el = e.target; if (!el.dataset.key) return;
@@ -1334,6 +1774,9 @@ $('#opts').addEventListener('click', e => {
   if (!val.length) return toast('Phải giữ ít nhất 1 loại mỏ', true);
   act(() => post('/api/option', {key, value: val}), 'Đã lưu thứ tự ưu tiên');
 });
+$('#ovwF').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { ovwF = b.dataset.f; render(); } });
+$('#ovwq').addEventListener('input', () => S && render());
+$('#statPages').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { statPage = +b.dataset.p; render(); } });
 $('#btnResetStats').onclick = async e => { const b = e.currentTarget;
   if (await ask('Đặt lại thống kê?', 'Xoá toàn bộ tỉ lệ thành công theo bước của <b>mọi máy</b>. Không hoàn tác được.', 'Xoá thống kê', true))
     act(() => post('/api/stats/reset'), 'Đã đặt lại thống kê', b); };

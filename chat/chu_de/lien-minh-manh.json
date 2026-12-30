@@ -1,0 +1,212 @@
+{
+ "ten": "Liên minh khác",
+ "tu_khoa": [
+  "đối thủ",
+  "rival",
+  "enemy"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Liên minh bên cạnh đông dữ ha",
+   "dap": [
+    "Đông thì mình càng phải gắn kết",
+    "Then we stick together more"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đông thì mình càng phải gắn kết": "chien_thuat",
+    "Then we stick together more": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The neighbours look very hungry",
+   "dap": [
+    "Giấu kim loại đi lẹ",
+    "Hide the metal, quickly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giấu kim loại đi lẹ": "hai",
+    "Hide the metal, quickly": "hai"
+   }
+  },
+  {
+   "hoi": "Is it wise to provoke them?",
+   "dap": [
+    "Không, hòa được thì hòa",
+    "No, peace is cheaper"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không, hòa được thì hòa": "chien_thuat",
+    "No, peace is cheaper": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thấy cờ lạ là tim đập nhanh",
+   "dap": [
+    "Đập nhanh hơn chuông chiến tranh",
+    "Instant cardio every time"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đập nhanh hơn chuông chiến tranh": "hai",
+    "Instant cardio every time": "hai"
+   }
+  },
+  {
+   "hoi": "Bị bên đó đánh hoài, mệt ghê",
+   "dap": [
+    "Dựa vào nhau, bật khiên lên",
+    "Shield up, we've got your back"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Dựa vào nhau, bật khiên lên": "ho_tro",
+    "Shield up, we've got your back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Should we scout the rivals?",
+   "dap": [
+    "Ngó thôi thì được, đừng chọc",
+    "Look, but don't poke"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngó thôi thì được, đừng chọc": "chien_thuat",
+    "Look, but don't poke": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My power scares nobody at all",
+   "dap": [
+    "Cũng là một kiểu bình yên",
+    "Peace through being tiny"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cũng là một kiểu bình yên": "hai",
+    "Peace through being tiny": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên kết thân với họ không?",
+   "dap": [
+    "Để trưởng liên minh quyết cho chắc",
+    "Let the leaders decide"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để trưởng liên minh quyết cho chắc": "chien_thuat",
+    "Let the leaders decide": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bên kia lại kéo quân qua kìa",
+   "dap": [
+    "Bật khiên, gom quân về đã",
+    "Shields up, recall marches"
+   ],
+   "kieu_dap": {
+    "Bật khiên, gom quân về đã": "ho_tro",
+    "Shields up, recall marches": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you watch rival alliances?",
+   "dap": [
+    "Để ý cờ với người lạ gần nhà",
+    "I watch flags nearby"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để ý cờ với người lạ gần nhà": "chien_thuat",
+    "I watch flags nearby": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Their logo looks scarier than them",
+   "dap": [
+    "Vẽ đẹp mà đánh chưa chắc",
+    "Great art, unknown army"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vẽ đẹp mà đánh chưa chắc": "hai",
+    "Great art, unknown army": "hai"
+   }
+  },
+  {
+   "hoi": "Mình yếu hơn họ nhiều quá",
+   "dap": [
+    "Yếu thì né, có gì đâu ngại",
+    "Avoiding is perfectly fine"
+   ],
+   "kieu_dap": {
+    "Yếu thì né, có gì đâu ngại": "ho_tro",
+    "Avoiding is perfectly fine": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Neighbourly war, how charming",
+   "dap": [
+    "Tình làng nghĩa đạn",
+    "Love thy neighbour, loudly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tình làng nghĩa đạn": "hai",
+    "Love thy neighbour, loudly": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên trả đũa không?",
+   "dap": [
+    "Tính lỗ lời trước đã",
+    "Count the cost first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tính lỗ lời trước đã": "chien_thuat",
+    "Count the cost first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Should we stay far from them?",
+   "dap": [
+    "Xa được thì yên hơn",
+    "Distance buys peace"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xa được thì yên hơn": "chien_thuat",
+    "Distance buys peace": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị họ canh hoài, nản",
+   "dap": [
+    "Ở đông với nhau cho ấm",
+    "Stick close together"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ở đông với nhau cho ấm": "ho_tro",
+    "Stick close together": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Diplomacy with tanks parked behind",
+   "dap": [
+    "Nói chuyện lịch sự có vũ trang",
+    "Very armed politeness"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nói chuyện lịch sự có vũ trang": "hai",
+    "Very armed politeness": "hai"
+   }
+  }
+ ]
+}

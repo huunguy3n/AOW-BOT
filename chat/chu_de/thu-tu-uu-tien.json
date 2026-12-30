@@ -1,0 +1,163 @@
+{
+ "ten": "Ưu tiên nâng cấp",
+ "tu_khoa": [
+  "ưu tiên",
+  "priority"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Ngày mới vào làm gì trước tiên?",
+   "dap": [
+    "Xếp thợ, xếp lính, gửi đội đi",
+    "Queue builds, troops, marches"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xếp thợ, xếp lính, gửi đội đi": "chien_thuat",
+    "Queue builds, troops, marches": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Too much to upgrade, too little loot",
+   "dap": [
+    "Chọn một thứ rồi khóc phần còn lại",
+    "Pick one, mourn the rest"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chọn một thứ rồi khóc phần còn lại": "hai",
+    "Pick one, mourn the rest": "hai"
+   }
+  },
+  {
+   "hoi": "Research or buildings first?",
+   "dap": [
+    "Hàng chờ nào trống thì lấp cái đó",
+    "Fill whatever queue is empty"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hàng chờ nào trống thì lấp cái đó": "chien_thuat",
+    "Fill whatever queue is empty": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Định nâng hết mà hết tiền",
+   "dap": [
+    "Ước mơ lớn, kho bé",
+    "Big plans, tiny warehouse"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ước mơ lớn, kho bé": "hai",
+    "Big plans, tiny warehouse": "hai"
+   }
+  },
+  {
+   "hoi": "Is power worth chasing?",
+   "dap": [
+    "Mạnh đúng chỗ hơn là số đẹp",
+    "Real strength beats a big number"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mạnh đúng chỗ hơn là số đẹp": "chien_thuat",
+    "Real strength beats a big number": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chẳng biết nên lo cái nào",
+   "dap": [
+    "Theo nhiệm vụ là không lạc đâu",
+    "Follow the quests, stay on track"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Theo nhiệm vụ là không lạc đâu": "ho_tro",
+    "Follow the quests, stay on track": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My to-do list is a novel",
+   "dap": [
+    "Đọc chương một là buồn ngủ rồi",
+    "Chapter one: more metal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đọc chương một là buồn ngủ rồi": "hai",
+    "Chapter one: more metal": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên nâng hết mọi thứ đều nhau?",
+   "dap": [
+    "Dồn vào thứ đang dùng nhiều",
+    "Focus on what you use most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dồn vào thứ đang dùng nhiều": "chien_thuat",
+    "Focus on what you use most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hôm nay ưu tiên gì vậy bạn?",
+   "dap": [
+    "Ưu tiên không khóc",
+    "Priority one: do not cry"
+   ],
+   "kieu_dap": {
+    "Ưu tiên không khóc": "hai",
+    "Priority one: do not cry": "hai"
+   }
+  },
+  {
+   "hoi": "What do you upgrade when stuck?",
+   "dap": [
+    "Cái không tốn thứ đang thiếu",
+    "Whatever skips the shortage"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái không tốn thứ đang thiếu": "chien_thuat",
+    "Whatever skips the shortage": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Plan made, plan forgotten",
+   "dap": [
+    "Trí nhớ cá vàng",
+    "Goldfish level planning"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trí nhớ cá vàng": "hai",
+    "Goldfish level planning": "hai"
+   }
+  },
+  {
+   "hoi": "Cái gì cũng muốn nâng",
+   "dap": [
+    "Chọn một, xong rồi tính cái kế",
+    "One at a time"
+   ],
+   "kieu_dap": {
+    "Chọn một, xong rồi tính cái kế": "ho_tro",
+    "One at a time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Priority list: metal, metal, metal",
+   "dap": [
+    "Ba dòng mà đúng hết",
+    "Accurate and complete"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ba dòng mà đúng hết": "hai",
+    "Accurate and complete": "hai"
+   }
+  }
+ ]
+}

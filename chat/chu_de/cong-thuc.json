@@ -1,0 +1,299 @@
+{
+ "ten": "Công thức",
+ "hoi_dap": [
+  {
+   "hoi": "tính giờ quân đi mỏ về sao bạn?",
+   "dap": [
+    "2 lần giờ đường + trữ lượng / tốc độ thu",
+    "Travel time x2 plus amount / speed"
+   ]
+  },
+  {
+   "hoi": "tải trọng hợp kim tính sao?",
+   "dap": [
+    "1 hợp kim nặng bằng 20 kim loại",
+    "Lấy tải kim loại chia 20 là ra",
+    "1 alloy weighs as much as 20 metal"
+   ]
+  },
+  {
+   "hoi": "tăng 25% tốc độ thu thì nhanh hơn bao nhiêu?",
+   "dap": [
+    "Giờ giảm 20% thôi, 1 chia 1,25",
+    "Còn 80% thời gian, không phải 75%",
+    "Only 20% less time, 1 divided by 1.25"
+   ]
+  },
+  {
+   "hoi": "thể lực bao lâu hồi 1 điểm?",
+   "dap": [
+    "5 phút 1 điểm, một ngày 288 điểm",
+    "1 point every 5 minutes, 288 a day"
+   ]
+  },
+  {
+   "hoi": "lực chiến thấp hơn đề xuất có đánh được không?",
+   "dap": [
+    "Có khi vẫn thắng, tùy bộ tướng",
+    "Được, nhưng xem kỹ báo cáo nếu thua",
+    "Sometimes yes, it depends on your heroes"
+   ]
+  },
+  {
+   "hoi": "quay 10 lần chắc ra tướng cam không?",
+   "dap": [
+    "Tỉ lệ 5% thì 10 lần cũng chỉ 40%",
+    "At a 5% rate, 10 pulls is only 40%"
+   ]
+  },
+  {
+   "hoi": "how long does a gather trip take?",
+   "dap": [
+    "There and back, plus digging time",
+    "Hai lần giờ đường cộng giờ đào là ra"
+   ]
+  },
+  {
+   "hoi": "đánh nhà người khác lính có vào viện không?",
+   "dap": [
+    "Không, lính ngã là chết, hồi sinh được 60%",
+    "No, they die, but 60% can be revived"
+   ]
+  },
+  {
+   "hoi": "đánh nhau ở mỏ lính có chết không?",
+   "dap": [
+    "Không chết, nửa vào viện, nửa hồi ngay",
+    "No deaths, half to hospital, half heal at once"
+   ]
+  },
+  {
+   "hoi": "sát thương tính sao bạn?",
+   "dap": [
+    "Công x (1+ST) chia thủ x máu x (1+giảm)",
+    "ATK x (1+dmg) / (DEF x HP x (1+red)), roughly"
+   ]
+  },
+  {
+   "hoi": "nên nâng chỉ số nào để đánh mạnh hơn?",
+   "dap": [
+    "Cái % nào thấp nhất thì nâng, lời nhất",
+    "ST gây ra và giảm ST lời nhất, thường đang thấp",
+    "Your lowest %, it gives the most"
+   ]
+  },
+  {
+   "hoi": "thêm lính hay thêm công lợi hơn?",
+   "dap": [
+    "Đội chưa đầy thì thêm lính, 10% lính là 20% sức mạnh",
+    "Fill the march first, 10% troops is 20% power"
+   ]
+  },
+  {
+   "hoi": "nâng công hay nâng thủ trước?",
+   "dap": [
+    "Tank thì thủ, máu. Xe và lính thì công",
+    "Tanks: DEF and HP. Cars and infantry: ATK"
+   ]
+  },
+  {
+   "hoi": "how is damage calculated?",
+   "dap": [
+    "Attack and damage up top, DEF and HP below",
+    "Công nhân sát thương, chia thủ với máu địch"
+   ]
+  },
+  {
+   "hoi": "which stat should i raise first?",
+   "dap": [
+    "Raise whatever percent is smallest",
+    "Damage and reduction %, they are usually low",
+    "Nâng cái phần trăm nào đang thấp nhất"
+   ]
+  },
+  {
+   "hoi": "troops or attack, what is better?",
+   "dap": [
+    "More troops first if a march isn't full",
+    "Đội chưa đầy thì thêm lính trước đã"
+   ]
+  },
+  {
+   "hoi": "T10 hơn T9 nhiều không?",
+   "dap": [
+    "Trâu hơn hẳn: tank thêm 25% máu, 23% thủ",
+    "Công chỉ thêm 10% với tank, chủ yếu là trâu hơn",
+    "Tougher mostly, tank gets +25% HP, +23% DEF"
+   ]
+  },
+  {
+   "hoi": "loại quân nào đánh đau nhất?",
+   "dap": [
+    "Lính bộ, T10 công gốc 124, nhưng mỏng lắm",
+    "Infantry, 124 base attack at T10, but squishy"
+   ]
+  },
+  {
+   "hoi": "loại quân nào trâu nhất?",
+   "dap": [
+    "Tank, thủ x máu gấp 2,5 lần lính bộ",
+    "Tanks, 2.5x tougher than infantry"
+   ]
+  },
+  {
+   "hoi": "sao mình không ra bạo kích?",
+   "dap": [
+    "Lấy chí mạng của mình trừ mức giảm của địch, âm là hết",
+    "Your crit minus their resist, below zero is none"
+   ]
+  },
+  {
+   "hoi": "bạo kích tính thế nào?",
+   "dap": [
+    "Chí mạng của mình trừ đi mức giảm của địch thôi",
+    "Your crit rate minus the enemy crit resist"
+   ]
+  },
+  {
+   "hoi": "sao đánh mỏ lại ra hòa?",
+   "dap": [
+    "Hết 25 lượt mà hai bên còn lính thì hòa",
+    "After 25 rounds with troops left, it's a draw"
+   ]
+  },
+  {
+   "hoi": "tank còn sống sao lính vẫn chết?",
+   "dap": [
+    "Kỹ năng tướng đánh cả hàng sau đó bạn",
+    "Hero skills hit the back rows too"
+   ]
+  },
+  {
+   "hoi": "is t10 much better than t9?",
+   "dap": [
+    "Much tankier, the attack gain is small",
+    "Hơn chủ yếu ở độ trâu, máu với thủ"
+   ]
+  },
+  {
+   "hoi": "which troop hits the hardest?",
+   "dap": [
+    "Infantry hits hardest but breaks easily",
+    "Lính bộ đánh đau nhất mà cũng mỏng nhất"
+   ]
+  },
+  {
+   "hoi": "why do i never crit?",
+   "dap": [
+    "Their crit resist can cancel yours out",
+    "Địch giảm chí mạng cao quá thì không ra"
+   ]
+  },
+  {
+   "hoi": "Ai rành công thức sát thương không?",
+   "dap": [
+    "Rành sơ sơ, thi là rớt",
+    "A little, I'd fail the exam"
+   ],
+   "kieu_dap": {
+    "Rành sơ sơ, thi là rớt": "hai",
+    "A little, I'd fail the exam": "hai"
+   }
+  },
+  {
+   "hoi": "Does troop count matter most?",
+   "dap": [
+    "Nhiều quân lợi, mà không lợi gấp đôi",
+    "It helps, though not fully linear"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhiều quân lợi, mà không lợi gấp đôi": "chien_thuat",
+    "It helps, though not fully linear": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Math class in a war game",
+   "dap": [
+    "Thầy giáo mặc giáp đây rồi",
+    "The professor wears armor"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thầy giáo mặc giáp đây rồi": "hai",
+    "The professor wears armor": "hai"
+   }
+  },
+  {
+   "hoi": "Tính mãi mà ra sai hoài",
+   "dap": [
+    "Cứ so hai báo cáo trận là rõ",
+    "Compare two battle reports"
+   ],
+   "kieu_dap": {
+    "Cứ so hai báo cáo trận là rõ": "ho_tro",
+    "Compare two battle reports": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Công với phần trăm sát thương?",
+   "dap": [
+    "Cái nào đang ít thì nâng cái đó",
+    "Raise the one you have less of"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nào đang ít thì nâng cái đó": "chien_thuat",
+    "Raise the one you have less of": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I did the math and got sad",
+   "dap": [
+    "Toán không biết nói dối đâu bạn",
+    "Numbers never comfort anyone"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Toán không biết nói dối đâu bạn": "hai",
+    "Numbers never comfort anyone": "hai"
+   }
+  },
+  {
+   "hoi": "Is one big army better?",
+   "dap": [
+    "Đội đầy ăn đứt đội lưng lửng",
+    "Full marches beat half empty ones"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội đầy ăn đứt đội lưng lửng": "chien_thuat",
+    "Full marches beat half empty ones": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Số nhiều quá nhìn hoa mắt",
+   "dap": [
+    "Nhìn mỗi công thủ máu trước thôi",
+    "Just watch attack, defense, HP"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhìn mỗi công thủ máu trước thôi": "ho_tro",
+    "Just watch attack, defense, HP": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Trust the formula, fear the roller",
+   "dap": [
+    "Công thức nào chống được gai đâu",
+    "No equation stops those spikes"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Công thức nào chống được gai đâu": "hai",
+    "No equation stops those spikes": "hai"
+   }
+  }
+ ]
+}

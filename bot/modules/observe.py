@@ -7,7 +7,7 @@ Thoi gian tuyet doi (epoch) de web tu dem nguoc:
 """
 import re, time, logging
 import cv2, numpy as np
-from bot import build, gather_dur, hqlevel, mapwait, ocr, queues
+from bot import build, gather_dur, hqlevel, mapwait, ocr, queues, rebelmap
 from bot.hqlevel import judge_hq, note_hq  # noqa: F401 - P13i: luat o bot.hqlevel, giu ten cu
 from aowbot.domain import marches
 from aowbot.domain.marches import link_dispatches
@@ -134,12 +134,72 @@ def known_totals(ctx):
     return out
 
 
+PROFILE_RETRY_S = 6 * 3600
+
+
+def parse_profile(name_txt, server_txt):
+    """'[Wee] kririr9k', 'ServerID #48:Thoi khac quyet chien' -> {server, server_name, name, ally} | None. Ham thuan."""
+    m = re.search(r"#\s*(\d{1,4})\s*[:;.]?\s*(.*)", server_txt or "")
+    if not m or not int(m.group(1)):
+        return None
+    n = re.match(r"\s*(?:[\[(](\w{2,5})[\])])?\s*(.*)", name_txt or "")
+    return {"server": int(m.group(1)), "server_name": m.group(2).strip() or None,
+            "name": n.group(2).strip() or None, "ally": n.group(1)}
+
+
+def read_profile(ctx):
+    """Man Thong tin Chi huy truong (cham avatar): ten nhan vat + server. Chu du an 28/12: CHI doc 1 lan, tai khoan nao
+    chua co thong tin thi doc; doc hong -> PROFILE_RETRY_S sau moi thu lai. -> dict | None"""
+    m, idx = getattr(ctx, "mem", None), ctx.dev.idx
+    if not m or m.fact(idx, "profile") or time.time() - (m.fact(idx, "profile_try") or 0) < PROFILE_RETRY_S:
+        return None
+    st = ctx.store.inst(idx) if getattr(ctx, "store", None) else {}
+    if ctx.cfg.get("modules", {}).get("tutorial") and not st.get("tutorial_done"):
+        return None                     # nhu read_hq: huong dan tan thu che man
+    m.set_fact(idx, "profile_try", time.time())
+    ctx.ensure_city()
+    ctx.tap(38, 38, wait=2.5)
+    img = ctx.shot()
+    p = parse_profile(ocr.text(img, (157, 706, 280, 28), vi=True, marks=True),
+                      ocr.text(img, (157, 733, 330, 25), vi=True, marks=True))
+    ctx.ensure_city()
+    if p:
+        m.set_fact(idx, "profile", p)
+        m.set_fact(idx, "server", p["server"])
+        log.info("Tai khoan: %s, server #%d %s", p["name"], p["server"], p["server_name"] or "")
+    else:
+        log.info("Khong doc duoc ten / server o man Thong tin Chi huy truong")
+    return p
+
+
+def note_server(ctx, img):
+    """So server cua tai khoan (thanh "#48 X: Y:" tren ban do, camera dang o can cu minh) -> fact "server" cho web.
+    Da biet server khac -> chi doi khi 2 lan ghe lien tiep doc cung so moi (chuyen server that, khong phai doc sai)."""
+    m, idx = getattr(ctx, "mem", None), ctx.dev.idx
+    n = rebelmap.server_no(img) if m else None
+    if not n:
+        return None
+    old = m.fact(idx, "server")
+    if old and old != n and m.fact(idx, "server_new") != n:
+        m.set_fact(idx, "server_new", n)
+        return old
+    if old != n:
+        log.info("Tai khoan o server #%d", n)
+    m.set_fact(idx, "server", n)
+    m.set_fact(idx, "server_new", None)
+    return n
+
+
 def run(ctx):
     if ctx.cfg.get("observe", {}).get("read_hq", True):
         try:
             read_hq(ctx)
         except Exception as e:  # khong de doc cap nha chinh lam hong quan sat
             log.warning("Doc cap nha chinh loi: %s", e)
+    try:
+        read_profile(ctx)
+    except Exception as e:      # noqa: BLE001 - doc ten / server hong khong duoc lam hong quan sat
+        log.warning("Doc ten / server loi: %s", e)
     ctx.ensure_city()
     cimg = ctx.shot()
     try:
@@ -172,6 +232,11 @@ def run(ctx):
     else:
         ctx.ensure_city()           # ban do the gioi chua mo: chi doc tai nguyen o thanh pho, khong doc hanh quan
     img = ctx.shot()
+    if world:
+        try:
+            note_server(ctx, img)
+        except Exception as e:      # noqa: BLE001 - doc server hong khong duoc lam hong quan sat
+            log.warning("Doc so server loi: %s", e)
     res = ocr.topbar(img)
     _prev = (ctx.mem.fact(ctx.dev.idx, "resources") or {}) if getattr(ctx, "mem", None) else {}
     _pp = _prev.get("power") if isinstance(_prev, dict) else None

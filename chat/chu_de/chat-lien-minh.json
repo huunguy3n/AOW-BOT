@@ -1,0 +1,176 @@
+{
+ "ten": "Kênh chat",
+ "tu_khoa": [
+  "chat",
+  "tin nhắn",
+  "message"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Kênh này hôm nay rôm rả ghê",
+   "dap": [
+    "Chắc ai cũng đang chờ quân về",
+    "Everyone is waiting on timers"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chắc ai cũng đang chờ quân về": "hai",
+    "Everyone is waiting on timers": "hai"
+   }
+  },
+  {
+   "hoi": "I came here to lurk quietly",
+   "dap": [
+    "Lộ rồi nha, chào một tiếng đi",
+    "Too late, we see you"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lộ rồi nha, chào một tiếng đi": "hai",
+    "Too late, we see you": "hai"
+   }
+  },
+  {
+   "hoi": "Gõ gì cũng sai chính tả hết",
+   "dap": [
+    "Hiểu được là được, gõ tiếp đi",
+    "We understand, type on"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Hiểu được là được, gõ tiếp đi": "ho_tro",
+    "We understand, type on": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Where do you post attack warnings?",
+   "dap": [
+    "Ngay kênh này cho mọi người thấy",
+    "Right here, so all can see"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngay kênh này cho mọi người thấy": "chien_thuat",
+    "Right here, so all can see": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đọc tin cũ hết cả buổi",
+   "dap": [
+    "Toàn chuyện thiếu kim loại chớ gì",
+    "Spoiler: someone needs metal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Toàn chuyện thiếu kim loại chớ gì": "hai",
+    "Spoiler: someone needs metal": "hai"
+   }
+  },
+  {
+   "hoi": "Sorry for my bad Vietnamese",
+   "dap": [
+    "Nói gì cũng được, vui là chính",
+    "No worries, all welcome"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nói gì cũng được, vui là chính": "ho_tro",
+    "No worries, all welcome": "ho_tro"
+   }
+  },
+  {
+   "hoi": "This chat needs more jokes",
+   "dap": [
+    "Kho của mình là chuyện cười nè",
+    "My power level is the joke"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kho của mình là chuyện cười nè": "hai",
+    "My power level is the joke": "hai"
+   }
+  },
+  {
+   "hoi": "Đọc tin tiếng khác sao giờ?",
+   "dap": [
+    "Không rõ nữa, ai biết chỉ giùm",
+    "Not sure, anyone here know?"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không rõ nữa, ai biết chỉ giùm": "chien_thuat",
+    "Not sure, anyone here know?": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Kênh này nói gì cho đỡ buồn đây",
+   "dap": [
+    "Kể chiến tích hôm nay đi",
+    "Share today's wins"
+   ],
+   "kieu_dap": {
+    "Kể chiến tích hôm nay đi": "ho_tro",
+    "Share today's wins": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is anyone actually reading this?",
+   "dap": [
+    "Có, đọc mà lười gõ",
+    "Reading, too lazy to type"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, đọc mà lười gõ": "chien_thuat",
+    "Reading, too lazy to type": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I type one word and vanish",
+   "dap": [
+    "Phong cách cao thủ ẩn mình",
+    "A mysterious legend"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phong cách cao thủ ẩn mình": "hai",
+    "A mysterious legend": "hai"
+   }
+  },
+  {
+   "hoi": "Lâu quá không ai trả lời",
+   "dap": [
+    "Có mình đây, đang đếm lính",
+    "Here, just counting troops"
+   ],
+   "kieu_dap": {
+    "Có mình đây, đang đếm lính": "ho_tro",
+    "Here, just counting troops": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Chat is free, unlike speedups",
+   "dap": [
+    "Món miễn phí ngon nhất",
+    "Best free thing here"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Món miễn phí ngon nhất": "hai",
+    "Best free thing here": "hai"
+   }
+  },
+  {
+   "hoi": "What should we talk about?",
+   "dap": [
+    "Gì cũng được, miễn chuyện game",
+    "Anything about the game"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gì cũng được, miễn chuyện game": "chien_thuat",
+    "Anything about the game": "chien_thuat"
+   }
+  }
+ ]
+}

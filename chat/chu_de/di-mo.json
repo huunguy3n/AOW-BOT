@@ -1,0 +1,223 @@
+{
+ "ten": "Đi mỏ",
+ "hoi_dap": [
+  {
+   "hoi": "are your gatherers back yet?",
+   "dap": [
+    "Still on the way home",
+    "Just got back, sending them again",
+    "Để ý giờ về là khỏi phải ngóng"
+   ]
+  },
+  {
+   "hoi": "which mine should I pick?",
+   "dap": [
+    "One your team can empty in one trip",
+    "Alloy first if you can carry it",
+    "Mỏ vừa đúng sức chở của đội là đẹp"
+   ]
+  },
+  {
+   "hoi": "thứ hai gửi hết quân đi mỏ nha",
+   "dap": [
+    "Ừ, thứ hai là ngày thu thập mà",
+    "Ok, gửi hết các đội luôn",
+    "Monday is gather day, send them all"
+   ]
+  },
+  {
+   "hoi": "có người tới mỏ trước rồi thì sao?",
+   "dap": [
+    "Tìm mỏ khác thôi, đừng tranh",
+    "Mình đổi mỏ khác cho lành",
+    "Just pick another mine, no need to fight"
+   ]
+  },
+  {
+   "hoi": "mỏ to mà chở không hết thì sao?",
+   "dap": [
+    "Chọn mỏ nhỏ hơn cho đỡ phí",
+    "Thêm lính T3 cho tăng sức chở",
+    "Take a smaller one so nothing is wasted"
+   ]
+  },
+  {
+   "hoi": "đang gom loại nào thế?",
+   "dap": [
+    "Hợp kim trước, rồi kim loại",
+    "Thiếu gì gom nấy thôi",
+    "Alloy first, then metal for me"
+   ]
+  },
+  {
+   "hoi": "nên đi mỏ cấp mấy?",
+   "dap": [
+    "Mỏ nào đội chở hết thì đi",
+    "Vừa sức chở là được, đừng ham to",
+    "The biggest one your team can empty"
+   ]
+  },
+  {
+   "hoi": "đi mỏ về chưa?",
+   "dap": [
+    "Còn đang trên đường về",
+    "Về rồi, chuẩn bị gửi đi tiếp",
+    "Chưa, còn một lúc nữa",
+    "Still marching home, almost there"
+   ]
+  },
+  {
+   "hoi": "Ai gửi quân đi mỏ chưa nào?",
+   "dap": [
+    "Gửi đủ rồi, ngồi chờ thôi",
+    "All sent, now we wait"
+   ],
+   "kieu_dap": {
+    "Gửi đủ rồi, ngồi chờ thôi": "ho_tro",
+    "All sent, now we wait": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you gather before sleeping?",
+   "dap": [
+    "Có, ngủ dậy kho đầy",
+    "Always, wake up to loot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, ngủ dậy kho đầy": "chien_thuat",
+    "Always, wake up to loot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My march forgot the way home",
+   "dap": [
+    "Chắc la cà đâu đó rồi",
+    "Probably sightseeing again"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc la cà đâu đó rồi": "hai",
+    "Probably sightseeing again": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ quanh nhà hết sạch rồi",
+   "dap": [
+    "Kéo bản đồ ra xa một chút",
+    "Search a bit farther out"
+   ],
+   "kieu_dap": {
+    "Kéo bản đồ ra xa một chút": "chien_thuat",
+    "Search a bit farther out": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Digging is my second job",
+   "dap": [
+    "Nghề chính là than thiếu đồ",
+    "First job is complaining"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nghề chính là than thiếu đồ": "hai",
+    "First job is complaining": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ to đào lâu có sao không?",
+   "dap": [
+    "Lâu thì càng lâu bị nhắm tới",
+    "Longer digging, longer exposure"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lâu thì càng lâu bị nhắm tới": "chien_thuat",
+    "Longer digging, longer exposure": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội đào mỏ bị đánh rồi",
+   "dap": [
+    "Người còn là được, gửi lại thôi",
+    "Send them again, it happens"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Người còn là được, gửi lại thôi": "ho_tro",
+    "Send them again, it happens": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Five marches, zero patience",
+   "dap": [
+    "Đếm ngược từng giây luôn hả",
+    "Counting every single second"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đếm ngược từng giây luôn hả": "hai",
+    "Counting every single second": "hai"
+   }
+  },
+  {
+   "hoi": "Should I gather what I have least?",
+   "dap": [
+    "Đúng, bù chỗ thiếu trước",
+    "Yes, fill the gap first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đúng, bù chỗ thiếu trước": "chien_thuat",
+    "Yes, fill the gap first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội nào về sớm nhất vậy?",
+   "dap": [
+    "Đội yếu, vì chở được ít",
+    "The weak one, small bags"
+   ],
+   "kieu_dap": {
+    "Đội yếu, vì chở được ít": "hai",
+    "The weak one, small bags": "hai"
+   }
+  },
+  {
+   "hoi": "Do you split marches by resource?",
+   "dap": [
+    "Mỗi đội một loại thiếu",
+    "One squad per shortage"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mỗi đội một loại thiếu": "chien_thuat",
+    "One squad per shortage": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Gửi quân xong quên mất luôn",
+   "dap": [
+    "Đội tự về, khỏi lo",
+    "They come home by themselves"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đội tự về, khỏi lo": "ho_tro",
+    "They come home by themselves": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My miners sing on the way",
+   "dap": [
+    "Hát bài đào mỏ ca",
+    "The mining anthem"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hát bài đào mỏ ca": "hai",
+    "The mining anthem": "hai"
+   }
+  }
+ ]
+}

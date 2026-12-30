@@ -34,7 +34,7 @@ ldplayer:
 
 # adb_serials: {0: '127.0.0.1:5555'}   # (tuy chon) dia chi adb rieng cho may; mac dinh emulator-(5554 + 2 x idx)
 guide_follow: true         # sau moi buoc: game dang hien huong dan (ban tay / V) -> lam theo ngay
-instances: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]   # so tai khoan (19/12: 13 tai khoan tren 2 may, xem accounts; #11 #12 = tai khoan lien ket email, chien khu 48). #1 = TAI KHOAN CHINH (cf30, them 2026-11-21; #7, #8 da xoa 2026-11-17)
+instances: [1, 0, 2, 3, 4, 5, 6, 8, 7, 9, 10, 11, 12]   # so tai khoan, THU TU nay = thu tu tren web va thu tu ghe (chu du an 28/12); them tu web thi noi vao cuoi (19/12: 13 tai khoan tren 2 may, xem accounts; #11 #12 = tai khoan lien ket email, chien khu 48). #1 = TAI KHOAN CHINH (cf30, them 2026-11-21; #7, #8 da xoa 2026-11-17)
 screen: {width: 540, height: 960}   # game chay doc (portrait) - phai khop do phan giai LDPlayer
 match_threshold: 0.82
 
@@ -124,7 +124,9 @@ siphon:
   jac_default: [[-0.01875, 0.0], [0.0, 0.01875]]   # o / px khi keo ban do (do tren #2 03/12: luoi thang ~53 px/o); do lai moi lan, sai thi dung so nay
   pan_px: 160          # 1 lan keo ban do toi da chung nay px
   pan_tries: 12        # so lan keo / cham giua man toi da de dua 1 o ra giua
-  use_bag: true        # dung goi tai nguyen DA CO (khong bao gio mua / kim cuong)
+  spend_gems: true     # chu du an 28/12: truoc khi gui quan, dung het kim cuong + goi trong tui, mua Tiem VIP roi mua dao cu
+                       # (thuc pham / kim loai / hop kim x20, loai it nhat truoc) toi khi het kim cuong; false = chi use_bag
+  use_bag: true        # (khi spend_gems false) dung goi tai nguyen DA CO, khong mua
   bag_max_uses: 40     # tong lan "Dung" toi da / lan hut
 
 gather:
@@ -363,6 +365,32 @@ intel_watch:               # 10/12: tim MOC LAM MOI Tinh bao - so anh ghim cuoi 
   max_days: 7              # tu lan chup dau tien: het N ngay thi thoi (du lieu da du, tiet kiem ~15 s / luot)
   keep_shots: 300          # giu N anh chup moi nhat trong data/intel_snap (de chu du an xem)
   max_pair_h: 12           # khoang cuoi-luot -> dau-luot dai hon N gio: bo (qua mo)
+# 29/12 (chu du an): buoc cham do quet thi gui loi chao vao kenh Lien minh, 1 lan / luot ghe. hello_every_h: them khoang cach
+# toi thieu N gio moi tai khoan (0 = khong)
+chat:
+  hello: true
+  hello_text: ""                  # rong = cau chao ngau nhien trong chat/chung.json (chu du an 29/12: bot giong bot); dien cau thi tai khoan phu khong co ban chi gui cau do; tai khoan chinh gui meo (chat/meo.json)
+  talk: true                      # noi theo tinh cach tung tai khoan (chat/tinh_cach.json), khong tag "@ten" ai; duoc tag thi tra loi
+  hello_every_h: 0
+  save_heard: true                # 29/12: luu tin nguoi choi that (bo ten) vao data/chat_heard.jsonl; xem: python tools/chat_lines.py nghe
+  recent_min: 180                 # 29/12: khong ai tag -> noi tiep tin gan nhat (chat/noi_tiep.json) neu tin chua qua N phut
+  phrase_window: 110              # 30/12: N cau gan nhat CA LIEN MINH khong dung lai
+  topic_gap: 4                    # khong mo lai chu de da noi trong N tin gan nhat cua lien minh
+  pair_gap_h: 3                   # dap 1 tai khoan cua bot xong, N gio sau moi dap lai no (nguoi choi that: khong gioi han)
+  thread_max: 3                   # chuoi bot - bot toi da N tin
+  daily_max: 20                   # tran tin / tai khoan / 24 gio
+  ally_daily_max: 150             # tran tin / lien minh / 24 gio
+  near_dup: 0.9                   # do giong coi la trung cau
+
+# 29/12 (chu du an): cuoi luot ghe doc bao cao tran moi trong Thu (tab Chien tranh + Bao cao) -> data/battle_reports/, de tinh cong
+# thuc sat thuong (python tools/battle_formula.py). Chi doc, khong xoa / chia se. every_h: moi tai khoan N gio 1 lan
+battle_reports:
+  enabled: true
+  every_h: 24          # chu du an 29/12: 6 -> 24 (doc bao cao an ~11 % gio may khi co 18 tai khoan)
+  max_s: 120           # toi da ~N giay moi lan (moi tab mot nua; bao cao dang doc do thi doc not); chua doc het thi cho lan sau
+  per_visit: 10        # toi da N bao cao moi tab
+  pages: 4             # so trang danh sach
+
 reddots:
   max_rounds: 6        # lap toi khi het cham do; dung som neu 1 vong khong nhan them duoc gi
   skip_idle_steps: true  # cham do cua icon ma buoc rieng vua chay trong lan ghe nay va tra 0 -> khong mo lai
@@ -629,6 +657,12 @@ champion:                 # bot/modules/champion.py: cuoc Quan quan tuan bang di
 teams:                     # bot/modules/teams.py (chu du an 2026-11-29)
   every_h: 12              # kiem danh sach Tao doi toi da 1 lan / N gio / may
   max_legions: 5
+  t3_per_slot: 20000       # chu du an 27/12: tuong len cap / Sanh chien tranh xong -> them linh T3 moi loai (tank / xe / linh) toi N roi Luu; 0 = tat
+  t3_retry_h: 3            # lan truoc het linh T3 -> N gio sau xem lai
+  t3_batch_gap_min: 60     # chu du an 28/12: luyen xong me T3 loai doi dang thieu -> ghe them vao doi + luyen tiep, hai lan cach nhau >= N phut
+  reset_outside: true         # 27/12: het EXP -> dat lai cac tuong NGOAI Tao doi (tra lai het EXP) de tang cap cho doi; tai khoan chinh khong lam
+  reset_every_h: 168          # cach nhau toi thieu giua 2 lan dat lai
+  level_every_min: 60      # tang cap tuong trong Tao doi (tren -> duoi): het EXP thi N phut sau moi xem lai
 rebels:                     # chu du an 2026-11-28: BO gioi han cap nha chinh (tap ket / phan quan / thu thap / mo
                             # lien minh) - lam theo tien do game; tinh nang chua mo thi game tu chan
   map_sweep: null          # chu du an 26/12: o Tim kiem luon tinh tu can cu -> tu nhay toi toa do Co giap da nho, khong co thi quet ban do tu trung tam (280,280) ra; null = chi tai khoan chinh
@@ -716,7 +750,7 @@ defense:
   shield_hours: 1
   shield_buy_gems: true   # chu du an 02/12 (ghi de P13-4 khi BI TAN CONG, moi may): vat pham khien san co -> het thi mua dong shield_hours trong tran gem_cap_daily -> cuoi cung Hiep uoc. Khien som (khong bi danh) van chi Hiep uoc
   gem_cap_daily: 2000     # tran kim cuong moi ngay moi tai khoan
-  evacuate_troops: false  # gui toan bo quan ra khoi tru so di thu thap
+  evacuate_troops: false  # chi khi KHONG bat duoc khien: gui quan di thu thap (co khien thi giu quan o nha toi het khien)
   evacuate_max_level: 2   # chu du an 14/12: so tan chi tim mo cap 1..N, van giu luat tai trong doi >= tru luong mo
   red_flash: true         # mep man hinh nhay do o thanh pho/ban do = dang bi tan cong (chua co anh mau canh bao)
                           # 02/12: mep do + icon radar 3 may bay do (templates/defense/attack_jets_mask.png) -> tin ngay 1 khung; icon mot minh KHONG du

@@ -1,0 +1,212 @@
+{
+ "ten": "Kỹ năng tướng",
+ "tu_khoa": [
+  "kỹ năng",
+  "skill",
+  "sách"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Sách kỹ năng để dành hay xài?",
+   "dap": [
+    "Xài cho tướng đội chính luôn đi",
+    "Use them on your main squad"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xài cho tướng đội chính luôn đi": "chien_thuat",
+    "Use them on your main squad": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My hero finally learned something",
+   "dap": [
+    "Đi học lâu vậy cũng phải thuộc chứ",
+    "Only took him a month"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi học lâu vậy cũng phải thuộc chứ": "hai",
+    "Only took him a month": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Nâng kỹ năng chính hay phụ trước?",
+   "dap": [
+    "Kỹ năng đánh trúng nhiều lính trước",
+    "Skills that hit more come first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Kỹ năng đánh trúng nhiều lính trước": "chien_thuat",
+    "Skills that hit more come first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do skills matter in battle?",
+   "dap": [
+    "Nhiều lắm, coi báo cáo là thấy",
+    "A lot, check your battle report"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhiều lắm, coi báo cáo là thấy": "chien_thuat",
+    "A lot, check your battle report": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hết sách đúng lúc còn một cấp",
+   "dap": [
+    "Đời nó vậy, thiếu đúng một cuốn",
+    "Always one book short"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đời nó vậy, thiếu đúng một cuốn": "hai",
+    "Always one book short": "hai"
+   }
+  },
+  {
+   "hoi": "Mình chẳng biết nâng cái nào",
+   "dap": [
+    "Cứ theo chấm đỏ là không sai lắm",
+    "Follow the red dots to start"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cứ theo chấm đỏ là không sai lắm": "ho_tro",
+    "Follow the red dots to start": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Skill books vanish so fast",
+   "dap": [
+    "Tướng mình đọc sách nhanh dữ",
+    "My heroes are speed readers"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tướng mình đọc sách nhanh dữ": "hai",
+    "My heroes are speed readers": "hai"
+   }
+  },
+  {
+   "hoi": "Đội đông tướng mà kỹ năng yếu",
+   "dap": [
+    "Dồn vào ít tướng cho ra hồn",
+    "Fewer heroes, higher skills"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dồn vào ít tướng cho ra hồn": "chien_thuat",
+    "Fewer heroes, higher skills": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Kỹ năng tướng lên tới đâu rồi?",
+   "dap": [
+    "Lên chậm hơn giá xăng",
+    "Slower than a loading bar"
+   ],
+   "kieu_dap": {
+    "Lên chậm hơn giá xăng": "hai",
+    "Slower than a loading bar": "hai"
+   }
+  },
+  {
+   "hoi": "Do you max one skill first?",
+   "dap": [
+    "Một cái đánh chủ lực trước",
+    "The main damage one first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Một cái đánh chủ lực trước": "chien_thuat",
+    "The main damage one first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Skill animation looks so cool",
+   "dap": [
+    "Đẹp mà đánh trúng ai đâu",
+    "Pretty, hits nothing"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đẹp mà đánh trúng ai đâu": "hai",
+    "Pretty, hits nothing": "hai"
+   }
+  },
+  {
+   "hoi": "Thiếu sách mãi không nâng được",
+   "dap": [
+    "Sự kiện với quà hay cho thêm",
+    "Events hand some out"
+   ],
+   "kieu_dap": {
+    "Sự kiện với quà hay cho thêm": "ho_tro",
+    "Events hand some out": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My hero forgot his homework",
+   "dap": [
+    "Chép bài tướng bên cạnh đi",
+    "Copy from the hero next door"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chép bài tướng bên cạnh đi": "hai",
+    "Copy from the hero next door": "hai"
+   }
+  },
+  {
+   "hoi": "Ô kỹ năng khóa thì làm sao?",
+   "dap": [
+    "Lên sao hoặc cấp mới mở",
+    "Stars or levels may unlock it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên sao hoặc cấp mới mở": "chien_thuat",
+    "Stars or levels may unlock it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Are skills worth the books?",
+   "dap": [
+    "Đáng, đánh khác hẳn",
+    "Yes, fights feel different"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng, đánh khác hẳn": "chien_thuat",
+    "Yes, fights feel different": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Không hiểu kỹ năng làm gì",
+   "dap": [
+    "Chạm vào đọc mô tả là rõ",
+    "Tap it and read the description"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chạm vào đọc mô tả là rõ": "ho_tro",
+    "Tap it and read the description": "ho_tro"
+   }
+  },
+  {
+   "hoi": "One skill to rule them all",
+   "dap": [
+    "Một chiêu mà xài cả đời",
+    "The one move wonder"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một chiêu mà xài cả đời": "hai",
+    "The one move wonder": "hai"
+   }
+  }
+ ]
+}

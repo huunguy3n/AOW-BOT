@@ -1,0 +1,163 @@
+{
+ "ten": "Hạng Đấu trường",
+ "tu_khoa": [
+  "hạng",
+  "arena rank"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Hạng Đấu trường của bạn sao rồi?",
+   "dap": [
+    "Lên xuống như giá rau",
+    "Up one day, down the next"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên xuống như giá rau": "chien_thuat",
+    "Up one day, down the next": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I climbed ten ranks then slept",
+   "dap": [
+    "Dậy là rớt lại chỗ cũ chớ gì",
+    "And lost them all by morning"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Dậy là rớt lại chỗ cũ chớ gì": "hai",
+    "And lost them all by morning": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Should I refresh for weaker foes?",
+   "dap": [
+    "Làm mới miễn phí thì cứ làm",
+    "Refresh if it costs nothing"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Làm mới miễn phí thì cứ làm": "chien_thuat",
+    "Refresh if it costs nothing": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đối thủ nhìn yếu mà đánh đau",
+   "dap": [
+    "Giả nai đó, coi chừng",
+    "A wolf in sheep's armor"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giả nai đó, coi chừng": "hai",
+    "A wolf in sheep's armor": "hai"
+   }
+  },
+  {
+   "hoi": "Does formation matter in arena?",
+   "dap": [
+    "Có, đổi thứ tự là khác kết quả",
+    "Yes, placement changes fights"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, đổi thứ tự là khác kết quả": "chien_thuat",
+    "Yes, placement changes fights": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thua hết lượt Đấu trường rồi",
+   "dap": [
+    "Mai có lượt mới, lo gì",
+    "Fresh tries tomorrow"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Mai có lượt mới, lo gì": "ho_tro",
+    "Fresh tries tomorrow": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Rank does not define me",
+   "dap": [
+    "Định nghĩa mình là cái kho rỗng",
+    "My empty warehouse does"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Định nghĩa mình là cái kho rỗng": "hai",
+    "My empty warehouse does": "hai"
+   }
+  },
+  {
+   "hoi": "Phần thưởng hạng nhận lúc nào?",
+   "dap": [
+    "Theo giờ sự kiện, nhớ vào xem",
+    "Check the reward time in arena"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo giờ sự kiện, nhớ vào xem": "chien_thuat",
+    "Check the reward time in arena": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hôm nay leo được hạng nào không?",
+   "dap": [
+    "Leo lên được cái ghế",
+    "Climbed onto my chair"
+   ],
+   "kieu_dap": {
+    "Leo lên được cái ghế": "hai",
+    "Climbed onto my chair": "hai"
+   }
+  },
+  {
+   "hoi": "When is the best time to climb?",
+   "dap": [
+    "Gần giờ chốt thưởng là vừa",
+    "Near the reward time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gần giờ chốt thưởng là vừa": "chien_thuat",
+    "Near the reward time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Top ten, in my imagination",
+   "dap": [
+    "Tưởng tượng phong phú ghê",
+    "Vivid imagination"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tưởng tượng phong phú ghê": "hai",
+    "Vivid imagination": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh mãi vẫn đứng một chỗ",
+   "dap": [
+    "Mạnh thêm chút là vượt được",
+    "A bit more power and you pass"
+   ],
+   "kieu_dap": {
+    "Mạnh thêm chút là vượt được": "ho_tro",
+    "A bit more power and you pass": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Someone passed me while I blinked",
+   "dap": [
+    "Chớp mắt là mất hạng",
+    "Do not blink, commander"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chớp mắt là mất hạng": "hai",
+    "Do not blink, commander": "hai"
+   }
+  }
+ ]
+}

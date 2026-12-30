@@ -13,7 +13,7 @@ MODULES = [  # cung thu tu chay (bot/runner.py ORDER). Buoc BAT BUOC (config mod
 MINE_TYPES = [["alloy", "Hợp kim"], ["metal", "Kim loại"], ["oil", "Dầu"], ["food", "Thực phẩm"]]
 INSTANCE_OPTIONS = [
     # chu du an 24/12: tick nhieu tai khoan chinh (mac dinh siphon.main_idx)
-    dict(key="account.main", label="★ Tài khoản chính: không hút tài nguyên, không đăng nhập khi đang hút, nhà chính "
+    dict(key="account.main", label="Tài khoản chính: không hút tài nguyên, không đăng nhập khi đang hút, nhà chính "
          "nâng tới 30, giữ đội hình tự xếp khi thu thập", type="bool", ready=True),
     dict(key="notify.intel_only_gold", label="Tình báo: chỉ làm ghim vàng / tím (mọi biểu tượng, kể cả hộp tiếp tế; bỏ mọi ghim xanh)",
          type="bool", ready=True),
@@ -26,6 +26,7 @@ INSTANCE_OPTIONS = [
     # chu du an 04/12: #1 khong cho bot dung vao tuong - tat ca hai (tang cap rieng 1 cong tac)
     dict(key="notify.hero_levelup", label="Tướng: tự tăng cấp (Lv) + dùng EXP Tướng", type="bool", ready=True),
     dict(key="notify.hero_upgrade", label="Tướng: tăng sao / kỹ năng / cường hóa trang bị", type="bool", ready=True),
+    dict(key="chat.hello", label="Gửi lời chào trong chat Liên minh", type="bool", ready=True),
     # chu du an 24/12: cuop xe va thue ho tro dat rieng tung tai khoan
     dict(key="loot.enabled", label="Cướp xe khai thác", type="bool", ready=True),
     # thua khong mat luot (game van 4/4) -> nguoi dung chi can gioi han so tran thu moi luot ghe
@@ -69,7 +70,7 @@ GROUPS = [
         dict(key="defense.shield_buy_gems", label="Mua khiên bằng kim cương", hint="Khi bị tấn công và hết vật phẩm; trong trần ngày", type="bool", ready=True),
         dict(key="defense.gem_cap_daily", label="Trần kim cương mỗi ngày thường", hint="Mỗi tài khoản", type="int", min=0,
              max=100000, ready=True),
-        dict(key="defense.evacuate_troops", label="Bị tấn công: sơ tán quân", hint="Gửi toàn bộ quân đi thu thập", type="bool", ready=True),
+        dict(key="defense.evacuate_troops", label="Bị tấn công: sơ tán quân", hint="Chỉ khi không bật được khiên: gửi quân đi thu thập", type="bool", ready=True),
         dict(key="warday.mode", label="Ngày chiến tranh", hint="Công tắc tay", type="select",
              choices=[["auto", "Tự động (thứ 7)"], ["on", "BẬT hôm nay"], ["off", "TẮT (khi chắc chắn)"]], ready=True),
         dict(key="warday.buy_gems", label="Ngày chiến tranh: mua khiên", hint="Khi hết vật phẩm; không giới hạn kim cương",

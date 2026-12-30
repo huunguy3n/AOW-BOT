@@ -1,0 +1,245 @@
+{
+ "ten": "Tướng",
+ "hoi_dap": [
+  {
+   "hoi": "which hero should I upgrade first?",
+   "dap": [
+    "The ones in your main squad",
+    "Orange heroes first if you have any",
+    "Tướng đội chính ưu tiên trước nha"
+   ]
+  },
+  {
+   "hoi": "any luck with recruiting?",
+   "dap": [
+    "Mostly purple heroes, no orange yet",
+    "Still saving my tickets",
+    "Toàn tím, cam trốn đâu hết rồi"
+   ]
+  },
+  {
+   "hoi": "trang bị tướng cường hóa chưa?",
+   "dap": [
+    "Rồi, làm cho đội chính trước",
+    "Chưa, đang gom vật liệu",
+    "Main march heroes first"
+   ]
+  },
+  {
+   "hoi": "sách kỹ năng nên dồn cho ai?",
+   "dap": [
+    "Tướng trong đội chính trước nha",
+    "Dồn một tướng cho nhanh lên",
+    "Heroes in your main march first"
+   ]
+  },
+  {
+   "hoi": "tăng sao tướng cần gì vậy?",
+   "dap": [
+    "Cần mảnh của đúng tướng đó",
+    "Mảnh tướng, gom từ từ thôi",
+    "Shards of that same hero"
+   ]
+  },
+  {
+   "hoi": "nên quay lẻ hay quay 10 lần?",
+   "dap": [
+    "Gom đủ phiếu rồi quay 10 lần",
+    "Phiếu miễn phí thì cứ quay thôi",
+    "Save tickets, then pull 10 at once"
+   ]
+  },
+  {
+   "hoi": "quay tướng ra ai rồi?",
+   "dap": [
+    "Toàn tím, chưa thấy cam đâu",
+    "Ra mảnh là nhiều, từ từ gom",
+    "Orange heroes are hard to get"
+   ]
+  },
+  {
+   "hoi": "có phiếu chiêu mộ chưa?",
+   "dap": [
+    "Đủ 10 phiếu mới quay một thể",
+    "Có ít thôi, để dành thêm",
+    "Better save up for a 10-pull"
+   ]
+  },
+  {
+   "hoi": "Tướng nào đang gánh đội bạn?",
+   "dap": [
+    "Ông đứng đầu, ăn đòn giỏi",
+    "The front one, great at pain"
+   ],
+   "kieu_dap": {
+    "Ông đứng đầu, ăn đòn giỏi": "hai",
+    "The front one, great at pain": "hai"
+   }
+  },
+  {
+   "hoi": "Do you level evenly?",
+   "dap": [
+    "Dồn cho đội chính trước",
+    "Main march gets priority"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dồn cho đội chính trước": "chien_thuat",
+    "Main march gets priority": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My favorite hero does nothing",
+   "dap": [
+    "Đứng cho đẹp cũng là đóng góp",
+    "Looking good counts too"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đứng cho đẹp cũng là đóng góp": "hai",
+    "Looking good counts too": "hai"
+   }
+  },
+  {
+   "hoi": "Hết sạch điểm kinh nghiệm rồi",
+   "dap": [
+    "Làm nhiệm vụ với treo máy là có",
+    "Quests and idle loot help"
+   ],
+   "kieu_dap": {
+    "Làm nhiệm vụ với treo máy là có": "ho_tro",
+    "Quests and idle loot help": "ho_tro"
+   }
+  },
+  {
+   "hoi": "New hero, who dis?",
+   "dap": [
+    "Lính mới mà ra vẻ đại ca",
+    "Acting like the boss already"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lính mới mà ra vẻ đại ca": "hai",
+    "Acting like the boss already": "hai"
+   }
+  },
+  {
+   "hoi": "Đặt lại tướng có mất gì không?",
+   "dap": [
+    "Đọc kỹ bảng rồi hẵng bấm",
+    "Read the popup before you tap"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đọc kỹ bảng rồi hẵng bấm": "chien_thuat",
+    "Read the popup before you tap": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Which hero do you want most?",
+   "dap": [
+    "Cam nào cũng được, hên là quý",
+    "Any orange one, please"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cam nào cũng được, hên là quý": "chien_thuat",
+    "Any orange one, please": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Toàn tướng tím, buồn ghê",
+   "dap": [
+    "Tím nuôi kỹ vẫn đánh ngon",
+    "Purple can still do work"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Tím nuôi kỹ vẫn đánh ngon": "ho_tro",
+    "Purple can still do work": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hero collection, gym for patience",
+   "dap": [
+    "Tập tạ kiên nhẫn mỗi ngày",
+    "Daily patience workout"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tập tạ kiên nhẫn mỗi ngày": "hai",
+    "Daily patience workout": "hai"
+   }
+  },
+  {
+   "hoi": "Tướng mới về, nuôi không ta?",
+   "dap": [
+    "Coi hợp đội không rồi nuôi",
+    "See if they fit your march"
+   ],
+   "kieu_dap": {
+    "Coi hợp đội không rồi nuôi": "ho_tro",
+    "See if they fit your march": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Who gets your EXP first?",
+   "dap": [
+    "Tướng đứng trong đội chính",
+    "Heroes in the main march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tướng đứng trong đội chính": "chien_thuat",
+    "Heroes in the main march": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My heroes argue about who leads",
+   "dap": [
+    "Ai lì nhất thì đứng đầu",
+    "Toughest one wins the vote"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ai lì nhất thì đứng đầu": "hai",
+    "Toughest one wins the vote": "hai"
+   }
+  },
+  {
+   "hoi": "Level ten and already arrogant",
+   "dap": [
+    "Lên mười cấp là chảnh liền",
+    "Fame went to his head"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lên mười cấp là chảnh liền": "hai",
+    "Fame went to his head": "hai"
+   }
+  },
+  {
+   "hoi": "Tướng nào bạn thấy ngầu nhất?",
+   "dap": [
+    "Ngầu nhất là ông mình chưa có",
+    "The one I do not own"
+   ],
+   "kieu_dap": {
+    "Ngầu nhất là ông mình chưa có": "hai",
+    "The one I do not own": "hai"
+   }
+  },
+  {
+   "hoi": "Is it worth raising old heroes?",
+   "dap": [
+    "Còn trong đội thì vẫn đáng",
+    "Yes, if they still march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Còn trong đội thì vẫn đáng": "chien_thuat",
+    "Yes, if they still march": "chien_thuat"
+   }
+  }
+ ]
+}

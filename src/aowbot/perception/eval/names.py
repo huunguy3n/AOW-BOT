@@ -19,7 +19,7 @@ GROUPS: Mapping[str, str] = MappingProxyType({
     "gather": "Thu thập", "hero": "Tướng", "intel": "Tình báo", "notify": "Thông báo", "play": "Lối chơi",
     "quest": "Nhiệm vụ", "rebels": "Phản quân", "recruit": "Chiêu mộ", "research": "Nghiên cứu",
     "train": "Huấn luyện", "tutorial": "Tân thủ", "welfare": "Phúc lợi", "mission": "Sứ mệnh", "beauty": "Sự kiện cô gái",
-    "map": "Bản đồ", "menu": "Menu", "ui": "Giao diện", "steer": "Lái quân trong trận",
+    "map": "Bản đồ", "menu": "Menu", "ui": "Giao diện", "steer": "Lái quân trong trận", "siphon": "Hút tài nguyên",
 })
 
 NAMES: Mapping[str, str] = MappingProxyType({
@@ -101,12 +101,14 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "gather/btn_search": "Nút Tìm kiếm (kính lúp)", "gather/btn_search_go": "Nút Tìm kiếm (xác nhận)",
     "gather/msg_not_found": "Thông báo không tìm thấy mỏ", "gather/chk_full_off": "Ô chọn Đầy (tắt)", "gather/msg_type_locked": "Thông báo loại mỏ bị khóa",
     "gather/tab_alloy": "Thẻ Hợp kim", "gather/tab_food": "Thẻ Thực phẩm", "gather/tab_metal": "Thẻ Luyện kim",
-    "gather/tab_oil": "Thẻ Lọc dầu",
+    "gather/tab_oil": "Thẻ Lọc dầu", "gather/base_km": "Chữ km (khoảng cách về căn cứ)",
     "gather/march_header": "Khung Hành quân (bản đồ thế giới)",
     "gather/dlg_contested": "Hộp thoại Chỉ huy trưởng khác đang tới mỏ",
     # --- Tướng
     "hero/btn_exchange": "Nút Chiêu mộ tướng (đủ mảnh)", "hero/arrow_up": "Mũi tên Tăng cấp", "hero/btn_book": "Nút Sách kinh nghiệm", "hero/btn_levelup": "Nút Tăng cấp tướng",
-    "hero/btn_star": "Nút Sao tướng", "hero/btn_star_up": "Nút Tăng sao", "hero/story_chest": "Rương cốt truyện",
+    "siphon/chest": "Rương Chọn Tài Nguyên", "siphon/shop_food": "Tiệm VIP - Thực phẩm",
+    "siphon/shop_metal": "Tiệm VIP - Kim loại", "siphon/shop_alloy": "Tiệm VIP - Hợp kim",
+    "hero/btn_reset": "Nút Đặt lại tướng", "hero/btn_star": "Nút Sao tướng", "hero/btn_star_up": "Nút Tăng sao", "hero/story_chest": "Rương cốt truyện",
     "hero/title": "Tiêu đề Tướng", "hero/equip_up": "Áo giáp + mũi tên (cường hóa trang bị)",
     # --- Tình báo
     "intel/btn_attack": "Nút Tấn công (tình báo)", "intel/btn_energy_plus": "Nút + Năng lượng", "intel/btn_go": "Nút Đến (tình báo)",

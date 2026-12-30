@@ -1,0 +1,163 @@
+{
+ "ten": "Tranh mỏ",
+ "tu_khoa": [
+  "tranh mỏ",
+  "mine fight"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Mỏ mình đang đào bị đánh, làm sao?",
+   "dap": [
+    "Gọi về nếu thấy địch mạnh",
+    "Recall if they're stronger"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gọi về nếu thấy địch mạnh": "chien_thuat",
+    "Recall if they're stronger": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Someone kicked me off my mine",
+   "dap": [
+    "Chủ mới dọn vào rồi đó",
+    "Eviction notice served"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chủ mới dọn vào rồi đó": "hai",
+    "Eviction notice served": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Do you fight for good mines?",
+   "dap": [
+    "Thường tìm mỏ khác cho lành",
+    "I usually just find another"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thường tìm mỏ khác cho lành": "chien_thuat",
+    "I usually just find another": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đang đào ngon thì có khách",
+   "dap": [
+    "Khách không mời mà mang dao",
+    "Uninvited and armed"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khách không mời mà mang dao": "hai",
+    "Uninvited and armed": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh mỏ người khác có nên không?",
+   "dap": [
+    "Liên minh khác nhau, cân rủi ro",
+    "Think about the payback first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Liên minh khác nhau, cân rủi ro": "chien_thuat",
+    "Think about the payback first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị đuổi khỏi mỏ, mất công quá",
+   "dap": [
+    "Người còn là được, gửi chuyến mới",
+    "Troops live, send them again"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Người còn là được, gửi chuyến mới": "ho_tro",
+    "Troops live, send them again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How to protect a gathering march?",
+   "dap": [
+    "Chọn mỏ gần nhà với cờ mình",
+    "Gather near friendly territory"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chọn mỏ gần nhà với cờ mình": "chien_thuat",
+    "Gather near friendly territory": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My miners demand bodyguards",
+   "dap": [
+    "Công đoàn thợ mỏ lên tiếng rồi",
+    "The miners formed a union"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Công đoàn thợ mỏ lên tiếng rồi": "hai",
+    "The miners formed a union": "hai"
+   }
+  },
+  {
+   "hoi": "Có ai bị giành mỏ chưa?",
+   "dap": [
+    "Bị rồi, người ta lịch sự lắm",
+    "Yes, very politely robbed"
+   ],
+   "kieu_dap": {
+    "Bị rồi, người ta lịch sự lắm": "hai",
+    "Yes, very politely robbed": "hai"
+   }
+  },
+  {
+   "hoi": "Do you avoid crowded mines?",
+   "dap": [
+    "Chỗ đông thì né cho lành",
+    "I stay away from crowds"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chỗ đông thì né cho lành": "chien_thuat",
+    "I stay away from crowds": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My mine, my rules, their army",
+   "dap": [
+    "Lý lẽ thua lực chiến",
+    "Power beats paperwork"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lý lẽ thua lực chiến": "hai",
+    "Power beats paperwork": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ đẹp mà có người ngồi rồi",
+   "dap": [
+    "Kiếm mỏ khác, còn đầy",
+    "Plenty more out there"
+   ],
+   "kieu_dap": {
+    "Kiếm mỏ khác, còn đầy": "ho_tro",
+    "Plenty more out there": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Mine dispute, send lawyers",
+   "dap": [
+    "Luật sư ra trận đi",
+    "Court is in session"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Luật sư ra trận đi": "hai",
+    "Court is in session": "hai"
+   }
+  }
+ ]
+}

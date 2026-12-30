@@ -193,6 +193,7 @@ def create_app(runner, store, ring, password=None):
             if isinstance(rs, dict) and rs.get("name") and not rs.get("vi"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
                 s = {**s, "research": {**rs, "name": fix_name(rs["name"])}}
             inst.append({**s, "idx": idx, "enabled": s.get("enabled", True), "backoff": bo, "rebels": rebels_info(mem, idx, c), "timers": timers_info(mem, idx),
+                         "server": mem.fact(idx, "server") if mem else None, "profile": mem.fact(idx, "profile") if mem else None,      # so server doc tren ban do (observe)
                          "siphon": siphon_info(mem, idx, c, store), "main": bool((c.get("account") or {}).get("main")),
                          "smart": g.get("schedule", {}).get("mode") == "smart",
                          "mode": (c.get("schedule") or {}).get("mode"),

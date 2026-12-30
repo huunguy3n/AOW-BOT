@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bot.memory import DB, Memory  # noqa: E402
 from aowbot.domain import rollout  # noqa: E402
 
-GEM_ALLOWED = ("shield", "shield_war")   # ADR-0008 + chu du an 2026-11-23: chi khien (bi tan cong / ngay chien tranh)
+GEM_ALLOWED = ("shield", "shield_war", "siphon")   # ADR-0008: khien; 28/12: farm tieu het khi hut tai nguyen
 STEP_FAIL = ("err", "stuck")             # 'warn' (co anh) / 'miss' (thieu anh mau) khong tinh la loi
 OK_MIN_PCT = 95.0
 

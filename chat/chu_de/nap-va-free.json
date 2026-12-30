@@ -1,0 +1,225 @@
+{
+ "ten": "F2P và đại gia",
+ "tu_khoa": [
+  "f2p",
+  "p2w",
+  "whale",
+  "đại gia"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "F2P mà đòi đua với đại gia à?",
+   "dap": [
+    "Đua đi mỏ thì mình không thua",
+    "We win at gathering, proudly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đua đi mỏ thì mình không thua": "hai",
+    "We win at gathering, proudly": "hai"
+   }
+  },
+  {
+   "hoi": "Can F2P players keep up?",
+   "dap": [
+    "Kiên trì với đúng ưu tiên là được",
+    "Focus and patience go far"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Kiên trì với đúng ưu tiên là được": "chien_thuat",
+    "Focus and patience go far": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đại gia đi qua là rung cả bản đồ",
+   "dap": [
+    "Mình chỉ rung khi có chấm đỏ",
+    "Walk softly, hide the metal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mình chỉ rung khi có chấm đỏ": "hai",
+    "Walk softly, hide the metal": "hai"
+   }
+  },
+  {
+   "hoi": "Easy, just buy everything",
+   "dap": [
+    "Bạn mua trước đi mình coi",
+    "Sure, send me your wallet"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bạn mua trước đi mình coi": "ca_khia",
+    "Sure, send me your wallet": "hai"
+   }
+  },
+  {
+   "hoi": "Nhìn lực chiến người ta mà ham",
+   "dap": [
+    "So với mình hôm qua là được rồi",
+    "Compare with yesterday's you"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "So với mình hôm qua là được rồi": "ho_tro",
+    "Compare with yesterday's you": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What should F2P focus on?",
+   "dap": [
+    "Một đội mạnh hơn năm đội yếu",
+    "One strong march beats five weak"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Một đội mạnh hơn năm đội yếu": "chien_thuat",
+    "One strong march beats five weak": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình nạp bằng thời gian",
+   "dap": [
+    "Gói thời gian bán không giới hạn",
+    "Paying in hours, not money"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Gói thời gian bán không giới hạn": "hai",
+    "Paying in hours, not money": "hai"
+   }
+  },
+  {
+   "hoi": "Whales need love too",
+   "dap": [
+    "Đại gia gánh liên minh, cảm ơn nha",
+    "Thanks for carrying us, big ones"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đại gia gánh liên minh, cảm ơn nha": "ho_tro",
+    "Thanks for carrying us, big ones": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Cày chay như mình có ai không?",
+   "dap": [
+    "Có mình nè, đồng đội",
+    "Right here, teammate"
+   ],
+   "kieu_dap": {
+    "Có mình nè, đồng đội": "ho_tro",
+    "Right here, teammate": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How do free players compete?",
+   "dap": [
+    "Đều đặn hơn là ồ ạt",
+    "Consistency beats bursts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đều đặn hơn là ồ ạt": "chien_thuat",
+    "Consistency beats bursts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My credit card is on vacation",
+   "dap": [
+    "Thẻ nghỉ phép dài hạn",
+    "Long leave, no return date"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thẻ nghỉ phép dài hạn": "hai",
+    "Long leave, no return date": "hai"
+   }
+  },
+  {
+   "hoi": "Thấy gói quà mà xiêu lòng",
+   "dap": [
+    "Đếm tới mười rồi tắt đi",
+    "Count to ten and close it"
+   ],
+   "kieu_dap": {
+    "Đếm tới mười rồi tắt đi": "ho_tro",
+    "Count to ten and close it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Whale passed by, I felt wind",
+   "dap": [
+    "Cá voi lướt qua, mát ghê",
+    "A lovely breeze of power"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cá voi lướt qua, mát ghê": "hai",
+    "A lovely breeze of power": "hai"
+   }
+  },
+  {
+   "hoi": "Chơi chay có vui lâu không?",
+   "dap": [
+    "Vui nếu không so với người nạp",
+    "Yes, without comparing"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vui nếu không so với người nạp": "chien_thuat",
+    "Yes, without comparing": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Is patience a free currency?",
+   "dap": [
+    "Loại quý nhất game đó",
+    "The most valuable one here"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Loại quý nhất game đó": "chien_thuat",
+    "The most valuable one here": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cày cả tháng chưa bằng người ta",
+   "dap": [
+    "Của mình là mình cày được",
+    "You earned every bit of yours"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Của mình là mình cày được": "ho_tro",
+    "You earned every bit of yours": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Free to play, pay with tears",
+   "dap": [
+    "Trả bằng nước mắt đó",
+    "Tears accepted here"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trả bằng nước mắt đó": "hai",
+    "Tears accepted here": "hai"
+   }
+  },
+  {
+   "hoi": "Do you set a spending limit?",
+   "dap": [
+    "Giới hạn của mình là số không",
+    "Mine is zero, easy to keep"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giới hạn của mình là số không": "chien_thuat",
+    "Mine is zero, easy to keep": "chien_thuat"
+   }
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "ten": "Chiến thuật",
+ "tu_khoa": [
+  "chiến thuật",
+  "tactic",
+  "strategy"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Có chiến thuật gì cho người yếu?",
+   "dap": [
+    "Tránh đối đầu, lo phát triển",
+    "Avoid fights, grow first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tránh đối đầu, lo phát triển": "chien_thuat",
+    "Avoid fights, grow first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My strategy is hoping really hard",
+   "dap": [
+    "Cầu nguyện cũng là một binh pháp",
+    "A bold and ancient tactic"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cầu nguyện cũng là một binh pháp": "hai",
+    "A bold and ancient tactic": "hai"
+   }
+  },
+  {
+   "hoi": "Attack first or wait it out?",
+   "dap": [
+    "Chưa rõ sức địch thì chờ",
+    "Wait until you know their power"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chưa rõ sức địch thì chờ": "chien_thuat",
+    "Wait until you know their power": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Kế hoạch hoàn hảo, trừ lúc đánh",
+   "dap": [
+    "Ra trận là quên sạch kế hoạch",
+    "Plans never survive contact"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ra trận là quên sạch kế hoạch": "hai",
+    "Plans never survive contact": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh người mạnh hơn được không?",
+   "dap": [
+    "Liều lắm, rủ thêm đội cho chắc",
+    "Risky, do the math first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Liều lắm, rủ thêm đội cho chắc": "chien_thuat",
+    "Risky, do the math first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình không rành chiến thuật",
+   "dap": [
+    "Nhớ khiên với đủ quân là ổn",
+    "Shields and full marches help"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhớ khiên với đủ quân là ổn": "ho_tro",
+    "Shields and full marches help": "ho_tro"
+   }
+  },
+  {
+   "hoi": "One does not simply attack a whale",
+   "dap": [
+    "Bạn cứ thử, mình quay phim",
+    "Go ahead, I'll record it"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bạn cứ thử, mình quay phim": "ca_khia",
+    "Go ahead, I'll record it": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Giữ quân ở nhà hay đem đi hết?",
+   "dap": [
+    "Yên thì đem đi, căng thì giữ",
+    "Out when calm, home when tense"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Yên thì đem đi, căng thì giữ": "chien_thuat",
+    "Out when calm, home when tense": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Người mới nên đánh kiểu gì?",
+   "dap": [
+    "Thủ cho chắc, lớn rồi tính",
+    "Turtle first, fight later"
+   ],
+   "kieu_dap": {
+    "Thủ cho chắc, lớn rồi tính": "ho_tro",
+    "Turtle first, fight later": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Best plan when outmatched?",
+   "dap": [
+    "Bật khiên, không đôi co",
+    "Shield up, no arguing"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bật khiên, không đôi co": "chien_thuat",
+    "Shield up, no arguing": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My tactic is looking confident",
+   "dap": [
+    "Hù được ai hay đó",
+    "Fear the confident face"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hù được ai hay đó": "hai",
+    "Fear the confident face": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh hoài không trúng bài nào",
+   "dap": [
+    "Đổi một thứ mỗi lần để so",
+    "Change one thing at a time"
+   ],
+   "kieu_dap": {
+    "Đổi một thứ mỗi lần để so": "ho_tro",
+    "Change one thing at a time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Retreat is also a direction",
+   "dap": [
+    "Chạy là thượng sách",
+    "A classic strategy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chạy là thượng sách": "hai",
+    "A classic strategy": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh lúc nào thì lời?",
+   "dap": [
+    "Khi địch hở khiên và thủ yếu",
+    "When they are open and weak"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khi địch hở khiên và thủ yếu": "chien_thuat",
+    "When they are open and weak": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Numbers or heroes first?",
+   "dap": [
+    "Đủ quân trước, tướng hay sau",
+    "Fill troops, then fine tune"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đủ quân trước, tướng hay sau": "chien_thuat",
+    "Fill troops, then fine tune": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nghe chiến thuật là rối não",
+   "dap": [
+    "Cứ đủ quân, đủ khiên là được",
+    "Full marches and a shield"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cứ đủ quân, đủ khiên là được": "ho_tro",
+    "Full marches and a shield": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Big brain move: do nothing",
+   "dap": [
+    "Đứng yên cũng là nghệ thuật",
+    "Mastery of standing still"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đứng yên cũng là nghệ thuật": "hai",
+    "Mastery of standing still": "hai"
+   }
+  }
+ ]
+}

@@ -223,6 +223,28 @@ def camera(img, near=None):
     return None
 
 
+def parse_server(text):
+    """'#48X:319Y:384' -> 48 | None. Ham thuan."""
+    m = re.search(r"#\s*(\d{1,4})\s*X", text or "")
+    return int(m.group(1)) if m and int(m.group(1)) > 0 else None
+
+
+def server_no(img):
+    """So server cua ban do dang xem (thanh toa do) - chi nhan khi 2 cach doc cung mot so. -> int | None."""
+    chars = "0123456789XY:#"
+    x, y, w, h = BAR_ROI            # doc ca thanh: cat giua chu so lam Tesseract doc hong ca dong
+    m = img[y:y + h, x:x + w].min(axis=2)
+    seen = [parse_server(ocr.text(img, BAR_ROI, chars, scale=3, psm=7))]
+    for thr in (150, 175, 125, 200):
+        ink = 255 - cv2.resize(((m > thr) * 255).astype("uint8"), None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+        ink = cv2.cvtColor(cv2.copyMakeBorder(ink, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255), cv2.COLOR_GRAY2BGR)
+        n = parse_server(ocr.text(ink, (0, 0, ink.shape[1], ink.shape[0]), chars, scale=1, psm=7))
+        if n and n in seen:
+            return n
+        seen.append(n)
+    return None
+
+
 def look(ctx, img, data, now=None, near=None):
     """Moi con Co giap dang hien tren man -> ghi vao tri nho. -> [(lv, xy, (lx, ly))]."""
     cam = camera(img, near) or near

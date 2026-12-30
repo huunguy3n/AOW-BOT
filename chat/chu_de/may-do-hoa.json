@@ -1,0 +1,212 @@
+{
+ "ten": "Cài đặt game",
+ "tu_khoa": [
+  "cài đặt",
+  "settings",
+  "đồ họa"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Trong game tắt tiếng ở đâu nhỉ?",
+   "dap": [
+    "Ngó thử trong phần cài đặt",
+    "Try the settings menu"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngó thử trong phần cài đặt": "chien_thuat",
+    "Try the settings menu": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The war music follows me to sleep",
+   "dap": [
+    "Ngủ mà còn nghe tiếng xung phong",
+    "Marching drums in your dreams"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngủ mà còn nghe tiếng xung phong": "hai",
+    "Marching drums in your dreams": "hai"
+   }
+  },
+  {
+   "hoi": "Giảm đồ họa có mượt hơn không?",
+   "dap": [
+    "Có, máy yếu thì nên giảm",
+    "Yes, helps weaker phones"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, máy yếu thì nên giảm": "chien_thuat",
+    "Yes, helps weaker phones": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ đổi ngôn ngữ, không đọc được",
+   "dap": [
+    "Giờ bấm theo cảm giác thôi",
+    "Navigate by instinct now"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giờ bấm theo cảm giác thôi": "hai",
+    "Navigate by instinct now": "hai"
+   }
+  },
+  {
+   "hoi": "Can I switch the game language?",
+   "dap": [
+    "Thử ngó trong phần cài đặt xem",
+    "Have a look in the settings"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thử ngó trong phần cài đặt xem": "chien_thuat",
+    "Have a look in the settings": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Game tải lâu quá chừng",
+   "dap": [
+    "Chờ chút, mạng yếu là vậy",
+    "Give it a moment to load"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chờ chút, mạng yếu là vậy": "ho_tro",
+    "Give it a moment to load": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Loading screen, my old friend",
+   "dap": [
+    "Cánh cửa sắt đó quen mặt ghê",
+    "That steel door knows me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cánh cửa sắt đó quen mặt ghê": "hai",
+    "That steel door knows me": "hai"
+   }
+  },
+  {
+   "hoi": "Nên bật thông báo nào?",
+   "dap": [
+    "Bị tấn công với việc xong là đủ",
+    "Attacks and finished jobs"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bị tấn công với việc xong là đủ": "chien_thuat",
+    "Attacks and finished jobs": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Máy bạn chạy game có nóng không?",
+   "dap": [
+    "Nóng đủ chiên trứng",
+    "Hot enough to fry eggs"
+   ],
+   "kieu_dap": {
+    "Nóng đủ chiên trứng": "hai",
+    "Hot enough to fry eggs": "hai"
+   }
+  },
+  {
+   "hoi": "Do you play on an old phone?",
+   "dap": [
+    "Máy cũ thì chịu khó chờ",
+    "Old devices just need patience"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Máy cũ thì chịu khó chờ": "chien_thuat",
+    "Old devices just need patience": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My battery surrenders first",
+   "dap": [
+    "Pin đầu hàng trước lính",
+    "The battery retreats early"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Pin đầu hàng trước lính": "hai",
+    "The battery retreats early": "hai"
+   }
+  },
+  {
+   "hoi": "Game văng hai lần liền",
+   "dap": [
+    "Khởi động lại máy thử coi",
+    "Try restarting the device"
+   ],
+   "kieu_dap": {
+    "Khởi động lại máy thử coi": "ho_tro",
+    "Try restarting the device": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lag made me a better dancer",
+   "dap": [
+    "Giật theo nhịp chiến",
+    "Dancing to the stutter"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giật theo nhịp chiến": "hai",
+    "Dancing to the stutter": "hai"
+   }
+  },
+  {
+   "hoi": "Mạng yếu chơi ổn không?",
+   "dap": [
+    "Được, mà tải bản đồ lâu",
+    "Playable, but the map lags"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Được, mà tải bản đồ lâu": "chien_thuat",
+    "Playable, but the map lags": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you play with sound on?",
+   "dap": [
+    "Tắt cho đỡ giật mình",
+    "Muted, for my nerves"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tắt cho đỡ giật mình": "chien_thuat",
+    "Muted, for my nerves": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Màn hình đơ giữa chừng",
+   "dap": [
+    "Chờ chút, không được thì vào lại",
+    "Wait a bit, then relaunch"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chờ chút, không được thì vào lại": "ho_tro",
+    "Wait a bit, then relaunch": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Charger is my real commander",
+   "dap": [
+    "Dây sạc chỉ huy tất cả",
+    "All hail the cable"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Dây sạc chỉ huy tất cả": "hai",
+    "All hail the cable": "hai"
+   }
+  }
+ ]
+}

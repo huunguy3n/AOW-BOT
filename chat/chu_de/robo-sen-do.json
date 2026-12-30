@@ -1,0 +1,210 @@
+{
+ "ten": "Red Lotus Robo",
+ "tu_khoa": [
+  "red lotus",
+  "robo",
+  "sen đỏ"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Anyone seen Red Lotus Robo yet?",
+   "dap": [
+    "Thấy rồi, to hơn cả ví của mình",
+    "Big red robot, hard to miss"
+   ],
+   "kieu_dap": {
+    "Thấy rồi, to hơn cả ví của mình": "hai",
+    "Big red robot, hard to miss": "hai"
+   }
+  },
+  {
+   "hoi": "Robo Sen Đỏ ai đánh chưa?",
+   "dap": [
+    "Đánh chung mới vui, đi một mình ngại",
+    "Better with friends, don't solo it"
+   ],
+   "kieu_dap": {
+    "Đánh chung mới vui, đi một mình ngại": "ho_tro",
+    "Better with friends, don't solo it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Tips against Red Lotus Robo?",
+   "dap": [
+    "Coi lực chiến đề xuất rồi hãy đi",
+    "Check the suggested power first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi lực chiến đề xuất rồi hãy đi": "chien_thuat",
+    "Check the suggested power first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Con robo đó chắc ăn kim loại",
+   "dap": [
+    "Vậy kho bạn là nạn nhân đầu tiên",
+    "It ate my metal for sure"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vậy kho bạn là nạn nhân đầu tiên": "ca_khia",
+    "It ate my metal for sure": "hai"
+   }
+  },
+  {
+   "hoi": "Should I send my best squad?",
+   "dap": [
+    "Đội mạnh nhất đi cho chắc",
+    "Yes, bring your strongest march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội mạnh nhất đi cho chắc": "chien_thuat",
+    "Yes, bring your strongest march": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Houston, we have a robot problem",
+   "dap": [
+    "Houston bận rồi, tự xử nha",
+    "Just shoot the big shiny parts"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Houston bận rồi, tự xử nha": "hai",
+    "Just shoot the big shiny parts": "hai"
+   }
+  },
+  {
+   "hoi": "Sợ đánh không lại robo quá",
+   "dap": [
+    "Cứ thử, thua thì xem báo cáo",
+    "Try once, the report will teach"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cứ thử, thua thì xem báo cáo": "ho_tro",
+    "Try once, the report will teach": "ho_tro"
+   }
+  },
+  {
+   "hoi": "That robot needs a new paint job",
+   "dap": [
+    "Sơn đỏ vậy là hết bài rồi",
+    "Red is clearly his colour"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sơn đỏ vậy là hết bài rồi": "hai",
+    "Red is clearly his colour": "hai"
+   }
+  },
+  {
+   "hoi": "Robo Sen Đỏ to quá trời luôn",
+   "dap": [
+    "To vậy ai dám đứng gần",
+    "Too big to argue with"
+   ],
+   "kieu_dap": {
+    "To vậy ai dám đứng gần": "hai",
+    "Too big to argue with": "hai"
+   }
+  },
+  {
+   "hoi": "Do you fight it alone or together?",
+   "dap": [
+    "Đi cùng nhau cho an toàn",
+    "Together is much safer"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi cùng nhau cho an toàn": "chien_thuat",
+    "Together is much safer": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "That red thing blinked at me",
+   "dap": [
+    "Nó nhớ mặt rồi đó",
+    "It knows your face now"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó nhớ mặt rồi đó": "hai",
+    "It knows your face now": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh xong lính về nằm hết",
+   "dap": [
+    "Chữa xong rồi tính đợt sau",
+    "Heal first, fight later"
+   ],
+   "kieu_dap": {
+    "Chữa xong rồi tính đợt sau": "ho_tro",
+    "Heal first, fight later": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Robot ten, my army zero",
+   "dap": [
+    "Tỷ số hơi mất mặt",
+    "Embarrassing scoreline"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tỷ số hơi mất mặt": "hai",
+    "Embarrassing scoreline": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh nó được quà gì không?",
+   "dap": [
+    "Coi phần thưởng trong bảng đó",
+    "Check the rewards panel"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi phần thưởng trong bảng đó": "chien_thuat",
+    "Check the rewards panel": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Is it a good test of power?",
+   "dap": [
+    "Thử lực cũng được, coi sát thương",
+    "A fine damage test"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thử lực cũng được, coi sát thương": "chien_thuat",
+    "A fine damage test": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Sợ mất quân không dám đánh",
+   "dap": [
+    "Đi đội nhỏ thử trước đi",
+    "Test with a smaller march"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi đội nhỏ thử trước đi": "ho_tro",
+    "Test with a smaller march": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Red Lotus, pretty name, ugly punch",
+   "dap": [
+    "Tên thơ mà đánh đau",
+    "Poetic name, brutal fist"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tên thơ mà đánh đau": "hai",
+    "Poetic name, brutal fist": "hai"
+   }
+  }
+ ]
+}

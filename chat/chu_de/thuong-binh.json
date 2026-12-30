@@ -1,0 +1,245 @@
+{
+ "ten": "Thương binh",
+ "tu_khoa": [
+  "benh vien",
+  "thương binh",
+  "hospital"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Bệnh viện mình đông như đi hội",
+   "dap": [
+    "Bác sĩ xin thêm ca trực rồi đó",
+    "Your troops love that place"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bác sĩ xin thêm ca trực rồi đó": "hai",
+    "Your troops love that place": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Heal all now or in small batches?",
+   "dap": [
+    "Có tài nguyên thì chữa luôn cho gọn",
+    "Heal soon so it never overflows"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có tài nguyên thì chữa luôn cho gọn": "chien_thuat",
+    "Heal soon so it never overflows": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bệnh viện đầy thì sao nhỉ?",
+   "dap": [
+    "Đầy quá là lính không còn chỗ nằm",
+    "Overflow means lost troops"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đầy quá là lính không còn chỗ nằm": "chien_thuat",
+    "Overflow means lost troops": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My soldiers treat it like a hotel",
+   "dap": [
+    "Phòng nào cũng kín, đắt khách ghê",
+    "Five stars, great beds"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phòng nào cũng kín, đắt khách ghê": "hai",
+    "Five stars, great beds": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh về thấy lính nằm la liệt",
+   "dap": [
+    "Chữa rồi đánh tiếp, có gì đâu",
+    "Patch them up and go again"
+   ],
+   "kieu_dap": {
+    "Chữa rồi đánh tiếp, có gì đâu": "ho_tro",
+    "Patch them up and go again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is instant heal worth it?",
+   "dap": [
+    "Tốn kim cương, mình chờ cho lành",
+    "Not for me, I keep my gems"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tốn kim cương, mình chờ cho lành": "chien_thuat",
+    "Not for me, I keep my gems": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lính mình bị thương chuyên nghiệp",
+   "dap": [
+    "Kinh nghiệm nằm viện đầy mình",
+    "At least they are good at it"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kinh nghiệm nằm viện đầy mình": "hai",
+    "At least they are good at it": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Lost so many troops today",
+   "dap": [
+    "Buồn chút thôi, luyện lại được mà",
+    "Rough day, you'll rebuild"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Buồn chút thôi, luyện lại được mà": "ho_tro",
+    "Rough day, you'll rebuild": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lính bị thương nhiều quá rồi",
+   "dap": [
+    "Chữa dần đi, đừng để tràn",
+    "Heal them before it overflows"
+   ],
+   "kieu_dap": {
+    "Chữa dần đi, đừng để tràn": "ho_tro",
+    "Heal them before it overflows": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Where do losses go after a fight?",
+   "dap": [
+    "Một phần vào viện, coi báo cáo",
+    "Some to hospital, check report"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Một phần vào viện, coi báo cáo": "chien_thuat",
+    "Some to hospital, check report": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My medic resigned twice",
+   "dap": [
+    "Bác sĩ cũng cần nghỉ phép",
+    "Even medics need leave"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bác sĩ cũng cần nghỉ phép": "hai",
+    "Even medics need leave": "hai"
+   }
+  },
+  {
+   "hoi": "Chữa tốn gần bằng luyện",
+   "dap": [
+    "Mà nhanh hơn luyện mới đó",
+    "Still quicker than training new"
+   ],
+   "kieu_dap": {
+    "Mà nhanh hơn luyện mới đó": "ho_tro",
+    "Still quicker than training new": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Bandages are our flag now",
+   "dap": [
+    "Cờ trắng làm từ băng gạc",
+    "The whole army is wrapped"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cờ trắng làm từ băng gạc": "hai",
+    "The whole army is wrapped": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh quái có chết lính không?",
+   "dap": [
+    "Quái thì chủ yếu bị thương thôi",
+    "Monster fights mostly wound"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quái thì chủ yếu bị thương thôi": "chien_thuat",
+    "Monster fights mostly wound": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you check the hospital daily?",
+   "dap": [
+    "Ngày nào cũng ngó một cái",
+    "Once a day at least"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngày nào cũng ngó một cái": "chien_thuat",
+    "Once a day at least": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội tan nát sau trận đó",
+   "dap": [
+    "Chữa xong lại oai như cũ",
+    "Healed and proud again soon"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chữa xong lại oai như cũ": "ho_tro",
+    "Healed and proud again soon": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hospital food must be great",
+   "dap": [
+    "Ngon nên tụi nó không chịu về",
+    "That's why they stay"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngon nên tụi nó không chịu về": "hai",
+    "That's why they stay": "hai"
+   }
+  },
+  {
+   "hoi": "Bệnh viện còn giường không đó?",
+   "dap": [
+    "Còn một cái, đặt trước đi",
+    "One left, book early"
+   ],
+   "kieu_dap": {
+    "Còn một cái, đặt trước đi": "hai",
+    "One left, book early": "hai"
+   }
+  },
+  {
+   "hoi": "Do you heal before sleeping?",
+   "dap": [
+    "Đặt hồi phục rồi ngủ là tiện",
+    "Queue healing before bed"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đặt hồi phục rồi ngủ là tiện": "chien_thuat",
+    "Queue healing before bed": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ai còn lính nằm viện từ hôm qua?",
+   "dap": [
+    "Có nguyên một tiểu đoàn",
+    "A whole battalion, snoring"
+   ],
+   "kieu_dap": {
+    "Có nguyên một tiểu đoàn": "hai",
+    "A whole battalion, snoring": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "ten": "Quyên góp",
+ "hoi_dap": [
+  {
+   "hoi": "did you donate today?",
+   "dap": [
+    "Yes, gold donations done",
+    "Not yet, going there now",
+    "Góp vàng xong hết rồi nha"
+   ]
+  },
+  {
+   "hoi": "nhớ quyên góp mỗi ngày nha",
+   "dap": [
+    "Ok, ngày nào mình cũng góp",
+    "Ừ, công nghệ lên cả nhà cùng lợi",
+    "Will do, I donate every day"
+   ]
+  },
+  {
+   "hoi": "quyên góp bằng gì cho đỡ tốn?",
+   "dap": [
+    "Dùng vàng thôi, giữ lại kim cương",
+    "Vàng là đủ rồi bạn",
+    "Just use gold and keep your gems"
+   ]
+  },
+  {
+   "hoi": "quyên góp công nghệ chưa bạn?",
+   "dap": [
+    "Để mình vào quyên góp luôn",
+    "Xong rồi nhé",
+    "Going to donate right now"
+   ]
+  },
+  {
+   "hoi": "Góp công nghệ hôm nay chưa đó?",
+   "dap": [
+    "Góp xong, giờ nghèo mà sang",
+    "Done, poor but noble"
+   ],
+   "kieu_dap": {
+    "Góp xong, giờ nghèo mà sang": "hai",
+    "Done, poor but noble": "hai"
+   }
+  },
+  {
+   "hoi": "How often do you donate?",
+   "dap": [
+    "Cứ đầy lượt là góp",
+    "Whenever the attempts refill"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cứ đầy lượt là góp": "chien_thuat",
+    "Whenever the attempts refill": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My gold left without goodbye",
+   "dap": [
+    "Nó đi làm việc nghĩa rồi",
+    "It went to serve the alliance"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đi làm việc nghĩa rồi": "hai",
+    "It went to serve the alliance": "hai"
+   }
+  },
+  {
+   "hoi": "Không đủ vàng để góp",
+   "dap": [
+    "Lần sau góp bù, không sao",
+    "Next time, no worries"
+   ],
+   "kieu_dap": {
+    "Lần sau góp bù, không sao": "ho_tro",
+    "Next time, no worries": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Donating feels like gardening",
+   "dap": [
+    "Tưới mãi rồi buff cũng mọc",
+    "Water it and buffs grow"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tưới mãi rồi buff cũng mọc": "hai",
+    "Water it and buffs grow": "hai"
+   }
+  },
+  {
+   "hoi": "Công nghệ nào đang cần góp?",
+   "dap": [
+    "Cái được đánh dấu trong bảng",
+    "The one marked in the panel"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái được đánh dấu trong bảng": "chien_thuat",
+    "The one marked in the panel": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Does everyone get the buff?",
+   "dap": [
+    "Cả liên minh hưởng chung",
+    "Yes, every member benefits"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cả liên minh hưởng chung": "chien_thuat",
+    "Yes, every member benefits": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Góp ít nên thấy ngại",
+   "dap": [
+    "Góp đều quý hơn góp nhiều",
+    "Regular beats huge"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Góp đều quý hơn góp nhiều": "ho_tro",
+    "Regular beats huge": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Top donor today, probably not me",
+   "dap": [
+    "Mình đứng hạng khiêm tốn thôi",
+    "Proudly near the bottom"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mình đứng hạng khiêm tốn thôi": "hai",
+    "Proudly near the bottom": "hai"
+   }
+  },
+  {
+   "hoi": "Góp xong chưa mấy bạn ơi?",
+   "dap": [
+    "Xong phần mình rồi nha",
+    "Mine is done for now"
+   ],
+   "kieu_dap": {
+    "Xong phần mình rồi nha": "ho_tro",
+    "Mine is done for now": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is there a daily donation limit?",
+   "dap": [
+    "Hết lượt là chờ hồi",
+    "Attempts refill over time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hết lượt là chờ hồi": "chien_thuat",
+    "Attempts refill over time": "chien_thuat"
+   }
+  }
+ ]
+}

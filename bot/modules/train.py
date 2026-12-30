@@ -87,6 +87,50 @@ def pick_tier(ctx, tc, low):
     return None
 
 
+def lack_t3(ctx):
+    """{loai: so T3 cac doi trong "Tao doi" con thieu} (chu du an 28/12: doi thieu linh T3 thi luyen loai do truoc)."""
+    from bot.modules import legions
+    return legions.lacking(getattr(ctx, "mem", None), ctx.dev.idx)
+
+
+def by_lack(ctx, ks):
+    """Cac tab `ks` xep loai doi thieu nhieu nhat len dau (tai nguyen co han: #0 28/12 het tai nguyen truoc khi toi tank)."""
+    need = lack_t3(ctx)
+    return sorted(ks, key=lambda k: -need.get(k, 0))
+
+
+CLOCK_ROI = (250, 834, 104, 19)     # dong ho tren thanh "Dang huan luyen" cua man huan luyen
+
+
+def read_left(img):
+    """(ham thuan) Man huan luyen dang luyen -> so giay con lai | None."""
+    x, y, w, h = CLOCK_ROI
+    return ocr.vote_clock(lambda c: ocr.white_clock(img, x, y + c[1], w, c[2], c[0], c[3]))
+
+
+def note_batch(ctx, tier):
+    """Vua bam Huan luyen -> nho bac + gio xong cua me nay: lich ghe dung luc do de them linh vao doi va luyen tiep."""
+    from bot.modules import legions
+    m, k = getattr(ctx, "mem", None), getattr(ctx, "_train_tab", None)
+    if not m or k is None:
+        return
+    left = None
+    for _ in range(3):
+        left = read_left(ctx.shot())
+        if left:
+            break
+        time.sleep(0.5)
+    busy = dict(m.fact(ctx.dev.idx, legions.BUSY_FACT) or {})
+    busy.pop(str(k), None)
+    if left:
+        busy[str(k)] = {"tier": tier, "until": time.time() + left}
+        log.info("Huan luyen: me T%d xong luc %s", tier, time.strftime("%H:%M", time.localtime(time.time() + left)))
+    else:
+        log.info("Huan luyen: khong doc duoc gio luyen xong")
+        ctx.save_debug("train_no_clock")
+    m.set_fact(ctx.dev.idx, legions.BUSY_FACT, busy)
+
+
 TIER_ROI = (20, 170, 160, 60)   # tieu de "Quan linh bac 9" (chu 'bac N') cua cap dang chon
 
 
@@ -142,7 +186,11 @@ def pick_tier_auto(ctx, tc, low):
     """Chu du an 13/12: dat cap thi game tu FOCUS bac linh cao nhat mo khoa khi vao man huan luyen -> KHONG chon the,
     khong cham gi: chi doc cap tu tieu de 'bac N' va nut Huan luyen. Chi T3 (auto_tier false) moi can tim bang keo/cham
     (pick_tier). Doc cap khong ra -> log canh bao, coi nhu cap muc tieu. Tra cap hoac None."""
-    if not ctx.find("train/btn_train"):
+    for _ in range(3):              # 28/12 (#12): vua mo man, nut chua ve xong -> bo oan ca loai linh
+        if ctx.find("train/btn_train"):
+            break
+        time.sleep(0.7)
+    else:
         log.info("Huan luyen: bac linh dang focus khong co nut Huan luyen")
         return None
     tier = read_tier(ctx)
@@ -230,17 +278,23 @@ def pick_auto(ctx, tc, low, target):
     chon lai duoc bac cao nhat tren man -> vao lai man huan luyen de game focus lai)."""
     focus = pick_tier_auto(ctx, tc, low)
     t3 = tc.get("tier", 3)
-    if not focus or focus == t3 or not target or t3_full_recent(ctx, tc):
+    k = getattr(ctx, "_train_tab", None)
+    if not lack_t3(ctx).get(k):
+        if not focus:
+            return None
+    elif not target:                # chua doc duoc suc chua -> lay so linh cac doi can
+        target = ((ctx.mem.fact(ctx.dev.idx, "t3_fill") or {}).get("need") or {}).get(str(k))
+    if focus == t3 or not target or t3_full_recent(ctx, tc):
         return focus
     if not select_t3(ctx, tc):
         log.info("Huan luyen: khong chon duoc T%d (keo/cham) - bo qua T%d lan nay", t3, t3)
         note_t3_full(ctx, True)
-        return focus if back_to_focus(ctx, tc, focus) else "t3_full"
+        return focus and (focus if back_to_focus(ctx, tc, focus) else "t3_full")
     owned = ocr.amount(ocr.text(ctx.shot(), OWNED_ROI, "0123456789,"))
     if owned is not None and owned >= target:
         log.info("T%d da du: co %d >= %d - chuyen sang bac cao nhat", t3, owned, target)
         note_t3_full(ctx, True)
-        return focus if back_to_focus(ctx, tc, focus) else "t3_full"
+        return focus and (focus if back_to_focus(ctx, tc, focus) else "t3_full")
     log.info("T%d chua du (%s / %d) - luyen T%d truoc", t3, owned, target, t3)
     return t3
 
@@ -257,7 +311,13 @@ def train_once(ctx, tc):
         log.info("Khong vao duoc man huan luyen")
         ctx.save_debug("train_no_panel")
         return False
-    ctx._train_tab = wait_tab(ctx)[0]
+    ctx._train_tab, dots = wait_tab(ctx)
+    done = getattr(ctx, "_train_done", ())
+    k = next(iter(by_lack(ctx, [d for d in dots if d not in done])), None)
+    if None not in (k, ctx._train_tab) and lack_t3(ctx).get(k, 0) > lack_t3(ctx).get(ctx._train_tab, 0):
+        log.info("Huan luyen: doi thieu T3 loai %d nhieu nhat - luyen truoc", k + 1)
+        ctx.tap(TAB_X[k], TAB_Y, wait=1.0)
+        ctx._train_tab = wait_tab(ctx, want=k)[0]
     if ctx._train_tab is not None and ctx._train_tab in getattr(ctx, "_train_done", ()):
         return "done"                # nut "Den" mo lai loai da xem trong luot nay
     return train_here(ctx, tc)
@@ -299,6 +359,7 @@ def train_here(ctx, tc):
         ctx.close_popups(2)          # chi nut X/Dong - KHONG bam 'Dung vat pham' / mua bang kim cuong
         note_nores(ctx, tc)
         return "no_res"
+    note_batch(ctx, tier)
     if auto and tier == tc.get("tier", 3):
         note_t3_full(ctx, False)     # vua luyen them T3 -> lan sau kiem lai
     if not auto and tier < tc.get("tier", 3):
@@ -389,7 +450,7 @@ def train_tabs(ctx, tc, ok):
         if not rest:
             log.info("Huan luyen: khong con tab co cham do (da xem %s)", sorted(k + 1 for k in ctx._train_done))
             return out, False
-        k = rest[0]
+        k = by_lack(ctx, rest)[0]
         log.info("Huan luyen: doi sang tab %d (co cham do)", k + 1)
         ctx.tap(TAB_X[k], TAB_Y, wait=1.0)
         if wait_tab(ctx, want=k)[0] != k:

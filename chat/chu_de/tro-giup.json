@@ -1,0 +1,170 @@
+{
+ "ten": "Trợ giúp",
+ "hoi_dap": [
+  {
+   "hoi": "thanks for the help taps, everyone",
+   "dap": [
+    "Anytime, it's just one tap",
+    "No problem, same to you",
+    "Có một nút thôi, khách sáo chi"
+   ]
+  },
+  {
+   "hoi": "cảm ơn mọi người đã bấm trợ giúp",
+   "dap": [
+    "Không có gì, giúp qua giúp lại mà",
+    "Có gì đâu, một nút thôi mà",
+    "Anytime, we help each other"
+   ]
+  },
+  {
+   "hoi": "bấm trợ giúp cho cả nhà chưa?",
+   "dap": [
+    "Bấm rồi, thấy là bấm liền",
+    "Vừa bấm xong nha",
+    "One tap and everyone is faster"
+   ]
+  },
+  {
+   "hoi": "Bấm trợ giúp giúp mình với",
+   "dap": [
+    "Bấm rồi đó nha",
+    "Done, you're welcome"
+   ],
+   "kieu_dap": {
+    "Bấm rồi đó nha": "ho_tro",
+    "Done, you're welcome": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Why tap help every time?",
+   "dap": [
+    "Giảm thời gian cho nhau, lời quá",
+    "It shortens everyone's timers"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giảm thời gian cho nhau, lời quá": "chien_thuat",
+    "It shortens everyone's timers": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Help button, unsung hero",
+   "dap": [
+    "Anh hùng thầm lặng là nó",
+    "Saving minutes since day one"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Anh hùng thầm lặng là nó": "hai",
+    "Saving minutes since day one": "hai"
+   }
+  },
+  {
+   "hoi": "Chờ mãi chưa ai giúp",
+   "dap": [
+    "Đợi chút, mọi người vào là bấm",
+    "Give it a moment"
+   ],
+   "kieu_dap": {
+    "Đợi chút, mọi người vào là bấm": "ho_tro",
+    "Give it a moment": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I helped thirty people, I'm tired",
+   "dap": [
+    "Ngón tay làm từ thiện",
+    "Charity work for thumbs"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngón tay làm từ thiện": "hai",
+    "Charity work for thumbs": "hai"
+   }
+  },
+  {
+   "hoi": "Trợ giúp được mấy việc?",
+   "dap": [
+    "Xây với nghiên cứu đều nhờ được",
+    "Building and research both"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xây với nghiên cứu đều nhờ được": "chien_thuat",
+    "Building and research both": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Is it free to help?",
+   "dap": [
+    "Miễn phí, bấm một cái thôi",
+    "Totally free, one tap"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Miễn phí, bấm một cái thôi": "chien_thuat",
+    "Totally free, one tap": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My timer shrank, magic friends",
+   "dap": [
+    "Phép màu của đám đông",
+    "Teamwork is real magic"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phép màu của đám đông": "hai",
+    "Teamwork is real magic": "hai"
+   }
+  },
+  {
+   "hoi": "Hàng chờ trợ giúp đầy rồi nè",
+   "dap": [
+    "Một nút là giúp hết, bấm đi",
+    "One button helps them all"
+   ],
+   "kieu_dap": {
+    "Một nút là giúp hết, bấm đi": "ho_tro",
+    "One button helps them all": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do helps add up much?",
+   "dap": [
+    "Nhiều người bấm là bớt đáng kể",
+    "Many taps save real time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhiều người bấm là bớt đáng kể": "chien_thuat",
+    "Many taps save real time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I help, therefore I wait",
+   "dap": [
+    "Giúp xong ngồi chờ tiếp",
+    "Back to my own timer"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giúp xong ngồi chờ tiếp": "hai",
+    "Back to my own timer": "hai"
+   }
+  },
+  {
+   "hoi": "Cảm ơn cả nhà đã giúp nhanh ghê",
+   "dap": [
+    "Online là giúp liền mà",
+    "Always happy to tap"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Online là giúp liền mà": "ho_tro",
+    "Always happy to tap": "ho_tro"
+   }
+  }
+ ]
+}

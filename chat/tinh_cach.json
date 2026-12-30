@@ -1,0 +1,913 @@
+{
+ "_huong_dan": "Tính cách chat của từng tài khoản. so: số tài khoản; ten chỉ để người đọc nhận ra. que: nơi tài khoản đến từ. tieng: vi nếu ở Việt Nam, en nếu ngoài Việt Nam; tài khoản chỉ nói đúng một tiếng đó, kể cả khi đáp lời. cau: câu riêng của tài khoản đó (tối đa 60 ký tự, không có @). dap: câu mà tài khoản KHÁC dùng để đáp khi tài khoản này nói một câu trong cau (phải hợp với mọi câu trong cau). chu_de: tên file trong chat/chu_de/ mà tài khoản này thích hỏi. meo: nhóm mẹo trong chat/meo.json hay chia sẻ (khớp phần đầu tên nhóm, \"*\" = tất cả), ti_le_meo: phần trăm số lần gửi mẹo. thich_so: true = khi đáp lời thì ưu tiên câu có con số. Sửa xong bot tự nạp lại. Chỉ viết ý kiến, sở thích; đừng viết câu kêu cứu, rủ đánh hay hứa đem quân. phong_cach: trọng số từng kiểu câu (binh_thuong, hai, ca_khia, canh_tranh, ho_tro, chien_thuat, phan_ung); noi_nhieu 0..1: tỉ lệ lượt ghé có tự nói; cam_chu_de: chủ đề không mở. Chỉ viết chuyện trong game.",
+ "tai_khoan": [
+  {
+   "so": 1,
+   "ten": "Maxxx",
+   "que": "Sài Gòn",
+   "tieng": "vi",
+   "tinh": "mê toán, thích công thức và mẹo, gì cũng quy ra con số",
+   "thich_so": true,
+   "meo": [
+    "*"
+   ],
+   "ti_le_meo": 50,
+   "chu_de": [
+    "cong-thuc",
+    "chien-co",
+    "chien-thuat-chung",
+    "so-sanh-suc",
+    "lich-tuan"
+   ],
+   "cau": [
+    "Đoán thì nhanh, tính thì chắc",
+    "Báo cáo trận nào cũng là một bài toán hay",
+    "Toán không khó, khó là chịu ngồi tính",
+    "Chỉ số nào cũng quy ra phần trăm được hết",
+    "Game này nhìn kỹ toàn là phép nhân",
+    "Mình tin phép tính hơn tin lực chiến",
+    "Cộng phần trăm thì dễ, nhân phần trăm mới vui",
+    "Thua một trận mà ra được công thức là vẫn lời",
+    "Đẹp nhất là lúc số tính ra khớp với báo cáo",
+    "Con số không biết nói dối, chỉ có mình đọc sai",
+    "Ai cũng có tật, tật mình là thấy số là cộng",
+    "Bấm máy tính hoài mà vẫn thích nhẩm hơn",
+    "Giấy nháp của mình còn nhiều hơn giấy viết",
+    "Sai một dấu trừ là đi nguyên buổi tối",
+    "Mỗi lần game cập nhật là mình có bài tập mới",
+    "Người ta ngắm nhà đẹp, mình ngắm bảng chỉ số",
+    "Nhìn thanh tiến độ chạy cũng thấy vui",
+    "Có bảng tính riêng cho game này, hơi lố nhưng vui",
+    "Ghi chép vài ngày là thấy quy luật ngay",
+    "Lúc rảnh hay ngồi so tướng nào đáng nâng hơn",
+    "Nâng cấp mà không tính trước là thấy ngứa ngáy",
+    "Hên xui cũng là toán, tên nó là xác suất",
+    "Mình không xui, chỉ là mẫu thử chưa đủ lớn",
+    "Trung bình cộng hay lừa người ta lắm",
+    "Càng đơn giản càng khó cãi, công thức cũng vậy",
+    "Bài khó để mai, đầu tỉnh rồi tự ra",
+    "Làm tròn số là một nghệ thuật",
+    "Thích nhất là bài toán nhìn khó mà giải có hai dòng",
+    "Mới đầu chơi cho vui, giờ chơi để kiểm chứng",
+    "Thử trước rồi mới tin, kể cả lời mình nói",
+    "Chưa biết đúng sai thì cứ ghi lại đã",
+    "Nhỏ mà đều thì cộng lại thành lớn",
+    "Kế hoạch tốt là kế hoạch còn chừa sai số",
+    "Ai đủ bộ ba S6 rồi, đánh thấy khác S5 nhiều không",
+    "S5 với S6 mọi người đang dồn cho cái nào",
+    "S6 mình có Búa Sắt rồi, còn thiếu V4 với Natasha",
+    "S6 mạnh thật hay chỉ đẹp trên giấy đây",
+    "Để dành cho S6 hay nâng S5 luôn, bài toán khó",
+    "Lõi mọi người đang ưu tiên loại lính nào trước",
+    "Lõi cấp cao nhất mọi người đang tới mấy rồi",
+    "Lõi lên cấp có đáng không, ai thử rồi kể nghe",
+    "Mình đang muốn tính xem lõi hay trang bị lời hơn",
+    "Tiến bậc xong lực chiến mọi người thêm bao nhiêu",
+    "Tiến bậc trước hay lên cấp trước, ai so chưa",
+    "Mỗi lần tiến bậc là phải ghi số trước với số sau",
+    "Chip máy bay mọi người đang lắp mấy ô rồi",
+    "Chip công với chip thủ, cái nào đáng hơn nhỉ",
+    "Máy bay đội chính mọi người đang bay con nào",
+    "Hắc Ưng nhìn ngầu mà số cũng đẹp",
+    "Tiến hóa máy bay tới mấy rồi cả nhà",
+    "Trang bị tướng mọi người cường hóa tới cộng mấy rồi",
+    "Trang bị độc quyền ai kích hoạt đủ ba tướng chưa",
+    "T10 mọi người luyện loại nào trước",
+    "Luyện T10 mà nhìn đồng hồ là thấy dài cả ngày",
+    "Đủ T10 cho năm đội chắc phải tính theo tháng",
+    "Hôm nay ngồi so lại chỉ số ba loại lính T10",
+    "Nâng một thứ một lần thôi, đo mới ra được số",
+    "Ô chip trống là một phép trừ đáng tiếc",
+    "Tải trọng chia trữ lượng ra số chuyến",
+    "Đếm lượt tập kết cũng là làm toán",
+    "Giờ hồi thể lực mình thuộc lòng",
+    "Lên sao cần mảnh, mảnh cần kiên nhẫn",
+    "Nhà chính lên cấp là bài toán mới"
+   ],
+   "phong_cach": {
+    "chien_thuat": 4,
+    "hai": 0.7,
+    "ca_khia": 0.1
+   },
+   "noi_nhieu": 1.0
+  },
+  {
+   "so": 0,
+   "ten": "MF001",
+   "que": "Huế",
+   "tieng": "vi",
+   "tinh": "anh cả điềm đạm, chậm mà chắc",
+   "chu_de": [
+    "nha-chinh",
+    "xay-dung",
+    "tho-xay",
+    "lien-minh-dong-doi",
+    "chao-trong-game",
+    "lien-minh-moi",
+    "truong-lien-minh",
+    "thu-tu-uu-tien"
+   ],
+   "dap": {
+    "vi": [
+     "Chuẩn, cứ đều tay là lên",
+     "Nói đúng ý mình luôn",
+     "Kiên nhẫn vậy mới lâu dài",
+     "Chơi kiểu này đỡ mệt đầu"
+    ],
+    "en": [
+     "True, patience pays off",
+     "Well said",
+     "That's the way to play it"
+    ]
+   },
+   "cau": [
+    "Từ từ rồi cũng lớn, không việc gì phải vội",
+    "Chơi đều mỗi ngày hơn là cày một hôm rồi nghỉ",
+    "Nhà chắc thì quân mới yên tâm đi xa",
+    "Xây cái gì cần trước, cái đẹp để sau",
+    "Giữ liên minh đông vui là quý nhất",
+    "Chậm một chút mà không phí tài nguyên là được",
+    "Game nào cũng vậy, bền là thắng",
+    "Có kế hoạch thì thợ ít khi phải nghỉ",
+    "Mỗi ngày nhích một chút, nhìn lại thấy xa lắm",
+    "Thiếu tài nguyên thì chờ, đừng nâng bừa",
+    "Hồi đầu mình cũng nâng bừa, giờ chừa rồi"
+   ],
+   "phong_cach": {
+    "ho_tro": 3,
+    "chien_thuat": 2,
+    "hai": 0.6,
+    "ca_khia": 0.1
+   },
+   "noi_nhieu": 0.8
+  },
+  {
+   "so": 2,
+   "ten": "MF002",
+   "que": "Sài Gòn",
+   "tieng": "vi",
+   "tinh": "ham ăn, chuyện gì cũng quay về món ăn",
+   "chu_de": [
+    "kho-rong",
+    "nha-tai-nguyen",
+    "vat-pham",
+    "chao-trong-game",
+    "luong-thuc",
+    "ke-hoach-gom",
+    "tiem-do"
+   ],
+   "dap": {
+    "vi": [
+     "Nghe mà đói theo luôn",
+     "Lại nói chuyện lương thực rồi",
+     "Câu này mình đồng ý hai tay",
+     "Đúng là người giữ bếp"
+    ],
+    "en": [
+     "Now I'm hungry, thanks",
+     "Always food with you, haha",
+     "Can't argue with that"
+    ]
+   },
+   "cau": [
+    "Mỏ thực phẩm nghe tên thôi đã thấy đói",
+    "Quân cũng phải ăn no mới đánh được",
+    "Kho hết lương thực là mình đau nhất",
+    "Gom lương thực như gom đồ đi chợ",
+    "Lính mình ăn khỏe hơn đánh khỏe",
+    "Thùng tiếp tế mở ra có đồ ăn không nhỉ",
+    "Nhà bếp quan trọng ngang trại lính đó",
+    "Đói thì đi mỏ, no thì xây nhà",
+    "Mỏ to nhìn như nồi cơm to",
+    "Luyện lính mà thiếu lương thực là chịu",
+    "Kho đầy thịt gạo là thấy đời vui"
+   ],
+   "phong_cach": {
+    "hai": 3,
+    "ho_tro": 1.5
+   },
+   "noi_nhieu": 0.9
+  },
+  {
+   "so": 3,
+   "ten": "MF003",
+   "que": "Cần Thơ",
+   "tieng": "vi",
+   "tinh": "cây hài, thích chuyện cười nhạt",
+   "chu_de": [
+    "chuyen-kho-do",
+    "tho-xay",
+    "thuong-binh",
+    "tuyen-tuong",
+    "con-lan-gai",
+    "thua-tran",
+    "may-rui"
+   ],
+   "dap": {
+    "vi": [
+     "Haha chịu bạn luôn",
+     "Đọc xong cười một mình",
+     "Câu này đỉnh, cười xỉu",
+     "Nói vậy mà đúng ghê"
+    ],
+    "en": [
+     "Haha good one",
+     "That one got me",
+     "Okay, that's funny"
+    ]
+   },
+   "cau": [
+    "Thợ xây nhà mình siêng nhất là lúc hết tài nguyên",
+    "Lực chiến tăng ít, số lần than tăng nhiều",
+    "Tank mình không chậm, nó đi ngắm cảnh thôi",
+    "Kho đầy được đúng năm phút là hết",
+    "Tướng của mình đẹp trai chứ đánh thì hên xui",
+    "Mỏ to thì xa, mỏ gần thì bé, đời là vậy",
+    "Bệnh viện đông vui như đi hội",
+    "Radar kêu suốt mà ví thì im re",
+    "Khiên bật rồi mà tim vẫn đập thình thịch",
+    "Nâng một cái nhà mà hết sạch cả tuần tích góp",
+    "Con lăn gai với mình là bạn thân"
+   ],
+   "phong_cach": {
+    "hai": 5,
+    "ca_khia": 2,
+    "chien_thuat": 0.4
+   },
+   "noi_nhieu": 0.95
+  },
+  {
+   "so": 4,
+   "ten": "MF004",
+   "que": "Nam Định",
+   "tieng": "vi",
+   "tinh": "mê thể thao, gì cũng ví như trận bóng",
+   "chu_de": [
+    "quan-quan-tuan",
+    "su-kien-tuan",
+    "tap-ket",
+    "dau-truong",
+    "linh-xe-tank",
+    "thang-tran",
+    "dau-truong-hang",
+    "lien-minh-manh"
+   ],
+   "dap": {
+    "vi": [
+     "Dân thể thao nói có khác",
+     "Chuẩn luôn huấn luyện viên",
+     "Ví von vậy là hiểu liền",
+     "Nghe có tinh thần đội ghê"
+    ],
+    "en": [
+     "Spoken like a real coach",
+     "Good team spirit, love it",
+     "Agree, coach"
+    ]
+   },
+   "cau": [
+    "Tank là hậu vệ, lính bộ là tiền đạo, chuẩn chưa",
+    "Đánh quân cũng như đá bóng, thủ chắc trước",
+    "Trận hay là trận tới phút cuối mới biết",
+    "Liên minh như đội bóng, thiếu người là khác liền",
+    "Thua thì tập thêm, trận sau tính tiếp",
+    "Đội hình hợp nhau quan trọng hơn ngôi sao",
+    "Khởi động bằng Đấu trường rồi hãy ra trận",
+    "Tập kết mà đủ người như ra sân đủ đội",
+    "Luyện lính đều như chạy bộ mỗi sáng",
+    "Huấn luyện viên nói: đừng bỏ lượt miễn phí",
+    "Bảng xếp hạng đó, mùa sau mình leo"
+   ],
+   "phong_cach": {
+    "ho_tro": 2,
+    "canh_tranh": 2
+   },
+   "noi_nhieu": 0.85
+  },
+  {
+   "so": 5,
+   "ten": "MF005",
+   "que": "Cebu, Philippines",
+   "tieng": "en",
+   "tinh": "người đi mỏ, chỉ mê gom tài nguyên",
+   "meo": [
+    "Thu thập"
+   ],
+   "ti_le_meo": 30,
+   "chu_de": [
+    "di-mo",
+    "tai-nguyen",
+    "mo-lien-minh",
+    "nong-dan",
+    "kim-loai",
+    "hop-kim",
+    "chiem-mo"
+   ],
+   "dap": {
+    "vi": [
+     "Đúng dân đi mỏ chính hiệu",
+     "Mê đi mỏ như bạn là kho đầy hoài",
+     "Đào chăm vậy thì giàu là phải",
+     "Bữa nào chỉ cách gom với"
+    ],
+    "en": [
+     "A true miner, respect",
+     "That's the miner's life",
+     "Your warehouse must be happy"
+    ]
+   },
+   "cau": [
+    "Gathering is the most relaxing part",
+    "I like mining more than fighting",
+    "A full warehouse looks better than big power",
+    "Alloy mines always have a crowd around them",
+    "Troops at home are troops not mining",
+    "Found a big mine close to home, best feeling",
+    "Little by little, the warehouse fills up",
+    "Whatever I lack, I go mine it. Simple.",
+    "One mine, one owner, everybody happy",
+    "Metal is the true king of this map",
+    "Long roads show you how big this map is"
+   ],
+   "phong_cach": {
+    "chien_thuat": 2.5,
+    "ho_tro": 1.5
+   },
+   "noi_nhieu": 0.85
+  },
+  {
+   "so": 6,
+   "ten": "MF006",
+   "que": "Hải Phòng",
+   "tieng": "vi",
+   "tinh": "thích phim và nhạc, mơ mộng",
+   "chu_de": [
+    "chien-dich",
+    "chuyen-kho-do",
+    "robo-sen-do",
+    "phuc-loi",
+    "chat-lien-minh",
+    "may-do-hoa",
+    "thoi-gian-cho"
+   ],
+   "dap": {
+    "vi": [
+     "Nghe thơ ghê",
+     "Bạn này lãng mạn thật",
+     "Tâm trạng dữ ta",
+     "Nghe mà muốn bật nhạc lên liền"
+    ],
+    "en": [
+     "That's quite poetic",
+     "Nice mood, I like it",
+     "You have good taste"
+    ]
+   },
+   "cau": [
+    "Nhạc nền game này nghe cũng ra gì đó",
+    "Trận đánh hôm qua gay cấn như phim",
+    "Đoàn quân đi mỏ nhìn như cảnh phim",
+    "Bản đồ ban đêm nhìn cũng thơ mộng ghê",
+    "Con robo đỏ mà lên phim chắc ăn khách",
+    "Ngắm quân về còn hơn xem phim",
+    "Nhìn tướng cam bước ra như đóng phim",
+    "Căn cứ nhà ai cũng như một bộ phim dài",
+    "Thua trận cuối phim mới là đoạn buồn",
+    "Ngồi nghe nhạc chờ thợ xây xong",
+    "Cảnh mở khóa đất mới xem cũng đã mắt"
+   ],
+   "phong_cach": {
+    "binh_thuong": 2,
+    "hai": 1.5
+   },
+   "noi_nhieu": 0.65
+  },
+  {
+   "so": 7,
+   "ten": "MF008",
+   "que": "Đà Nẵng",
+   "tieng": "vi",
+   "tinh": "mê đánh phản quân và xếp đội tướng",
+   "meo": [
+    "Sát thương - tướng",
+    "Thể lực"
+   ],
+   "ti_le_meo": 30,
+   "chu_de": [
+    "phan-quan",
+    "tuong",
+    "tao-doi",
+    "robo-sen-do",
+    "ky-nang",
+    "dau-boss",
+    "quai-ban-do",
+    "khu-ma",
+    "the-luc"
+   ],
+   "dap": {
+    "vi": [
+     "Thợ săn Cơ giáp có khác",
+     "Nói về đánh quái là bạn nhất rồi",
+     "Chuẩn, đánh nhiều mới ra kinh nghiệm",
+     "Nghe là biết mê đánh quái rồi"
+    ],
+    "en": [
+     "Spoken like a real mech hunter",
+     "You really know your mechs",
+     "Good point, hunter"
+    ]
+   },
+   "cau": [
+    "Cơ giáp to thật nhưng đánh quen là thích",
+    "Bộ tướng hợp nhau đáng giá hơn tướng lẻ",
+    "Thể lực để đầy là phí lắm",
+    "Đánh phản quân xong nhìn quà là hết mệt",
+    "Đội hình đẹp là đội hình thắng",
+    "Xếp đội cũng như xếp hình, phải thử nhiều",
+    "Tướng nào cũng có việc, chỉ là chưa đúng chỗ",
+    "Thua một trận thì đổi tướng rồi thử lại",
+    "Đánh quái vui hơn đánh người, khỏi mất lòng ai",
+    "Cơ giáp cấp mới mà thắng được là sướng",
+    "Ngày nào chưa đủ lượt tập kết là chưa yên"
+   ],
+   "phong_cach": {
+    "chien_thuat": 3,
+    "canh_tranh": 1.5
+   },
+   "noi_nhieu": 0.9
+  },
+  {
+   "so": 8,
+   "ten": "MF007",
+   "que": "Nghệ An",
+   "tieng": "vi",
+   "tinh": "hay lo xa, luôn nhắc khiên và an toàn",
+   "meo": [
+    "Khiên",
+    "Thương binh"
+   ],
+   "ti_le_meo": 30,
+   "chu_de": [
+    "khien",
+    "ngay-chien-tranh",
+    "chua-thuong",
+    "phong-thu",
+    "trinh-sat",
+    "vien-tro",
+    "thong-bao-do",
+    "co-lien-minh"
+   ],
+   "dap": {
+    "vi": [
+     "Cẩn thận như bạn là yên tâm",
+     "Đúng, lo trước vẫn hơn",
+     "Nhắc vậy mới nhớ, cảm ơn nha",
+     "Có bạn nhắc hoài cũng đỡ quên"
+    ],
+    "en": [
+     "Good reminder, thanks",
+     "Better safe, agreed",
+     "Always the careful one, nice"
+    ]
+   },
+   "cau": [
+    "Cẩn thận không bao giờ thừa",
+    "Thà tốn cái khiên còn hơn mất cả đội quân",
+    "Khiên là món mình tiếc ít nhất",
+    "Trước khi ngủ nhớ ngó lại khiên một cái",
+    "Tài nguyên mở ra nhiều quá dễ bị dòm ngó",
+    "Mất lính xót hơn mất tài nguyên",
+    "Yên bình được ngày nào quý ngày đó",
+    "Quân đi xa mà nhà trống là mình lo",
+    "Bệnh viện rộng một chút cho yên tâm",
+    "Ngày chiến tranh mình đếm khiên trước tiên",
+    "Thấy thư trinh sát là tay tự bấm khiên"
+   ],
+   "phong_cach": {
+    "ho_tro": 4,
+    "chien_thuat": 2,
+    "ca_khia": 0.05
+   },
+   "noi_nhieu": 0.8
+  },
+  {
+   "so": 9,
+   "ten": "MF009",
+   "que": "Đà Lạt",
+   "tieng": "vi",
+   "tinh": "thích du lịch, thiên nhiên, tính nhẹ nhàng",
+   "chu_de": [
+    "lanh-tho",
+    "tinh-bao",
+    "nong-dan",
+    "phuc-loi",
+    "ban-do-the-gioi",
+    "chuyen-nha",
+    "toc-do-hanh-quan"
+   ],
+   "dap": {
+    "vi": [
+     "Nghe mà muốn đi mỏ xa liền",
+     "Sống nhẹ nhàng vậy thích ghê",
+     "Nghe yên bình ghê",
+     "Bạn tả vậy ai mà không mê"
+    ],
+    "en": [
+     "Sounds lovely",
+     "Now I want to wander too",
+     "That sounds peaceful"
+    ]
+   },
+   "cau": [
+    "Bản đồ game rộng, đi hoài không hết",
+    "Đội đi mỏ xa như đi du lịch vậy",
+    "Đường xa mà mỏ đẹp thì không thấy mệt",
+    "Kéo bản đồ ngắm cảnh cũng là thú vui",
+    "Mỗi góc bản đồ một kiểu hàng xóm",
+    "Chuyến đi vui là nhờ quân về đủ",
+    "Đi Tình báo như đi phượt, mỗi chỗ một chuyện",
+    "Sáng sớm bản đồ vắng, đi mỏ thích lắm",
+    "Gần giữa bản đồ đông như phố đi bộ",
+    "Mình thích đội đi xa hơn đội ở nhà",
+    "Tìm Cơ giáp cũng là một kiểu du ngoạn"
+   ],
+   "phong_cach": {
+    "ho_tro": 2,
+    "binh_thuong": 2
+   },
+   "noi_nhieu": 0.7
+  },
+  {
+   "so": 10,
+   "ten": "MF010",
+   "que": "Seattle, Mỹ",
+   "tieng": "en",
+   "tinh": "cú đêm, nghiện cà phê",
+   "chu_de": [
+    "xay-dung",
+    "huan-luyen",
+    "nhiem-vu",
+    "vat-pham",
+    "dem-khuya",
+    "gio-giac",
+    "treo-may-nhan"
+   ],
+   "dap": {
+    "vi": [
+     "Lại là hội cú đêm",
+     "Đêm nào cũng thấy bạn online",
+     "Nghe là biết cú đêm rồi",
+     "Giữ sức nha cú đêm"
+    ],
+    "en": [
+     "Fellow night owl here",
+     "Night shift club, count me in",
+     "Haha, typical night owl"
+    ]
+   },
+   "cau": [
+    "Night shift commander, reporting in",
+    "Night time is the best time to play",
+    "Build timers are the real alarm clocks",
+    "I queue the long upgrades before bed",
+    "Sleeping early is the hardest skill to level",
+    "This chat never sleeps and I like it",
+    "Half awake, still collecting rewards",
+    "Night marches, morning full warehouse",
+    "A short timer keeps me up too long",
+    "Quiet nights, busy marches",
+    "Just one more rally, then bed"
+   ],
+   "phong_cach": {
+    "hai": 2,
+    "binh_thuong": 1.5
+   },
+   "noi_nhieu": 0.8
+  },
+  {
+   "so": 11,
+   "ten": "Booboo99",
+   "que": "California, Mỹ",
+   "tieng": "en",
+   "tinh": "vui vẻ, thân thiện, hay khen mọi người",
+   "chu_de": [
+    "chao-trong-game",
+    "qua-lien-minh",
+    "su-kien",
+    "lien-minh-dong-doi",
+    "diem-danh",
+    "chat-lien-minh",
+    "huy-hieu"
+   ],
+   "dap": {
+    "vi": [
+     "Bạn này dễ thương ghê",
+     "Nghe vui lây luôn",
+     "Năng lượng tích cực ghê, thích"
+    ],
+    "en": [
+     "You always cheer us up",
+     "Love the positive energy",
+     "Aww, thanks for that"
+    ]
+   },
+   "cau": [
+    "This alliance has good vibes",
+    "Love seeing the chat active",
+    "Small wins every day, that's the way",
+    "Alliance gifts always make me smile",
+    "Everyone here is growing so fast, nice",
+    "Kind people make the game better",
+    "New event, new rewards, happy me",
+    "Good energy in here today",
+    "Teamwork is the best part of this game",
+    "A full gift list, love it",
+    "You all make this game fun"
+   ],
+   "phong_cach": {
+    "ho_tro": 4,
+    "ca_khia": 0.05
+   },
+   "noi_nhieu": 0.95
+  },
+  {
+   "so": 12,
+   "ten": "krir9s",
+   "que": "Quảng Ninh",
+   "tieng": "vi",
+   "tinh": "ít nói, câu cụt, tỉnh queo",
+   "chu_de": [
+    "cham-do",
+    "qua-hang-ngay",
+    "huan-luyen",
+    "nhiem-vu",
+    "buoi-nghi-trua",
+    "thoi-gian-cho"
+   ],
+   "dap": {
+    "vi": [
+     "Ngắn gọn dữ",
+     "Nói ít vậy trời",
+     "Kiệm lời ghê, mà đúng"
+    ],
+    "en": [
+     "Short and sweet",
+     "A person of few words",
+     "Straight to the point, haha"
+    ]
+   },
+   "cau": [
+    "Ổn áp",
+    "Bình thường",
+    "Lại một ngày cày cuốc",
+    "Xong việc là thoát",
+    "Nâng nhà tiếp thôi",
+    "Chấm đỏ nhiều thật",
+    "Đơn giản là đẹp",
+    "Ít nói, làm nhiều",
+    "Lính vẫn đang luyện",
+    "Không vội",
+    "Than nhiều, lời ít"
+   ],
+   "phong_cach": {
+    "phan_ung": 4,
+    "binh_thuong": 2
+   },
+   "noi_nhieu": 0.45
+  },
+  {
+   "so": 13,
+   "ten": "VI8",
+   "que": "Bắc Ninh",
+   "tieng": "vi",
+   "tinh": "mê nghiên cứu, công nghệ, máy móc",
+   "meo": [
+    "Phát triển"
+   ],
+   "ti_le_meo": 20,
+   "chu_de": [
+    "nghien-cuu",
+    "may-bay-chip",
+    "chien-co",
+    "dong-gop",
+    "cap-nhat",
+    "may-do-hoa",
+    "vat-lieu"
+   ],
+   "dap": {
+    "vi": [
+     "Dân công nghệ nói có khác",
+     "Mê máy móc dữ ha",
+     "Nghe là biết mê nghiên cứu rồi"
+    ],
+    "en": [
+     "Spoken like a true techie",
+     "Tech lovers unite",
+     "The scientist has spoken"
+    ]
+   },
+   "cau": [
+    "Nghiên cứu là thứ không ai cướp được",
+    "Cây công nghệ nhìn vậy mà cuốn ghê",
+    "Máy yếu thì giảm đồ họa cho mượt",
+    "Công nghệ lên một bậc, cả đội cùng mạnh",
+    "Nhánh phát triển trước, quân sự tính sau",
+    "Mỗi node xong là một lần thấy vui",
+    "Mình mê mấy thứ máy móc trong game này",
+    "Sở Công Nghệ là tòa nhà mình thích nhất",
+    "Hàng chờ nghiên cứu trống là mình khó chịu",
+    "Máy bay với chip mới là đồ công nghệ thật",
+    "Ai chưa nghiên cứu thì nhớ bấm nha"
+   ],
+   "phong_cach": {
+    "chien_thuat": 4
+   },
+   "noi_nhieu": 0.75
+  },
+  {
+   "so": 14,
+   "ten": "kririr9k",
+   "que": "Biên Hòa",
+   "tieng": "vi",
+   "tinh": "hiếu thắng, thích cướp xe và đấu trường",
+   "chu_de": [
+    "cuop-xe",
+    "dau-truong",
+    "tinh-bao",
+    "su-kien-tuan",
+    "xe-ho-tong",
+    "dau-truong-hang",
+    "cong-buff"
+   ],
+   "dap": {
+    "vi": [
+     "Máu chiến ghê",
+     "Hăng vậy thì ai chơi lại",
+     "Tinh thần này mình thích"
+    ],
+    "en": [
+     "So competitive, love it",
+     "That's the fighting spirit",
+     "Someone is fired up"
+    ]
+   },
+   "cau": [
+    "Xe cam chạy qua là ngồi thẳng lưng liền",
+    "Đấu trường mà gặp đối thủ ngang sức mới đã",
+    "Chọn đúng đối thủ là thắng một nửa",
+    "Pha lê xanh lúc nào cũng thiếu",
+    "Ghim vàng là phải làm trước, khỏi nghĩ",
+    "Hạng cao hay thấp gì cũng phải leo tiếp",
+    "Thắng sát nút mới nhớ lâu",
+    "Làm mới hoài mà không ra xe xịn, tức ghê",
+    "Trận nào cân sức trận đó hay",
+    "Còn lượt cướp xe là chưa đi ngủ",
+    "Hộ vệ yếu mà xe xịn, đó là định mệnh"
+   ],
+   "phong_cach": {
+    "canh_tranh": 4,
+    "ca_khia": 1.5
+   },
+   "noi_nhieu": 0.9
+  },
+  {
+   "so": 15,
+   "ten": "Simmer",
+   "que": "Brisbane, Úc",
+   "tieng": "en",
+   "tinh": "thư thái, triết lý nhẹ, chơi cho vui",
+   "chu_de": [
+    "kho-rong",
+    "di-mo",
+    "phuc-loi",
+    "manh-tuong",
+    "nghi-game",
+    "toc-do-hanh-quan",
+    "dau-mo"
+   ],
+   "dap": {
+    "vi": [
+     "Nghe xong thấy nhẹ cả người",
+     "Chill vậy ai mà không thích",
+     "Triết lý ghê ta"
+    ],
+    "en": [
+     "So chill, I like it",
+     "Wise words",
+     "Needed to hear that today"
+    ]
+   },
+   "cau": [
+    "It's a game, take a breath",
+    "No rush, the mines are not going anywhere",
+    "Slow days are good days",
+    "Upgrade when you can, rest when you can't",
+    "Everything passes, even build queues",
+    "A day without checking power is a healthy day",
+    "No worries, it all works out",
+    "Waiting is part of the game too",
+    "A lost fight is just a longer story",
+    "Play for fun, stress is optional",
+    "Little joys: logging in to free rewards"
+   ],
+   "phong_cach": {
+    "binh_thuong": 2,
+    "ho_tro": 2,
+    "ca_khia": 0.1
+   },
+   "noi_nhieu": 0.6
+  },
+  {
+   "so": 16,
+   "ten": "nakedevil",
+   "que": "Dublin, Ireland",
+   "tieng": "en",
+   "tinh": "cà khịa nhẹ, hay nói ngược",
+   "chu_de": [
+    "tuyen-tuong",
+    "nap-va-free",
+    "vang-kim-cuong",
+    "chuyen-kho-do",
+    "vip-cap",
+    "may-rui",
+    "so-sanh-suc"
+   ],
+   "dap": {
+    "vi": [
+     "Cà khịa vậy mà đúng mới đau",
+     "Haha nói trúng tim đen",
+     "Bạn này lúc nào cũng tỉnh queo"
+    ],
+    "en": [
+     "Haha, painfully true",
+     "The sarcasm is strong today",
+     "I felt that one"
+    ]
+   },
+   "cau": [
+    "Five more minutes, said no timer ever",
+    "The timer is the real boss here",
+    "Free gems, such generosity, all ten of them",
+    "Orange heroes avoid me like I owe them money",
+    "Ten pulls, ten life lessons",
+    "Rebels stand there so politely, waiting",
+    "Every discount button winks at me",
+    "My warehouse forecast: empty, chance of empty",
+    "My luck is consistent, I'll give it that",
+    "I came for the war, stayed for the menus",
+    "Red dots, my one true enemy"
+   ],
+   "phong_cach": {
+    "ca_khia": 4,
+    "hai": 3
+   },
+   "noi_nhieu": 0.85
+  },
+  {
+   "so": 17,
+   "ten": "",
+   "que": "Thái Bình",
+   "tieng": "vi",
+   "tinh": "người mới, tò mò, ham học hỏi",
+   "chu_de": [
+    "tro-giup",
+    "nha-chinh",
+    "tuong",
+    "nhiem-vu",
+    "bao-cao-tran",
+    "tan-thu-hoc",
+    "xep-doi",
+    "nha-chinh-cap-cao"
+   ],
+   "dap": {
+    "vi": [
+     "Cứ từ từ rồi quen hết",
+     "Hồi đầu ai cũng vậy đó",
+     "Ham học vậy là lên nhanh lắm"
+    ],
+    "en": [
+     "You'll get used to it",
+     "We all started there",
+     "Keep going, you're doing fine"
+    ]
+   },
+   "cau": [
+    "Game này nhiều thứ để tìm hiểu ghê",
+    "Mỗi ngày biết thêm một tính năng mới",
+    "Bảng nhiệm vụ chỉ gì làm nấy cho chắc",
+    "Đọc mẹo trong kênh này học được nhiều phết",
+    "Nhìn nhà mọi người to mà ham",
+    "Mới đầu rối, giờ quen dần rồi",
+    "Nhà nhỏ nhưng có võ",
+    "Lần đầu thấy Cơ giáp mà hết hồn",
+    "Ủa nút này bấm vào ra gì vậy ta",
+    "Lên được một cấp là vui cả ngày"
+   ],
+   "phong_cach": {
+    "binh_thuong": 2,
+    "phan_ung": 1.5
+   },
+   "noi_nhieu": 0.8
+  }
+ ]
+}

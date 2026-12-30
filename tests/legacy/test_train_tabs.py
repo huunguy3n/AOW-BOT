@@ -151,3 +151,34 @@ def test_late_red_dot_is_seen_on_second_look(monkeypatch):
         return g.sel, [] if late else sorted(g.dots)
     monkeypatch.setattr(train, "wait_tab", wait_tab)
     assert train.run(g.ctx) == 3 and g.opens == 1
+
+
+def test_kind_the_teams_lack_is_trained_first(monkeypatch):
+    """28/12/2026 (chu du an): doi thieu linh T3 -> luyen loai do truoc."""
+    g = Game(monkeypatch, {0: True, 1: True, 2: True})
+    g.facts["t3_fill"] = {"lack": {"0": 100, "2": 6000}}
+    assert train.run(g.ctx) == 3 and g.order == [1, 2, 0]   # dang dung o tab 1, con lai xep theo so thieu
+
+
+def test_lacking_kind_trains_t3_without_known_capacity(monkeypatch):
+    facts = {"t3_fill": {"lack": {"1": 500}, "need": {"1": 13550}}}
+    ctx = types.SimpleNamespace(dev=types.SimpleNamespace(idx=1), _train_tab=1, shot=lambda: None,
+                                mem=types.SimpleNamespace(fact=lambda i, k: facts.get(k), set_fact=facts.__setitem__))
+    monkeypatch.setattr(train, "pick_tier_auto", lambda *a: None)
+    monkeypatch.setattr(train, "t3_full_recent", lambda *a: False)
+    monkeypatch.setattr(train, "select_t3", lambda *a: True)
+    monkeypatch.setattr(train.ocr, "text", lambda *a, **k: "9,000")
+    assert train.pick_auto(ctx, {"tier": 3}, 1, None) == 3
+    ctx._train_tab = 0                                      # loai khong thieu: giu luat cu
+    assert train.pick_auto(ctx, {"tier": 3}, 1, None) is None
+
+
+def test_clock_of_running_batch():
+    f = Path("tests/fixtures/train/busy_t3_i12.png")
+    if not f.exists():
+        pytest.skip("thieu anh fixture")
+    from bot import ocr
+    ocr.init(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+    if not ocr._ok:
+        pytest.skip("khong co Tesseract")
+    assert train.read_left(cv2.imread(str(f))) == 5586      # 01:33:06

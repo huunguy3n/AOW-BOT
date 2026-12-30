@@ -1,0 +1,163 @@
+{
+ "ten": "Kim loại",
+ "tu_khoa": [
+  "kim loại",
+  "metal"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Kim loại ơi, em ở đâu rồi",
+   "dap": [
+    "Ẻm đang nằm trong cái mái nhà mới",
+    "Gone into your last upgrade"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ẻm đang nằm trong cái mái nhà mới": "hai",
+    "Gone into your last upgrade": "hai"
+   }
+  },
+  {
+   "hoi": "I dream about metal mines",
+   "dap": [
+    "Mơ xong dậy đi đào thật nha",
+    "Dream less, gather more"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mơ xong dậy đi đào thật nha": "hai",
+    "Dream less, gather more": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ kim loại cấp cao khó kiếm ghê",
+   "dap": [
+    "Tìm lùi một cấp cho lẹ",
+    "Drop one level and search"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tìm lùi một cấp cho lẹ": "chien_thuat",
+    "Drop one level and search": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Metal is my love language",
+   "dap": [
+    "Vậy chắc bạn đang cô đơn lắm",
+    "Then nobody loves you lately"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vậy chắc bạn đang cô đơn lắm": "hai",
+    "Then nobody loves you lately": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Kim loại hay lương thực thiếu hơn?",
+   "dap": [
+    "Với mình thì kim loại luôn",
+    "Metal, every single time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Với mình thì kim loại luôn": "chien_thuat",
+    "Metal, every single time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thiếu kim loại hoài nản quá",
+   "dap": [
+    "Gửi hai đội đi là đỡ liền",
+    "Send a second squad for it"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Gửi hai đội đi là đỡ liền": "ho_tro",
+    "Send a second squad for it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Can events give extra metal?",
+   "dap": [
+    "Có, gói quà sự kiện hay có",
+    "Event rewards often include it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, gói quà sự kiện hay có": "chien_thuat",
+    "Event rewards often include it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đếm kim loại trước khi ngủ",
+   "dap": [
+    "Đếm chưa tới mười là hết",
+    "Counting it takes no time"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đếm chưa tới mười là hết": "hai",
+    "Counting it takes no time": "hai"
+   }
+  },
+  {
+   "hoi": "Kim loại bạn còn bao nhiêu?",
+   "dap": [
+    "Còn một cái đinh",
+    "Exactly one nail"
+   ],
+   "kieu_dap": {
+    "Còn một cái đinh": "hai",
+    "Exactly one nail": "hai"
+   }
+  },
+  {
+   "hoi": "Do you go for metal first?",
+   "dap": [
+    "Đang thiếu gì gom nấy, thường là nó",
+    "Usually, it runs out first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đang thiếu gì gom nấy, thường là nó": "chien_thuat",
+    "Usually, it runs out first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Metal left me on read",
+   "dap": [
+    "Bị kim loại bơ luôn",
+    "Ghosted by metal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bị kim loại bơ luôn": "hai",
+    "Ghosted by metal": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ kim loại gần nhà hết rồi",
+   "dap": [
+    "Tìm xa thêm chút là có",
+    "Search a little farther"
+   ],
+   "kieu_dap": {
+    "Tìm xa thêm chút là có": "ho_tro",
+    "Search a little farther": "ho_tro"
+   }
+  },
+  {
+   "hoi": "In metal we trust, rarely see",
+   "dap": [
+    "Tin nhiều thấy ít",
+    "Legend says it exists"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tin nhiều thấy ít": "hai",
+    "Legend says it exists": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,224 @@
+{
+ "ten": "Cập nhật game",
+ "tu_khoa": [
+  "cập nhật",
+  "update",
+  "bảo trì"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nghe nói sắp bảo trì phải không?",
+   "dap": [
+    "Coi thông báo trong thư cho chắc",
+    "Check the notice in mail"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi thông báo trong thư cho chắc": "chien_thuat",
+    "Check the notice in mail": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "New update, new buttons to fear",
+   "dap": [
+    "Nút mới, bấm thử là biết",
+    "Press it, what could go wrong"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nút mới, bấm thử là biết": "hai",
+    "Press it, what could go wrong": "hai"
+   }
+  },
+  {
+   "hoi": "Do updates give free gifts?",
+   "dap": [
+    "Hay có quà bù, nhớ mở thư",
+    "Often, check your mail"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hay có quà bù, nhớ mở thư": "chien_thuat",
+    "Often, check your mail": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cập nhật xong quên hết nút cũ",
+   "dap": [
+    "Học lại từ đầu như tân thủ",
+    "Back to tutorial mode"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Học lại từ đầu như tân thủ": "hai",
+    "Back to tutorial mode": "hai"
+   }
+  },
+  {
+   "hoi": "Tính năng mới ai thử chưa?",
+   "dap": [
+    "Để mình vào ngó rồi kể",
+    "I'll take a look and report"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để mình vào ngó rồi kể": "chien_thuat",
+    "I'll take a look and report": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đang chơi thì văng ra",
+   "dap": [
+    "Vào lại là được, quân không sao",
+    "Log back in, troops are fine"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vào lại là được, quân không sao": "ho_tro",
+    "Log back in, troops are fine": "ho_tro"
+   }
+  },
+  {
+   "hoi": "It's not a bug, it's maintenance",
+   "dap": [
+    "Bảo trì là giờ ngủ bắt buộc",
+    "Mandatory nap for commanders"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bảo trì là giờ ngủ bắt buộc": "hai",
+    "Mandatory nap for commanders": "hai"
+   }
+  },
+  {
+   "hoi": "Trước bảo trì nên làm gì?",
+   "dap": [
+    "Xếp đầy hàng chờ rồi nghỉ",
+    "Fill all your queues first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xếp đầy hàng chờ rồi nghỉ": "chien_thuat",
+    "Fill all your queues first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Game bắt cập nhật nữa rồi",
+   "dap": [
+    "Chờ tải xong là chơi tiếp",
+    "Let it finish downloading"
+   ],
+   "kieu_dap": {
+    "Chờ tải xong là chơi tiếp": "ho_tro",
+    "Let it finish downloading": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you read patch notes?",
+   "dap": [
+    "Liếc coi có quà là chính",
+    "I skim for free gifts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Liếc coi có quà là chính": "chien_thuat",
+    "I skim for free gifts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Patch day, everyone is confused",
+   "dap": [
+    "Cả liên minh đi lạc",
+    "A lost alliance day"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cả liên minh đi lạc": "hai",
+    "A lost alliance day": "hai"
+   }
+  },
+  {
+   "hoi": "Cập nhật xong thấy lạ quá",
+   "dap": [
+    "Vài hôm là quen thôi",
+    "You adjust in a few days"
+   ],
+   "kieu_dap": {
+    "Vài hôm là quen thôi": "ho_tro",
+    "You adjust in a few days": "ho_tro"
+   }
+  },
+  {
+   "hoi": "New button, I pressed it, ran away",
+   "dap": [
+    "Bấm liều rồi chạy",
+    "Press and flee"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bấm liều rồi chạy": "hai",
+    "Press and flee": "hai"
+   }
+  },
+  {
+   "hoi": "Sau bảo trì có gì đáng ngó?",
+   "dap": [
+    "Thư quà với sự kiện mới",
+    "Mail gifts and new events"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thư quà với sự kiện mới": "chien_thuat",
+    "Mail gifts and new events": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do updates reset anything?",
+   "dap": [
+    "Đọc thông báo cho chắc nha",
+    "Check the notice to be sure"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đọc thông báo cho chắc nha": "chien_thuat",
+    "Check the notice to be sure": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đang dở trận thì phải cập nhật",
+   "dap": [
+    "Xong rồi đánh lại, không sao",
+    "Just replay it after"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Xong rồi đánh lại, không sao": "ho_tro",
+    "Just replay it after": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Version number bigger, me same",
+   "dap": [
+    "Game lên đời, mình y cũ",
+    "Upgraded game, same player"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Game lên đời, mình y cũ": "hai",
+    "Upgraded game, same player": "hai"
+   }
+  },
+  {
+   "hoi": "Did the update change much?",
+   "dap": [
+    "Vào thử rồi mới biết được",
+    "Log in and have a look"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào thử rồi mới biết được": "chien_thuat",
+    "Log in and have a look": "chien_thuat"
+   }
+  }
+ ]
+}

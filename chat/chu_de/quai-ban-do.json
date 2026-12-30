@@ -1,0 +1,163 @@
+{
+ "ten": "Quái trên bản đồ",
+ "tu_khoa": [
+  "quái",
+  "monster"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Đánh quái có lợi gì vậy bạn?",
+   "dap": [
+    "Có quà với đỡ phí thể lực",
+    "Rewards and a use for stamina"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có quà với đỡ phí thể lực": "chien_thuat",
+    "Rewards and a use for stamina": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "These monsters never file complaints",
+   "dap": [
+    "Quái hiền nhất bản đồ luôn",
+    "Best neighbours on the map"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Quái hiền nhất bản đồ luôn": "hai",
+    "Best neighbours on the map": "hai"
+   }
+  },
+  {
+   "hoi": "Level up slowly or jump ahead?",
+   "dap": [
+    "Leo dần cho chắc ăn",
+    "Climb one level at a time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Leo dần cho chắc ăn": "chien_thuat",
+    "Climb one level at a time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh quái xong thấy mình oai ghê",
+   "dap": [
+    "Oai tới khi gặp người chơi",
+    "Hero until players arrive"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Oai tới khi gặp người chơi": "hai",
+    "Hero until players arrive": "hai"
+   }
+  },
+  {
+   "hoi": "Quái cấp cao hay ở đâu?",
+   "dap": [
+    "Càng vào sâu càng mạnh",
+    "Stronger ones sit deeper in"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Càng vào sâu càng mạnh": "chien_thuat",
+    "Stronger ones sit deeper in": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quái đánh đau quá chừng",
+   "dap": [
+    "Hạ một cấp rồi luyện thêm",
+    "Drop a level and train up"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Hạ một cấp rồi luyện thêm": "ho_tro",
+    "Drop a level and train up": "ho_tro"
+   }
+  },
+  {
+   "hoi": "The monster was cuter than my hero",
+   "dap": [
+    "Vậy tuyển nó vào đội đi",
+    "Recruit it immediately"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vậy tuyển nó vào đội đi": "hai",
+    "Recruit it immediately": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh quái có mất lính vĩnh viễn?",
+   "dap": [
+    "Không, lính vào viện hoặc hồi lại",
+    "No, they heal back"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không, lính vào viện hoặc hồi lại": "chien_thuat",
+    "No, they heal back": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đi đánh quái không cả nhà?",
+   "dap": [
+    "Đi, đang dư ít thể lực",
+    "Coming, I have some stamina"
+   ],
+   "kieu_dap": {
+    "Đi, đang dư ít thể lực": "ho_tro",
+    "Coming, I have some stamina": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you hunt monsters daily?",
+   "dap": [
+    "Rảnh đội với dư sức thì đi",
+    "When stamina allows"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Rảnh đội với dư sức thì đi": "chien_thuat",
+    "When stamina allows": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "That monster looked surprised",
+   "dap": [
+    "Nó đâu ngờ bị đánh sớm vậy",
+    "It was still in pajamas"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đâu ngờ bị đánh sớm vậy": "hai",
+    "It was still in pajamas": "hai"
+   }
+  },
+  {
+   "hoi": "Tìm quái cấp đó không ra",
+   "dap": [
+    "Kéo bản đồ sang chỗ khác",
+    "Pan the map and retry"
+   ],
+   "kieu_dap": {
+    "Kéo bản đồ sang chỗ khác": "ho_tro",
+    "Pan the map and retry": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Monster hunter, part time",
+   "dap": [
+    "Thợ săn làm thêm giờ",
+    "Side job, full effort"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thợ săn làm thêm giờ": "hai",
+    "Side job, full effort": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "ten": "Chỉ số",
+ "tu_khoa": [
+  "chỉ số",
+  "attack",
+  "defense",
+  "hp"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Công, thủ, máu cái nào quan trọng?",
+   "dap": [
+    "Cái nào thấp nhất thì bù trước",
+    "The lowest one gains the most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nào thấp nhất thì bù trước": "chien_thuat",
+    "The lowest one gains the most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "How do I check my stats?",
+   "dap": [
+    "Mở báo cáo trận là thấy rõ nhất",
+    "A battle report shows it well"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mở báo cáo trận là thấy rõ nhất": "chien_thuat",
+    "A battle report shows it well": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lực chiến cao mà vẫn thua mới đau",
+   "dap": [
+    "Lực chiến chỉ để ngắm thôi bạn",
+    "Power looks nice, that's all"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lực chiến chỉ để ngắm thôi bạn": "hai",
+    "Power looks nice, that's all": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Trust me, I read the stats once",
+   "dap": [
+    "Đọc một lần là thành kỹ sư luôn",
+    "Trust me, I'm an engineer"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đọc một lần là thành kỹ sư luôn": "ca_khia",
+    "Trust me, I'm an engineer": "hai"
+   }
+  },
+  {
+   "hoi": "Máu nhiều có trâu hơn thủ không?",
+   "dap": [
+    "Hai cái nhân nhau, đều cả hai là lời",
+    "They multiply, raise both"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hai cái nhân nhau, đều cả hai là lời": "chien_thuat",
+    "They multiply, raise both": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình không hiểu mấy chỉ số này",
+   "dap": [
+    "Từ từ, nhìn công với thủ trước",
+    "Start with attack and defense"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Từ từ, nhìn công với thủ trước": "ho_tro",
+    "Start with attack and defense": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is damage bonus good?",
+   "dap": [
+    "Tốt chứ, nhất là khi đang thấp",
+    "Very, especially when low"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tốt chứ, nhất là khi đang thấp": "chien_thuat",
+    "Very, especially when low": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Số xanh tăng là thấy vui liền",
+   "dap": [
+    "Tăng một điểm cũng khoe được",
+    "Green numbers are my therapy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tăng một điểm cũng khoe được": "hai",
+    "Green numbers are my therapy": "hai"
+   }
+  },
+  {
+   "hoi": "Chỉ số nào bạn thấy lên chậm nhất?",
+   "dap": [
+    "Cái mình cần nhất chứ sao",
+    "The one I need, naturally"
+   ],
+   "kieu_dap": {
+    "Cái mình cần nhất chứ sao": "hai",
+    "The one I need, naturally": "hai"
+   }
+  },
+  {
+   "hoi": "Do you compare stats with allies?",
+   "dap": [
+    "So để học, đừng so để buồn",
+    "To learn, not to feel bad"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "So để học, đừng so để buồn": "chien_thuat",
+    "To learn, not to feel bad": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My defense is mostly optimism",
+   "dap": [
+    "Máu làm bằng niềm tin",
+    "HP made of hope"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Máu làm bằng niềm tin": "hai",
+    "HP made of hope": "hai"
+   }
+  },
+  {
+   "hoi": "Công cao mà vẫn thua",
+   "dap": [
+    "Coi lại thủ với máu nữa nha",
+    "Check your defense too"
+   ],
+   "kieu_dap": {
+    "Coi lại thủ với máu nữa nha": "ho_tro",
+    "Check your defense too": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Stats went up, confidence too",
+   "dap": [
+    "Tự tin lên nhanh hơn chỉ số",
+    "Confidence grows faster"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tự tin lên nhanh hơn chỉ số": "hai",
+    "Confidence grows faster": "hai"
+   }
+  },
+  {
+   "hoi": "Phần trăm nhỏ có đáng nâng không?",
+   "dap": [
+    "Nhỏ mà cộng nhiều lần là lớn",
+    "Small bonuses add up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhỏ mà cộng nhiều lần là lớn": "chien_thuat",
+    "Small bonuses add up": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Where do bonuses come from?",
+   "dap": [
+    "Nghiên cứu, tướng, đồ, nhiều nguồn",
+    "Research, heroes, gear and more"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nghiên cứu, tướng, đồ, nhiều nguồn": "chien_thuat",
+    "Research, heroes, gear and more": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nhìn bảng chỉ số chóng mặt",
+   "dap": [
+    "Lọc ba dòng chính thôi là đủ",
+    "Just watch the main three"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lọc ba dòng chính thôi là đủ": "ho_tro",
+    "Just watch the main three": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Numbers up, happiness up",
+   "dap": [
+    "Đơn giản vậy mà vui",
+    "Simple joys of war"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đơn giản vậy mà vui": "hai",
+    "Simple joys of war": "hai"
+   }
+  }
+ ]
+}
