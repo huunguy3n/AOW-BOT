@@ -273,8 +273,8 @@ def jump(ctx, xy):
         return None
     for v, box in ((xy[0], X_BOX), (xy[1], Y_BOX)):
         ctx.tap(*box, wait=0.8)
-        ctx.dev.type_digits(int(v))
-        time.sleep(0.4)
+        ctx.dev.type_digits(int(v), fast=True)      # camera ben duoi kiem lai
+        time.sleep(0.3)
         ok = gather.keyboard_bar(ctx.shot())
         if ok:
             ctx.tap(*ok, wait=0.6)

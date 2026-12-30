@@ -513,7 +513,8 @@ def quests_tile(ctx):
 
 
 def boss(ctx):
-    """O BOSS lien minh -> nhan ruong muc sat thuong (cham do). Khong khieu chien. -> so ruong."""
+    """O BOSS lien minh -> nhan ruong muc sat thuong (cham do) roi tap ket BOSS (alliance.boss_attack, chu du an 31/12).
+    -> so viec."""
     from bot.badges import red_dots
     if not ctx.tap_tpl("ally/tile_boss", wait=2.0, th=0.8):
         return 0
@@ -528,6 +529,11 @@ def boss(ctx):
             ctx.dismiss_reward()
             n += 1
             log.info("BOSS lien minh: nhan ruong @%d,%d", x, y)
+        if ctx.cfg.get("alliance", {}).get("boss_attack", True):
+            from bot.modules import boss_rally
+            if boss_rally.attack(ctx):
+                ctx.ensure_city()
+                return n + 1
     ctx.back_out(1)
     return n
 
@@ -571,6 +577,10 @@ def ally_mine(ctx, late=False):
         return 0
     from bot.modules import gather as _g
     war = _g.war_blocked(ctx)          # chu du an 26/12: mo lien minh DUOC di ngay chien tranh (chi cam mo thuong)
+    from bot import gather_race
+    if gather_race.keep_free(ctx):     # 31/12: chuan bi dua thu thap, quan doan phai canh gio (mo lien minh di 2-17 gio)
+        log.info("Mo lien minh: dang canh gio cho dua thu thap - bo qua")
+        return 0
     if ctx.march_full():
         log.info("Mo lien minh: het quan doan ranh - bo qua")
         return 0

@@ -64,7 +64,8 @@ class AgentHooks:
             reader = LegacyMemoryReader(self._db)
             try:
                 deps = SessionDeps(lambda: build_account_state(idx, reader, self._clock, cfg.world),
-                                   LegacyActionRunner(ctx), self._store, cfg.decide)
+                                   LegacyActionRunner(ctx), self._store, cfg.decide,
+                                   history=lambda: self._store.attempts(idx, self._clock.now() - cfg.learn_window_s))
                 result = run_session(event, deps)
             finally:
                 reader.close()

@@ -530,6 +530,8 @@ dialog.dlg::backdrop{background:rgba(15,23,42,.45)}
 .chip.warn{background:var(--warn-soft);color:var(--warn-ink)}
 .det .alerts{padding:0 0 10px}
 .det .prog{padding:0 0 10px;gap:8px}
+.det .trow{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.det .trow{grid-template-columns:minmax(0,1fr)}}
 .det .pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-top-width:1px}
 .det .pc.t-bad{border-color:var(--bad-line)}
 .sq{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--bg2);color:var(--muted);flex:none}
@@ -706,6 +708,7 @@ ol.steps{margin:0 0 4px;padding-left:20px;display:flex;flex-direction:column;gap
 #ownB{display:flex;flex-direction:column;gap:6px}
 #ownB .opt.own{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card2);padding:8px 10px;margin:0}
 #ownB .order{width:100%}
+#ownB>*{flex:none}      /* khong co thap tung o khi noi dung dai hon khung (dien thoai) -> chu / nut de len nhau */
 @media (max-width:640px){
   .dlg-2,.fields{grid-template-columns:minmax(0,1fr)}
   .dlg-2 section+section h4.dlg-sec{margin-top:14px}
@@ -1217,7 +1220,15 @@ function progCards(i){
   const gather = card(G.tone, 'truck', 'Thu thập', G.next? cdn(G.next[0], 'chờ ghé') : G.tone==='wait'? 'Còn đội rảnh' : 'Không có đội',
     G.next? clock(G.next[0]) : '', dots(G.used, G.total),
     tip([parts, G.next? `Sắp tới: ${G.next[1]} lúc ${clock(G.next[0])}` : '', G.visit? `Hẹn ghé ${clock(G.visit.at)} đọc giờ thu thập` : '', read(i.resources_at)]), i.resources_at);
-  return shield + build + research + gather;
+  // dao tao 3 loai quan: hang rieng duoi 4 o tren
+  const train = (i.train||[]).map((T, k) => {
+    const name = ['Tank','Xe tăng','Quân lính'][k];
+    const tone = {busy:'run', done:'wait', full:'ok', nores:'wait', other:'run'}[T.state] || 'na';
+    const v = T.state==='busy' ? cdn(T.until, 'chờ ghé') : T.state==='done' ? 'Xong · chờ ghé' : T.state==='full' ? 'Đủ quân' : T.state==='nores' ? 'Thiếu tài nguyên' : T.state==='other' ? 'Đang luyện' : 'Chưa rõ';
+    const note = T.state==='full' ? 'Thấy đủ quân lúc '+clock(T.at) : T.state==='nores' ? 'Xem lại lúc '+clock(T.until) : T.state==='other' ? 'Nhà lính đang bận nhưng bot không biết giờ xong' : '';
+    return card(tone, ['swords','truck','users'][k], 'Đào tạo '+name, v, T.state==='busy'||T.state==='done'? clock(T.until) : '', T.tier? `<span class="mono">T${T.tier}</span>` : '', tip([note]));
+  }).join('');
+  return shield + build + research + gather + (train? `<div class="trow">${train}</div>` : '');
 }
 // o gon cho bang tong hop
 let ovwF = 'all';
@@ -1306,7 +1317,7 @@ function detailHTML(i){
       <button class="btn sm" data-act="run" ${run?'disabled':''} title="Đưa máy này lên đầu hàng đợi, chạy ngay khi có chỗ trống">${ico('zap','sm')}Ưu tiên</button>
     </div>
     ${alerts.length? `<div class="alerts">${alerts.map(([c,ic,t,a]) => `<div class="alert ${c}">${ico(ic)}<span>${t}</span>${a? `<span class="act">${a}</span>`:''}</div>`).join('')}</div>`:''}
-    <div class="prog" aria-label="Tiến độ khiên, xây dựng, nghiên cứu, thu thập">${progCards(i)}</div>
+    <div class="prog" aria-label="Tiến độ khiên, xây dựng, nghiên cứu, thu thập, đào tạo">${progCards(i)}</div>
     <div class="cols">
       <div class="box">
         <div class="box-h">${ico('list','sm')}<b>Tài nguyên</b><span class="faint" title="Cập nhật lúc ${clock(i.resources_at)}">${ico('clock','sm')} ${ago(i.resources_at)}</span></div>
@@ -1383,6 +1394,9 @@ function ownOptHTML(o){
     <span class="hint">Bấm: bật/tắt (bật lại = xuống cuối)${o.own? ` · <button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button>` : ''}</span></div>`;
   if (o.type==='select') return `<div class="opt own wide"><label for="${id}">${esc(o.label.replace(/^★\s*/,''))}</label>
     <select id="${id}" data-own="${o.key}">${o.choices.map(([v,l])=>`<option value="${v}" ${String(v)===String(o.value)?'selected':''}>${esc(l)}</option>`).join('')}</select>
+    ${o.own? `<span class="hint"><button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button></span>` : ''}</div>`;
+  if (o.type==='int') return `<div class="opt own wide"><label for="${id}">${esc(o.label)}</label>
+    <input id="${id}" type="number" data-own="${o.key}" min="${o.min}" max="${o.max}" value="${o.value ?? 0}">
     ${o.own? `<span class="hint"><button class="linkish" data-act="own-reset" data-own="${o.key}">Bỏ đặt riêng</button></span>` : ''}</div>`;
   return `<div class="opt own"><label for="${id}">${esc(o.label.replace(/^★\s*/,''))}</label><label class="sw"><input id="${id}" type="checkbox" data-act="own" data-own="${o.key}" ${o.value?'checked':''}><span></span></label></div>`;
 }
@@ -1746,6 +1760,8 @@ $('#ownB').addEventListener('change', e => {
     const o = (S.instances.find(x=>x.idx===idx)?.options||[]).find(x=>x.key===b.dataset.own);
     const c = o && o.choices.find(x=>String(x[0])===b.value); if (!c) return;
     value = c[0]; b.blur();
+  } else if (b.type==='number') {
+    value = Math.round(Number(b.value)); b.blur();
   }
   act(() => post(`/api/instance/${idx}/option`, {key: b.dataset.own, value}), `${nick(idx)}: đã lưu tuỳ chọn riêng`);
 });

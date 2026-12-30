@@ -14,6 +14,7 @@ import collections, re, time, logging
 import cv2
 import numpy as np
 from bot import base_km, gather_rules, mapwait, ocr, screens, tplneed
+from aowbot.domain import shortage
 
 log = logging.getLogger("aow")
 
@@ -26,6 +27,8 @@ OWN = "own"              # doi cua minh dang di toi chinh mo nay (cung loai/cap,
 CONTESTED = "contested"  # hop thoai "Co Chi huy truong khac dang hanh quan den..." -> Huy (khong gay chien), doi mo khac
 OCCUPIED = "occupied"    # mo da co nguoi (anh mau gather/mine_occupied) -> doi mo khac, khong bam nut tren mo
 UNDER = "under"          # #1 29/11: tai trong that cho het mo cap CAO hon (tri nho tai trong cu sai) -> tim lai tu cap cao
+PARTIAL = "partial"        # 31/12 so mo: mo da bi dao do -> bo, thu mo khac trong so
+EARLY = "early"            # 31/12 dua thu thap: gui bay gio thi dao xong truoc 0h UTC -> quay ra, hen dung gio gui
 BADLEVEL = "badlevel"    # P13g: o "Cap" khong ra cap can tim -> khong bam Tim (se ra lai mo cap khac)
 GATHER_TYPES = ("alloy", "metal", "food", "oil")
 # P13g: vung doc toa do mo: thanh duoi ban do, duoi menu o (co / khong co dong tru luong), thanh duoi tren nen roi
@@ -263,7 +266,7 @@ def select_tab(ctx, rtype, name=None):
     for dx in (-330, 330):  # tab khong hien -> cuon thanh tab sang trai/phai
         if p:
             break
-        ctx.dev.swipe(ctx.W // 2, 650, ctx.W // 2 + dx, 650, 500)
+        ctx.dev.swipe(ctx.W // 2, 650, max(0, ctx.W // 2 + dx), 650, 500)   # -330 ra ngoai man -> 70 canh bao/ngay
         time.sleep(0.8)
         p = ctx.find(name, th=TAB_TH)
     if not p:
@@ -439,7 +442,32 @@ def wait_search(ctx, frames=None):
     return mapwait.wait(ctx, done=done)
 
 
-def try_dispatch(ctx, rtype, level, max_level):
+def from_book(ctx, rtype, level, max_level):
+    """31/12: dua thu thap -> thu cac mo da nho toa do truoc (moi nguoi cung gui, o Tim kiem moi cap chi ra 1 mo).
+    -> ket qua nhu try_dispatch | None: so khong con mo nao -> tim binh thuong."""
+    from bot import gather_race, minebook
+    if not gather_race.racing(ctx):
+        return None
+    for xy in minebook.options(ctx, rtype, level)[:gather_race.rcfg(ctx.cfg)["book_tries"]]:
+        img = minebook.goto(ctx, xy, rtype, level)
+        if img is None:
+            continue
+        res = try_dispatch(ctx, rtype, level, max_level, at=(xy, img))
+        log.info("  so mo: %s cap %d tai X:%d Y:%d -> %s", rtype, level, *xy, res)
+        if res in (OK, OCCUPIED, CONTESTED, OWN):
+            minebook.mark(ctx, xy)
+        elif res in (NOT_FOUND, PARTIAL):
+            minebook.mark(ctx, xy, taken_=False)
+        if res not in (OCCUPIED, CONTESTED, OWN, NOT_FOUND, PARTIAL, ERROR, UNREAD):
+            return res
+        ctx.ensure_world()
+    return None
+
+
+def try_dispatch(ctx, rtype, level, max_level, at=None):
+    """at = (toa do, khung hinh): camera da dung ngay tren mo (so mo) -> khong mo bang tim kiem."""
+    if at:
+        return dispatch_here(ctx, rtype, level, max_level, at[1], True, book=True)
     if not ctx.tap_tpl("gather/btn_search", wait=1.5):
         ctx.ensure_world()
         if not ctx.tap_tpl("gather/btn_search", wait=1.5):
@@ -471,6 +499,16 @@ def try_dispatch(ctx, rtype, level, max_level):
             or ctx.v.find(img, "gather/btn_search_go")):
         ctx.back_out()
         return NOT_FOUND
+    try:
+        from bot import minebook
+        minebook.see(ctx, img)             # 31/12: ghi san toa do moi mo dang thay
+    except Exception as e:                 # noqa: BLE001 - viec phu, khong duoc lam hong thu thap
+        log.debug("so mo: %s", e)
+    return dispatch_here(ctx, rtype, level, max_level, img, level_ok)
+
+
+def dispatch_here(ctx, rtype, level, max_level, img, level_ok, book=False):
+    """Mo can gui nam giua man (img): cham, kiem, chon quan doan, Xuat chinh."""
     if march_line_to(img, tuple(ctx.cfg["gather"].get("node_xy", [ctx.W // 2, 452]))):
         log.info("  mo %s cap %d co duong quan cua nguoi khac dang toi - doi mo khac", rtype, level)
         _ev(ctx, "march_line", rtype, level)
@@ -515,6 +553,13 @@ def try_dispatch(ctx, rtype, level, max_level):
     if not found:
         ctx.save_debug(f"no_gather_btn_{rtype}{level}")
         return NOT_FOUND
+    if book:                                 # o Tim kiem chi ra mo day; mo trong so co the da bi dao do
+        from bot import minebook
+        want = gather_rules.table_cap(ctx.cfg["gather"].get("mine_caps"), rtype, level)
+        if not want or not (minebook.full(ctx._img, want) or minebook.full(ctx.shot(), want)):
+            log.info("  so mo: %s cap %d khong con day - bo", rtype, level)
+            close_map_menu(ctx)
+            return PARTIAL
     km = base_km.read(ctx.v, ctx._img)       # 30/12 (chu du an): game hien san khoang cach tu can cu khi chon mo
     g = ctx.cfg["gather"]
     only_full = g.get("only_full", True)
@@ -554,6 +599,8 @@ def try_dispatch(ctx, rtype, level, max_level):
         log.info("  thanh pho khong con linh kha dung -> dung gui quan (can huan luyen / cho quan ve)")
         ctx.back_out()
         return NO_TROOPS
+    if ctx.find("gather/btn_gather"):        # 31/12: 1.182 lan "Thu thap" khong ra man quan doan (menu con nguyen) -> cham lai 1 lan
+        ctx.tap_tpl("gather/btn_gather", wait=1.5, fresh=False)
     if not ctx.wait_for("gather/btn_march", timeout=3.5):
         kind = _msg(ctx.shot())          # thieu anh mau msg_* -> doc thong bao bang OCR
         ctx.save_debug(f"no_march_panel_{kind or 'unknown'}")
@@ -608,8 +655,17 @@ def try_dispatch(ctx, rtype, level, max_level):
         log.info("  mo %s cap %d: doi minh dang toi dung mo nay (di %ss) - khong xuat chinh", rtype, level, travel)
         ctx.back_out()
         return OWN
+    heroes = read_heroes(img)
+    from bot import planes
+    planes.note_legion(ctx, img, tab)
+    if getattr(ctx, "_race", None):          # 31/12: dua thu thap thu 2 tuan SVS - khong duoc roi mo truoc 0h UTC
+        from bot import gather_race
+        if not gather_race.at_panel(ctx, rtype, level, travel, tab, heroes, amount):
+            ctx.back_out()
+            return EARLY
+        now = time.time()
     disp = {"type": rtype, "level": level, "amount": amount, "load": load, "travel": travel, "t": now,
-            "xy": list(xy) if xy else None, "tab": tab, "heroes": read_heroes(img), "km": km}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
+            "xy": list(xy) if xy else None, "tab": tab, "heroes": heroes, "km": km}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
     if km and travel:
         log.info("  cach %d km, di %ss -> %.2f s/km", km, travel, travel / km)
     elif km:                                 # khong doc duoc "di mat" -> uoc tu khoang cach va van toc may lan gui gan nhat
@@ -841,10 +897,13 @@ def rebels_reserve(ctx):
     cfg = ctx.cfg
     rc = cfg.get("rebels", {})
     m = _mem(ctx)
+    from bot import gather_race
     from bot.modules import warday
     if getattr(ctx, "no_reserve", False):   # 07/12: hut tai nguyen -> gui HET quan doan ra ngoai
         r = 0
     elif not m or not rc.get("reserve_legion", True) or not cfg.get("modules", {}).get("rebels", True):
+        r = 0
+    elif gather_race.full_send(ctx):   # 31/12: cac gio cuoi truoc dua thu thap -> gui het
         r = 0
     elif warday.gather_day(cfg):   # chu du an 2026-11-23: thu 2 = ngay thu thap -> moi quan doan di thu thap
         r = 0
@@ -907,6 +966,11 @@ def _mine_secs(ctx, rtype, lv):
     return p[0] * 1.05 if p and p[1] != "goc" else None
 
 
+def in_book(ctx, rtype, lv):
+    from bot import gather_race, minebook
+    return bool(gather_race.racing(ctx) and minebook.options(ctx, rtype, lv))
+
+
 def skip_reason(ctx, rtype, lv, now=None):
     """Ly do bo (loai, cap) TRUOC khi mo bang tim kiem | None: dang tam bo (hold) hoac doi minh dang di toi mo do."""
     now = now or time.time()
@@ -916,6 +980,8 @@ def skip_reason(ctx, rtype, lv, now=None):
     dead = war_recall.next_deadline(m, ctx.dev.idx, ctx.cfg, now) if m else None
     if dead is not None and war_recall.too_long(lv, now, dead, secs=_mine_secs(ctx, rtype, lv)):
         return "ve sau gio chien tranh (0h UTC)"      # 26/12: linh o ngoai mo se bi tan cong
+    if (h and h[0] > now or gather_rules.own_target(_dispatches(ctx), rtype, lv, now)) and in_book(ctx, rtype, lv):
+        return None                               # 31/12: mo tim kiem ra dang bi chiem, nhung so con mo khac cung cap
     if h and h[0] > now:
         return f"tam bo ({h[1]}) toi {time.strftime('%H:%M', time.localtime(h[0]))}"
     d = gather_rules.own_target(_dispatches(ctx), rtype, lv, now)
@@ -1040,6 +1106,29 @@ def needed(ctx, g, sent_types=None):
         return []
 
 
+def bottleneck(ctx, g):
+    """31/12: khong ai noi ro thieu loai nao -> tu suy ra tu kho + doi dang ve + viec dang dung (aowbot.domain.shortage).
+    Chi trong cac loai chu du an cho di (gather.priority). -> loai | None."""
+    m = _mem(ctx)
+    if not g.get("infer_need", True) or not m:
+        return None
+    try:
+        from bot import hqplan
+        idx, now = ctx.dev.idx, time.time()
+        blocked = [ten for key, ten in (("train_nores", "huan luyen"), ("research_nores", "nghien cuu"))
+                   if float((m.fact(idx, key) or {}).get("until") or 0) > now]
+        st = getattr(ctx, "store", None)
+        coming = shortage.incoming((st.inst(idx).get("marches") if st else None) or [])
+        s = shortage.infer(hqplan.have(ctx), coming, blocked, g["priority"])
+    except Exception as e:     # noqa: BLE001 - suy luan hong -> thu tu cu
+        log.debug("bottleneck loi %s", e)
+        return None
+    if s and getattr(ctx, "_bottleneck_said", None) != s.why:
+        ctx._bottleneck_said = s.why
+        log.info("Thu thap: suy ra dang thieu %s - %s -> tim loai nay truoc", s.kind, s.why)
+    return s.kind if s else None
+
+
 def war_blocked(ctx):
     """12/12 (chu du an: "ngay chien tranh khong gui quan thu thap"): cua so chien tranh dang mo -> KHONG gui quan di thu thap
     o BAT KY duong nao (runner chi chan buoc gather; day chan ca hut tai nguyen gui lai, so tan, mo lien minh, agent)."""
@@ -1053,7 +1142,7 @@ def war_blocked(ctx):
 
 def run(ctx, limit=None):
     """limit: gui toi da N doi roi dung (agent gui tung doi, xac minh tung lan - B4); None = toi khi day."""
-    from bot import scheduler
+    from bot import gather_race, scheduler
     g = ctx.cfg["gather"]
     if war_blocked(ctx):
         log.info("Thu thap: ngay chien tranh - khong gui quan thu thap")
@@ -1095,6 +1184,8 @@ def run(ctx, limit=None):
     sent = attempts = 0
     sent_types = {}
     unknown_reads = 0
+    result = ctx._race = None
+    g = {**g, "priority": gather_race.priority(ctx, g["priority"])}
     while attempts < g.get("max_attempts", 40):
         mv = ctx.read_marches()
         if mv:
@@ -1119,6 +1210,8 @@ def run(ctx, limit=None):
         for rtype in dict.fromkeys(need + list(g["priority"])):
             if mem and mem.fact(idx, f"gather_locked:{rtype}"):
                 continue                      # tri nho: loai nay chua du cap nha chinh de thu thap
+            if not any(gather_rules.table_cap(g.get("mine_caps"), rtype, x) for x in range(min_lv, max_lv + 1)):
+                continue                      # 31/12: tran cap mo thap hon cap thap nhat cua loai nay (hop kim tu cap 3, dau tu 2)
             top = max_lv
             if g.get("load_ge_mine", True):
                 # chu du an 2026-11-28: tru luong co dinh theo bang -> bat dau NGAY tu cap cao nhat ma quan doan tai trong
@@ -1130,6 +1223,15 @@ def run(ctx, limit=None):
             tops[rtype] = top
         order = [p for t in need for p in gather_rules.search_order([t], {k: v for k, v in tops.items() if k == t}, min_lv)]
         order += gather_rules.search_order(g["priority"], {k: v for k, v in tops.items() if k not in need}, min_lv)
+        soft = None if need else bottleneck(ctx, g)
+        if soft:
+            order = gather_rules.soft_order(order, soft, tops, min_level=min_lv)
+        order = gather_race.arrange(ctx, order, lambda t, x: (t, x) not in exhausted
+                                    and not (g.get("load_ge_mine", True) and too_big_known(ctx, t, x, min_lv))
+                                    and not skip_reason(ctx, t, x),
+                                    fits=lambda t, x: not (g.get("load_ge_mine", True) and too_big_known(ctx, t, x, min_lv)))
+        if not order and ctx._race:
+            break
         for rtype, lv in order:     # 08/12: cap truoc, roi loai
             if (rtype, lv) in exhausted:
                 continue
@@ -1143,7 +1245,7 @@ def run(ctx, limit=None):
                 exhausted.add((rtype, lv))
                 continue
             attempts += 1
-            result = try_dispatch(ctx, rtype, lv, max_lv)
+            result = from_book(ctx, rtype, lv, max_lv) or try_dispatch(ctx, rtype, lv, max_lv)
             log.info("  %s cap %d -> %s", rtype, lv, result)
             _ev(ctx, {OK: "sent"}.get(result, result), rtype, lv)
             if result in (OCCUPIED, CONTESTED, NOT_FOUND):
@@ -1169,7 +1271,7 @@ def run(ctx, limit=None):
                     log.info("  %s: quan doan ranh (tai %s) khong cho het cap %s - bo qua", rtype, load_,
                              ",".join(map(str, skip)))
                     exhausted.update((rtype, x) for x in skip)
-            if result in (NOT_FOUND, ERROR, TOO_BIG, UNREAD, OWN, CONTESTED, OCCUPIED, BADLEVEL):
+            if result in (NOT_FOUND, ERROR, TOO_BIG, UNREAD, OWN, CONTESTED, OCCUPIED, BADLEVEL, EARLY):
                 exhausted.add((rtype, lv))
             if result == OWN:        # P13g: trung mo vua chiem -> ha cap; van trung -> bo loai nay
                 own_hits[rtype] += 1
@@ -1194,6 +1296,7 @@ def run(ctx, limit=None):
         else:
             log.warning("Moi loai/moi cap deu khong tim duoc mo - dung")
         break
+    gather_race.after_run(ctx, result not in (OK, FULL, NO_TROOPS))
     log.info("Gui quan: %d doi moi", sent)
     ctx.ensure_city()
     return sent

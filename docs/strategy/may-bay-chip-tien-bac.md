@@ -16,6 +16,8 @@ Màn "Trụ sở không quân", 4 tab: Thuộc tính, Thành phần, Chip, Tiế
 | Trực thăng vũ trang | giới hạn đội quân +1.000 | bom 600 % | cả quân +50 % tấn công | ₫1.250.000 |
 | Máy bay ném bom gìn giữ hòa bình | tỷ lệ chí mạng mọi đơn vị +2 % | bom 700 % | cả quân +50 % tấn công | ₫2.500.000 |
 
+Máy bay vàng tăng thu thập là **"Máy bay vận tải Hạc"** (chủ dự án 31/12). Tốc độ thu thập **+20 %**. #1 có nó ở nhà chứa 2, 3, 4 (đội Thor, Loki, Hawk đang dùng); nhà chứa 1 là Hắc Ưng (đội Odin); đội Hulk không có máy bay vì nhà chứa 5 cần Trụ sở không quân cấp 30. Đổi kiểu bằng "Cải tạo" miễn phí với mẫu đã có, cấp máy bay giữ nguyên.
+
 ## Tiến bậc: mốc mở chip
 
 | Cấp | Mở |

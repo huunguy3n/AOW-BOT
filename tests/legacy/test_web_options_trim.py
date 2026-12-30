@@ -14,7 +14,7 @@ CONFIG = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
 
 APPROVED = {
     "gather.priority",
-    "rebels.daily_target", "rebels.join_mech_rally", "campaign.only_predicted_win",
+    "rebels.daily_target", "rebels.join_mech_rally", "alliance.boss_attack", "campaign.only_predicted_win",
     "notify.intel_use_potions", "notify.intel_max_potions",
     "recruit.use_tickets", "rewards.use_vip_items",
     "defense.shield_on_attack", "defense.shield_hours", "defense.shield_buy_gems", "defense.gem_cap_daily",
@@ -53,7 +53,7 @@ def _client(store, base):
 
 def test_page_lists_exactly_the_approved_options():
     keys = [o["key"] for o in _items()]
-    assert len(keys) == len(set(keys)) == 21 and set(keys) == APPROVED
+    assert len(keys) == len(set(keys)) == 22 and set(keys) == APPROVED
 
 
 def test_every_shown_key_has_a_config_default():

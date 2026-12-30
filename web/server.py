@@ -71,6 +71,9 @@ def instance_value_error(o, value):
     if o["type"] == "select":
         ok = [c[0] for c in o["choices"]]
         return None if not isinstance(value, bool) and value in ok else f"value phai la mot trong: {ok}"
+    if o["type"] == "int":
+        ok = isinstance(value, int) and not isinstance(value, bool) and o["min"] <= value <= o["max"]
+        return None if ok else f"value phai la so nguyen {o['min']}..{o['max']}"
     return "kieu tuy chon chua ho tro"
 
 
@@ -152,6 +155,48 @@ def timers_info(mem, idx):
         return None
 
 
+def train_info(mem, idx, now=None):
+    """Dao tao 3 loai quan (0 Tank / 1 Xe tang / 2 Linh) tu tri nho cua buoc train: [{state, tier, until, at}].
+    state: busy (dang luyen) | done (me da xong, cho ghe) | full (du quan) | nores (thieu tai nguyen) | None (chua ro)."""
+    if not mem:
+        return None
+    try:
+        from bot.modules import legions, train
+        now = now or time.time()
+        busy = mem.fact(idx, legions.BUSY_FACT) or {}
+        nores = float((mem.fact(idx, train.NORES_FACT) or {}).get("until") or 0)
+        out = []
+        for k in range(3):
+            e = busy.get(str(k)) or {}
+            until = float(e.get("until") or 0)
+            full_at = max(float((mem.fact(idx, f"{key}:{k}") or {}).get("at") or 0)
+                          for key in (train.T3_FACT, "train_goal_full"))
+            if until > now:
+                out.append({"state": "busy", "tier": e.get("tier"), "until": until})
+            elif full_at and full_at >= until and now - full_at < 86400:    # du quan sau me gan nhat
+                out.append({"state": "full", "at": full_at})
+            elif nores > now:
+                out.append({"state": "nores", "until": nores})
+            elif until and not _train_all_busy(mem, idx, until + 300):
+                out.append({"state": "done", "tier": e.get("tier"), "until": until})
+            elif until:     # me bot ghi da xong nhung sau do moi nha linh van ban -> co me moi khong biet gio (bam tay)
+                out.append({"state": "other"})
+            else:
+                out.append({"state": None})
+        return out
+    except Exception:  # web khong duoc chet vi so lieu phu
+        return None
+
+
+def _train_all_busy(mem, idx, since):
+    """Lan doc hang cho huan luyen moi nhat (icon cot trai x/y) la day va doc sau moc `since`."""
+    try:
+        r = mem.query("SELECT at, used, total FROM queue_obs WHERE inst=? AND kind='train' ORDER BY at DESC LIMIT 1", (idx,))
+        return bool(r) and r[0][0] > since and r[0][1] >= r[0][2]
+    except Exception:
+        return False
+
+
 def week_info(mem, idx, c, now=None):
     """Lich tuan su kien (chu du an 2026-11-23): 'war' (cua so chien tranh - giu khien) | 'gather' (thu 2) | None."""
     from bot import scheduler
@@ -193,6 +238,7 @@ def create_app(runner, store, ring, password=None):
             if isinstance(rs, dict) and rs.get("name") and not rs.get("vi"):   # ten cu luu truoc khi co fix_name: sua luc hien thi
                 s = {**s, "research": {**rs, "name": fix_name(rs["name"])}}
             inst.append({**s, "idx": idx, "enabled": s.get("enabled", True), "backoff": bo, "rebels": rebels_info(mem, idx, c), "timers": timers_info(mem, idx),
+                         "train": train_info(mem, idx),
                          "server": mem.fact(idx, "server") if mem else None, "profile": mem.fact(idx, "profile") if mem else None,      # so server doc tren ban do (observe)
                          "siphon": siphon_info(mem, idx, c, store), "main": bool((c.get("account") or {}).get("main")),
                          "smart": g.get("schedule", {}).get("mode") == "smart",

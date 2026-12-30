@@ -92,6 +92,21 @@ def too_long(level, now, dead, travel=None, secs=None):
     return now + (secs or MINE_S.get(level, MINE_MAX_S)) + 2 * (travel or TRAVEL_S) > dead
 
 
+def recall_row(ctx, y):
+    """Bam nut quay ve cua dong o do cao y -> "Xac nhan". -> True khi da goi ve."""
+    ctx.dev.tap(RECALL_X, y)
+    time.sleep(1.5)
+    img = ctx.shot()
+    ok = ctx.v.find(img, "common/btn_confirm")
+    if not ok or not CONFIRM_RX.search(ocr.text(img, (60, 400, 420, 80), scale=2, psm=6)):
+        ctx.save_debug("war_recall_dialog")
+        log.warning("Goi quan ve: bam quay ve khong ra hop thoai xac nhan - dung")
+        ctx.back_out()
+        return False
+    ctx.tap(ok[0], ok[1], wait=2.5, tpl="common/btn_confirm")
+    return True
+
+
 def run(ctx, now=None):
     """-> so quan doan da goi ve."""
     now = now or time.time()
@@ -115,16 +130,8 @@ def run(ctx, now=None):
         y = ROWS_Y[late[0]]
         log.info("Ngay chien tranh: doi dong %d dang thu thap (con %s s) ve sau %s -> goi ve", late[0] + 1,
                  rows[late[0]].get("remaining"), time.strftime("%H:%M", time.localtime(dead)))
-        ctx.dev.tap(RECALL_X, y)
-        time.sleep(1.5)
-        img = ctx.shot()
-        ok = ctx.v.find(img, "common/btn_confirm")
-        if not ok or not CONFIRM_RX.search(ocr.text(img, (60, 400, 420, 80), scale=2, psm=6)):
-            ctx.save_debug("war_recall_dialog")
-            log.warning("Ngay chien tranh: bam quay ve khong ra hop thoai xac nhan - dung")
-            ctx.back_out()
+        if not recall_row(ctx, y):
             break
-        ctx.tap(ok[0], ok[1], wait=2.5, tpl="common/btn_confirm")
         n += 1
     mem.set_fact(idx, AT_FACT, time.time())
     if n:

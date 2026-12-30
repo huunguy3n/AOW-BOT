@@ -66,8 +66,13 @@ Tối đa +10 (chủ dự án). Mỗi cấp thêm cùng một lượng tấn cô
 
 | Việc | Giá | Từ 0 tới tối đa |
 |---|---|---|
-| Rèn lên Lv.n | n × 10 đá rèn tinh chế (đọc: Lv.1 10, Lv.4 40, Lv.5 50, Lv.6 60) | 2.100 đá cho một món Lv.20 (suy ra) |
-| Độc quyền lên +n | n × 5 mảnh (đọc: +7 35, +9 45; +1 5, +2 10 theo chủ dự án) | 275 mảnh cho +10 (suy ra) |
+| Rèn từ Lv.n−1 lên Lv.n (giá riêng nấc đó) | n × 10 đá rèn tinh chế (đọc: Lv.1 10, Lv.4 40, Lv.5 50, Lv.6 60) | 2.100 đá cho một món Lv.20 (suy ra) |
+| Độc quyền từ +(n−1) lên +n (giá riêng nấc đó) | n × 5 mảnh (đọc: +7 35, +9 45; +1 5, +2 10 theo chủ dự án) | 275 mảnh cho +10 (suy ra) |
+
+Cộng dồn từ 0 (giá nấc cộng lại, ví dụ Lv.2 = 10 + 20 = 30):
+
+- Đá rèn, Lv.1 tới Lv.20: 10, 30, 60, 100, 150, 210, 280, 360, 450, 550, 660, 780, 910, 1.050, 1.200, 1.360, 1.530, 1.710, 1.900, 2.100.
+- Mảnh độc quyền, +1 tới +10: 5, 15, 30, 50, 75, 105, 140, 180, 225, 275.
 
 Cường hóa tốn kinh nghiệm (đá cường hóa hoặc trang bị thừa); cần để lên cấp kế:
 
@@ -96,6 +101,16 @@ Mỗi gói có 4 ô tự chọn cộng tài nguyên kèm. Số trong bảng là 
 | 10K kinh nghiệm máy bay | – | – | – | 100 | 224 | 2.790 ₫ |
 | Hộp linh kiện máy bay ngẫu nhiên | – | – | – | 230 | 512 | 1.221 ₫ |
 | Hộp chip ngẫu nhiên | – | – | – | 13 | 30 | 20.833 ₫ |
+
+Tài nguyên kèm cố định của mỗi gói (chưa tính 4 ô tự chọn):
+
+| Gói | Lương thực | Kim loại | Dầu | Vàng | Tổng |
+|---|---|---|---|---|---|
+| 125.000 ₫ | 4,5M | 4,5M | 0,9M | 0,45M | 10,35M |
+| 250.000 ₫ | 10M | 10M | 2M | 1M | 23M |
+| 500.000 ₫ | 25M | 25M | 5M | 2,5M | 57,5M |
+| 1.250.000 ₫ | 70M | 70M | 14M | 7M | 161M |
+| 2.500.000 ₫ | 150M | 150M | 30M | 15M | 345M |
 
 - Giá đơn vị = giá gói ÷ 4 ô ÷ số lượng, không tính tài nguyên kèm. Dấu "–": không thấy món đó trong gói.
 - Cùng tiền, gói 2,5 triệu cho nhiều đá rèn hơn gói 500.000 ₫ khoảng 31 %, hơn gói 1,25 triệu khoảng 13 %.

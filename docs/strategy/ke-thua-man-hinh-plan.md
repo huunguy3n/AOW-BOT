@@ -89,3 +89,18 @@ Cấp 1 và cấp 2. Riêng trong cấp 2, icon sự kiện không tắt chấm 
   "Hủy" đỏ trên bản đồ, nút giá kim cương. Còn nhầm: khung vàng trong báo cáo chiến đấu.
 - **Đã gắn:** quét tab Phúc lợi / Hoạt động / Lễ hội theo tên ([bot/tabbook.py](../../bot/tabbook.py)); màn lạ mở từ chấm đỏ thì
   vào từng tab có chấm đỏ, chỉ nhận nút "Nhận". Các bước khác giữ cách nhận nút cũ.
+
+## 8. Cấp 5 bắt đầu (31/12/2026)
+
+Đo trên 7 ngày dữ liệu thật, phát lại chỉ đọc, **chưa chạy thật**.
+
+| Chỗ suy luận kém | Số đo | Đã làm | Kết quả phát lại |
+|---|---|---|---|
+| Agent cuối lượt thử lại việc vừa hỏng nhiều lần | ~5,7 giờ máy cho các lần hỏng; sau 12 lần hỏng liền chỉ còn ~2 % làm được | Nhân điểm với khả năng làm được (`experience.py`) | Bỏ 1.571/2.286 lần hỏng (69 %), mất 8/262 lần làm được |
+| Tin ngay số tài nguyên đọc sai | 41 lần sai rõ | Đối chiếu số cũ (`belief.py`), nới ô đọc | Kim cương: 32/219 ảnh từ thiếu thành đủ 6 chữ số, còn lại không đổi |
+| Đi lấy loại đang thừa khi loại kia gần cạn | 166/1.212 đội (14 %) | Suy ra loại nghẽn (`shortage.py`) | Đổi loại mỏ ở khoảng 137–159/1.209 lần gửi |
+
+- Tham số của phần kinh nghiệm được chọn trên chính dữ liệu phát lại, nên kết quả chạy thật có thể kém hơn.
+- Huấn luyện không áp dụng: mỗi lần hỏng chỉ mất ~1 giây mà bỏ đi thì mất khoảng 9 mẻ lính.
+- Luật "tụt quá xa so với lần trước thì nghi" đã thử và bỏ: sai 51/67 lần, vì farm tiêu thật vài triệu về gần 0.
+- Chưa làm: nhà chính của farm đứng yên 150–190 giờ, phần lớn vì thợ đang bận.

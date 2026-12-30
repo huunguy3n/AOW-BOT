@@ -441,6 +441,7 @@ def _arrow_defer(v, img):
 
 
 DIALOG_WHY = "hoi thoai"
+HERO_SKIP_WHY = "man Tuong, da qua tan thu -> quay ra (chi tang cap tuong trong Tao doi)"
 
 
 def _lock_bubble(v, img):
@@ -480,6 +481,10 @@ def decide(v, img, idle=0, state=None):
                 state["recruit_taps"] = 1
                 return ("tap", tx, ty, "V chi Chieu mo 10 lan co cham do (dung phieu)")
         return ("back", 0, 0, "man chieu mo -> khong lam, quay ra")
+    # 0a2. man Tuong o tai khoan DA QUA tan thu (chu du an 31/12: #3 bi tang cap tuong ngoai Tao doi - SEAL Lv.26, tank
+    #      Lv.6): khong lam theo mui ten / nut "Tang cap" o day, quay ra. Tang cap tuong chi do legions.level_heroes.
+    if state.get("heroes") is False and (v.find(img, "hero/title", th=0.9) or v.find(img, "hero/btn_levelup", th=0.85)):
+        return ("exit", 0, 0, HERO_SKIP_WHY)
     # 0c. MUI TEN VANG cua game (chu du an 2026-11-29): o BAT KY man nao (ke ca man la, man thua, lop phu che nut
     #     "Mien phi"...) -> cham vat no chi vao TRUOC tien, khong nhan dien man. Chi nhuong: tran chay duong, che do xay
     #     can keo (_arrow_defer). Chi vao nut cam (kim cuong / "... ngay" / mua / nap / Den mo khoa) -> bo qua + log.
@@ -1120,7 +1125,7 @@ def run(ctx, max_steps=600, idle_limit=10, max_retry=5, follow=False, no_battle=
         return "weak_wait"
     tag = "follow" if follow else "tutorial"
     idle = quest_taps = retries = 0
-    state = {"follow": follow, "no_battle": no_battle,
+    state = {"follow": follow, "no_battle": no_battle, "heroes": unfinished(ctx),
              "world_blocked": lambda x, y: map_menu.blocked(ctx, x, y),
              "rebel_blocked": lambda x, y: tapguard.of(ctx).blocked("guide", x, y)}
     # P13j: toa do huong dan cham khong an (ca o buoc Tinh bao) -> khong cham lai trong luot ghe

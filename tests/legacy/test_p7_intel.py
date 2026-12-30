@@ -166,3 +166,29 @@ def test_intel_rescans_after_done(monkeypatch):
     monkeypatch.setattr(notify, "intel_mission", lambda ctx: "win")
     assert notify.intel(c, 20) == 2
     assert not scans                                               # da quet lai toi khi het
+
+
+def test_confirm_departure_dialog_is_not_marched(monkeypatch):
+    """31/12: hop thoai [Huy][Tiep tuc] che nut Xuat chinh -> khong duoc tinh la da di, khong bam Tiep tuc."""
+    tapped = []
+
+    class Ctx:
+        def tap_tpl(self, name, wait=0, **kw):
+            tapped.append(name)
+            return True
+
+        def find(self, name, **kw):
+            return (156, 624) if name == "common/btn_cancel_exit" else None
+
+        def read_marches(self):
+            return None
+
+        def save_debug(self, name):
+            pass
+
+        def back_out(self, *a):
+            pass
+
+    assert notify.confirm_departure(Ctx(), "gather/btn_march") == IR.CONTESTED
+    assert tapped == ["gather/btn_march", "common/btn_cancel_exit"]
+    assert IR.CONTESTED in IR.SKIP and IR.dead_pin(IR.CONTESTED) and IR.CONTESTED not in IR.DONE

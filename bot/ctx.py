@@ -692,7 +692,7 @@ class Ctx:
     # btn_net_retry: "Mang ngoai le - Mang bi ngat ket noi" luc vao game -> "Thu lai" (do #5 2026-11-18)
     # btn_rebuild: "Do ben Xuong kien truc giam xuong 0 ... Xay dung lai" (bi danh khi offline) - nut duy nhat, mien phi
     # btn_x_red: X do goc phai man CONGRATULATIONS (ket qua chieu mo / nhan tuong) - ket ca luot #0 2026-11-19 07:41
-    POPUP_CLOSERS = ["common/btn_confirm_hero", "common/btn_net_retry", "common/btn_rebuild", "common/btn_x", "common/btn_close", "common/btn_x_small", "common/btn_x_red", "common/tap_to_continue", "common/tap_to_close"]
+    POPUP_CLOSERS = ["common/anr_wait", "common/btn_confirm_hero", "common/btn_net_retry", "common/btn_rebuild", "common/btn_x", "common/btn_close", "common/btn_x_small", "common/btn_x_red", "common/tap_to_continue", "common/tap_to_close"]
 
     def cancel_exit(self, img=None, why=""):
         """Hop thoai "Roi tro choi?" dang mo -> bam HUY (khong bao gio Xac nhan). Hien do phim Back o thanh pho/ban do

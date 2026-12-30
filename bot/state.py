@@ -62,11 +62,15 @@ def deep_merge(base, over):
 # khoa cua luat da bo: don khoi settings.json luc nap (ghi xuong o lan luu ke tiep)
 # chu du an 24/12: luat da bo / gia tri co dinh trong config.yaml -> xoa ghi de cu trong settings.json
 OBSOLETE = ("train.troops_per_march", "gather.max_level")
+PER_ACCOUNT = ("gather.max_level",)   # 31/12: muc chung da bo nhung dat RIENG tung tai khoan duoc -> chi don o "global"
 
 
 def drop_obsolete(settings):
-    for data in [settings.get("global")] + list((settings.get("instances") or {}).values()):
+    glob = settings.get("global")
+    for data in [glob] + list((settings.get("instances") or {}).values()):
         for key in OBSOLETE:
+            if key in PER_ACCOUNT and data is not glob:
+                continue
             sec, leaf = key.split(".")
             v = (data or {}).get(sec)
             if isinstance(v, dict):
@@ -167,6 +171,9 @@ class Store:
                                                            build.get("hq_max_level_main", 30)}})
             elif idx in per and flags.get(idx) is not False:
                 base_cfg = deep_merge(base_cfg, {"build": {"hq_max_level": per[idx]}})
+            goal = ((base_cfg.get("train") or {}).get("goal_by_account") or {}).get(idx)
+            if goal:        # chu du an 31/12: muc huan luyen mac dinh cua tai khoan, tuy chon rieng tren web de len
+                base_cfg = deep_merge(base_cfg, {"train": {"goal_tier": goal["tier"], "goal_count": goal["count"]}})
             c = deep_merge(base_cfg, self.settings.get("global"))
             if idx is not None:
                 c = deep_merge(c, self.settings.get("instances", {}).get(str(idx)))

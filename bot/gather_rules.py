@@ -162,6 +162,16 @@ def needed_types(need, have, sent=None):
     return sorted(miss, key=lambda t: (sent.get(t, 0), -miss[t]))
 
 
+def soft_order(order, kind, tops, depth=2, min_level=1):
+    """(ham thuan) 31/12: loai TU SUY RA dang thieu di truoc, nhung chi `depth` cap cao nhat cho duoc (khong ha toi mo cap 1
+    trong khi loai khac con mo lon); phan con lai giu nguyen thu tu."""
+    top = tops.get(kind)
+    if top is None:
+        return order
+    front = [p for p in order if p[0] == kind and max(min_level, top - depth + 1) <= p[1] <= top]
+    return front + [p for p in order if p not in front]
+
+
 def search_order(priority, tops, min_level=1):
     """(ham thuan) Thu tu tim mo (chu du an 08/12): CAP truoc, trong cung cap theo uu tien loai -
     alloy8 > metal8 > food8 > alloy7 > metal7 ... tops = {loai: cap cao nhat con thu duoc}; loai khong co trong tops bo."""

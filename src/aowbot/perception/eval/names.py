@@ -17,7 +17,7 @@ GROUPS: Mapping[str, str] = MappingProxyType({
     "ally": "Liên minh", "badge": "Chấm đỏ", "build": "Xây dựng", "campaign": "Chiến dịch", "city": "Thành phố",
     "common": "Chung", "daily": "Nhiệm vụ hằng ngày", "defense": "Khiên bảo hộ", "event": "Sự kiện",
     "gather": "Thu thập", "hero": "Tướng", "intel": "Tình báo", "notify": "Thông báo", "play": "Lối chơi",
-    "quest": "Nhiệm vụ", "rebels": "Phản quân", "recruit": "Chiêu mộ", "research": "Nghiên cứu",
+    "quest": "Nhiệm vụ", "planes": "Máy bay", "mines": "Mỏ", "rebels": "Phản quân", "recruit": "Chiêu mộ", "research": "Nghiên cứu",
     "train": "Huấn luyện", "tutorial": "Tân thủ", "welfare": "Phúc lợi", "mission": "Sứ mệnh", "beauty": "Sự kiện cô gái",
     "map": "Bản đồ", "menu": "Menu", "ui": "Giao diện", "steer": "Lái quân trong trận", "siphon": "Hút tài nguyên",
 })
@@ -80,7 +80,7 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "intel/pin_icon_badge": "Ghim tình báo: huy hiệu vàng", "common/btn_to_world": "Nút ra Bản đồ thế giới", "common/btn_x": "Nút X đóng",
     "common/btn_confirm_unlock": "Nút Xác nhận (mở khóa binh chủng)",
     "common/unlock_troop_title": "Tiêu đề Mở khóa Binh chủng (mặt nạ chữ)",
-    "common/btn_x_offer": "Nút X (ưu đãi)", "common/btn_x_red": "Nút X đỏ", "common/btn_x_small": "Nút X nhỏ",
+    "common/btn_x_offer": "Nút X (ưu đãi)", "common/anr_wait": "Android treo: nút Wait", "common/btn_x_red": "Nút X đỏ", "common/btn_x_small": "Nút X nhỏ",
     "common/msg_reward": "Bảng Nhận được phần thưởng", "common/tap_to_close": "Chữ Chạm để đóng",
     "common/tap_to_continue": "Chữ Chạm để tiếp tục", "common/splash_logo": "Màn nạp game (logo OEG)",
     # --- Nhiệm vụ hằng ngày
@@ -109,7 +109,7 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "siphon/chest": "Rương Chọn Tài Nguyên", "siphon/shop_food": "Tiệm VIP - Thực phẩm",
     "siphon/shop_metal": "Tiệm VIP - Kim loại", "siphon/shop_alloy": "Tiệm VIP - Hợp kim",
     "hero/btn_reset": "Nút Đặt lại tướng", "hero/btn_star": "Nút Sao tướng", "hero/btn_star_up": "Nút Tăng sao", "hero/story_chest": "Rương cốt truyện",
-    "hero/title": "Tiêu đề Tướng", "hero/equip_up": "Áo giáp + mũi tên (cường hóa trang bị)",
+    "hero/btn_forge": "Nút Rèn chuyên nghiệp", "hero/title": "Tiêu đề Tướng", "hero/equip_up": "Áo giáp + mũi tên (cường hóa trang bị)",
     # --- Tình báo
     "intel/btn_attack": "Nút Tấn công (tình báo)", "intel/btn_energy_plus": "Nút + Năng lượng", "intel/btn_go": "Nút Đến (tình báo)",
     "intel/btn_pickup": "Nút Nhặt", "intel/btn_use_potion": "Nút Dùng thuốc", "intel/marker_done": "Dấu Hoàn thành",
@@ -184,12 +184,16 @@ NAMES: Mapping[str, str] = MappingProxyType({
     "heroes/tanya": "Thẻ tướng Tanya",
     "heroes/xe-chien-dau-da-nang": "Thẻ tướng Xe Chiến Đấu Đa Năng",
     "heroes/yuri": "Thẻ tướng Yuri",
+    **{f"mines/lv{n}": f"Số cấp mỏ {n}" for n in range(3, 9)}, "mines/metal": "Mỏ kim loại", "mines/alloy": "Mỏ hợp kim",
+    "mines/food": "Mỏ lương thực", "mines/oil": "Mỏ dầu", "mines/zeros.tpl": "Ba số 0 cuối trữ lượng mỏ",
+    "planes/btn_base": "Nút Trụ sở không quân", "planes/building": "Tòa nhà Trụ sở không quân",
+    "planes/bubble": "Bong bóng máy bay", "planes/lock": "Nhà chứa máy bay bị khóa",
     "rebels/legion_title": "Tiêu đề Quân đoàn", "rebels/popup_title": "Tiêu đề bảng Phản quân",
     "rebels/rally_time_title": "Tiêu đề Thời gian tập kết", "rebels/tab_mech": "Thẻ Cơ giáp",
     "rebels/tab_odin": "Thẻ quân đoàn Odin", "rebels/title_mech": "Tiêu đề Phản quân Cơ giáp",
     "rebels/war_empty": "Danh sách chiến tranh trống",
     # --- Chiêu mộ
-    "recruit/btn_free": "Nút Chiêu mộ miễn phí", "recruit/btn_one": "Nút Chiêu mộ 1 lần", "recruit/btn_ten": "Nút Chiêu mộ 10 lần",
+    "recruit/btn_free": "Nút Chiêu mộ miễn phí", "recruit/btn_one": "Nút Chiêu mộ 1 lần", "recruit/btn_ten": "Nút Chiêu mộ 10 lần", "recruit/btn_pick_hero": "Nút Chọn Tướng (chiêu mộ tùy chọn)",
     "recruit/free_wait": "Chiêu mộ: chờ miễn phí", "recruit/tab_normal": "Thẻ Thường", "recruit/tab_premium": "Thẻ Cao cấp",
     "recruit/title": "Tiêu đề Chiêu mộ",
     # --- Nghiên cứu / Huấn luyện

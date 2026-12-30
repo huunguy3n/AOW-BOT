@@ -42,6 +42,18 @@ def test_targets_by_corps_and_main_corps():
     assert train.target_for(_ctx(30, 5, [100000] * 3), {}, 3) == 500000
 
 
+def test_account_goal_replaces_capacity_for_t3_only():
+    ctx = _ctx(30, 5, [100000] * 3)
+    ctx.cfg = {"train": {"goal_tier": 3, "goal_count": 1000000}}
+    assert train.target_for(ctx, {}, 3) == 1000000
+    assert train.target_for(ctx, {}, 10) == 100000        # bac khac: van 1 quan doan
+    ctx.cfg = {"train": {"goal_tier": 10, "goal_count": 200000}}
+    assert train.target_for(ctx, {}, 10) == 200000
+    assert train.target_for(ctx, {}, 3) == 500000
+    ctx.cfg = {"train": {"goal_tier": 0, "goal_count": 200000}}
+    assert train.goal(ctx.cfg) is None
+
+
 def test_unknown_capacity_no_limit():
     """23/12 chu du an "tat config gioi han quan doan": khong con moc co dinh, ke ca gia tri cu trong settings.json."""
     assert train.target_for(_ctx(12, 2), {"troops_per_march": 6001}, 3) is None
@@ -68,3 +80,40 @@ def test_read_caps_real(name, y, want):
         pytest.skip("anh / Tesseract chi co tren may chu du an")
     ocr.init(str(TESS))
     assert gather.read_caps(cv2.imread(str(f)), y) == want
+
+
+def test_goal_account_revisits_when_batch_ends(monkeypatch):
+    from bot import scheduler
+    m = Mem()
+    m.set_fact(5, "train_busy", {"1": {"tier": 3, "until": 2000.0}, "2": {"tier": 3, "until": 500.0}})
+    monkeypatch.setattr(scheduler, "_last", lambda *a: (1000.0, "ok", 1))
+    cfg = {"train": {"goal_tier": 3, "goal_count": 1000000}}
+    p = scheduler.plan_train(m, 5, cfg, 1500.0)
+    assert (p.at, p.ready) == (2000.0, False)          # me 500 da duoc buoc train (luc 1000) xu ly
+    assert scheduler.plan_train(m, 5, {"train": {}}, 1500.0) is None
+
+
+def test_goal_account_keeps_revisiting_until_goal_reached(monkeypatch):
+    from bot import scheduler
+    m = Mem()
+    m.set_fact(5, "train_busy", {"0": {"tier": 3, "until": 500.0}, "1": {"tier": 3, "until": 90000.0}})
+    monkeypatch.setattr(scheduler, "_last", lambda *a: (1000.0, "ok", 0))
+    cfg = {"train": {"goal_tier": 3, "goal_count": 10}}
+    assert scheduler.plan_train(m, 5, cfg, 1500.0).at == 1000.0 + 3600     # loai 0, 2 khong biet gio xong
+    m.set_fact(5, "train_nores", {"until": 7000.0})
+    assert scheduler.plan_train(m, 5, cfg, 1500.0).at == 7000.0
+    for k in range(3):
+        m.set_fact(5, f"train_goal_full:{k}", {"at": 1200.0, "goal": [3, 10]})
+    assert scheduler.plan_train(m, 5, cfg, 1500.0) is None                 # dat du ca 3 loai
+
+
+@pytest.mark.parametrize("owned,focus,want_tier", [("50,000", 10, 8), ("300,000", 10, None), ("50,000", 8, 8)])
+def test_pick_goal_trains_until_count(monkeypatch, owned, focus, want_tier):
+    ctx = _ctx(30, 5)
+    ctx.shot = lambda: None
+    monkeypatch.setattr(train, "select_tier", lambda *a: True)
+    monkeypatch.setattr(train, "back_to_focus", lambda *a: True)
+    monkeypatch.setattr(ocr, "text", lambda *a, **k: owned)
+    assert train.pick_goal(ctx, {}, focus, (8, 200000)) == want_tier
+    assert train.goal_full_recent(ctx, {}, (8, 200000)) is (want_tier is None)
+    assert not train.goal_full_recent(ctx, {}, (9, 200000))     # doi muc -> kiem lai

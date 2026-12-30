@@ -78,6 +78,7 @@ TITLE_ROI = (100, 8, 200, 38)
 ROW_ROI = (160, 86, 260, 38)        # ten cuoc tro chuyen dong dau; moi dong cach ROW_STEP
 ROW_STEP, ROWS = 108, 5
 RETRY_S = 1800                      # khong gui duoc -> bao lau sau moi thu lai
+SENT_LOOKS = 6                      # sau khi bam Gui: nhin o nhap toi da chung nay lan, cach 1 giay
 READS, READ_GAP_S = 15, 2.0         # doc lai o nhap: thong bao Android che chu, tu tat sau vai chuc giay
 
 
@@ -424,12 +425,15 @@ def send(ctx, text):
         _clear(ctx, text)
         return False, f"o nhap doc ra '{got}'"
     ctx.tap(btn.x, btn.y, wait=1.5)
-    img = ctx.shot()
-    btn = send_button(img)
-    if btn and matches(typed(img, btn), text):      # chu van con trong o: chua gui
-        ctx.save_debug("chat_hello")
-        return False, "bam Gui ma chu con nguyen"
-    return True, ""
+    for i in range(SENT_LOOKS):     # 01/01 (#1 08:33): cau da len kenh ma o nhap xoa cham -> tuong hong, gui lai la trung cau
+        if i:
+            time.sleep(1.0)
+        img = ctx.shot()
+        btn = send_button(img)
+        if not (btn and matches(typed(img, btn), text)):
+            return True, ""
+    ctx.save_debug("chat_hello")                    # chu van con trong o: chua gui
+    return False, "bam Gui ma chu con nguyen"
 
 
 def _read_until(ctx, read, img, text):

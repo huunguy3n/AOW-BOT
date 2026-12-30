@@ -95,6 +95,12 @@ def lacking(m, idx):
     return {int(k): v for k, v in (st.get("lack") or {}).items() if v > 0}
 
 
+def batch_ends(m, idx):
+    """[gio xong] moi me da nho, moi bac (tai khoan co muc huan luyen rieng: xong me la ghe luyen tiep)."""
+    busy = (m.fact(idx, BUSY_FACT) if m else None) or {}
+    return sorted(e["until"] for e in busy.values())
+
+
 def batches(m, idx):
     """[gio xong] cac me T3 thuoc loai doi dang thieu ma lan them linh truoc chua tinh toi (chu du an 28/12: luyen xong T3
     thi chinh lai doi)."""

@@ -64,6 +64,9 @@ def target_for(ctx, tc, tier):
     """Chu du an 23/12 (bo gioi han T3 co dinh 1200 linh / doi): T3 tro xuong = so quan doan x suc chua quan doan chinh
     (di thu thap); T4+ = suc chua 1 quan doan chinh. Suc chua theo dung loai linh cua tab (gather.note_caps doc tren man
     quan doan); chua doc duoc -> None = khong gioi han (chu du an bo moc co dinh)."""
+    want = goal(getattr(ctx, "cfg", None))
+    if want and tier == want[0]:
+        return want[1]
     st = ctx.store.inst(ctx.dev.idx) if getattr(ctx, "store", None) else {}
     m = getattr(ctx, "mem", None)
     v = (m.fact(ctx.dev.idx, "legion_cap") if m else None) or {}
@@ -73,6 +76,68 @@ def target_for(ctx, tc, tier):
     if not cap:
         return None
     return cap if tier > tc.get("tier", 3) else corps(st) * cap
+
+
+def goal(cfg):
+    """Chu du an 31/12: muc rieng cua tai khoan (cfg da gop theo tai khoan) -> (bac, so linh moi loai) | None."""
+    tc = (cfg or {}).get("train") or {}
+    t, n = int(tc.get("goal_tier") or 0), int(tc.get("goal_count") or 0)
+    return (t, n) if t and n else None
+
+
+def goal_key(ctx):
+    k = getattr(ctx, "_train_tab", None)
+    return "train_goal_full" if k is None else f"train_goal_full:{k}"
+
+
+def goal_full_recent(ctx, tc, want):
+    """Vua thay bac muc tieu da du (hoac khong chon duoc) va muc chua doi -> khong keo/cham lai."""
+    m = getattr(ctx, "mem", None)
+    v = (m.fact(ctx.dev.idx, goal_key(ctx)) if m else None) or {}
+    return v.get("goal") == list(want) and time.time() - v.get("at", 0) < tc.get("t3_recheck_min", 20) * 60
+
+
+def note_goal_full(ctx, want):
+    m = getattr(ctx, "mem", None)
+    if m:
+        m.set_fact(ctx.dev.idx, goal_key(ctx), {"at": time.time(), "goal": list(want)} if want else None)
+
+
+def goal_pending(m, idx, want, now):
+    """Loai linh (0..2) CHUA dat muc tieu `want`: chua thay du so muc tieu trong 24 gio qua (so quan co the giam -> kiem lai)."""
+    out = []
+    for k in range(3):
+        v = (m.fact(idx, f"train_goal_full:{k}") if m else None) or {}
+        if v.get("goal") != list(want) or now - float(v.get("at") or 0) >= 86400:
+            out.append(k)
+    return out
+
+
+def select_tier(ctx, tc, tier):
+    """Keo hang the ve dau roi chon bac `tier` (1..10). True khi tieu de dung bac + co nut Huan luyen."""
+    xs, y = tc.get("card_x", [100, 205, 308, 410]), tc.get("card_y", 695)
+    for _ in range(3):
+        ctx.dev.swipe(xs[0] - 40, y, xs[-1] + 40, y, 400)
+        time.sleep(0.6)
+    return back_to_focus(ctx, tc, tier)
+
+
+def pick_goal(ctx, tc, focus, want):
+    """Bac muc tieu chua du -> tra bac do. Du / khong chon duoc -> tra man ve bac focus, None (hoac 't3_full' khi
+    khong ve duoc: vao lai man huan luyen)."""
+    tier, count = want
+    if focus != tier and not select_tier(ctx, tc, tier):
+        log.info("Huan luyen: khong chon duoc bac muc tieu T%d (chua mo khoa?) - lam theo luat thuong", tier)
+    else:
+        owned = ocr.amount(ocr.text(ctx.shot(), OWNED_ROI, "0123456789,"))
+        if owned is None or owned < count:
+            log.info("Muc tieu T%d chua du (%s / %d) - luyen T%d", tier, owned, count, tier)
+            return tier
+        log.info("Muc tieu T%d da du: co %d >= %d", tier, owned, count)
+    note_goal_full(ctx, want)
+    if focus and focus != tier and not back_to_focus(ctx, tc, focus):
+        return "t3_full"
+    return None
 
 
 def pick_tier(ctx, tc, low):
@@ -279,6 +344,11 @@ def pick_auto(ctx, tc, low, target):
     focus = pick_tier_auto(ctx, tc, low)
     t3 = tc.get("tier", 3)
     k = getattr(ctx, "_train_tab", None)
+    want = goal(getattr(ctx, "cfg", None))
+    if want and want[0] != t3 and not goal_full_recent(ctx, tc, want):    # muc T3 di theo duong T3 ben duoi
+        got = pick_goal(ctx, tc, focus, want)
+        if got:
+            return got
     if not lack_t3(ctx).get(k):
         if not focus:
             return None
@@ -333,7 +403,8 @@ def held(ctx, tc):
 def train_here(ctx, tc):
     """Dang o man huan luyen cua 1 loai linh -> True (da luyen) | 't3_full' | 'full' (du quan) | 'no_res' | False."""
     low, target = limits(ctx, tc)
-    auto = bool(tc.get("auto_tier", False))
+    want = goal(getattr(ctx, "cfg", None))
+    auto = bool(tc.get("auto_tier", False)) or bool(want)
     tier = pick_auto(ctx, tc, low, target) if auto else pick_tier(ctx, tc, low)
     if tier == "t3_full":
         return "t3_full"
@@ -344,7 +415,7 @@ def train_here(ctx, tc):
     if why:
         log.info("Huan luyen: %s - khong luyen T%d", why, tier)
         return "full"
-    if target and (auto or tier == tc.get("tier", 3)):
+    if (want and tier == want[0]) or (target and (auto or tier == tc.get("tier", 3))):
         target = target_for(ctx, tc, tier)
         owned = ocr.amount(ocr.text(ctx._img, OWNED_ROI, "0123456789,"))
         if owned is not None and owned >= target:
@@ -360,6 +431,8 @@ def train_here(ctx, tc):
         note_nores(ctx, tc)
         return "no_res"
     note_batch(ctx, tier)
+    if want and tier == want[0]:
+        note_goal_full(ctx, None)
     if auto and tier == tc.get("tier", 3):
         note_t3_full(ctx, False)     # vua luyen them T3 -> lan sau kiem lai
     if not auto and tier < tc.get("tier", 3):

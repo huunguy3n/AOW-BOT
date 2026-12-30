@@ -112,7 +112,20 @@ def has_fire(img, x, y, box=(45, 40, 85), min_px=40):
     return any(st[i][4] >= min_px and st[i][2] >= 8 and st[i][3] >= 10 for i in range(1, n))
 
 
+SAME_TRUCK = (30, 70)                        # lech ngang / xuong toi da giua anh dai dien va than cung 1 xe
+ALL_RARITY = ("SSR", "SR", "R", "N")
+
+
 def is_burning(img, x, y, half=(38, 48)):
+    """Xe tai (x, y) dang chay? 01/01 (#1 cuop 3 xe dang chay): xe co doi ho tro hien ANH DAI DIEN phia tren, anh nen
+    tim/cam bi do thanh 1 'xe' rieng cao hon than ~20-70 px -> o quet lua tai do khong cham toi lua o duoi than. Xet
+    ca cac diem do nam ngay duoi (cung mot xe)."""
+    dx, dy = SAME_TRUCK
+    below = [(tx, ty) for _, tx, ty in road_trucks(img, ALL_RARITY) if abs(tx - x) <= dx and 0 < ty - y <= dy]
+    return any(_burning_at(img, px, py, half) for px, py in [(x, y), *below])
+
+
+def _burning_at(img, x, y, half=(38, 48)):
     """P7-6: xe DANG CHAY / da bi nguoi khac cuop (dau X do + lua, anh chu du an plunder_0) -> KHONG BAO GIO danh.
     Dau X = net do manh, mong: thanh phan do lon (>= 25x25) nhung lap day thap (< 0,35); than xe cam (SSR) lap day cao."""
     if has_fire(img, x, y):                             # P13b: lua / khoi tren xe
@@ -127,22 +140,6 @@ def is_burning(img, x, y, half=(38, 48)):
     m = (((H <= 8) | (H >= 172)) & (S >= 150) & (V >= 140)).astype(np.uint8)
     n, _, st, _ = cv2.connectedComponentsWithStats(m)
     return any(st[i][2] >= 25 and st[i][3] >= 25 and st[i][4] < 0.35 * st[i][2] * st[i][3] for i in range(1, n))
-
-
-BURN_FRAMES, BURN_GAP_S = 4, 0.3
-
-
-def burning_over_frames(ctx, x, y, frames=BURN_FRAMES, gap=BURN_GAP_S):
-    """Chu du an 08/12 (van co xe dang chay bi lot): lua nhap nhay, co khung chi thay khoi -> nhin vai khung cach nhau
-    gap giay, thay chay o BAT KY khung nao = dang chay. -> (dang chay, khung cuoi). Chi goi cho xe sap duoc chon."""
-    img = None
-    for i in range(max(1, frames)):
-        if i:
-            time.sleep(gap)
-        img = ctx.shot()
-        if is_burning(img, x, y):
-            return True, img
-    return False, img
 
 
 def save_burn_miss(frame, x, y):
@@ -565,7 +562,6 @@ def _loot_once(ctx, lc):
     pmargin = lc.get("power_margin", 0.0)
     account = _account_power(ctx)
     crystal_only = lc.get("crystal_only", True)
-    cands = []                                          # doc tung xe cam/tim -> chon doi thu YEU NHAT dat nguong
     for _round in range(1 + lc.get("refresh_max", REFRESH_MAX)):
         for col, x, y in road_trucks(img, rar)[:8]:
             if is_burning(img, x, y):                   # P7-6: xe dang chay (da bi cuop) -> KHONG BAO GIO danh
@@ -590,25 +586,20 @@ def _loot_once(ctx, lc):
                 ok, why = pre_check(pw, legion, account, pmargin)
             log.info("Cuop boc: xe %s %s '%s' luc chien %s -> %s", col, r, name, pw,
                      ("CHON DUOC" if why == "ok" else f"CHON TAM, {why}") if ok else why)
+            if ok:                                      # 01/01: gap xe dat thi danh NGAY, khong so voi cac xe con lai
+                # (cham tay thi nguoi khac cuop truoc); xe con 2/2 hay khong van kiem o popup ban do
+                return _strike(ctx, lc, lm, rar, legion, left, pw, x, y, name, img)
             ctx.tap(270, 150, wait=0.8)                 # dong popup (cham ra ngoai)
-            if ok:                                      # 08/12: soi lua qua vai khung truoc khi nhan lam ung vien
-                if burning_over_frames(ctx, x, y)[0]:
-                    log.info("Cuop boc: xe '%s' dang chay (lua nhap nhay) - bo", name)
-                else:
-                    cands.append((pw, x, y, name))
-        if cands or not refresh_trucks(ctx, lc):        # P7-6: chua co xe SR/SSR pha le -> lam moi
+        if not refresh_trucks(ctx, lc):                 # P7-6: chua co xe SR/SSR pha le -> lam moi
             break
         img = ctx.shot()
-    if not cands:
-        log.info("Cuop boc: khong co xe %s%s nao trong nguong luc chien", "/".join(rar),
-                 " cho pha le" if crystal_only else "")
-        return 0
-    pw, x, y, name = min(cands)
-    burning, map_frame = burning_over_frames(ctx, x, y)
-    if burning:                                         # xe vua bi nguoi khac cuop trong luc doc
-        log.info("Cuop boc: xe '%s' vua bi cuop (dang chay) - bo", name)
-        return "retry"
-    ctx.tap(x, y, wait=1.2)
+    log.info("Cuop boc: khong co xe %s%s nao trong nguong luc chien", "/".join(rar),
+             " cho pha le" if crystal_only else "")
+    return 0
+
+
+def _strike(ctx, lc, lm, rar, legion, left, pw, x, y, name, map_frame):
+    """Popup xe tren duong dang mo -> ra ban do, kiem 2/2, doi hinh, danh. -> 0 | 1 | "retry"."""
     if not ctx.tap_tpl("play/btn_go_loot", wait=3.0, th=0.8):
         return "retry"
     # P9-5: XAC NHAN dung popup cuop (SR/SSR + nut "Cuop boc"); popup doi server / xe N chi co "Xem" -> dong, bo xe
@@ -631,6 +622,7 @@ def _loot_once(ctx, lc):
             _loot_save(ctx, lm)
             ctx.back_out(1)
             return "retry"
+    ctx.save_debug("loot_go")                           # 01/01: giu popup luc quyet dinh cuop de doi chieu "2/2"
     ctx.tap(btn[0], btn[1], wait=2.5)                   # nut "Cuop boc" (ben phai) - khong bao gio "Xem"
     if not ctx.wait_for("play/btn_battle", timeout=5):
         ctx.save_debug("loot_no_legion")

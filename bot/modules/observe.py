@@ -9,7 +9,7 @@ import re, time, logging
 import cv2, numpy as np
 from bot import build, gather_dur, hqlevel, mapwait, ocr, queues, rebelmap
 from bot.hqlevel import judge_hq, note_hq  # noqa: F401 - P13i: luat o bot.hqlevel, giu ten cu
-from aowbot.domain import marches
+from aowbot.domain import belief, marches
 from aowbot.domain.marches import link_dispatches
 
 log = logging.getLogger("aow")
@@ -239,7 +239,13 @@ def run(ctx):
             log.warning("Doc so server loi: %s", e)
     res = ocr.topbar(img)
     _prev = (ctx.mem.fact(ctx.dev.idx, "resources") or {}) if getattr(ctx, "mem", None) else {}
-    _pp = _prev.get("power") if isinstance(_prev, dict) else None
+    _prev = _prev if isinstance(_prev, dict) else {}
+    _pp = _prev.get("power")
+    if getattr(ctx, "mem", None):       # 31/12: "277.2M" doc thanh 277, kim cuong roi 1 chu so -> sua theo lan truoc
+        res, _doubt, _notes = belief.reconcile(res, _prev, ctx.mem.fact(ctx.dev.idx, "resources_doubt"))
+        ctx.mem.set_fact(ctx.dev.idx, "resources_doubt", _doubt or None)
+        if _notes:
+            log.warning("Tai nguyen doc sai, sua theo lan truoc: %s", "; ".join(_notes))
     if res.get("power") is not None and ocr.sane_power(res["power"], _pp) is None:
         _rj = ctx.mem.fact(ctx.dev.idx, "power_reject") if getattr(ctx, "mem", None) else None
         if ocr.reject_confirmed(res["power"], _rj):        # 2 lan doc lien nhau cung so -> so that (hoac moc cu sai)

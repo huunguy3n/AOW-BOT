@@ -19,7 +19,7 @@ TOPBAR = {
     "metal": (30, 3, 62, 22),
     "food": (118, 3, 62, 22),
     "gold": (478, 3, 60, 22),
-    "gems": (430, 29, 64, 24),     # kim cuong
+    "gems": (430, 29, 70, 24),     # kim cuong
     "power": (240, 28, 82, 26),    # luc chien (canh icon to nha)
 }
 # Khung "Hanh quan x/y" goc trai tren (chi hien khi co doi dang di)
@@ -173,9 +173,10 @@ def label_number(img, roi, gap=4):
 
 # TK cap cao (#1, 2026-11-21): thanh tren co 6 o (kim loai, thuc pham, DAU, HOP KIM, the luc "363,000", vang);
 # farm chi 4 o -> o thu 3 (x 205-275) trong. Luc chien 8 chu so (78.696.032) -> o rong hon.
+# 31/12: kim cuong 6 chu so (468.641) bi cat mat so cuoi o be ngang 64 (32/219 anh), kim loai "2B" doc rong o 62 (#17)
 TOPBAR_MAIN = {
-    "metal": (30, 3, 62, 22), "food": (118, 3, 62, 22), "oil": (205, 3, 70, 22), "alloy": (298, 3, 52, 22),
-    "gold": (470, 3, 68, 22), "gems": (430, 29, 64, 24), "power": (225, 28, 100, 26),
+    "metal": (30, 3, 66, 22), "food": (118, 3, 62, 22), "oil": (205, 3, 70, 22), "alloy": (298, 3, 52, 22),
+    "gold": (470, 3, 68, 22), "gems": (430, 29, 70, 24), "power": (225, 28, 100, 26),
 }
 
 

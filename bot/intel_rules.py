@@ -140,6 +140,9 @@ SKIP = SKIP + (GUIDED,)
 NO_MARCH = "no_march"           # 28/11: het quan doan ranh -> bo ghim phan quan, van lam tiep te / chien dich
 RETRY = "retry"                 # 29/11: vua uong thuoc the luc ma bang da dong -> ghim nay thu lai (khong phai ghim chet)
 SKIP = SKIP + (RETRY,)
+# 31/12: sau Xuat chinh game hoi [Huy] [Tiep tuc] (chi huy truong khac dang toi) -> Huy, quan KHONG di
+CONTESTED = "contested"
+SKIP = SKIP + (CONTESTED,)
 
 
 def departed(before, after, screen_gone):
@@ -217,7 +220,7 @@ class Pickups:
 def dead_pin(result):
     """P13l: ket qua nay -> khong chon lai ghim do trong luot ghe may (3 duong goi: buoc intel, cham do, notify) - khong
     vong lai bam hut / nhiem vu khoa. Dang nhat / chua xuat phat / huong dan / het quan: lan sau thu lai duoc."""
-    return is_unknown(result) and result != NOT_DEPARTED or result in ("skipped", "lose_pred", "skip", "lose", LOCKED)
+    return is_unknown(result) and result != NOT_DEPARTED or result in ("skipped", "lose_pred", "skip", "lose", LOCKED, "contested")
 
 
 def lose_blocked(entry, need=3):

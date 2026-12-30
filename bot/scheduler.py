@@ -113,6 +113,11 @@ def plan_gather(mem, idx, sc, now, cfg=None):
     free, nxt = march_slots(total, mem.fact(idx, "march_used"), mem.fact(idx, "observed_at"),
                             [(d, c) for _, d, c, _ in timers], now,
                             typical_return_s(mem, idx, sc["unknown_return_min"] * 60))
+    from bot import gather_race
+    held = gather_race.holding(mem, idx, cfg, now) if cfg else None
+    t = _last(mem, idx, "gather")[0] if held else None
+    if held and free and (now < held or (t or 0) < held):     # 31/12: giu quan de chuyen canh gio roi mo sau 0h UTC
+        return Plan(held <= now, held, f"{RACE}: gui chuyen cuoi {_hhmm(held)}")
     cands = []
     keep = mem.fact(idx, "rebels_reserve") or 0      # doi de danh cho phan quan khong phai viec cua thu thap
     if free > keep:  # co doi ranh: vua gui ma van ranh (khong co mo vua tai trong / het linh) -> cho gather_retry_min
@@ -137,6 +142,7 @@ def plan_gather(mem, idx, sc, now, cfg=None):
     return Plan(at <= now, at, why, confident=conf)
 
 
+RACE = "dua thu thap"
 BUILD_STEPS = ("upgrade", "construct", "mainquest", "quests")   # P13e-3: construct cung la buoc xay (lich + chuoi 'tho ranh')
 
 
@@ -533,6 +539,8 @@ def plan_step(mem, idx, step, sc, now, enabled, cfg=None):
         return plan_research(mem, idx, sc, now)
     if step == "teams":
         return plan_teams(mem, idx, cfg, now)
+    if step == "train":
+        return plan_train(mem, idx, cfg, now)
     if step == "tutorial" and enabled.get("tutorial") and not mem.fact(idx, "tutorial_done"):
         newbie = hqlevel.unfinished(None, mem.fact(idx, "hq_level"))     # P14: tan thu khong bi treo nhieu gio
         if not newbie and (mem.fact(idx, "tutorial_need_power") or (mem.fact(idx, "tutorial_wait_until") or 0) > now):
@@ -558,6 +566,35 @@ def plan_teams(mem, idx, cfg, now):
         last = max(last, t)
     at = max(ends[0], last + gap)
     return Plan(at <= now, at, f"luyen xong linh T3 {_hhmm(ends[0])}")
+
+
+def plan_train(mem, idx, cfg, now):
+    """31/12: tai khoan co muc huan luyen rieng -> ghe dung luc me linh luyen xong de nha linh khong dung. Khac: chay kem.
+    01/01 (chu du an: "dao tao xong thi phai ghe de train tiep, toi khi dat muc tieu"): con loai chua du thi luon co hen -
+    me xong, het han cho tai nguyen, hoac khong biet gio xong (me bam tay, khong doc duoc dong ho) -> xem lai sau
+    train.goal_recheck_min. Du ca 3 loai -> thoi hen."""
+    from bot.modules import legions, train
+    want = train.goal(cfg)
+    if not want:
+        return None
+    pending = train.goal_pending(mem, idx, want, now)
+    if not pending:
+        return None
+    t = _last(mem, idx, "train")[0] or 0
+    nores = float((mem.fact(idx, train.NORES_FACT) or {}).get("until") or 0)
+    if nores > now:                                      # buoc train khong mo nha linh truoc moc nay
+        return Plan(False, nores, f"cho tai nguyen luyen linh toi {_hhmm(nores)}")
+    busy = mem.fact(idx, legions.BUSY_FACT) or {}
+    ends = [(e, f"luyen xong me linh {_hhmm(e)}") for e in legions.batch_ends(mem, idx) if e > t]
+    if any(float((busy.get(str(k)) or {}).get("until") or 0) <= t for k in pending):
+        at = t + ((cfg.get("train") or {}).get("goal_recheck_min", 60)) * 60 if t else now
+        ends.append((at, "chua ro gio xong me linh, chua dat muc tieu"))
+    if nores > t:
+        ends.append((nores, "het han cho tai nguyen luyen linh"))
+    if not ends:
+        return None
+    at, why = min(ends)
+    return Plan(at <= now, at, why)
 
 
 DAILY = ("daily", "rewards", "notify", "play")   # play: 3 luot dau truong mien phi + cuop boc theo ngay
@@ -632,6 +669,10 @@ def extra_due(mem, idx, step, sc, now):
         from bot.modules import legions
         if (legions.troops_grew(mem, idx, now) if step == "teams" else any(t < e <= now for e in legions.batches(mem, idx))):
             return True
+    if step == "train":
+        from bot.modules import legions
+        if any(t < e <= now for e in legions.batch_ends(mem, idx)):
+            return True
     if step in DAILY and t < last_reset(now, sc["daily_reset_utc"]):
         return True
     factor = 1 if step in NO_IDLE_STRETCH else value_factor(mem, idx, step)
@@ -681,7 +722,7 @@ NOT_WORK = ("observe", "reddots", "heal", "warday")   # tra > 0 khong chung to l
 URGENT = ("warday", "shield")                          # khien / moc co dinh: khong bi gian
 
 
-MAIN_NOW = ("gather", "intel", "rebels", "mainquest", "quests", "daily")   # tai khoan chinh: toi gio la ghe ngay (29/12)
+MAIN_NOW = ("gather", "intel", "rebels", "mainquest", "quests", "daily", "train")   # tai khoan chinh: toi gio la ghe ngay (29/12)
 
 
 def visit_gap_s(mem, idx, sc):
@@ -714,11 +755,29 @@ def decide_one(mem, idx, order, enabled, cfg, now):
     cap = (last or 0) + sc["max_gap_min"] * 60
     soon = now + sc["batch_window_min"] * 60
     nexts = [p.at for p in trig.values() if p.at is not None]
+    boss_at = None
+    if "alliance" in names and "alliance" not in backoff:   # 31/12: gio cuoi cua BOSS lien minh
+        from bot.modules import boss_rally
+        boss_at = boss_rally.visit_at(mem, idx, cfg, now)
+        if boss_at is not None:
+            nexts.append(boss_at)
+    from bot import gather_race
+    race_at = gather_race.visit_at(mem, idx, cfg, now) if "gather" in names else None
+    if race_at is not None:                                 # 31/12: tai khoan chinh phai co mat quanh 0h UTC thu 2 tuan SVS
+        nexts.append(race_at)
+    hire_at = None
+    if "play" in names and "play" not in backoff:          # 01/01: xe SR/SSR dang cho doi ho tro ranh
+        from bot.modules import mine_trucks
+        hire_at = mine_trucks.next_retry(mem, idx, now)
+        if hire_at is not None and hire_at <= (last or 0):
+            hire_at = None
+        if hire_at is not None:
+            nexts.append(hire_at)
     at = min(nexts + [cap])
     why = [f"{n}: {p.why}" for n, p in trig.items() if p.at is not None and p.at <= max(at, soon)]
     full = cap <= max(at, now) and not why
     if last is not None:
-        fast = [p.at for n, p in trig.items() if p.at is not None and (n in URGENT or "goi quan" in p.why)]
+        fast = [p.at for n, p in trig.items() if p.at is not None and (n in URGENT or "goi quan" in p.why or RACE in p.why)]
         gap = visit_gap_s(mem, idx, sc)
         if idx in (cfg.get("main_accounts") or []) and any(
                 n in MAIN_NOW and p.confident and p.at is not None and last < p.at <= at for n, p in trig.items()):
@@ -727,6 +786,20 @@ def decide_one(mem, idx, order, enabled, cfg, now):
         if fast:
             floor = WAR_RETRY_S if "warday" in trig and war_uncovered(mem, idx, cfg, now) else sc["min_gap_min"] * 60
             at = min(at, max(min(fast), last + floor))
+        if boss_at is not None:                 # gian nhip khong duoc lam lo gio BOSS
+            at = min(at, max(boss_at, last + sc["min_gap_min"] * 60))
+        if hire_at is not None:
+            at = min(at, max(hire_at, last + sc["min_gap_min"] * 60))
+        if race_at is not None:                 # 01/01: nam nham trong nhanh BOSS -> #1 bi gian nhip, vao 07:05 thay vi 06:50
+            at = min(at, max(race_at, last + 60))
+    if boss_at is not None and boss_at <= max(at, soon):
+        why.append("alliance: gio cuoi BOSS lien minh")
+    if hire_at is not None and hire_at <= max(at, soon):
+        why.append("play: thue ho tro xe SR/SSR")
+        full = False
+    if race_at is not None and race_at <= max(at, soon):
+        why.append(f"{RACE}: truc quanh 0h UTC / xin buff")
+        full = False
     if full:
         why = [f"tran an toan {sc['max_gap_min']} phut khong ghe"]
         steps = [n for n in names if n not in backoff]
@@ -737,7 +810,9 @@ def decide_one(mem, idx, order, enabled, cfg, now):
             if n in backoff:
                 continue
             p = plans[n]
-            if p is None:
+            if n == "alliance" and boss_at is not None and boss_at <= ready_at:
+                steps.append(n)
+            elif p is None:
                 if (n in ALWAYS or loot_pending(mem, idx, n, cfg, now) or rally_due(mem, idx, n, cfg, now) or mine_due(mem, idx, n, now)
                     or extra_due(mem, idx, n, sc, now)
                         or (n in STAMINA_STEPS and stamina_due(mem, idx, cfg, now))):

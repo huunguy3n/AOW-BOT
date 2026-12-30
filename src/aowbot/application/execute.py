@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Protocol
 
-from aowbot.application.decide import DecideSettings, Decision, decide
+from aowbot.application.decide import DecideSettings, Decision, History, decide
 from aowbot.application.world_view import AccountState
 from aowbot.domain.actions import ActionName, spec
 from aowbot.domain.events import Event
@@ -58,6 +58,7 @@ class SessionDeps:
     log: DecisionLog
     settings: DecideSettings
     max_actions: int = 8
+    history: Callable[[], History] | None = None      # kinh nghiem cua tai khoan (doc lai sau moi hanh dong)
 
 
 def run_session(event: Event, deps: SessionDeps) -> SessionResult:
@@ -69,7 +70,8 @@ def run_session(event: Event, deps: SessionDeps) -> SessionResult:
     results: list[ActionResult] = []
     runner, log = deps.runner, deps.log
     for _ in range(deps.max_actions):
-        d = decide(event, deps.state_fn(), deps.settings, attempts.counts)
+        d = decide(event, deps.state_fn(), deps.settings, attempts.counts,
+                   deps.history() if deps.history else None)
         decisions.append(d)
         i = log.log_decision(d, dry_run=False)
         if d.action is None:

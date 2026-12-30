@@ -1312,6 +1312,14 @@ def confirm_departure(ctx, btn, tries=2, ok="marched"):
                 return IR.NO_ENERGY
             drank = True
             continue
+        if ctx.find("common/btn_cancel_exit"):
+            # 31/12: hop thoai che nut xuat phat -> truoc day tinh la "marched" roi close_popups bam Huy (215 lan/ngay).
+            # KHONG BAO GIO bam "Tiep tuc" (co the danh nhau voi nguoi choi khac). Giu anh de xem hop thoai noi gi.
+            ctx.save_debug("intel_march_dialog")
+            log.warning("Tinh bao: hop thoai xac nhan sau %s -> Huy, quan doan khong di", btn.split("/")[-1])
+            ctx.tap_tpl("common/btn_cancel_exit", wait=1.0)
+            ctx.back_out()
+            return IR.CONTESTED
         gone = not ctx.find(btn)
         if gone and march_limit_toast(ctx):
             if not legion:
@@ -1642,6 +1650,7 @@ def recruit(ctx):
     return n
 
 
+CUSTOM_FAIL = "recruit_custom_fail"  # doi ten 31/12: moc cu "probe" bi dong boi loi chon nham tab
 CUSTOM_STRIP = (0, 800, 540, 140)      # hang tab duoi cung man Chieu mo (anh chu du an 10/12: tab "tuy chon" o giua)
 CUSTOM_BTN_ROI = (100, 640, 340, 200)  # nut "Chon Tuong" (teal, X1 phieu) - tren man chieu mo (duoi chu "Chon bat ky 1 Tuong Cam") va tren man danh sach
 CUSTOM_PICK_DEFAULT = 4                # chu du an 10/12: the thu 4 tu trai sang (anh danh sach: Apocalypse Tank)
@@ -1754,41 +1763,56 @@ def _pick_custom_hero(ctx, rc):
     return True
 
 
-def custom_recruit(ctx):
-    """Tab "Chieu mo tuy chon" co cham do (chu du an 10/12: chon 1 Tuong Cam bang 1 phieu, the thu 4 tu trai sang): bam tab ->
-    "Chon Tuong" -> man danh sach -> `_pick_custom_hero`. Thua dieu kien nao -> thoat, KHONG tieu phieu. Mo thu bai moi nhat
-    toi da 1 lan / recruit.custom_probe_h gio / may. Khong dung kim cuong. -> so lan chon duoc."""
+def _pick_button(ctx, img):
+    """Nut "Chon Tuong" tren man chieu mo -> (x, y) | None. 31/12 (#17, 4 phieu): chu nut co hieu ung loe nen OCR hay rong ->
+    nhan bang anh mau truoc, OCR chi la du phong."""
     from bot import buttons
+    p = ctx.v.find(img, "recruit/btn_pick_hero", th=0.65)
+    if p:
+        return p[0], p[1] + 15              # giua nut (anh mau la dong chu tren)
+    btn = buttons.with_text(img, r"ch\w{0,2}n\s*tu\w{0,3}", CUSTOM_BTN_ROI)
+    return (btn[0].x, btn[0].y) if btn else None
+
+
+def custom_recruit(ctx):
+    """Tab "Chieu mo tuy chon" co cham do (chu du an 10/12: chon 1 Tuong Cam bang 1 phieu, the thu 4 tu trai sang): man dang mo
+    da co nut "Chon Tuong" thi dung luon, khong thi bam tab co cham do -> "Chon Tuong" -> man danh sach -> `_pick_custom_hero`.
+    Thieu dieu kien nao -> thoat, KHONG tieu phieu. Chon the hong thi recruit.custom_probe_h gio sau moi thu lai. Khong dung
+    kim cuong. -> so lan chon duoc."""
     rc = ctx.cfg.get("recruit", {})
     if not rc.get("custom_pick", CUSTOM_PICK_DEFAULT) or not ctx.find("recruit/title"):
         return 0
     m, idx, now = getattr(ctx, "mem", None), ctx.dev.idx, time.time()
-    last = m.fact(idx, "recruit_custom_probe") if m else None
+    last = m.fact(idx, CUSTOM_FAIL) if m else None
     if last and now - float(last) < rc.get("custom_probe_h", 12) * 3600:
         return 0
     img = ctx.shot()
-    known = []
-    for tab in RECRUIT_TABS:
-        p = ctx.v.find(img, tab, th=0.85)
-        if p:
-            known.append((p[0] + RECRUIT_TAB_DOT[0], p[1] + RECRUIT_TAB_DOT[1]))
-    cands = custom_tab_candidates(red_dots(img), known)
-    if not cands:
-        return 0
-    ctx.tap(cands[0][0], cands[0][1], wait=2.5)
-    img = ctx.shot()
-    btn = buttons.with_text(img, r"ch\w{0,2}n\s*tu\w{0,3}", CUSTOM_BTN_ROI)
-    log.info("Chieu mo tuy chon: tab @%d,%d, nut 'Chon Tuong' %s", cands[0][0], cands[0][1], "co" if btn else "KHONG thay")
-    ctx.save_debug("recruit_custom_tab")
+    btn = _pick_button(ctx, img)
     if not btn:
-        if m:
-            m.set_fact(idx, "recruit_custom_probe", now)
-        return 0
-    ctx.tap(btn[0].x, btn[0].y, wait=2.5)
+        known = []
+        for tab in RECRUIT_TABS:
+            p = ctx.v.find(img, tab, th=0.85)
+            if p:
+                known.append((p[0] + RECRUIT_TAB_DOT[0], p[1] + RECRUIT_TAB_DOT[1]))
+        # 31/12: the "cao cap" lo nua ngoai man khong khop anh mau -> cham do cua no tung bi coi la tab tuy chon (x = -24)
+        cands = sorted((c for c in custom_tab_candidates(red_dots(img), known) if 40 <= c[0] <= 500),
+                       key=lambda c: abs(c[0] - 270))
+        for c in cands[:2]:
+            ctx.tap(c[0], c[1], wait=2.5)
+            btn = _pick_button(ctx, ctx.shot())
+            log.info("Chieu mo tuy chon: tab @%d,%d, nut 'Chon Tuong' %s", c[0], c[1], "co" if btn else "KHONG thay")
+            if btn:
+                break
+        if not btn:
+            if cands:
+                ctx.save_debug("recruit_custom_tab")
+            return 0
+    ctx.save_debug("recruit_custom_tab")
+    ctx.tap(btn[0], btn[1], wait=2.5)
     ctx.save_debug("recruit_custom_list")
     ok = _pick_custom_hero(ctx, rc)
     if m and not ok:
-        m.set_fact(idx, "recruit_custom_probe", now)      # that bai -> khong thu lai ngay; thanh cong -> con phieu thi lan ghe sau tiep
+        m.set_fact(idx, CUSTOM_FAIL, now)      # chon the hong -> khong thu lai ngay; thanh cong -> con phieu thi lan ghe sau tiep
     for _ in range(4):                   # ve man Chieu mo (thoat danh sach / dong bang ket qua)
         if ctx.find("recruit/title"):
             break
@@ -1929,7 +1953,7 @@ HERO_SKILL_TAP = (-41, 41)                    # cham do goc tren-phai o -> tam o
 HERO_TAB_EQUIP = (440, 937)
 # Trang bi (anh chu du an 04/12 "Robot khung bo"): o trang bi co MUI TEN XANH goc tren-phai (16x22) = cuong hoa duoc
 # -> cham o -> bang "Chi tiet" -> "Nang cao" -> bang cuong hoa: chon vat lieu O DAU (luoi duoi thanh cap) ->
-# "Xac nhan cuong hoa". KHONG bam "Thao" / "Doi" / "Ren chuyen nghiep" / "Chon nhanh".
+# "Xac nhan cuong hoa". KHONG bam "Thao" / "Doi" / "Chon nhanh"; "Ren chuyen nghiep" chi qua _hero_forge.
 HERO_EQUIP_ARROW_ROI = (0, 150, 540, 480)
 HERO_EQUIP_TAP = (-48, 44)                    # mui ten 516,356 -> tam o 468,400
 HERO_ADV_RX = r"\bn\w{0,2}ng\s*ca\w?\b"          # "Nang cao"
@@ -2144,6 +2168,85 @@ def _hero_equip_up(ctx, max_slots=4):
     return n
 
 
+# Chu du an 31/12 (2 anh "Dong co dem tu +89 Lv.3"): nut "Ren chuyen nghiep" co cham do ma bot bo qua (chi biet "Nang cao").
+# Da ren ton da ren, khong lay lai duoc -> chi ren vao ngay `notify.forge_weekday` cua tuan SVS de tinh diem.
+FORGE_TPL = "hero/btn_forge"                  # 2 bang dung cung 1 nut; phan biet bang vi tri
+FORGE_OPEN_ROI = (60, 590, 420, 70)           # bang "Chi tiet": nut o trai (157) hoac giua (270) khi da +100
+FORGE_DO_ROI = (60, 645, 420, 70)             # bang "Ren chuyen nghiep": nut xac nhan ~268,680
+FORGE_LV = (300, 440, 150, 100)               # "Lv.3 -> Lv.4", "30% -> 40%": phai doi sau khi ren
+FORGE_SLOTS = ((76, 255), (76, 398), (468, 255), (468, 398))     # 4 o thuong; o doc quyen (giua duoi) khong ren
+
+
+def forge_day(ctx, now=None):
+    """Hom nay co phai ngay ren trang bi khong (notify.forge, forge_weekday; null = ngay nao cung ren)."""
+    from aowbot.domain import warday as W
+    from bot import scheduler
+    c = (getattr(ctx, "cfg", None) or {}).get("notify", {}) or {}
+    if not c.get("forge", False):
+        return False
+    if c.get("forge_weekday") is None:
+        return True
+    now = time.time() if now is None else now
+    if not getattr(ctx, "mem", None):
+        return False                              # khong biet lich SVS -> khong tieu da ren
+    days = scheduler.war_days(ctx.mem, ctx.dev.idx, ctx.cfg, now)
+    return W.is_svs_weekday(days, int(c["forge_weekday"]), now, W.reset_s(scheduler.war_cfg(ctx.cfg)))
+
+
+def forge_slots(img):
+    """Ham thuan: o trang bi thuong dang deo do CAM (nen vang) -> [(x, y)]."""
+    out = []
+    for x, y in FORGE_SLOTS:
+        hsv = cv2.cvtColor(img[y - 35:y + 35, x - 35:x + 35], cv2.COLOR_BGR2HSV)
+        gold = (hsv[..., 0] >= 17) & (hsv[..., 0] <= 30) & (hsv[..., 1] >= 130) & (hsv[..., 2] >= 110)
+        if float(gold.mean()) >= 0.5:
+            out.append((x, y))
+    return out
+
+
+def forge_button(v, img, roi):
+    """Nut "Ren chuyen nghiep" trong `roi` CO cham do goc tren-phai (du da ren) -> (x, y) | None."""
+    b = v.find(img, FORGE_TPL, th=0.8, roi=roi)
+    return (int(b[0]), int(b[1])) if b and _dot_near(img, b, dx=77, dy=-25, tol=(14, 14)) else None
+
+
+def _forge_one(ctx, slot):
+    """Mo 1 o trang bi -> ren 1 cap -> dong het bang. -> True khi cap da doi."""
+    from bot import build
+    ctx.tap(slot[0], slot[1], wait=1.5)
+    b, ok = forge_button(ctx.v, ctx.shot(), FORGE_OPEN_ROI), False
+    if b:
+        ctx.tap(b[0], b[1], wait=1.5)
+        img = ctx.shot()
+        b = forge_button(ctx.v, img, FORGE_DO_ROI)
+        if b:
+            x, y, w, h = FORGE_LV
+            before = img[y:y + h, x:x + w].copy()
+            ctx.tap(b[0], b[1], wait=2.0)
+            after = ctx.shot()
+            ok = float(cv2.absdiff(before, after[y:y + h, x:x + w]).mean()) >= 1.0
+        build.inv_capture(ctx, "hero_forge" if ok else "hero_forge_fail")
+        log.info("Tuong: ren trang bi @%d,%d -> %s", *slot, "len 1 cap" if ok else "KHONG len cap (luu anh)")
+    for _ in range(3):
+        if not ctx.v.find(ctx.shot(), "common/btn_x", th=0.85):
+            break
+        _close_panel(ctx)
+    return ok
+
+
+def _hero_forge(ctx, max_forge=20):
+    """Tab Trang bi dang mo, dung ngay ren: moi vong ren moi mon 1 cap (cap thap re hon), toi khi het da. -> so cap."""
+    if not forge_day(ctx):
+        return 0
+    n, slots = 0, forge_slots(ctx.shot())
+    while slots and n < max_forge:
+        slots = [s for s in slots if _forge_one(ctx, s)]          # khong ren duoc -> da ren chi giam, khong thu lai
+        n += len(slots)
+    if n:
+        log.info("Tuong: ren trang bi %d cap", n)
+    return n
+
+
 def _hero_tabs(ctx, max_items=4):
     """Chu du an 2026-11-28 (anh Gatling Gun): man chi tiet tuong co CHAM DO tren tab "Ky nang" / "Trang bi" ma bot
     chi lam tab Thuoc tinh -> bo di. Tab co cham do -> mo tab -> nut nang cap / trang bi co cham do; khong co thi cham
@@ -2203,6 +2306,7 @@ def _hero_tabs(ctx, max_items=4):
         log.info("Tuong: tab @%d,%d -> %d lan bam", tx, ty, n)
     # 04/12: o trang bi co mui ten xanh -> cuong hoa, ke ca khi tab Trang bi KHONG co cham do (anh chu du an)
     ctx.tap(*HERO_TAB_EQUIP, wait=1.5)
+    n += _hero_forge(ctx)
     n += _hero_equip_up(ctx)
     ctx.tap(*HERO_TAB_ATTR, wait=1.0)
     return n

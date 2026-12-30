@@ -165,3 +165,5 @@ Quy uoc: `once_*` = nut luon hien (chi bam 1 lan); `claim_*` = nut bien mat sau 
 | defense/row_8h.png | Tieu de dong "Hiep uoc hoa binh" (8h MIEN PHI, chuan bi 1h, hoi 14h) - chu du an dong y dung. Bot chi bam "Dung" khi OCR thay chu "Mien phi" phia tren nut |
 | rebels/btn_join.png | O "+" tren the tap ket (Lien minh > Su vu). Nguong 0,9 + vung x 200-500, y 220-900 (khop 0,75 voi nut "+" benh vien / bang tim kiem) |
 | gather/msg_not_found.png | Dong "Khong phat hien muc tieu nay gan Xuong kien truc cua ban!" |
+| mines/lv3..lv8, metal, alloy, food, oil, zeros.tpl | So toa do mo: hinh thoi ghi cap duoi chan mo, hinh mo tung loai (ti le o giua man), 3 chu so 0 cuoi cua tru luong mo day; cat tu 122 anh that 29-31/12 | `bot/minebook.py` |
+| planes/btn_base, building, bubble, lock | Tru so khong quan: nut tron may bay tren menu cong trinh, than toa nha, bong bong may bay tren mai, o khoa nha chua (cat tu anh #2 21/11, toa nha cap 1) | `bot/planes.py` |

@@ -26,5 +26,5 @@ def test_fixture_two_of_two():
 
 
 def test_loot_checks_robbed_before_pressing_loot():
-    src = inspect.getsource(play._loot_once)
+    src = inspect.getsource(play._strike)
     assert src.index("robbed_ok") < src.index('ctx.tap(btn[0], btn[1], wait=2.5)')

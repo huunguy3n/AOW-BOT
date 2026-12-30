@@ -540,7 +540,7 @@ class Device:
         self._mine(x1, y1, time.time())
         self._cmd("shell", "input", "swipe", *self._dev_xy(x1, y1), *self._dev_xy(x2, y2), int(ms))
 
-    def type_digits(self, s, clear=4, enter=False):
+    def type_digits(self, s, clear=4, enter=False, fast=False):
         """P7-10/P10-3: go SO vao o nhap dang co tieu diem (o "Cap" tim kiem). Chi chu so (khong bao gio go chu tu do).
         Live3 15:43 (s154328/s154354): o con "1" sau khi go 9/8 - DEL gui don dap bi mat, so go khong vao -> nay:
         MOVE_END, xoa `clear` ky tu cu TUNG phim mot (co nghi), 'input text', khong Enter (nguoi goi bam "OK" ban phim)."""
@@ -548,6 +548,9 @@ class Device:
         if not s.isdigit():
             raise ValueError("type_digits: chi nhan chu so")
         self.act_seq = getattr(self, "act_seq", 0) + 1
+        if fast:      # 31/12: ca day trong 1 lenh adb (4 -> 1,7 s; chay that #1 3/3 dung); noi goi phai kiem lai so da vao
+            self._cmd("shell", "input keyevent 123; " + "input keyevent 67; " * clear + f"input text {s}")
+            return
         self._cmd("shell", "input", "keyevent", "123")         # KEYCODE_MOVE_END: con tro cuoi o
         for _ in range(clear):
             self._cmd("shell", "input", "keyevent", "67")      # KEYCODE_DEL

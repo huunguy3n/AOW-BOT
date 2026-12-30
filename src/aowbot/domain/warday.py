@@ -258,14 +258,19 @@ def schedule_days(now: float, weekdays: Iterable[int], reset: float = 0.0, every
     return [d for d in days if _weeks_between(a[0], d - reset) % n == 0]
 
 
-def _monday(t: float) -> float:
+def monday(t: float) -> float:
     m = _utc_midnight(t)
     return m - weekday_utc(m) * DAY
 
 
 def _weeks_between(a: float, b: float) -> int:
     """So tuan (thu 2 -> chu nhat, UTC) tu tuan cua a toi tuan cua b."""
-    return round((_monday(b) - _monday(a)) / (7 * DAY))
+    return round((monday(b) - monday(a)) / (7 * DAY))
+
+
+def is_svs_weekday(days: Iterable[float], weekday: int, now: float, reset: float = 0.0) -> bool:
+    """Hom nay (ngay game) la thu `weekday` (0 = thu 2) cua tuan co ngay chien tranh trong `days`?"""
+    return game_weekday(now, reset) == weekday and any(_weeks_between(d - reset, now - reset) == 0 for d in days)
 
 
 def war_saturday(seen_at: float) -> float | None:

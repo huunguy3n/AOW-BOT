@@ -19,13 +19,21 @@ INSTANCE_OPTIONS = [
          type="bool", ready=True),
     # chu du an 02/12: uu tien loai mo theo tung may (chua dat -> dung thu tu chung o trang Tuy chon)
     dict(key="gather.priority", label="Ưu tiên loại mỏ", type="order", choices=MINE_TYPES, ready=True),
+    # chu du an 31/12: tran cap mo rieng tung tai khoan; chua dat -> gather.max_level trong config.yaml (8)
+    dict(key="gather.max_level", label="Thu thập: cấp mỏ tối đa (chưa đặt = 8)", type="select",
+         choices=[[n, f"Cấp {n}"] for n in range(8, 0, -1)], ready=True),
     # chu du an 02/12: cap Co giap DUOC PHEP (#1 = 30, 25); chua dat -> leo tu cap 1
     dict(key="rebels.levels", label="Phản quân Cơ giáp: chỉ đánh các cấp (chưa đặt = leo từ cấp 1)", type="order",
          choices=[[str(x), f"Cấp {x}"] for x in (35, 30, 25, 20, 15, 10, 5, 1)], ready=True),
     # chu du an 05/12: bo "Farm: cho phep hut" theo may - nut tong "Hut tai nguyen" o dau trang chon may
     # chu du an 04/12: #1 khong cho bot dung vao tuong - tat ca hai (tang cap rieng 1 cong tac)
     dict(key="notify.hero_levelup", label="Tướng: tự tăng cấp (Lv) + dùng EXP Tướng", type="bool", ready=True),
-    dict(key="notify.hero_upgrade", label="Tướng: tăng sao / kỹ năng / cường hóa trang bị", type="bool", ready=True),
+    dict(key="notify.hero_upgrade", label="Tướng: tăng sao / kỹ năng / cường hóa, rèn trang bị", type="bool", ready=True),
+    # chu du an 31/12: muc huan luyen rieng tung tai khoan (can ca bac lan so luong)
+    dict(key="train.goal_tier", label="Huấn luyện: bậc lính mục tiêu", type="select",
+         choices=[[0, "Không đặt"], *([n, f"T{n}"] for n in range(3, 11))], ready=True),
+    dict(key="train.goal_count", label="Huấn luyện: số lượng mỗi loại (Tank / Xe tăng / Quân lính)", type="int",
+         min=0, max=10_000_000, ready=True),
     dict(key="chat.hello", label="Gửi lời chào trong chat Liên minh", type="bool", ready=True),
     # chu du an 24/12: cuop xe va thue ho tro dat rieng tung tai khoan
     dict(key="loot.enabled", label="Cướp xe khai thác", type="bool", ready=True),
@@ -50,6 +58,8 @@ GROUPS = [
     ("Đánh trận", [
         dict(key="rebels.daily_target", label="Phản quân: lượt mỗi ngày", type="int", min=0, max=50, ready=True),
         dict(key="rebels.join_mech_rally", label="Tham gia tập kết liên minh", hint="Công tắc tự gia nhập trong game; tốn thể lực", type="bool",
+             ready=True),
+        dict(key="alliance.boss_attack", label="Đánh BOSS liên minh", hint="Robo sen đỏ: chỉ đánh khi đếm ngược còn dưới 1 giờ, cần 1 quân đoàn rảnh", type="bool",
              ready=True),
         dict(key="campaign.only_predicted_win", label="Chiến dịch: chỉ đánh khi chắc thắng", hint="Dự đoán \"Thắng toàn diện\"", type="bool",
              ready=True),

@@ -9,7 +9,7 @@ from bot.device import LDConsole, Device
 from bot.ctx import Ctx, Stuck, UnderAttack, Yielded
 from bot import accounts, battle_report, build, guide_tile, learngap, ocr, prune
 from bot.memory import Memory
-from bot import hang, hqlevel, hqplan, visit as visitlib, intel_watch, perf, quest_rules, queues, scheduler, stepgate, tapguard, war_recall
+from bot import hang, hqlevel, hqplan, visit as visitlib, intel_watch, gather_race, perf, quest_rules, queues, scheduler, stepgate, tapguard, war_recall
 from aowbot.domain import builders as builders_dom, drain, rollout
 from aowbot.domain import warday as W
 from bot.modules import expand, tutorial, mainquest, construct, city, rewards, alliance, quests, campaign, notify, research, train, rebels, gather, daily, observe, defense, intel, reddots, play, upgrade, heal, warday, mission, shield, teams, siphon
@@ -610,8 +610,8 @@ class Runner:
                 visits = [v for v in self.plan_visits(now) if not self._blocked(v.idx)]
                 for v in visits:
                     self.store.update(v.idx, next_visit=v.at, next_why=v.why)
-                due = [v for v in visits if v.at <= now]
-                if due and free:
+                due = self._keep_for_mains([v for v in visits if v.at <= now], now) if free else []
+                if due:
                     v = self._pick_due(due)  # tre han lau nhat truoc (tai khoan moi nhuong may cho nguoi cho lau)
                     log.info("Lich: ghe may %d (%s) - buoc %s", v.idx, v.why, ",".join(v.steps))
                     self.store.runner(state="running")
@@ -635,6 +635,14 @@ class Runner:
             self._join_all()
             self.store.runner(state="stopped")
             log.info("Runner da dung")
+
+    def _keep_for_mains(self, due, now):
+        """01/01: quanh 0h UTC ngay dua chua san 1 may trong cho moi tai khoan chinh chua vao game -> farm cho."""
+        cfg_for = lambda i: self.store.cfg_for(self.base_cfg, i)  # noqa: E731
+        keep = gather_race.waiting_mains(self.mem, self._auto_ids(), cfg_for, now) - set(self._busy)
+        if not keep or self._parallel() - len(self._busy) > len(keep):
+            return due
+        return [v for v in due if v.idx in keep]
 
     def _pick_due(self, due):
         """Chon luot ghe trong cac luot da den han (sap theo gio hen) -> scheduler.pick_due."""
@@ -777,9 +785,10 @@ class Runner:
         m = (wd.get("step_max_override") or {}).get(name, wd.get("step_max_min", 20))
         return m * 60 if m else None
 
-    def _wait_game(self, ctx, cfg, pkg=None):
+    def _wait_game(self, ctx, cfg, pkg=None, retried=False):
         """Cho game vao man choi: toi thieu launch_min_wait giay, roi xem man hinh moi 2 s - thay thanh pho / ban do /
-        popup / hoi thoai la lam viec ngay (truoc day ngu co dinh launch_wait 45 s). Toi da launch_wait."""
+        popup / hoi thoai la lam viec ngay (truoc day ngu co dinh launch_wait 45 s). Toi da launch_wait; con o man tai thi
+        cho toi load_max_s, mo lai game 1 lan, van ket -> bo luot (31/12: het gio thi lang le chay cac buoc tren man tai 0%)."""
         from bot import screens
         lc = cfg["ldplayer"]
         t0, cap = time.time(), lc.get("launch_wait", 45)
@@ -789,8 +798,9 @@ class Runner:
             log.info("Game chua mo -> mo bang ADB")
             ctx.dev.start_app(pkg)
         time.sleep(first * 2 / 3)
-        relaunched = 0
-        while time.time() - t0 < cap:
+        relaunched, scr = 0, None
+        load_max = max(cap, lc.get("load_max_s", 120))
+        while time.time() - t0 < cap or (scr == "loading" and time.time() - t0 < load_max):
             if hasattr(ctx, "check_yield"):
                 ctx.check_yield()
             # 2 may bat cung luc: lenh runapp den luc Android chua san sang -> game khong mo (#2, #3 2026-11-20 21:08)
@@ -801,15 +811,27 @@ class Runner:
                 time.sleep(min(cap, lc.get("launch_min_wait", 15)))
                 continue
             try:
-                scr, _ = screens.identify(ctx.dev.screencap(tries=1), ctx.v)
+                scr, det = screens.identify(ctx.dev.screencap(tries=1), ctx.v)
             except Exception:
-                scr = None
+                scr, det = None, None
             if getattr(ctx.dev, "dead", False):   # A-OPT-3: may treo -> khong cho het launch_wait
                 raise RuntimeError("May khong phan hoi luc mo game (khong chup duoc man hinh) - bo luot may nay")
-            if scr in ("city", "world", "popup", "reward", "dialog", "exit_dialog"):
+            if det and det[0] == "common/anr_wait":   # Android treo giao dien -> "Wait", chua phai game san sang
+                log.warning("Android bao ung dung khong phan hoi luc mo game -> bam Wait")
+                ctx.dev.tap(det[1][0], det[1][1])
+            elif scr in ("city", "world", "popup", "reward", "dialog", "exit_dialog"):
                 log.info("Game san sang sau %.0f s (%s)", time.time() - t0, scr)
                 return
             time.sleep(2)
+        if scr != "loading":
+            return
+        if retried or not pkg:
+            raise RuntimeError("Game ket o man tai qua %.0f s (mang / may chu game) - bo luot may nay" % load_max)
+        log.warning("Game ket o man tai qua %.0f s -> mo lai game 1 lan", load_max)
+        ctx.dev.force_stop(pkg)
+        time.sleep(3)
+        self.ld.runapp(_vm(self, ctx.dev.idx), pkg)
+        self._wait_game(ctx, cfg, pkg, retried=True)
 
     def _restart_game(self, ctx, idx, pkg, cfg):
         """Ket: dung game (force-stop, KHONG xoa du lieu) -> mo lai -> dong popup."""
@@ -1204,6 +1226,11 @@ class Runner:
                 war_recall.run(ctx)
             except (Exception, Stuck) as e:
                 log.warning("Goi quan ve truoc ngay chien tranh: loi %s", e)
+            if not forced and not short and siphon.phase(st, idx) is None:
+                try:      # 31/12: dua thu thap thu 2 tuan SVS -> gui chuyen cuoi dung gio / truc quanh 0h UTC
+                    gather_race.visit_start(ctx)
+                except (Exception, Stuck) as e:
+                    log.warning("Dua thu thap: loi %s", e)
             hut = False
             if siphon.phase(st, idx) == siphon.GO:   # 05/12: nut tong -> may nay gui het quan ra roi tat
                 forced = True
@@ -1457,6 +1484,8 @@ class Runner:
                         # 2026-11-29: ngay chien tranh khien la uu tien so 1 - khien mat giua luot (#3) -> bat ngay
                         with span("war_shield_guard"):
                             self._final_try(ctx, "Khien ngay chien tranh", lambda: shield.war_guard(ctx))
+                    if not forced and not short:
+                        self._final_try(ctx, "Dua thu thap", lambda: gather_race.guard(ctx))
                     ctx.visit_pending = {n for n, _ in queue[qi:]}   # P10-5: reddots de cham do cho buoc con cho
                     final, claimed_end = name == "observe" and not short and not forced and not final_done, None
                     if final and enabled.get("shield"):

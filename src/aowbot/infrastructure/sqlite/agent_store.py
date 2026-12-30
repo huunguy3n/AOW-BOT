@@ -8,7 +8,9 @@ import sqlite3
 import threading
 
 from aowbot.application.decide import Decision
+from aowbot.domain.actions import ActionName
 from aowbot.domain.events import Event, EventStatus, EventType
+from aowbot.domain.experience import Attempt, evidence
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events (
@@ -82,6 +84,23 @@ class SqliteAgentStore:
             (d.at, d.account, d.event_key, d.action.value if d.action else None, d.next_eval_at, d.why,
              json.dumps(d.to_dict(), ensure_ascii=False, default=str), int(dry_run), outcome))
         return int(cur.lastrowid or 0)
+
+    def attempts(self, account: int, since: float) -> dict[ActionName, list[Attempt]]:
+        """Kinh nghiem: moi lan agent THUC SU thu 1 viec -> (luc, duoc / khong, tinh huong = ly do muc tieu)."""
+        out: dict[ActionName, list[Attempt]] = {}
+        for at, action, outcome, detail in self._conn().execute(
+                "SELECT at, action, outcome, detail FROM decisions WHERE account=? AND at>=? AND dry_run=0 "
+                "AND action IS NOT NULL AND outcome IS NOT NULL ORDER BY at", (account, since)):
+            ok = evidence(outcome)
+            if ok is None:
+                continue
+            try:
+                name = ActionName(action)
+                sig = next((str(o["goal_reason"]) for o in json.loads(detail)["options"] if o["action"] == action), "")
+            except (ValueError, KeyError, TypeError):      # viec / dinh dang cua ban cu
+                continue
+            out.setdefault(name, []).append(Attempt(float(at), ok, sig))
+        return out
 
     def set_outcome(self, decision_id: int, outcome: str) -> None:
         self._conn().execute("UPDATE decisions SET outcome=? WHERE id=?", (outcome[:500], decision_id))

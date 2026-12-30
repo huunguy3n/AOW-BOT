@@ -390,16 +390,57 @@
      "From core Lv.3, each level costs 20 and 100 more"
     ],
     [
-     "Lõi 3 lên 4 tốn 80 sổ tay và 100 bản vẽ lõi",
-     "Core Lv.3 to 4 costs 80 manuals and 100 blueprints"
-    ],
-    [
-     "Lõi 6 lên 7 tốn 140 sổ tay và 400 bản vẽ lõi",
-     "Core Lv.6 to 7 costs 140 manuals and 400 blueprints"
-    ],
-    [
      "Cấp lõi nào cũng thêm 2% mà càng cao càng đắt, nâng đều",
      "Each core level is +2% but pricier, so level them evenly"
+    ]
+   ]
+  },
+  {
+   "ten": "Lõi - giá từng cấp",
+   "cau": [
+    [
+     "Rèn lõi cấp 1: 5 sổ tay, 5 bản vẽ lõi, cỡ 45k",
+     "Core Lv.1: 5 manuals, 5 blueprints, ~45k VND"
+    ],
+    [
+     "Lõi 1 lên 2: 40 sổ tay, 15 bản vẽ lõi, cỡ 227k",
+     "Core Lv.1 to 2: 40 manuals, 15 blueprints, ~227k VND"
+    ],
+    [
+     "Lõi 3 lên 4: 80 sổ tay, 100 bản vẽ lõi, cỡ 834k",
+     "Core Lv.3 to 4: 80 manuals, 100 blueprints, ~834k VND"
+    ],
+    [
+     "Lõi 4 lên 5: 100 sổ tay, 200 bản vẽ lõi, cỡ 1,45tr",
+     "Core Lv.4 to 5: 100 manuals, 200 blueprints, ~1.45M VND"
+    ],
+    [
+     "Lõi 5 lên 6: 120 sổ tay, 300 bản vẽ lõi, cỡ 2,07tr",
+     "Core Lv.5 to 6: 120 manuals, 300 blueprints, ~2.07M VND"
+    ],
+    [
+     "Lõi 6 lên 7: 140 sổ tay, 400 bản vẽ lõi, cỡ 2,68tr",
+     "Core Lv.6 to 7: 140 manuals, 400 blueprints, ~2.68M VND"
+    ],
+    [
+     "Lõi 7 lên 8: 160 sổ tay, 500 bản vẽ lõi, cỡ 3,3tr",
+     "Core Lv.7 to 8: 160 manuals, 500 blueprints, ~3.3M VND"
+    ],
+    [
+     "Lõi 8 lên 9: 180 sổ tay, 600 bản vẽ lõi, cỡ 3,91tr",
+     "Core Lv.8 to 9: 180 manuals, 600 blueprints, ~3.91M VND"
+    ],
+    [
+     "Lõi 9 lên 10: 200 sổ tay, 700 bản vẽ lõi, cỡ 4,53tr",
+     "Core Lv.9 to 10: 200 manuals, 700 blueprints, ~4.53M VND"
+    ],
+    [
+     "Lõi 10 lên 11: 220 sổ tay, 800 bản vẽ lõi, cỡ 5,15tr",
+     "Core Lv.10 to 11: 220 manuals, 800 blueprints, ~5.15M VND"
+    ],
+    [
+     "Một lõi từ 3 lên 11: 1.200 sổ tay, 3.600 bản vẽ, cỡ 23,93tr",
+     "Core 3 to 11: 1,200 manuals, 3,600 prints, ~23.93M VND"
     ]
    ]
   },
@@ -435,14 +476,6 @@
      "The polish cost is always 1% of the alloy cost"
     ],
     [
-     "Hiếm lên 1 sao tốn 8k hợp kim, Truyền thuyết tốn 27k",
-     "First star: 8k alloy on Rare, 27k on Legendary"
-    ],
-    [
-     "Để dành bản vẽ xanh: T1 từ 2 lên 3 sao cần 300 tấm",
-     "Save blueprints: T1 from 2 to 3 stars needs 300"
-    ],
-    [
      "Đủ 6 món Truyền thuyết thêm 9% công cả ba loại lính",
      "6 Legendary pieces: +9% ATK for all three troop types"
     ],
@@ -465,6 +498,43 @@
     [
      "Trang bị chỉ huy full cho mỗi loại lính 234,5% công thủ",
      "Maxed commander gear: 234.5% ATK and DEF per type"
+    ]
+   ]
+  },
+  {
+   "ten": "Trang bị chỉ huy - giá từng nấc",
+   "cau": [
+    [
+     "Tốt 1 sao lên Hiếm: 6k hợp kim, 60 đánh bóng, cỡ 140k",
+     "Good 1 star to Rare: 6k alloy, 60 polish, ~140k VND"
+    ],
+    [
+     "Hiếm lên 1 sao: 8k hợp kim, 80 đánh bóng, cỡ 186k",
+     "Rare to 1 star: 8k alloy, 80 polish, ~186k VND"
+    ],
+    [
+     "Hiếm 1 lên 2 sao: 11k hợp kim, 110 đánh bóng, cỡ 256k",
+     "Rare 1 to 2 stars: 11k alloy, 110 polish, ~256k VND"
+    ],
+    [
+     "Hiếm 3 sao lên Sử thi: 13k hợp kim, 130 đánh bóng, cỡ 303k",
+     "Rare 3 stars to Epic: 13k alloy, 130 polish, ~303k VND"
+    ],
+    [
+     "Sử thi lên 1 sao: 15k hợp kim, 150 đánh bóng, cỡ 349k",
+     "Epic to 1 star: 15k alloy, 150 polish, ~349k VND"
+    ],
+    [
+     "Truyền thuyết +1 sao: 27k hợp kim, 270 bóng, 50 bản vẽ, 824k",
+     "Legendary to 1 star: 27k alloy, 270 polish, 50 prints, 824k"
+    ],
+    [
+     "T1 1 lên 2 sao: 38k hợp kim, 380 bóng, 100 bản vẽ, 1,28tr",
+     "T1 1 to 2 stars: 38k alloy, 380 polish, 100 prints, 1.28M"
+    ],
+    [
+     "T1 từ 2 lên 3 sao: 300 bản vẽ xanh, riêng nó cỡ 1,17tr",
+     "T1 2 to 3 stars: 300 blueprints alone are ~1.17M VND"
     ]
    ]
   },
@@ -520,24 +590,159 @@
      "Exclusive gear at +2 unlocks the legion attack skill"
     ],
     [
-     "Rèn trang bị tướng lên Lv.n tốn n x 10 đá rèn",
-     "Forging hero gear to Lv.n costs n x 10 refined stones"
-    ],
-    [
-     "Một món rèn từ 0 tới Lv.20 hết 2.100 đá rèn",
-     "One gear piece from Lv.0 to Lv.20 takes 2,100 forge stones"
-    ],
-    [
-     "Độc quyền lên +n tốn n x 5 mảnh, đủ +10 là 275 mảnh",
-     "Exclusive gear to +n costs n x 5 shards, 275 for +10"
-    ],
-    [
      "Rèn Lv.1 chỉ 10 đá mà được 10%, rải đều món trước",
      "Forge Lv.1 costs only 10 stones for 10%, spread it first"
+    ]
+   ]
+  },
+  {
+   "ten": "Trang bị tướng - giá từng cấp",
+   "cau": [
+    [
+     "Rèn tướng Lv.1: 10 đá (cỡ 87k), cộng dồn 10 đá",
+     "Hero forge Lv.1: 10 stones (~87k VND), 10 total"
     ],
     [
-     "Cường hóa +40 lên 41 tốn 350, +87 lên 88 tốn 1.205",
-     "Enhancing +40 to 41 takes 350 exp, +87 to 88 takes 1,205"
+     "Rèn tướng Lv.2: 20 đá (cỡ 174k), cộng dồn 30 đá",
+     "Hero forge Lv.2: 20 stones (~174k VND), 30 total"
+    ],
+    [
+     "Rèn tướng Lv.3: 30 đá (cỡ 260k), cộng dồn 60 đá",
+     "Hero forge Lv.3: 30 stones (~260k VND), 60 total"
+    ],
+    [
+     "Rèn tướng Lv.4: 40 đá (cỡ 347k), cộng dồn 100 đá",
+     "Hero forge Lv.4: 40 stones (~347k VND), 100 total"
+    ],
+    [
+     "Rèn tướng Lv.5: 50 đá (cỡ 434k), cộng dồn 150 đá",
+     "Hero forge Lv.5: 50 stones (~434k VND), 150 total"
+    ],
+    [
+     "Rèn tướng Lv.6: 60 đá (cỡ 521k), cộng dồn 210 đá",
+     "Hero forge Lv.6: 60 stones (~521k VND), 210 total"
+    ],
+    [
+     "Rèn tướng Lv.7: 70 đá (cỡ 608k), cộng dồn 280 đá",
+     "Hero forge Lv.7: 70 stones (~608k VND), 280 total"
+    ],
+    [
+     "Rèn tướng Lv.8: 80 đá (cỡ 694k), cộng dồn 360 đá",
+     "Hero forge Lv.8: 80 stones (~694k VND), 360 total"
+    ],
+    [
+     "Rèn tướng Lv.9: 90 đá (cỡ 781k), cộng dồn 450 đá",
+     "Hero forge Lv.9: 90 stones (~781k VND), 450 total"
+    ],
+    [
+     "Rèn tướng Lv.10: 100 đá (cỡ 868k), cộng dồn 550 đá",
+     "Hero forge Lv.10: 100 stones (~868k VND), 550 total"
+    ],
+    [
+     "Rèn tướng Lv.11: 110 đá (cỡ 955k), cộng dồn 660 đá",
+     "Hero forge Lv.11: 110 stones (~955k VND), 660 total"
+    ],
+    [
+     "Rèn tướng Lv.12: 120 đá (cỡ 1,04tr), cộng dồn 780 đá",
+     "Hero forge Lv.12: 120 stones (~1.04M VND), 780 total"
+    ],
+    [
+     "Rèn tướng Lv.13: 130 đá (cỡ 1,13tr), cộng dồn 910 đá",
+     "Hero forge Lv.13: 130 stones (~1.13M VND), 910 total"
+    ],
+    [
+     "Rèn tướng Lv.14: 140 đá (cỡ 1,22tr), cộng dồn 1.050 đá",
+     "Hero forge Lv.14: 140 stones (~1.22M VND), 1,050 total"
+    ],
+    [
+     "Rèn tướng Lv.15: 150 đá (cỡ 1,3tr), cộng dồn 1.200 đá",
+     "Hero forge Lv.15: 150 stones (~1.3M VND), 1,200 total"
+    ],
+    [
+     "Rèn tướng Lv.16: 160 đá (cỡ 1,39tr), cộng dồn 1.360 đá",
+     "Hero forge Lv.16: 160 stones (~1.39M VND), 1,360 total"
+    ],
+    [
+     "Rèn tướng Lv.17: 170 đá (cỡ 1,48tr), cộng dồn 1.530 đá",
+     "Hero forge Lv.17: 170 stones (~1.48M VND), 1,530 total"
+    ],
+    [
+     "Rèn tướng Lv.18: 180 đá (cỡ 1,56tr), cộng dồn 1.710 đá",
+     "Hero forge Lv.18: 180 stones (~1.56M VND), 1,710 total"
+    ],
+    [
+     "Rèn tướng Lv.19: 190 đá (cỡ 1,65tr), cộng dồn 1.900 đá",
+     "Hero forge Lv.19: 190 stones (~1.65M VND), 1,900 total"
+    ],
+    [
+     "Rèn tướng Lv.20: 200 đá (cỡ 1,74tr), cộng dồn 2.100 đá",
+     "Hero forge Lv.20: 200 stones (~1.74M VND), 2,100 total"
+    ],
+    [
+     "Rèn một món full Lv.20 hết 2.100 đá, cỡ 18,23tr",
+     "One piece forged to Lv.20: 2,100 stones, ~18.23M VND"
+    ]
+   ]
+  },
+  {
+   "ten": "Trang bị độc quyền - giá từng cấp",
+   "cau": [
+    [
+     "Độc quyền +1: 5 mảnh, cộng dồn 5, S3 được 14,8% công",
+     "Exclusive +1: 5 shards, 5 total, S3 gets 14.8%"
+    ],
+    [
+     "Độc quyền +2: 10 mảnh, cộng dồn 15, S3 được 22,2% công",
+     "Exclusive +2: 10 shards, 15 total, S3 gets 22.2%"
+    ],
+    [
+     "Độc quyền +3: 15 mảnh, cộng dồn 30, S3 được 29,6% công",
+     "Exclusive +3: 15 shards, 30 total, S3 gets 29.6%"
+    ],
+    [
+     "Độc quyền +4: 20 mảnh, cộng dồn 50, S3 được 37% công",
+     "Exclusive +4: 20 shards, 50 total, S3 gets 37%"
+    ],
+    [
+     "Độc quyền +5: 25 mảnh, cộng dồn 75, S3 được 44,4% công",
+     "Exclusive +5: 25 shards, 75 total, S3 gets 44.4%"
+    ],
+    [
+     "Độc quyền +6: 30 mảnh, cộng dồn 105, S3 được 51,8% công",
+     "Exclusive +6: 30 shards, 105 total, S3 gets 51.8%"
+    ],
+    [
+     "Độc quyền +7: 35 mảnh, cộng dồn 140, S3 được 59,2% công",
+     "Exclusive +7: 35 shards, 140 total, S3 gets 59.2%"
+    ],
+    [
+     "Độc quyền +8: 40 mảnh, cộng dồn 180, S3 được 66,6% công",
+     "Exclusive +8: 40 shards, 180 total, S3 gets 66.6%"
+    ],
+    [
+     "Độc quyền +9: 45 mảnh, cộng dồn 225, S3 được 74% công",
+     "Exclusive +9: 45 shards, 225 total, S3 gets 74%"
+    ],
+    [
+     "Độc quyền +10: 50 mảnh, cộng dồn 275, S3 được 81,4% công",
+     "Exclusive +10: 50 shards, 275 total, S3 gets 81.4%"
+    ]
+   ]
+  },
+  {
+   "ten": "Giá gói - đơn giá",
+   "cau": [
+    [
+     "Gói 2,5tr: một viên đá rèn tướng tính ra cỡ 8,7k",
+     "2.5M VND pack: one forge stone works out to ~8.7k VND"
+    ],
+    [
+     "Gói 2,5tr: sổ tay lõi cỡ 3,6k, bản vẽ lõi cỡ 5,4k",
+     "2.5M VND pack: core manual ~3.6k, core blueprint ~5.4k"
+    ],
+    [
+     "Gói 2,5tr: bản vẽ xanh cỡ 3,9k, đánh bóng cỡ 1,3k",
+     "2.5M VND pack: green blueprint ~3.9k, polish ~1.3k"
     ]
    ]
   },

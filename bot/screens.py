@@ -20,7 +20,7 @@ import cv2, numpy as np
 
 from bot import perf, unlock_popup
 
-POPUPS = ["common/btn_confirm_hero", "common/btn_net_retry", "common/btn_rebuild", "common/btn_x", "common/btn_close",
+POPUPS = ["common/anr_wait", "common/btn_confirm_hero", "common/btn_net_retry", "common/btn_rebuild", "common/btn_x", "common/btn_close",
           "common/btn_x_small", "common/btn_x_red", "common/tap_to_continue", "common/tap_to_close"]
 BACKS = ["campaign/btn_done", "campaign/btn_done_lose", "common/btn_back", "common/btn_back2"]  # "Dong" truoc "<"
 # bang co the dong bang phim Back (khong co nut quay lai rieng) - them tu anh "unknown" 2026-11-19
