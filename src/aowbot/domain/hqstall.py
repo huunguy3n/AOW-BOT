@@ -11,6 +11,7 @@ from collections import Counter
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
+from typing import Any
 
 from aowbot.domain.stepvalue import did_work
 
@@ -38,7 +39,7 @@ class Stall:
     build_work: int
     plan: str | None = None             # trang thai ke hoach nha chinh (fact hq_plan.status): ly do chinh hien tai
 
-    def as_dict(self) -> dict:
+    def as_dict(self) -> dict[str, Any]:
         return {"inst": self.inst, "level": self.level,
                 "hours_since_up": None if self.hours_since_up is None else round(self.hours_since_up, 1),
                 "stalled": self.stalled, "reasons": self.reasons, "build_runs": self.build_runs,

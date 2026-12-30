@@ -65,7 +65,7 @@ def test_empty_material_cell():
 
 def test_heroes_respects_instance_option():
     class C:
-        cfg = {"notify": {"hero_upgrade": False, "hero_levelup": False}}   # #1 (chu du an 04/12)
+        cfg = {"notify": {"hero_upgrade": False, "hero_levelup": False}}   # #1 (chu du an 04/12)  # noqa: RUF012
 
         def shot(self):
             raise AssertionError("khong duoc mo man tuong")

@@ -16,6 +16,7 @@ from __future__ import annotations
 import itertools
 from collections import Counter
 from collections.abc import Iterable, Sequence
+from typing import Any
 
 from aowbot.domain import stepgoal
 
@@ -44,11 +45,12 @@ def _edges(seq: Sequence[str]) -> list[tuple[str, str]]:
 
 
 def analyze(runs: Iterable[tuple[str, Sequence[str | None]]], min_n: int = 5, top: int = 5,
-            max_len: int = 8) -> dict:
+            max_len: int = 8) -> dict[str, Any]:
     """runs: (nhan C1, chuoi cham). Chi dung nhan ok / fail (idle, err bo qua). -> dict paths / forks / dead_ends."""
-    ok_paths, fail_paths = Counter(), Counter()
-    nxt = {stepgoal.OK: {}, stepgoal.FAIL: {}}
-    dead = Counter()
+    ok_paths: Counter[str] = Counter()
+    fail_paths: Counter[str] = Counter()
+    nxt: dict[str, dict[str, Counter[str]]] = {stepgoal.OK: {}, stepgoal.FAIL: {}}
+    dead: Counter[str] = Counter()
     n = {stepgoal.OK: 0, stepgoal.FAIL: 0}
     for verdict, raw in runs:
         if verdict not in nxt:
@@ -60,7 +62,7 @@ def analyze(runs: Iterable[tuple[str, Sequence[str | None]]], min_n: int = 5, to
             nxt[verdict].setdefault(a, Counter())[b] += 1
         if verdict == stepgoal.FAIL:
             dead[seq[-1] if seq else START] += 1
-    forks = []
+    forks: list[dict[str, Any]] = []
     for a in set(nxt[stepgoal.OK]) | set(nxt[stepgoal.FAIL]):
         ok_c, fail_c = nxt[stepgoal.OK].get(a, Counter()), nxt[stepgoal.FAIL].get(a, Counter())
         ok_t, fail_t = sum(ok_c.values()), sum(fail_c.values())

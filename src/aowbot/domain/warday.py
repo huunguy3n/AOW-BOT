@@ -395,8 +395,9 @@ def peace_cover(c: Mapping[str, Any], peace_at: float | None, day: float) -> flo
 
 def peace_override(c: Mapping[str, Any], until: float | None, seen_at: float | None,
                    peace_at: float | None) -> float | None:
-    """26/12 (#11): Hiep uoc chuan bi xong thi TU GHI DE khien dang co, ke ca khien dai hon (chu trong game: "bao ho moi se
-    tu ghi de trang thai bao ho hien tai"). Han khien doc TRUOC luc do ma con qua moc -> han that la het Hiep uoc."""
+    """26/12 (#11): Hiep uoc chuan bi xong thi TU GHI DE khien dang co, ke ca khien dai hon (chu trong game: "bao ho
+    moi se tu ghi de trang thai bao ho hien tai"). Han khien doc TRUOC luc do ma con qua moc -> han that la het
+    Hiep uoc."""
     if not until or not peace_at or not seen_at:
         return until
     ready = peace_at + float(c["peace_prep_min"]) * 60
@@ -428,8 +429,9 @@ def peace_next_at(c: Mapping[str, Any], peace_at: float | None, shield_until: fl
     return max(at, shield_until or 0.0)
 
 
-def shield_plan(now: float, days: list[float], shield_until: float | None, c: Mapping[str, Any] | None = None,
-                peace_at: float | None = None) -> ShieldPlan:
+def shield_plan(  # noqa: PLR0911 - moi nhanh tra 1 ke hoach khien
+        now: float, days: list[float], shield_until: float | None, c: Mapping[str, Any] | None = None,
+        peace_at: float | None = None) -> ShieldPlan:
     """Khien ngay chien tranh. shield_until = han khien da biet (doc man hinh / ghi luc bat), None = khong co.
     - Ngoai cua so: hen luc mo cua so.
     - Trong cua so, khien (hoac Hiep uoc chuan bi xong truoc gio G) con > renew_before_min: hen luc sap het.

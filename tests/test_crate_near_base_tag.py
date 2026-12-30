@@ -1,4 +1,5 @@
-"""#1 30/11: thung tiep te @270,440 sat co nhan "(LSS)MF004" @245,408 -> bot bo moi diem cham, ghim tiep te khong lam."""
+"""#1 30/11: thung tiep te @270,440 sat co nhan "(LSS)MF004" @245,408 -> bot bo moi diem cham, ghim tiep te khong
+lam."""
 import os
 
 import cv2

@@ -2,7 +2,8 @@
 import calendar
 import types
 
-from bot import scheduler, war_recall as R
+from bot import scheduler
+from bot import war_recall as R
 from bot.memory import Memory
 
 DAY = calendar.timegm((2026, 12, 26, 0, 0, 0))

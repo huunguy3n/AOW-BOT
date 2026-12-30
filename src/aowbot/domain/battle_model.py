@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 MIN_N = 20          # can >= N tran co ket qua + hai luc chien moi fit
 MIN_EACH = 3        # ... va >= N tran thang, >= N tran thua (khong thi he so tien ra vo cung)
@@ -71,7 +72,7 @@ def fit_one(kind: str, xs: list[float], ys: list[int], l2: float = 0.1, iters: i
     return Model(kind, a, b, n, wins)
 
 
-def fit(rows: Iterable[Mapping]) -> dict[str, Model]:
+def fit(rows: Iterable[Mapping[str, Any]]) -> dict[str, Model]:
     """rows: dict co kind, ours, enemy, result ('win' | 'lose' | khac). -> {loai: Model} cho loai du mau."""
     data: dict[str, tuple[list[float], list[int]]] = {}
     for r in rows:
@@ -91,7 +92,7 @@ def fit(rows: Iterable[Mapping]) -> dict[str, Model]:
     return out
 
 
-def calibration(rows: Iterable[Mapping], bins: int = 5) -> list[dict]:
+def calibration(rows: Iterable[Mapping[str, Any]], bins: int = 5) -> list[dict[str, Any]]:
     """Do chuan cua p_win da ghi (che do bong): chia theo p, so ti le thang that. -> [{lo, hi, n, p_mean, win_rate}]."""
     b: list[list[tuple[float, int]]] = [[] for _ in range(bins)]
     for r in rows:

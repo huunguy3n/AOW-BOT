@@ -42,7 +42,8 @@ class AgentHooks:
         return self._coord.due_event(idx) if self.enabled(idx) else None
 
     def visit_event(self, idx: int) -> Event | None:
-        """26/12: agent khong tu keo may len nua; may da ghe theo lich thi chay cuoi luot, ke ca khi chua co su kien den han."""
+        """26/12: agent khong tu keo may len nua; may da ghe theo lich thi chay cuoi luot, ke ca khi chua co su
+        kien den han."""
         if not self.enabled(idx):
             return None
         return self._coord.due_event(idx) or Event(idx, EventType.MANUAL, "visit", self._clock.now(), "runner")

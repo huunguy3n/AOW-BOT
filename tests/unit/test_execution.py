@@ -18,7 +18,6 @@ from aowbot.infrastructure.locks import AccountLock
 from aowbot.infrastructure.sqlite.agent_store import SqliteAgentStore
 from bot import scheduler
 from bot.memory import Memory
-from bot.runner import Runner
 from tests.fakes import FakeClock, InMemoryStateSource
 
 NOW = 1_800_000_000.0
