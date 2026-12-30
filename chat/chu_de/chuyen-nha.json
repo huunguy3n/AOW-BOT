@@ -1,0 +1,164 @@
+{
+ "ten": "Dời căn cứ",
+ "tu_khoa": [
+  "dời nhà",
+  "chuyển thành",
+  "teleport"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Có ai tính dời căn cứ chưa?",
+   "dap": [
+    "Dời gần liên minh cho tiện giúp",
+    "Move near the alliance for help"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dời gần liên minh cho tiện giúp": "chien_thuat",
+    "Move near the alliance for help": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I teleported next to a giant",
+   "dap": [
+    "Chào hàng xóm mới, to quá trời",
+    "Say hi, very politely"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chào hàng xóm mới, to quá trời": "hai",
+    "Say hi, very politely": "hai"
+   }
+  },
+  {
+   "hoi": "When is it worth moving base?",
+   "dap": [
+    "Khi xung quanh quá ồn ào",
+    "When the neighbours get noisy"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khi xung quanh quá ồn ào": "chien_thuat",
+    "When the neighbours get noisy": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Dời xong lại nhớ chỗ cũ",
+   "dap": [
+    "Chỗ cũ có mỏ quen mà lị",
+    "Old mines miss you already"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chỗ cũ có mỏ quen mà lị": "hai",
+    "Old mines miss you already": "hai"
+   }
+  },
+  {
+   "hoi": "Should the alliance stay close?",
+   "dap": [
+    "Gần nhau thì viện trợ lẹ hơn",
+    "Close bases help each other fast"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gần nhau thì viện trợ lẹ hơn": "chien_thuat",
+    "Close bases help each other fast": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị hàng xóm dòm ngó hoài",
+   "dap": [
+    "Bật khiên rồi tính chuyện dời",
+    "Shield first, then relocate"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bật khiên rồi tính chuyện dời": "ho_tro",
+    "Shield first, then relocate": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Moving day, no boxes needed",
+   "dap": [
+    "Bấm một cái là nguyên thành bay",
+    "Fastest moving company ever"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bấm một cái là nguyên thành bay": "hai",
+    "Fastest moving company ever": "hai"
+   }
+  },
+  {
+   "hoi": "Vật phẩm dời nhà kiếm đâu?",
+   "dap": [
+    "Chưa rõ, có ai biết chỉ với",
+    "Not sure, anyone know?"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chưa rõ, có ai biết chỉ với": "chien_thuat",
+    "Not sure, anyone know?": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Dời nhà xong thấy sao bạn?",
+   "dap": [
+    "Hàng xóm mới ồn hơn cũ",
+    "New neighbours, louder than before"
+   ],
+   "kieu_dap": {
+    "Hàng xóm mới ồn hơn cũ": "hai",
+    "New neighbours, louder than before": "hai"
+   }
+  },
+  {
+   "hoi": "Where is a calm place to live?",
+   "dap": [
+    "Chỗ thưa người, gần đồng đội",
+    "Quiet spots near allies"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chỗ thưa người, gần đồng đội": "chien_thuat",
+    "Quiet spots near allies": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I moved and my problems followed",
+   "dap": [
+    "Nợ kim loại chuyển theo luôn",
+    "Debts moved with me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nợ kim loại chuyển theo luôn": "hai",
+    "Debts moved with me": "hai"
+   }
+  },
+  {
+   "hoi": "Muốn dời mà chưa có đồ",
+   "dap": [
+    "Để ý quà sự kiện nha",
+    "Watch for event rewards"
+   ],
+   "kieu_dap": {
+    "Để ý quà sự kiện nha": "ho_tro",
+    "Watch for event rewards": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Real estate agent, war edition",
+   "dap": [
+    "Môi giới đất chiến trường",
+    "Prime location, frequent raids"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Môi giới đất chiến trường": "hai",
+    "Prime location, frequent raids": "hai"
+   }
+  }
+ ]
+}

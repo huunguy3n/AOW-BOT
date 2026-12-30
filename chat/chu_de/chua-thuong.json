@@ -1,0 +1,135 @@
+{
+ "ten": "Chữa thương",
+ "hoi_dap": [
+  {
+   "hoi": "hospital full again?",
+   "dap": [
+    "Just healed everyone",
+    "Using resources, no gems",
+    "Vừa hồi hết xong, giường trống rồi"
+   ]
+  },
+  {
+   "hoi": "chữa lính dùng tài nguyên hay kim cương?",
+   "dap": [
+    "Tài nguyên thôi, đợi chút là xong",
+    "Đừng dùng kim cương, phí lắm",
+    "Just resources, wait a bit and it's done"
+   ]
+  },
+  {
+   "hoi": "bệnh viện đầy lính chưa?",
+   "dap": [
+    "Vừa hồi phục xong hết rồi",
+    "Còn ít, để bấm chữa luôn",
+    "Heal often so it never fills up"
+   ]
+  },
+  {
+   "hoi": "Ai nhớ chữa lính chưa đó?",
+   "dap": [
+    "Nhắc mới nhớ, tụi nó rên nãy giờ",
+    "Thanks, they were still groaning"
+   ],
+   "kieu_dap": {
+    "Nhắc mới nhớ, tụi nó rên nãy giờ": "hai",
+    "Thanks, they were still groaning": "hai"
+   }
+  },
+  {
+   "hoi": "Do you heal before a rally?",
+   "dap": [
+    "Có, đi tập kết phải đủ quân",
+    "Yes, full marches matter"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, đi tập kết phải đủ quân": "chien_thuat",
+    "Yes, full marches matter": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My hospital needs more beds",
+   "dap": [
+    "Hay là lính cần ít bị đập lại",
+    "Or your troops need less pain"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hay là lính cần ít bị đập lại": "hai",
+    "Or your troops need less pain": "hai"
+   }
+  },
+  {
+   "hoi": "Chữa một lượt tốn quá trời",
+   "dap": [
+    "Chia nhỏ ra chữa cho nhẹ kho",
+    "Heal in batches, easier on stock"
+   ],
+   "kieu_dap": {
+    "Chia nhỏ ra chữa cho nhẹ kho": "ho_tro",
+    "Heal in batches, easier on stock": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Healed them all, ready to suffer",
+   "dap": [
+    "Tinh thần này đáng được thưởng",
+    "That is the true war spirit"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tinh thần này đáng được thưởng": "hai",
+    "That is the true war spirit": "hai"
+   }
+  },
+  {
+   "hoi": "Lính nằm viện có bị mất không?",
+   "dap": [
+    "Trong viện thì còn, tràn mới mất",
+    "Safe inside, overflow is lost"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Trong viện thì còn, tràn mới mất": "chien_thuat",
+    "Safe inside, overflow is lost": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Out of food, cannot heal",
+   "dap": [
+    "Đợi đội mỏ về là chữa được",
+    "Wait for your gatherers"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đợi đội mỏ về là chữa được": "ho_tro",
+    "Wait for your gatherers": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lính mình nằm viện nghỉ dưỡng",
+   "dap": [
+    "Sướng hơn chỉ huy luôn rồi",
+    "Living better than the boss"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sướng hơn chỉ huy luôn rồi": "hai",
+    "Living better than the boss": "hai"
+   }
+  },
+  {
+   "hoi": "Which building should grow for this?",
+   "dap": [
+    "Bệnh viện, thêm chỗ nằm",
+    "The hospital, for more beds"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bệnh viện, thêm chỗ nằm": "chien_thuat",
+    "The hospital, for more beds": "chien_thuat"
+   }
+  }
+ ]
+}

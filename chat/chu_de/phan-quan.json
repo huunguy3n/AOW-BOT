@@ -1,0 +1,175 @@
+{
+ "ten": "Phản quân",
+ "hoi_dap": [
+  {
+   "hoi": "where are the high level rebels?",
+   "dap": [
+    "Closer to the center of the map",
+    "Search near the middle of the map",
+    "Cứ tìm dần về phía giữa bản đồ"
+   ]
+  },
+  {
+   "hoi": "done with your rebels today?",
+   "dap": [
+    "Almost, a few rallies left",
+    "Not yet, low on stamina",
+    "Còn vài lượt tập kết nữa thôi"
+   ]
+  },
+  {
+   "hoi": "đánh thua phản quân thì sao?",
+   "dap": [
+    "Đổi đội hoặc hạ xuống cấp thấp hơn",
+    "Lên lính với tướng rồi thử lại",
+    "Swap heroes or try a lower level"
+   ]
+  },
+  {
+   "hoi": "Phản quân Cơ giáp khác Phiến quân chỗ nào?",
+   "dap": [
+    "Cơ giáp phải mở tập kết mới đánh",
+    "Phiến quân dễ hơn, đánh một mình được",
+    "Mechs need a rally, normal rebels don't"
+   ]
+  },
+  {
+   "hoi": "hết thể lực rồi làm sao?",
+   "dap": [
+    "Dùng bình thể lực có sẵn",
+    "Chờ hồi thôi, lát đánh tiếp",
+    "Use the stamina potions you have"
+   ]
+  },
+  {
+   "hoi": "đánh phản quân cấp mấy thì vừa?",
+   "dap": [
+    "Thắng cấp nào thì lên dần cấp đó",
+    "Cứ từ cấp thấp leo lên cho chắc",
+    "Win a level, then move up one"
+   ]
+  },
+  {
+   "hoi": "phản quân cấp cao ở đâu nhỉ?",
+   "dap": [
+    "Càng gần trung tâm bản đồ càng cao",
+    "Dò quanh giữa bản đồ ấy",
+    "Closer to the map center, higher level"
+   ]
+  },
+  {
+   "hoi": "hôm nay đánh Phản quân Cơ giáp chưa?",
+   "dap": [
+    "Rồi, còn vài lượt nữa",
+    "Chưa, chờ hồi thể lực đã",
+    "Don't waste the daily tries"
+   ]
+  },
+  {
+   "hoi": "Ai còn lượt đánh Cơ giáp không?",
+   "dap": [
+    "Còn, mà thể lực thì không",
+    "Attempts yes, stamina no"
+   ],
+   "kieu_dap": {
+    "Còn, mà thể lực thì không": "hai",
+    "Attempts yes, stamina no": "hai"
+   }
+  },
+  {
+   "hoi": "What level rebels can you beat?",
+   "dap": [
+    "Cấp nào đội mạnh nhất chịu được",
+    "Whatever my best march handles"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cấp nào đội mạnh nhất chịu được": "chien_thuat",
+    "Whatever my best march handles": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "That robot stared into my soul",
+   "dap": [
+    "Nó đang đếm lính của bạn đó",
+    "It was counting your troops"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đang đếm lính của bạn đó": "hai",
+    "It was counting your troops": "hai"
+   }
+  },
+  {
+   "hoi": "Tìm hoài không ra con nào",
+   "dap": [
+    "Thử tìm gần giữa bản đồ hơn",
+    "Search closer to the center"
+   ],
+   "kieu_dap": {
+    "Thử tìm gần giữa bản đồ hơn": "ho_tro",
+    "Search closer to the center": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Rally ready, nobody comes",
+   "dap": [
+    "Cả nhà đang bận đếm kim loại",
+    "Everyone is busy, so tragic"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cả nhà đang bận đếm kim loại": "hai",
+    "Everyone is busy, so tragic": "hai"
+   }
+  },
+  {
+   "hoi": "Nên đánh cấp cao hay cho chắc?",
+   "dap": [
+    "Chắc thắng trước, quà vẫn có",
+    "A sure win beats a gamble"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chắc thắng trước, quà vẫn có": "chien_thuat",
+    "A sure win beats a gamble": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you fill rallies completely?",
+   "dap": [
+    "Đủ người thì đi, khỏi chờ lâu",
+    "Start once it's full enough"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đủ người thì đi, khỏi chờ lâu": "chien_thuat",
+    "Start once it's full enough": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh Cơ giáp thua liểng xiểng",
+   "dap": [
+    "Hạ một cấp rồi leo lại",
+    "Drop a level and climb again"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Hạ một cấp rồi leo lại": "ho_tro",
+    "Drop a level and climb again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Rebels hunting is my cardio",
+   "dap": [
+    "Chạy bản đồ cũng là thể dục",
+    "Map jogging, very healthy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chạy bản đồ cũng là thể dục": "hai",
+    "Map jogging, very healthy": "hai"
+   }
+  }
+ ]
+}

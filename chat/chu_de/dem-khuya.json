@@ -1,0 +1,223 @@
+{
+ "ten": "Chơi khuya",
+ "tu_khoa": [
+  "khuya",
+  "midnight",
+  "late"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Khuya rồi còn ai thức không?",
+   "dap": [
+    "Còn, đang canh thợ xây",
+    "Yes, babysitting a timer"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Còn, đang canh thợ xây": "hai",
+    "Yes, babysitting a timer": "hai"
+   }
+  },
+  {
+   "hoi": "One more upgrade then I sleep",
+   "dap": [
+    "Câu nói dối lớn nhất mỗi đêm",
+    "The oldest lie in gaming"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Câu nói dối lớn nhất mỗi đêm": "hai",
+    "The oldest lie in gaming": "hai"
+   }
+  },
+  {
+   "hoi": "Khuya có hay bị đánh không?",
+   "dap": [
+    "Ngủ quên khiên là dễ lắm",
+    "Unshielded sleepers get visited"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngủ quên khiên là dễ lắm": "chien_thuat",
+    "Unshielded sleepers get visited": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Canh quân về tới hai giờ sáng",
+   "dap": [
+    "Quân về còn mình thì xỉu",
+    "Troops home, commander down"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Quân về còn mình thì xỉu": "hai",
+    "Troops home, commander down": "hai"
+   }
+  },
+  {
+   "hoi": "Mai dậy sớm mà vẫn ngồi đây",
+   "dap": [
+    "Gửi quân rồi đi ngủ đi nha",
+    "Queue it up and go to bed"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Gửi quân rồi đi ngủ đi nha": "ho_tro",
+    "Queue it up and go to bed": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What's your last move before sleep?",
+   "dap": [
+    "Khiên, đội đi mỏ, việc dài",
+    "Shield, gathers, long builds"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên, đội đi mỏ, việc dài": "chien_thuat",
+    "Shield, gathers, long builds": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The moon and my base are awake",
+   "dap": [
+    "Cả hai đều thiếu ngủ trầm trọng",
+    "Both very tired, honestly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cả hai đều thiếu ngủ trầm trọng": "hai",
+    "Both very tired, honestly": "hai"
+   }
+  },
+  {
+   "hoi": "Sáng dậy việc đầu tiên là gì?",
+   "dap": [
+    "Coi nhà còn nguyên không đã",
+    "Check the base is still there"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi nhà còn nguyên không đã": "chien_thuat",
+    "Check the base is still there": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ai còn thức canh quân không?",
+   "dap": [
+    "Mắt mở, hồn ngủ rồi",
+    "Eyes open, soul asleep"
+   ],
+   "kieu_dap": {
+    "Mắt mở, hồn ngủ rồi": "hai",
+    "Eyes open, soul asleep": "hai"
+   }
+  },
+  {
+   "hoi": "Do you play before sleeping?",
+   "dap": [
+    "Ghé xếp việc rồi ngủ",
+    "Queue up, then sleep"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ghé xếp việc rồi ngủ": "chien_thuat",
+    "Queue up, then sleep": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Midnight mine run, very stylish",
+   "dap": [
+    "Đào mỏ dưới trăng",
+    "Mining under moonlight"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đào mỏ dưới trăng": "hai",
+    "Mining under moonlight": "hai"
+   }
+  },
+  {
+   "hoi": "Thức khuya hoài mệt ghê",
+   "dap": [
+    "Ngủ đi, lính tự lo được",
+    "Sleep, the troops manage"
+   ],
+   "kieu_dap": {
+    "Ngủ đi, lính tự lo được": "ho_tro",
+    "Sleep, the troops manage": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My thumbs refuse to log off",
+   "dap": [
+    "Ngón tay có chính kiến riêng",
+    "They have their own plans"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngón tay có chính kiến riêng": "hai",
+    "They have their own plans": "hai"
+   }
+  },
+  {
+   "hoi": "Đêm đi mỏ có an toàn không?",
+   "dap": [
+    "Đội ngoài vẫn có thể bị đánh",
+    "Marches outside can be hit"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội ngoài vẫn có thể bị đánh": "chien_thuat",
+    "Marches outside can be hit": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "What wakes you at night?",
+   "dap": [
+    "Tiếng báo bị tấn công",
+    "The attack alarm"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tiếng báo bị tấn công": "chien_thuat",
+    "The attack alarm": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mai đi làm mà còn ngồi đây",
+   "dap": [
+    "Tắt máy đi bạn ơi",
+    "Put the phone down, friend"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Tắt máy đi bạn ơi": "ho_tro",
+    "Put the phone down, friend": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Dreaming of metal again",
+   "dap": [
+    "Mơ thấy kho đầy rồi tỉnh",
+    "Then you wake up poor"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mơ thấy kho đầy rồi tỉnh": "hai",
+    "Then you wake up poor": "hai"
+   }
+  },
+  {
+   "hoi": "Chúc ai còn thức ngủ sớm nha",
+   "dap": [
+    "Ngủ ngay đây, mai gặp",
+    "Heading to bed, see you"
+   ],
+   "kieu_dap": {
+    "Ngủ ngay đây, mai gặp": "ho_tro",
+    "Heading to bed, see you": "ho_tro"
+   }
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "ten": "Điểm danh",
+ "tu_khoa": [
+  "điểm danh",
+  "check in",
+  "login"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Bao nhiêu ngày liên tiếp rồi bạn?",
+   "dap": [
+    "Đếm hết nổi, chắc cũng nhiều",
+    "Lost count, honestly"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đếm hết nổi, chắc cũng nhiều": "hai",
+    "Lost count, honestly": "hai"
+   }
+  },
+  {
+   "hoi": "I broke my login streak",
+   "dap": [
+    "Một phút mặc niệm cho chuỗi đó",
+    "A moment of silence"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một phút mặc niệm cho chuỗi đó": "hai",
+    "A moment of silence": "hai"
+   }
+  },
+  {
+   "hoi": "Are daily logins worth it?",
+   "dap": [
+    "Đáng, quà cộng dồn ngon lắm",
+    "Yes, streak gifts are nice"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng, quà cộng dồn ngon lắm": "chien_thuat",
+    "Yes, streak gifts are nice": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vào điểm danh rồi ở luôn tới khuya",
+   "dap": [
+    "Định ghé chút mà thành nguyên tối",
+    "Five minutes became all night"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Định ghé chút mà thành nguyên tối": "hai",
+    "Five minutes became all night": "hai"
+   }
+  },
+  {
+   "hoi": "Hay quên vào game quá",
+   "dap": [
+    "Đặt báo thức theo giờ quà là nhớ",
+    "Set an alarm for gift times"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đặt báo thức theo giờ quà là nhớ": "ho_tro",
+    "Set an alarm for gift times": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Game misses me when I'm gone",
+   "dap": [
+    "Nhớ tới mức gửi chấm đỏ",
+    "It sends red dots as letters"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhớ tới mức gửi chấm đỏ": "hai",
+    "It sends red dots as letters": "hai"
+   }
+  },
+  {
+   "hoi": "Quà ngày bảy có gì hay không?",
+   "dap": [
+    "Thường ngon hơn mấy ngày đầu",
+    "Usually better than early days"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thường ngon hơn mấy ngày đầu": "chien_thuat",
+    "Usually better than early days": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do missed days reset rewards?",
+   "dap": [
+    "Tùy sự kiện, coi ghi chú nha",
+    "Depends on the event, check it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tùy sự kiện, coi ghi chú nha": "chien_thuat",
+    "Depends on the event, check it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Điểm danh hôm nay chưa cả nhà?",
+   "dap": [
+    "Điểm danh rồi, có quà",
+    "Checked in, got goodies"
+   ],
+   "kieu_dap": {
+    "Điểm danh rồi, có quà": "ho_tro",
+    "Checked in, got goodies": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you log in at set hours?",
+   "dap": [
+    "Canh khung giờ có rương",
+    "I aim for gift windows"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Canh khung giờ có rương": "chien_thuat",
+    "I aim for gift windows": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My streak is older than my HQ",
+   "dap": [
+    "Trung thành hơn cả lính",
+    "Loyalty at its finest"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trung thành hơn cả lính": "hai",
+    "Loyalty at its finest": "hai"
+   }
+  },
+  {
+   "hoi": "Quên vào đúng giờ quà rồi",
+   "dap": [
+    "Đặt nhắc trên máy đi bạn",
+    "Set a phone reminder"
+   ],
+   "kieu_dap": {
+    "Đặt nhắc trên máy đi bạn": "ho_tro",
+    "Set a phone reminder": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Login, claim, vanish",
+   "dap": [
+    "Đến nhanh đi nhanh như gió",
+    "Ninja commander"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đến nhanh đi nhanh như gió": "hai",
+    "Ninja commander": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "ten": "Xây dựng",
+ "hoi_dap": [
+  {
+   "hoi": "is your builder busy?",
+   "dap": [
+    "Always, no days off for him",
+    "Yes, next upgrade is lined up",
+    "Bận suốt, thợ không được nghỉ"
+   ]
+  },
+  {
+   "hoi": "xây lâu quá thì làm sao?",
+   "dap": [
+    "Nhờ liên minh trợ giúp cho nhanh",
+    "Còn ít phút thì dùng vật phẩm tăng tốc",
+    "Ask the alliance for help, it cuts time"
+   ]
+  },
+  {
+   "hoi": "xây xong nhớ xếp việc tiếp nha",
+   "dap": [
+    "Ừ, để thợ nghỉ là phí",
+    "Ok, mình canh giờ rồi",
+    "Yes, idle builders are wasted time"
+   ]
+  },
+  {
+   "hoi": "đang xây gì vậy?",
+   "dap": [
+    "Đang nâng nhà tài nguyên",
+    "Nâng công trình điều kiện cho nhà chính",
+    "Resource buildings are a safe choice"
+   ]
+  },
+  {
+   "hoi": "thợ xây nhà bạn có rảnh không?",
+   "dap": [
+    "Đang bận suốt, xây hoài không hết",
+    "Vừa rảnh xong, lại xếp việc tiếp",
+    "Keep the builders busy, that's the trick"
+   ]
+  },
+  {
+   "hoi": "Hôm nay xây gì vậy chỉ huy?",
+   "dap": [
+    "Xây thêm nợ kim loại",
+    "Building my metal debt"
+   ],
+   "kieu_dap": {
+    "Xây thêm nợ kim loại": "hai",
+    "Building my metal debt": "hai"
+   }
+  },
+  {
+   "hoi": "What do you build first?",
+   "dap": [
+    "Cái nhà chính đang đòi",
+    "Whatever the HQ requires"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nhà chính đang đòi": "chien_thuat",
+    "Whatever the HQ requires": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My city looks like a puzzle",
+   "dap": [
+    "Xếp hình cấp chỉ huy",
+    "Tetris, commander edition"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xếp hình cấp chỉ huy": "hai",
+    "Tetris, commander edition": "hai"
+   }
+  },
+  {
+   "hoi": "Hết chỗ đặt công trình mới",
+   "dap": [
+    "Mở thêm đất là có chỗ",
+    "Expand your territory"
+   ],
+   "kieu_dap": {
+    "Mở thêm đất là có chỗ": "ho_tro",
+    "Expand your territory": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Builders never ask for holidays",
+   "dap": [
+    "Hỏi cũng đâu có cho",
+    "Would you say yes?"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hỏi cũng đâu có cho": "hai",
+    "Would you say yes?": "hai"
+   }
+  },
+  {
+   "hoi": "Xây xong có cộng lực chiến không?",
+   "dap": [
+    "Có, mỗi cấp nhích một ít",
+    "Each level adds a little"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, mỗi cấp nhích một ít": "chien_thuat",
+    "Each level adds a little": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you build at night?",
+   "dap": [
+    "Đặt việc dài trước khi ngủ",
+    "Long ones right before bed"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đặt việc dài trước khi ngủ": "chien_thuat",
+    "Long ones right before bed": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Xây lâu quá sốt ruột",
+   "dap": [
+    "Nhờ liên minh bấm cho lẹ",
+    "Ask for alliance help"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhờ liên minh bấm cho lẹ": "ho_tro",
+    "Ask for alliance help": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hammering sounds, sweet lullaby",
+   "dap": [
+    "Ru ngủ kiểu công trường",
+    "Construction site lullaby"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ru ngủ kiểu công trường": "hai",
+    "Construction site lullaby": "hai"
+   }
+  },
+  {
+   "hoi": "Công trình nào đẹp nhất nhà bạn?",
+   "dap": [
+    "Cái nào đang xây thì đẹp",
+    "The unfinished one has charm"
+   ],
+   "kieu_dap": {
+    "Cái nào đang xây thì đẹp": "hai",
+    "The unfinished one has charm": "hai"
+   }
+  },
+  {
+   "hoi": "Do you move buildings around?",
+   "dap": [
+    "Sắp lại khi mở đất mới",
+    "When new land opens"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Sắp lại khi mở đất mới": "chien_thuat",
+    "When new land opens": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My city planner is chaos",
+   "dap": [
+    "Quy hoạch kiểu tiện đâu đặt đó",
+    "Zoning laws do not exist"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Quy hoạch kiểu tiện đâu đặt đó": "hai",
+    "Zoning laws do not exist": "hai"
+   }
+  },
+  {
+   "hoi": "Xây nhầm chỗ rồi",
+   "dap": [
+    "Kệ, miễn chạy được là ổn",
+    "It works wherever it is"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Kệ, miễn chạy được là ổn": "ho_tro",
+    "It works wherever it is": "ho_tro"
+   }
+  }
+ ]
+}

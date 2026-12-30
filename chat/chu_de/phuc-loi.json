@@ -1,0 +1,222 @@
+{
+ "ten": "Phúc lợi và thư",
+ "tu_khoa": [
+  "phúc lợi",
+  "thư",
+  "mail"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Đăng nhập hẹn giờ là gì vậy?",
+   "dap": [
+    "Vào đúng khung giờ nhận rương",
+    "Log in on time, get a chest"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào đúng khung giờ nhận rương": "chien_thuat",
+    "Log in on time, get a chest": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "So many mails, so little time",
+   "dap": [
+    "Toàn thư báo mình bị trinh sát",
+    "Half of them are battle reports"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Toàn thư báo mình bị trinh sát": "hai",
+    "Half of them are battle reports": "hai"
+   }
+  },
+  {
+   "hoi": "Phúc lợi hôm nay có gì không?",
+   "dap": [
+    "Vài dòng nhận miễn phí đó bạn",
+    "A few free claims waiting"
+   ],
+   "kieu_dap": {
+    "Vài dòng nhận miễn phí đó bạn": "chien_thuat",
+    "A few free claims waiting": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I live for free chests",
+   "dap": [
+    "Rương miễn phí là lẽ sống",
+    "Don't forget the daily one"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rương miễn phí là lẽ sống": "hai",
+    "Don't forget the daily one": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Thư quà để lâu có mất không?",
+   "dap": [
+    "Nhận luôn cho chắc, đừng để dành",
+    "Claim it now to be safe"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhận luôn cho chắc, đừng để dành": "chien_thuat",
+    "Claim it now to be safe": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lúc nào cũng quên nhận quà",
+   "dap": [
+    "Vào game là nhận trước tiên nha",
+    "Make it your first tap"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vào game là nhận trước tiên nha": "ho_tro",
+    "Make it your first tap": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Red dot on mail, my heart jumps",
+   "dap": [
+    "Mở ra thì toàn báo cáo trận",
+    "Please be gifts, not reports"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mở ra thì toàn báo cáo trận": "hai",
+    "Please be gifts, not reports": "hai"
+   }
+  },
+  {
+   "hoi": "VIP cho được gì hằng ngày?",
+   "dap": [
+    "Có rương ngày, nhớ vào lấy",
+    "A daily chest, don't miss it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có rương ngày, nhớ vào lấy": "chien_thuat",
+    "A daily chest, don't miss it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Trung tâm phúc lợi có chấm đỏ kìa",
+   "dap": [
+    "Vào gom ngay thôi",
+    "Going in to collect"
+   ],
+   "kieu_dap": {
+    "Vào gom ngay thôi": "ho_tro",
+    "Going in to collect": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Which free gift do you love most?",
+   "dap": [
+    "Cái nào có phiếu tuyển tướng",
+    "Anything with recruit tickets"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nào có phiếu tuyển tướng": "chien_thuat",
+    "Anything with recruit tickets": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thirty mails, one gift",
+   "dap": [
+    "Hai mươi chín cái báo cáo",
+    "Twenty nine battle reports"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hai mươi chín cái báo cáo": "hai",
+    "Twenty nine battle reports": "hai"
+   }
+  },
+  {
+   "hoi": "Thư đầy quá đọc không xuể",
+   "dap": [
+    "Bấm đọc và nhận hết một lượt",
+    "Use claim all"
+   ],
+   "kieu_dap": {
+    "Bấm đọc và nhận hết một lượt": "ho_tro",
+    "Use claim all": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Login gift, love at first tap",
+   "dap": [
+    "Tình đầu của game thủ",
+    "My daily soulmate"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tình đầu của game thủ": "hai",
+    "My daily soulmate": "hai"
+   }
+  },
+  {
+   "hoi": "Quà đăng nhập bỏ ngày có mất?",
+   "dap": [
+    "Coi ghi chú của từng quà nha",
+    "Check each gift's notes"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi ghi chú của từng quà nha": "chien_thuat",
+    "Check each gift's notes": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you read system mail?",
+   "dap": [
+    "Liếc qua coi có quà không",
+    "Only to look for gifts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Liếc qua coi có quà không": "chien_thuat",
+    "Only to look for gifts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ mất rương hẹn giờ rồi",
+   "dap": [
+    "Khung giờ sau còn mà",
+    "Another window is coming"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Khung giờ sau còn mà": "ho_tro",
+    "Another window is coming": "ho_tro"
+   }
+  },
+  {
+   "hoi": "The mailman of war never rests",
+   "dap": [
+    "Đưa thư giữa mưa bom",
+    "Delivering through explosions"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đưa thư giữa mưa bom": "hai",
+    "Delivering through explosions": "hai"
+   }
+  },
+  {
+   "hoi": "Thư hôm nay có gì vui không?",
+   "dap": [
+    "Có thư kể mình bị đánh",
+    "A lovely letter about my losses"
+   ],
+   "kieu_dap": {
+    "Có thư kể mình bị đánh": "hai",
+    "A lovely letter about my losses": "hai"
+   }
+  }
+ ]
+}

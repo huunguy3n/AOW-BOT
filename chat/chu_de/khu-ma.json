@@ -1,0 +1,163 @@
+{
+ "ten": "Khu U Linh",
+ "tu_khoa": [
+  "u linh",
+  "ghost"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nhiệm vụ U Linh ai làm chưa?",
+   "dap": [
+    "Vào thử, coi chừng mất lính",
+    "Try it, losses can happen"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào thử, coi chừng mất lính": "chien_thuat",
+    "Try it, losses can happen": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ghosts in my war game?",
+   "dap": [
+    "Ma cũng đi đánh trận đó bạn",
+    "Even ghosts want rewards"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ma cũng đi đánh trận đó bạn": "hai",
+    "Even ghosts want rewards": "hai"
+   }
+  },
+  {
+   "hoi": "Are ghost fights risky?",
+   "dap": [
+    "Có mất lính thật, đi cẩn thận",
+    "Yes, some troops can die"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có mất lính thật, đi cẩn thận": "chien_thuat",
+    "Yes, some troops can die": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Sợ ma nên đi ban ngày",
+   "dap": [
+    "Ma trong game không ngủ đâu",
+    "These ghosts work all shifts"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ma trong game không ngủ đâu": "hai",
+    "These ghosts work all shifts": "hai"
+   }
+  },
+  {
+   "hoi": "Nên đem đội nào đi U Linh?",
+   "dap": [
+    "Đội mạnh, đủ quân cho chắc",
+    "A strong, full march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội mạnh, đủ quân cho chắc": "chien_thuat",
+    "A strong, full march": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vào đó mất quân xót quá",
+   "dap": [
+    "Luyện lại được, đừng buồn lâu",
+    "You can train them back"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Luyện lại được, đừng buồn lâu": "ho_tro",
+    "You can train them back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Boo! Did I scare your tanks?",
+   "dap": [
+    "Tank nhà mình chỉ sợ con lăn",
+    "My tanks only fear rollers"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tank nhà mình chỉ sợ con lăn": "hai",
+    "My tanks only fear rollers": "hai"
+   }
+  },
+  {
+   "hoi": "Quà U Linh có đáng không?",
+   "dap": [
+    "Cân với số lính mất rồi tính",
+    "Weigh it against your losses"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cân với số lính mất rồi tính": "chien_thuat",
+    "Weigh it against your losses": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "U Linh hôm nay ai đi cùng không?",
+   "dap": [
+    "Để mình ngó đội đã",
+    "Let me check my march"
+   ],
+   "kieu_dap": {
+    "Để mình ngó đội đã": "ho_tro",
+    "Let me check my march": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What do you fear in that place?",
+   "dap": [
+    "Mất lính, cái đó đau",
+    "Losing troops for good"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mất lính, cái đó đau": "chien_thuat",
+    "Losing troops for good": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My soldiers believe in ghosts now",
+   "dap": [
+    "Đi một chuyến là tin liền",
+    "One visit changed them"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi một chuyến là tin liền": "hai",
+    "One visit changed them": "hai"
+   }
+  },
+  {
+   "hoi": "Đi về quân vơi quá",
+   "dap": [
+    "Luyện bù mấy mẻ là ổn",
+    "A few batches fix it"
+   ],
+   "kieu_dap": {
+    "Luyện bù mấy mẻ là ổn": "ho_tro",
+    "A few batches fix it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Haunted barracks, great reviews",
+   "dap": [
+    "Doanh trại có ma, năm sao",
+    "Five stars, very spooky"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Doanh trại có ma, năm sao": "hai",
+    "Five stars, very spooky": "hai"
+   }
+  }
+ ]
+}

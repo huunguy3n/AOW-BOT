@@ -1,0 +1,211 @@
+{
+ "ten": "Ghé nhanh",
+ "tu_khoa": [
+  "tranh thủ",
+  "quick visit"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Tranh thủ ghé chút, làm gì lẹ nhất?",
+   "dap": [
+    "Nhận quà, gửi quân, bấm trợ giúp",
+    "Claim, march, help, done"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhận quà, gửi quân, bấm trợ giúp": "chien_thuat",
+    "Claim, march, help, done": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quick visit turned into an hour",
+   "dap": [
+    "Chấm đỏ giữ chân người ta đó",
+    "Red dots are sticky traps"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chấm đỏ giữ chân người ta đó": "hai",
+    "Red dots are sticky traps": "hai"
+   }
+  },
+  {
+   "hoi": "Can you play in five minutes?",
+   "dap": [
+    "Được, xếp đầy hàng chờ là xong",
+    "Sure, fill queues and leave"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Được, xếp đầy hàng chờ là xong": "chien_thuat",
+    "Sure, fill queues and leave": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vào định nhìn thôi mà nâng cả dãy",
+   "dap": [
+    "Tay nhanh hơn ý định",
+    "My thumbs had other plans"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tay nhanh hơn ý định": "hai",
+    "My thumbs had other plans": "hai"
+   }
+  },
+  {
+   "hoi": "Ít thời gian thì bỏ việc gì?",
+   "dap": [
+    "Bỏ đua hạng, giữ quà ngày",
+    "Skip rankings, keep dailies"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bỏ đua hạng, giữ quà ngày": "chien_thuat",
+    "Skip rankings, keep dailies": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bận quá, ghé chào rồi đi",
+   "dap": [
+    "Chào nha, quân ngoan cứ đi mỏ",
+    "Bye, may your queues be full"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chào nha, quân ngoan cứ đi mỏ": "ho_tro",
+    "Bye, may your queues be full": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Speedrun daily tasks, new record",
+   "dap": [
+    "Huy chương vàng môn bấm nút",
+    "Olympic level tapping"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Huy chương vàng môn bấm nút": "hai",
+    "Olympic level tapping": "hai"
+   }
+  },
+  {
+   "hoi": "Hàng chờ nào dễ bị quên nhất?",
+   "dap": [
+    "Nghiên cứu hay bị bỏ trống lắm",
+    "Research is easy to forget"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nghiên cứu hay bị bỏ trống lắm": "chien_thuat",
+    "Research is easy to forget": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ghé tí trong giờ nghỉ nè",
+   "dap": [
+    "Nhận quà lẹ rồi ăn cơm đi",
+    "Claim fast and go eat"
+   ],
+   "kieu_dap": {
+    "Nhận quà lẹ rồi ăn cơm đi": "ho_tro",
+    "Claim fast and go eat": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What is your two minute routine?",
+   "dap": [
+    "Thu, nhận, gửi, thoát",
+    "Collect, claim, march, exit"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thu, nhận, gửi, thoát": "chien_thuat",
+    "Collect, claim, march, exit": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lunch break, war break",
+   "dap": [
+    "Ăn một tay đánh một tay",
+    "One hand fork, one hand tank"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ăn một tay đánh một tay": "hai",
+    "One hand fork, one hand tank": "hai"
+   }
+  },
+  {
+   "hoi": "Hết giờ nghỉ mà chưa xong",
+   "dap": [
+    "Để tối làm tiếp, không sao",
+    "Finish it tonight"
+   ],
+   "kieu_dap": {
+    "Để tối làm tiếp, không sao": "ho_tro",
+    "Finish it tonight": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My boss thinks I am emailing",
+   "dap": [
+    "Email gửi cho phản quân",
+    "Very urgent rebel mail"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Email gửi cho phản quân": "hai",
+    "Very urgent rebel mail": "hai"
+   }
+  },
+  {
+   "hoi": "Ghé nhanh có nên đánh trận không?",
+   "dap": [
+    "Một trận ngắn thì được",
+    "One short stage is fine"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Một trận ngắn thì được": "chien_thuat",
+    "One short stage is fine": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you check chat first?",
+   "dap": [
+    "Đọc chat rồi mới bấm",
+    "Chat first, chores after"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đọc chat rồi mới bấm": "chien_thuat",
+    "Chat first, chores after": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chúc buổi chiều nhẹ nhàng nha",
+   "dap": [
+    "Bạn cũng vậy, lát gặp",
+    "You too, see you later"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bạn cũng vậy, lát gặp": "ho_tro",
+    "You too, see you later": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Productivity level: collecting loot",
+   "dap": [
+    "Năng suất nhất trong ngày",
+    "Peak efficiency"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Năng suất nhất trong ngày": "hai",
+    "Peak efficiency": "hai"
+   }
+  }
+ ]
+}

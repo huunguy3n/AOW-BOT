@@ -291,6 +291,10 @@ class Memory:
         except Exception:
             return default
 
+    def insts_with(self, key):
+        """Cac tai khoan co fact `key`."""
+        return [r[0] for r in self.query("SELECT inst FROM facts WHERE key=? AND value IS NOT NULL ORDER BY inst", (key,))]
+
     def facts(self, inst):
         out = {}
         for k, v, t in self.query("SELECT key, value, seen_at FROM facts WHERE inst=?", (inst,)):

@@ -1,0 +1,164 @@
+{
+ "ten": "Chờ đợi",
+ "tu_khoa": [
+  "chờ",
+  "timer",
+  "countdown"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Đếm ngược còn lâu quá trời",
+   "dap": [
+    "Nhìn nó là nó chạy chậm lại",
+    "Stop staring, it gets shy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhìn nó là nó chạy chậm lại": "hai",
+    "Stop staring, it gets shy": "hai"
+   }
+  },
+  {
+   "hoi": "Every timer ends when I'm asleep",
+   "dap": [
+    "Đúng giờ mình ngủ mới xong",
+    "Timers have perfect comedy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đúng giờ mình ngủ mới xong": "hai",
+    "Timers have perfect comedy": "hai"
+   }
+  },
+  {
+   "hoi": "How do you pass waiting time?",
+   "dap": [
+    "Đi đánh Tình báo cho đỡ chán",
+    "Run intel while you wait"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi đánh Tình báo cho đỡ chán": "chien_thuat",
+    "Run intel while you wait": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Còn một giây mà lag đứng hình",
+   "dap": [
+    "Một giây dài nhất đời mình",
+    "The longest second ever"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một giây dài nhất đời mình": "hai",
+    "The longest second ever": "hai"
+   }
+  },
+  {
+   "hoi": "Đặt việc dài lúc nào là hợp?",
+   "dap": [
+    "Trước khi ngủ, dậy là xong",
+    "Right before bed"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Trước khi ngủ, dậy là xong": "chien_thuat",
+    "Right before bed": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Sốt ruột muốn bấm hoàn thành ngay",
+   "dap": [
+    "Đừng, kim cương để dành",
+    "Patience is cheaper than gems"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đừng, kim cương để dành": "ho_tro",
+    "Patience is cheaper than gems": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Waiting simulator, war edition",
+   "dap": [
+    "Chờ đỉnh cao là kỹ năng đó",
+    "Elite waiting skills required"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chờ đỉnh cao là kỹ năng đó": "hai",
+    "Elite waiting skills required": "hai"
+   }
+  },
+  {
+   "hoi": "Khi nào nên nhờ trợ giúp?",
+   "dap": [
+    "Vừa bắt đầu là bấm liền",
+    "Ask right when it starts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vừa bắt đầu là bấm liền": "chien_thuat",
+    "Ask right when it starts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Còn bao lâu nữa mới xong?",
+   "dap": [
+    "Lâu đủ để già đi",
+    "Long enough to age"
+   ],
+   "kieu_dap": {
+    "Lâu đủ để già đi": "hai",
+    "Long enough to age": "hai"
+   }
+  },
+  {
+   "hoi": "What do you do with long timers?",
+   "dap": [
+    "Để đó, mai vào nhận",
+    "Leave it overnight"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để đó, mai vào nhận": "chien_thuat",
+    "Leave it overnight": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I watched a timer for fun",
+   "dap": [
+    "Giải trí cấp độ cao",
+    "Premium entertainment"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giải trí cấp độ cao": "hai",
+    "Premium entertainment": "hai"
+   }
+  },
+  {
+   "hoi": "Sắp xong mà máy hết pin",
+   "dap": [
+    "Cắm sạc, việc vẫn chạy trên đó",
+    "It keeps running anyway"
+   ],
+   "kieu_dap": {
+    "Cắm sạc, việc vẫn chạy trên đó": "ho_tro",
+    "It keeps running anyway": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Timer done, I forgot what for",
+   "dap": [
+    "Chờ lâu quá mất trí nhớ",
+    "Waited so long I forgot"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chờ lâu quá mất trí nhớ": "hai",
+    "Waited so long I forgot": "hai"
+   }
+  }
+ ]
+}

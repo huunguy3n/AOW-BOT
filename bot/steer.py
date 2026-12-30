@@ -856,7 +856,10 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
     try:
         # cho vao tran that su (KHONG BAO GIO dat ngon tay khi chua chac dang trong tran)
         img = None
+        abort = opts.get("abort") or (lambda: None)      # 28/12: phai nhuong may (them tai khoan) -> bo tran
         while time.time() - t0 < enter_wait:
+            if abort():
+                return "error"
             img, last = s.latest(last)
             if img is not None and in_battle_fn(vision, img):
                 break
@@ -881,6 +884,11 @@ def _run_battle(adb, serial, vision, timeout=150, debug_dir=None, is_battle=None
         if tele:
             tele.write("i,t,finger,squad_raw,squad_est,target,score,buff,buff_reach,nerf,enemy,danger,recenter,bolt\n")
         while time.time() - t0 < timeout:
+            if abort():
+                log.info("Bo tran dang lai: %s", abort())
+                drag.up()
+                result = "left"
+                break
             img, t_new = s.latest(last)
             if t_new <= last:      # P13d-2: khong co khung moi trong timeout -> luong anh dung hinh
                 stalls += 1

@@ -1,0 +1,220 @@
+{
+ "ten": "Thợ xây",
+ "tu_khoa": [
+  "tho xay",
+  "builder"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Thợ xây đang làm gì đó?",
+   "dap": [
+    "Đang xin nghỉ phép mà mình không cho",
+    "Working on the next HQ requirement"
+   ],
+   "kieu_dap": {
+    "Đang xin nghỉ phép mà mình không cho": "hai",
+    "Working on the next HQ requirement": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "How do you keep builders busy?",
+   "dap": [
+    "Canh giờ xong là xếp việc liền",
+    "Queue the next job as one ends"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Canh giờ xong là xếp việc liền": "chien_thuat",
+    "Queue the next job as one ends": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My builder deserves a raise",
+   "dap": [
+    "Trả bằng kim loại thì thợ chịu liền",
+    "Pay him in metal, you have none"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trả bằng kim loại thì thợ chịu liền": "hai",
+    "Pay him in metal, you have none": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Còn mấy phút nữa mới xây xong",
+   "dap": [
+    "Ít phút thì xài vật phẩm tăng tốc",
+    "Almost done, hang in there"
+   ],
+   "kieu_dap": {
+    "Ít phút thì xài vật phẩm tăng tốc": "chien_thuat",
+    "Almost done, hang in there": "ho_tro"
+   }
+  },
+  {
+   "hoi": "One builder, a hundred buildings",
+   "dap": [
+    "Một thợ mà ôm cả thành phố",
+    "That man never sleeps"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một thợ mà ôm cả thành phố": "hai",
+    "That man never sleeps": "hai"
+   }
+  },
+  {
+   "hoi": "Xây mãi mà chưa thấy mạnh lên",
+   "dap": [
+    "Mỗi cấp đều có ích, cứ đều tay",
+    "Every level counts, keep going"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Mỗi cấp đều có ích, cứ đều tay": "ho_tro",
+    "Every level counts, keep going": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Which building first, any advice?",
+   "dap": [
+    "Cái nào nhà chính đòi thì làm trước",
+    "Whatever your HQ asks for next"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái nào nhà chính đòi thì làm trước": "chien_thuat",
+    "Whatever your HQ asks for next": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tiếng búa cả đêm, ai ngủ được",
+   "dap": [
+    "Thợ nhà bạn gõ to nhất liên minh",
+    "Quiet building is not a thing"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thợ nhà bạn gõ to nhất liên minh": "ca_khia",
+    "Quiet building is not a thing": "hai"
+   }
+  },
+  {
+   "hoi": "Thợ xây bận hay rảnh đó?",
+   "dap": [
+    "Bận than mệt là chính",
+    "Busy complaining, mostly"
+   ],
+   "kieu_dap": {
+    "Bận than mệt là chính": "hai",
+    "Busy complaining, mostly": "hai"
+   }
+  },
+  {
+   "hoi": "What do you do when builders idle?",
+   "dap": [
+    "Xếp việc ngay, rảnh là lỗ",
+    "Queue something right away"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xếp việc ngay, rảnh là lỗ": "chien_thuat",
+    "Queue something right away": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My builder ghosted me",
+   "dap": [
+    "Chắc qua làm cho nhà giàu",
+    "He found a richer boss"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc qua làm cho nhà giàu": "hai",
+    "He found a richer boss": "hai"
+   }
+  },
+  {
+   "hoi": "Thợ thứ hai bao giờ mới có",
+   "dap": [
+    "Một thợ chăm là đủ xài rồi",
+    "One busy builder goes far"
+   ],
+   "kieu_dap": {
+    "Một thợ chăm là đủ xài rồi": "ho_tro",
+    "One busy builder goes far": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hire a builder, gain a diva",
+   "dap": [
+    "Thợ đòi tăng tốc mới chịu",
+    "He demands speedups"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thợ đòi tăng tốc mới chịu": "hai",
+    "He demands speedups": "hai"
+   }
+  },
+  {
+   "hoi": "Việc ngắn hay dài cho ban ngày?",
+   "dap": [
+    "Ban ngày việc ngắn, đêm việc dài",
+    "Short by day, long by night"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ban ngày việc ngắn, đêm việc dài": "chien_thuat",
+    "Short by day, long by night": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you speed up the last minutes?",
+   "dap": [
+    "Có đồ sẵn thì bấm luôn",
+    "With spare items, sure"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có đồ sẵn thì bấm luôn": "chien_thuat",
+    "With spare items, sure": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cứ quên giao việc cho thợ",
+   "dap": [
+    "Vào game ngó thợ đầu tiên",
+    "Check the builder first"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vào game ngó thợ đầu tiên": "ho_tro",
+    "Check the builder first": "ho_tro"
+   }
+  },
+  {
+   "hoi": "He built it, I take the credit",
+   "dap": [
+    "Chỉ huy giỏi là biết nhận công",
+    "True leadership, honestly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chỉ huy giỏi là biết nhận công": "hai",
+    "True leadership, honestly": "hai"
+   }
+  },
+  {
+   "hoi": "Thợ xây làm xong chưa đó?",
+   "dap": [
+    "Xong việc này, còn chục việc",
+    "One done, dozens waiting"
+   ],
+   "kieu_dap": {
+    "Xong việc này, còn chục việc": "hai",
+    "One done, dozens waiting": "hai"
+   }
+  }
+ ]
+}

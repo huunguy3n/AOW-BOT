@@ -1,0 +1,175 @@
+{
+ "ten": "Hên xui",
+ "tu_khoa": [
+  "hên",
+  "xui",
+  "lucky"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Hôm nay hên bất thường luôn á",
+   "dap": [
+    "Đi quay tướng liền cho nóng",
+    "Quick, spend your luck now"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi quay tướng liền cho nóng": "hai",
+    "Quick, spend your luck now": "hai"
+   }
+  },
+  {
+   "hoi": "My luck ran out yesterday",
+   "dap": [
+    "Đang hết hàng, mai nhập thêm",
+    "Restock expected tomorrow"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đang hết hàng, mai nhập thêm": "hai",
+    "Restock expected tomorrow": "hai"
+   }
+  },
+  {
+   "hoi": "Is there a lucky time to pull?",
+   "dap": [
+    "Không có đâu, ngẫu nhiên hết",
+    "No secret hour, it's random"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không có đâu, ngẫu nhiên hết": "chien_thuat",
+    "No secret hour, it's random": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Khen mình hên là xui liền",
+   "dap": [
+    "Vậy mình không khen nữa nha",
+    "Then I'll praise you loudly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vậy mình không khen nữa nha": "hai",
+    "Then I'll praise you loudly": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Three greens in a row, amazing",
+   "dap": [
+    "Xanh lá cũng là một tấm lòng",
+    "The universe said no"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xanh lá cũng là một tấm lòng": "hai",
+    "The universe said no": "hai"
+   }
+  },
+  {
+   "hoi": "Xui quá muốn nghỉ game",
+   "dap": [
+    "Nghỉ một lát rồi vào, hên lại",
+    "Take a break, luck returns"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nghỉ một lát rồi vào, hên lại": "ho_tro",
+    "Take a break, luck returns": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Can you farm luck somehow?",
+   "dap": [
+    "Farm phiếu thì được, hên thì không",
+    "Farm tickets, not luck"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Farm phiếu thì được, hên thì không": "chien_thuat",
+    "Farm tickets, not luck": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quay nhiều có chắc ra đồ xịn?",
+   "dap": [
+    "Nhiều thì cơ hội cao, không chắc",
+    "Better odds, no guarantee"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhiều thì cơ hội cao, không chắc": "chien_thuat",
+    "Better odds, no guarantee": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hôm nay hên hay xui bạn?",
+   "dap": [
+    "Xui có hệ thống",
+    "Organized bad luck"
+   ],
+   "kieu_dap": {
+    "Xui có hệ thống": "hai",
+    "Organized bad luck": "hai"
+   }
+  },
+  {
+   "hoi": "Do you have a lucky ritual?",
+   "dap": [
+    "Không, bấm đại cho lẹ",
+    "No ritual, just tap"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không, bấm đại cho lẹ": "chien_thuat",
+    "No ritual, just tap": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My luck asked for a break",
+   "dap": [
+    "Nó đi nghỉ mát chưa về",
+    "Still on holiday"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đi nghỉ mát chưa về": "hai",
+    "Still on holiday": "hai"
+   }
+  },
+  {
+   "hoi": "Được đồ xịn bất ngờ",
+   "dap": [
+    "Chúc mừng, hưởng đi bạn",
+    "Congrats, enjoy it"
+   ],
+   "kieu_dap": {
+    "Chúc mừng, hưởng đi bạn": "ho_tro",
+    "Congrats, enjoy it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Unlucky but consistent",
+   "dap": [
+    "Ổn định là trên hết",
+    "Reliability matters"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ổn định là trên hết": "hai",
+    "Reliability matters": "hai"
+   }
+  },
+  {
+   "hoi": "Ai cho xin vía quay tướng với",
+   "dap": [
+    "Gửi vía nè, quay đi bạn",
+    "Sending luck, go pull"
+   ],
+   "kieu_dap": {
+    "Gửi vía nè, quay đi bạn": "ho_tro",
+    "Sending luck, go pull": "ho_tro"
+   }
+  }
+ ]
+}

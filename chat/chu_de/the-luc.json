@@ -1,0 +1,176 @@
+{
+ "ten": "Thể lực",
+ "tu_khoa": [
+  "thể lực",
+  "stamina",
+  "energy"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Thể lực đầy rồi để làm gì giờ?",
+   "dap": [
+    "Đánh phản quân với Tình báo đi",
+    "Spend it on rebels or intel"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đánh phản quân với Tình báo đi": "chien_thuat",
+    "Spend it on rebels or intel": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Out of stamina again, so sad",
+   "dap": [
+    "Đi ngủ cho nó hồi giùm",
+    "Nap time until it refills"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi ngủ cho nó hồi giùm": "hai",
+    "Nap time until it refills": "hai"
+   }
+  },
+  {
+   "hoi": "Do you keep stamina potions?",
+   "dap": [
+    "Để dành lúc còn lượt tập kết",
+    "I save them for rally time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để dành lúc còn lượt tập kết": "chien_thuat",
+    "I save them for rally time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thể lực hồi chậm như rùa",
+   "dap": [
+    "Rùa còn chạy trước nó nữa",
+    "Turtles are faster, honestly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rùa còn chạy trước nó nữa": "hai",
+    "Turtles are faster, honestly": "hai"
+   }
+  },
+  {
+   "hoi": "Uống thuốc trước hay sau khi đánh?",
+   "dap": [
+    "Hết rồi hãy uống cho khỏi tràn",
+    "Drink when low, avoid overflow"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hết rồi hãy uống cho khỏi tràn": "chien_thuat",
+    "Drink when low, avoid overflow": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quên xài thể lực cả ngày, tiếc",
+   "dap": [
+    "Mai nhớ ghé sớm là được",
+    "Tomorrow is a fresh bar"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Mai nhớ ghé sớm là được": "ho_tro",
+    "Tomorrow is a fresh bar": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My stamina bar is always empty",
+   "dap": [
+    "Thanh đó rỗng như kho của mình",
+    "Empty bar, empty warehouse"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thanh đó rỗng như kho của mình": "hai",
+    "Empty bar, empty warehouse": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Bình thể lực lấy ở đâu?",
+   "dap": [
+    "Quà sự kiện với túi hay có",
+    "Events and rewards give them"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quà sự kiện với túi hay có": "chien_thuat",
+    "Events and rewards give them": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thể lực còn bao nhiêu đó bạn?",
+   "dap": [
+    "Còn đủ để thở dài",
+    "Enough for one sad sigh"
+   ],
+   "kieu_dap": {
+    "Còn đủ để thở dài": "hai",
+    "Enough for one sad sigh": "hai"
+   }
+  },
+  {
+   "hoi": "When is stamina worth a potion?",
+   "dap": [
+    "Khi đang có tập kết ngon",
+    "For a good rally"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khi đang có tập kết ngon": "chien_thuat",
+    "For a good rally": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I spent stamina like pocket money",
+   "dap": [
+    "Tiêu vèo cái hết",
+    "Gone in a blink"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tiêu vèo cái hết": "hai",
+    "Gone in a blink": "hai"
+   }
+  },
+  {
+   "hoi": "Đầy thể lực mà không có thời gian",
+   "dap": [
+    "Đánh vài trận nhanh cho đỡ phí",
+    "A few quick fights help"
+   ],
+   "kieu_dap": {
+    "Đánh vài trận nhanh cho đỡ phí": "ho_tro",
+    "A few quick fights help": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Energy low, ambition high",
+   "dap": [
+    "Sức yếu mà mơ lớn",
+    "Tired body, big dreams"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sức yếu mà mơ lớn": "hai",
+    "Tired body, big dreams": "hai"
+   }
+  },
+  {
+   "hoi": "What do you spend stamina on first?",
+   "dap": [
+    "Tập kết trước, rồi tới Tình báo",
+    "Rallies first, then intel"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tập kết trước, rồi tới Tình báo": "chien_thuat",
+    "Rallies first, then intel": "chien_thuat"
+   }
+  }
+ ]
+}

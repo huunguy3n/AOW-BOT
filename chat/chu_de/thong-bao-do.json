@@ -1,0 +1,163 @@
+{
+ "ten": "Thông báo",
+ "tu_khoa": [
+  "thông báo",
+  "notification"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Sao thông báo cứ nhảy liên tục vậy?",
+   "dap": [
+    "Game nhớ bạn đó mà",
+    "It misses you dearly"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Game nhớ bạn đó mà": "hai",
+    "It misses you dearly": "hai"
+   }
+  },
+  {
+   "hoi": "An alert at three in the morning",
+   "dap": [
+    "Giờ đó chỉ có báo bị đánh",
+    "Probably bad news, sorry"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giờ đó chỉ có báo bị đánh": "hai",
+    "Probably bad news, sorry": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Which alerts do you keep on?",
+   "dap": [
+    "Giữ cảnh báo bị tấn công thôi",
+    "Attack warnings only for me"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ cảnh báo bị tấn công thôi": "chien_thuat",
+    "Attack warnings only for me": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nghe tiếng báo là giật mình",
+   "dap": [
+    "Giật như nghe chuông cửa nợ",
+    "My soul left for a second"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giật như nghe chuông cửa nợ": "hai",
+    "My soul left for a second": "hai"
+   }
+  },
+  {
+   "hoi": "Is the radar icon serious?",
+   "dap": [
+    "Nghiêm trọng, vào coi liền đi",
+    "Very, check your base now"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nghiêm trọng, vào coi liền đi": "chien_thuat",
+    "Very, check your base now": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tắt thông báo xong bị đánh",
+   "dap": [
+    "Lần sau để khiên sẵn cho yên",
+    "A shield lets you sleep"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lần sau để khiên sẵn cho yên": "ho_tro",
+    "A shield lets you sleep": "ho_tro"
+   }
+  },
+  {
+   "hoi": "So many banners, no banners left",
+   "dap": [
+    "Chữ chạy che hết nút bấm",
+    "They always cover the button"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chữ chạy che hết nút bấm": "hai",
+    "They always cover the button": "hai"
+   }
+  },
+  {
+   "hoi": "Tin hệ thống đọc ở đâu?",
+   "dap": [
+    "Trong thư, có cả quà nữa",
+    "The mail box, gifts included"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Trong thư, có cả quà nữa": "chien_thuat",
+    "The mail box, gifts included": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Máy reo từ game nãy giờ",
+   "dap": [
+    "Vào coi có bị đánh không",
+    "Check for attacks first"
+   ],
+   "kieu_dap": {
+    "Vào coi có bị đánh không": "ho_tro",
+    "Check for attacks first": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do notifications help you?",
+   "dap": [
+    "Nhắc đúng lúc thì đỡ quên",
+    "They stop me forgetting"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhắc đúng lúc thì đỡ quên": "chien_thuat",
+    "They stop me forgetting": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My phone screams about rebels",
+   "dap": [
+    "Phản quân gọi điện đó",
+    "The rebels are calling"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phản quân gọi điện đó": "hai",
+    "The rebels are calling": "hai"
+   }
+  },
+  {
+   "hoi": "Toàn tin không quan trọng",
+   "dap": [
+    "Tắt bớt, giữ cảnh báo thôi",
+    "Keep only the important ones"
+   ],
+   "kieu_dap": {
+    "Tắt bớt, giữ cảnh báo thôi": "ho_tro",
+    "Keep only the important ones": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Ding, your metal is gone",
+   "dap": [
+    "Tiếng chuông đau lòng nhất",
+    "The saddest sound"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tiếng chuông đau lòng nhất": "hai",
+    "The saddest sound": "hai"
+   }
+  }
+ ]
+}

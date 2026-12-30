@@ -1,0 +1,164 @@
+{
+ "ten": "Người mới",
+ "tu_khoa": [
+  "người mới",
+  "newbie",
+  "welcome"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Chào thành viên mới nha mọi người",
+   "dap": [
+    "Vào nhà rồi cứ hỏi thoải mái",
+    "Welcome, ask anything"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vào nhà rồi cứ hỏi thoải mái": "ho_tro",
+    "Welcome, ask anything": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Just joined, what should I do first?",
+   "dap": [
+    "Bấm trợ giúp với quyên góp trước",
+    "Help others and donate daily"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bấm trợ giúp với quyên góp trước": "ho_tro",
+    "Help others and donate daily": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lính mới nên ưu tiên gì?",
+   "dap": [
+    "Nhà chính với đội quân đầu tiên",
+    "HQ and your first march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhà chính với đội quân đầu tiên": "chien_thuat",
+    "HQ and your first march": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Newbie here, I press every button",
+   "dap": [
+    "Cứ bấm, trừ nút đòi tiền",
+    "Press all but the paid ones"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cứ bấm, trừ nút đòi tiền": "hai",
+    "Press all but the paid ones": "hai"
+   }
+  },
+  {
+   "hoi": "How fast can a new player grow?",
+   "dap": [
+    "Chơi đều một tuần là khác hẳn",
+    "A steady week changes a lot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chơi đều một tuần là khác hẳn": "chien_thuat",
+    "A steady week changes a lot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình chơi dở lắm, đừng cười",
+   "dap": [
+    "Ai cũng từng vậy, cứ từ từ",
+    "We all started clueless"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ai cũng từng vậy, cứ từ từ": "ho_tro",
+    "We all started clueless": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Too many icons on my screen",
+   "dap": [
+    "Quen rồi lại chê ít",
+    "Soon you'll want even more"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Quen rồi lại chê ít": "hai",
+    "Soon you'll want even more": "hai"
+   }
+  },
+  {
+   "hoi": "Có cần online suốt không?",
+   "dap": [
+    "Không, ghé vài lần một ngày là đủ",
+    "A few visits a day is enough"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không, ghé vài lần một ngày là đủ": "chien_thuat",
+    "A few visits a day is enough": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hôm nay có người mới vào kìa",
+   "dap": [
+    "Chào bạn, vui vẻ nha",
+    "Welcome aboard, enjoy"
+   ],
+   "kieu_dap": {
+    "Chào bạn, vui vẻ nha": "ho_tro",
+    "Welcome aboard, enjoy": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Any starter advice from veterans?",
+   "dap": [
+    "Đừng tiêu kim cương lung tung",
+    "Do not waste gems"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đừng tiêu kim cương lung tung": "chien_thuat",
+    "Do not waste gems": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I am new, is crying allowed?",
+   "dap": [
+    "Được, có góc riêng luôn",
+    "We have a corner for that"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Được, có góc riêng luôn": "hai",
+    "We have a corner for that": "hai"
+   }
+  },
+  {
+   "hoi": "Mới vào chưa biết bấm gì",
+   "dap": [
+    "Theo mũi tên với nhiệm vụ",
+    "Follow arrows and quests"
+   ],
+   "kieu_dap": {
+    "Theo mũi tên với nhiệm vụ": "ho_tro",
+    "Follow arrows and quests": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Fresh recruit, zero clue",
+   "dap": [
+    "Vậy là giống tụi mình rồi",
+    "You fit right in"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vậy là giống tụi mình rồi": "hai",
+    "You fit right in": "hai"
+   }
+  }
+ ]
+}

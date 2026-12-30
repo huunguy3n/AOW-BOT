@@ -97,6 +97,11 @@ def is_setup(t):
     return bool(SETUP_RX.search(t or ""))
 
 
+def on_setup(ctx):
+    """Dang o man "Cai dat Quan doan"? 27/12 (#9, #11): OCR tieu de ra rong vi nen sang -> khop anh mau truoc."""
+    return bool(ctx.find("rebels/legion_title")) or is_setup(_title(ctx.shot()))
+
+
 def _tap_text(ctx, rx, why, wait=1.5):
     for b in buttons.with_text(ctx.shot(), rx):
         log.info("Tao doi: bam '%s' @%d,%d (%s)", b.text, b.x, b.y, why)
@@ -157,6 +162,23 @@ def legion_limit(tc, march_total):
 
 
 def run(ctx):
+    """Lap quan doan trong, tang cap tuong trong doi, roi them linh T3 vao cho trong (bot/modules/legions.py)."""
+    from bot.modules import legions
+    n = fill_empty(ctx)
+    n += legions.level_heroes(ctx)
+    n += legions.fill_t3(ctx)
+    ctx.ensure_city()
+    return n
+
+
+def empty_slots(img, limit, done=()):
+    """O "+" cua cac the duoc phep lap: chi `limit` quan doan dau (chu du an 27/12: nha chinh < 19 chi co 2 quan doan,
+    6 tuong - lap doi thu 3 chi chia mong tuong)."""
+    return [p for p in green_plus(img, CARD_SLOTS_ROI)
+            if (p[1] - CARD_Y0) // CARD_STEP < limit and (p[1] - CARD_Y0) // CARD_STEP not in done]
+
+
+def fill_empty(ctx):
     """Mo "Tao doi" -> moi quan doan con o "+" (chua len tran) -> Cai dat Quan doan. -> so o da lap."""
     tc = ctx.cfg.get("teams", {})
     m = getattr(ctx, "mem", None)
@@ -172,15 +194,15 @@ def run(ctx):
         return 0
     build.inv_capture(ctx, "teams_list")
     total, done = 0, set()
-    for _ in range(legion_limit(tc, ctx._known_march_total() if hasattr(ctx, "_known_march_total") else None)):
-        img = ctx.shot()
-        plus = [p for p in green_plus(img, CARD_SLOTS_ROI) if (p[1] - CARD_Y0) // CARD_STEP not in done]
+    limit = legion_limit(tc, ctx._known_march_total() if hasattr(ctx, "_known_march_total") else None)
+    for _ in range(limit):
+        plus = empty_slots(ctx.shot(), limit, done)
         if not plus:
             break
         p = plus[0]
         done.add((p[1] - CARD_Y0) // CARD_STEP)
         ctx.tap(*p, wait=2.0)
-        if not is_setup(_title(ctx.shot())):
+        if not on_setup(ctx):
             log.info("Tao doi: cham o @%d,%d khong ra man Cai dat Quan doan", *p)
             build.inv_capture(ctx, "teams_card_unknown")
             ctx.back_out(1)

@@ -1,0 +1,134 @@
+{
+ "_huong_dan": "Quan hệ một chiều: tài khoản 'tu' nhìn 'toi'. loai: trọng số nhân vào kiểu câu; do_manh 0..1. Chỉ có tác dụng khi cùng liên minh.",
+ "loai": {
+  "ban_than": {
+   "ho_tro": 2,
+   "hai": 1.5
+  },
+  "ky_phung": {
+   "canh_tranh": 3,
+   "ca_khia": 3
+  },
+  "thay_tro": {
+   "chien_thuat": 3,
+   "ho_tro": 2,
+   "ca_khia": 0
+  },
+  "dong_doi": {
+   "ho_tro": 1.5,
+   "chien_thuat": 1.5
+  },
+  "ca_khia_quen": {
+   "ca_khia": 5,
+   "hai": 2
+  },
+  "ho_tro": {
+   "ho_tro": 3,
+   "ca_khia": 0
+  }
+ },
+ "cap": [
+  {
+   "tu": 3,
+   "toi": 0,
+   "loai": "ca_khia_quen",
+   "do_manh": 0.8
+  },
+  {
+   "tu": 0,
+   "toi": 3,
+   "loai": "ban_than",
+   "do_manh": 0.6
+  },
+  {
+   "tu": 3,
+   "toi": 4,
+   "loai": "ky_phung",
+   "do_manh": 0.5
+  },
+  {
+   "tu": 4,
+   "toi": 3,
+   "loai": "ky_phung",
+   "do_manh": 0.5
+  },
+  {
+   "tu": 0,
+   "toi": 9,
+   "loai": "thay_tro",
+   "do_manh": 0.7
+  },
+  {
+   "tu": 7,
+   "toi": 9,
+   "loai": "thay_tro",
+   "do_manh": 0.6
+  },
+  {
+   "tu": 8,
+   "toi": 2,
+   "loai": "ho_tro",
+   "do_manh": 0.8
+  },
+  {
+   "tu": 2,
+   "toi": 5,
+   "loai": "ban_than",
+   "do_manh": 0.8
+  },
+  {
+   "tu": 5,
+   "toi": 2,
+   "loai": "ban_than",
+   "do_manh": 0.8
+  },
+  {
+   "tu": 7,
+   "toi": 4,
+   "loai": "dong_doi",
+   "do_manh": 0.7
+  },
+  {
+   "tu": 6,
+   "toi": 10,
+   "loai": "ban_than",
+   "do_manh": 0.6
+  },
+  {
+   "tu": 10,
+   "toi": 6,
+   "loai": "ban_than",
+   "do_manh": 0.6
+  },
+  {
+   "tu": 16,
+   "toi": 14,
+   "loai": "ca_khia_quen",
+   "do_manh": 0.9
+  },
+  {
+   "tu": 14,
+   "toi": 16,
+   "loai": "ky_phung",
+   "do_manh": 0.8
+  },
+  {
+   "tu": 11,
+   "toi": 12,
+   "loai": "ho_tro",
+   "do_manh": 0.8
+  },
+  {
+   "tu": 15,
+   "toi": 16,
+   "loai": "ban_than",
+   "do_manh": 0.5
+  },
+  {
+   "tu": 13,
+   "toi": 14,
+   "loai": "dong_doi",
+   "do_manh": 0.6
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+ "ten": "Meme chiến trường",
+ "tu_khoa": [
+  "meme",
+  "mission failed",
+  "bug"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Mission failed successfully",
+   "dap": [
+    "Thua mà vẫn nhận được quà, chịu",
+    "The best kind of failure"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thua mà vẫn nhận được quà, chịu": "hai",
+    "The best kind of failure": "hai"
+   }
+  },
+  {
+   "hoi": "It's not a bug, it's a feature",
+   "dap": [
+    "Tính năng lăn gai đè lính đó",
+    "A very spiky feature"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tính năng lăn gai đè lính đó": "hai",
+    "A very spiky feature": "hai"
+   }
+  },
+  {
+   "hoi": "One does not simply skip rollers",
+   "dap": [
+    "Con lăn đâu cho ai đi thẳng",
+    "Those spikes have a plan"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Con lăn đâu cho ai đi thẳng": "hai",
+    "Those spikes have a plan": "hai"
+   }
+  },
+  {
+   "hoi": "Trận này tin mình đi, thắng chắc",
+   "dap": [
+    "Lần trước bạn cũng nói y vậy",
+    "Famous last words"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lần trước bạn cũng nói y vậy": "ca_khia",
+    "Famous last words": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh thử một trận cho vui",
+   "dap": [
+    "Vui xong thì bệnh viện đông",
+    "Fun for everyone but the medic"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vui xong thì bệnh viện đông": "hai",
+    "Fun for everyone but the medic": "hai"
+   }
+  },
+  {
+   "hoi": "Plan A failed, what now?",
+   "dap": [
+    "Kế hoạch B là đi mỏ",
+    "Plan B is always gathering"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kế hoạch B là đi mỏ": "hai",
+    "Plan B is always gathering": "hai"
+   }
+  },
+  {
+   "hoi": "Lính mình anh dũng chạy lên trước",
+   "dap": [
+    "Chạy lên rồi nằm xuống hết",
+    "Brave, briefly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chạy lên rồi nằm xuống hết": "ca_khia",
+    "Brave, briefly": "hai"
+   }
+  },
+  {
+   "hoi": "Calm before the storm here",
+   "dap": [
+    "Bão là lúc thợ hết việc",
+    "The storm is an empty warehouse"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bão là lúc thợ hết việc": "hai",
+    "The storm is an empty warehouse": "hai"
+   }
+  },
+  {
+   "hoi": "Hôm nay có pha nào hài không?",
+   "dap": [
+    "Lái quân tông đúng cái gai duy nhất",
+    "Hit the only spike on screen"
+   ],
+   "kieu_dap": {
+    "Lái quân tông đúng cái gai duy nhất": "hai",
+    "Hit the only spike on screen": "hai"
+   }
+  },
+  {
+   "hoi": "What's your worst game moment?",
+   "dap": [
+    "Quên khiên đúng đêm đó",
+    "Forgot my shield that night"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quên khiên đúng đêm đó": "chien_thuat",
+    "Forgot my shield that night": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Task failed, spectacularly",
+   "dap": [
+    "Thất bại có đầu tư",
+    "Failure with production value"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thất bại có đầu tư": "hai",
+    "Failure with production value": "hai"
+   }
+  },
+  {
+   "hoi": "Bấm nhầm nút, đứng hình",
+   "dap": [
+    "Ai cũng từng, cười cái rồi thôi",
+    "Happens to all of us"
+   ],
+   "kieu_dap": {
+    "Ai cũng từng, cười cái rồi thôi": "ho_tro",
+    "Happens to all of us": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Loading tip: don't lose",
+   "dap": [
+    "Cảm ơn mẹo quá hữu ích",
+    "Groundbreaking advice"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cảm ơn mẹo quá hữu ích": "hai",
+    "Groundbreaking advice": "hai"
+   }
+  },
+  {
+   "hoi": "Lính có biết mình bị lái dở không?",
+   "dap": [
+    "Biết mà không dám nói",
+    "They know, they just won't say"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Biết mà không dám nói": "hai",
+    "They know, they just won't say": "hai"
+   }
+  },
+  {
+   "hoi": "Who needs strategy anyway",
+   "dap": [
+    "Có niềm tin là đủ",
+    "Vibes are the strategy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Có niềm tin là đủ": "hai",
+    "Vibes are the strategy": "hai"
+   }
+  },
+  {
+   "hoi": "Ngày gì mà xui từ sáng",
+   "dap": [
+    "Đăng xuất một lát rồi vào lại",
+    "Take five and come back"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đăng xuất một lát rồi vào lại": "ho_tro",
+    "Take five and come back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "The dramatic music did nothing",
+   "dap": [
+    "Nhạc hay mà vẫn thua",
+    "Great soundtrack, still lost"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhạc hay mà vẫn thua": "hai",
+    "Great soundtrack, still lost": "hai"
+   }
+  }
+ ]
+}

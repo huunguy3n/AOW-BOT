@@ -1,0 +1,164 @@
+{
+ "ten": "Giờ sự kiện",
+ "tu_khoa": [
+  "giờ",
+  "reset",
+  "utc"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Sự kiện ngày reset lúc mấy giờ?",
+   "dap": [
+    "Theo giờ game, coi đồng hồ sự kiện",
+    "Check the event countdown"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo giờ game, coi đồng hồ sự kiện": "chien_thuat",
+    "Check the event countdown": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Server time confuses me daily",
+   "dap": [
+    "Tính tới tính lui trễ luôn",
+    "By the time I do math, it's over"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tính tới tính lui trễ luôn": "hai",
+    "By the time I do math, it's over": "hai"
+   }
+  },
+  {
+   "hoi": "Do you plan around the reset?",
+   "dap": [
+    "Để dành việc nhận quà qua ngày",
+    "I save claims for after reset"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để dành việc nhận quà qua ngày": "chien_thuat",
+    "I save claims for after reset": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Canh giờ cả buổi rồi ngủ quên",
+   "dap": [
+    "Truyền thống lâu đời của chỉ huy",
+    "A classic commander move"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Truyền thống lâu đời của chỉ huy": "hai",
+    "A classic commander move": "hai"
+   }
+  },
+  {
+   "hoi": "Đổi giờ game ra giờ mình sao?",
+   "dap": [
+    "Game dùng UTC, Việt Nam cộng 7",
+    "Game runs on UTC, adjust yours"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Game dùng UTC, Việt Nam cộng 7": "chien_thuat",
+    "Game runs on UTC, adjust yours": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ mất khung giờ quà rồi",
+   "dap": [
+    "Khung sau nhớ canh là được",
+    "Catch the next window"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Khung sau nhớ canh là được": "ho_tro",
+    "Catch the next window": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My sleep schedule follows the game",
+   "dap": [
+    "Game là đồng hồ sinh học mới",
+    "New body clock unlocked"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Game là đồng hồ sinh học mới": "hai",
+    "New body clock unlocked": "hai"
+   }
+  },
+  {
+   "hoi": "Nên vào game khung nào trong ngày?",
+   "dap": [
+    "Khung quà hẹn giờ là tiện nhất",
+    "Timed gift windows work well"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khung quà hẹn giờ là tiện nhất": "chien_thuat",
+    "Timed gift windows work well": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Còn mấy tiếng nữa reset vậy?",
+   "dap": [
+    "Coi đồng hồ trong sự kiện nha",
+    "The event timer shows it"
+   ],
+   "kieu_dap": {
+    "Coi đồng hồ trong sự kiện nha": "ho_tro",
+    "The event timer shows it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you log in right after reset?",
+   "dap": [
+    "Vào sớm cho đỡ quên",
+    "Early, before I forget"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào sớm cho đỡ quên": "chien_thuat",
+    "Early, before I forget": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Time zones are my real enemy",
+   "dap": [
+    "Địch múi giờ khó đánh nhất",
+    "Undefeated time zone boss"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Địch múi giờ khó đánh nhất": "hai",
+    "Undefeated time zone boss": "hai"
+   }
+  },
+  {
+   "hoi": "Tính giờ sai nên lỡ hết",
+   "dap": [
+    "Lần sau nhìn đếm ngược cho chắc",
+    "Trust the countdown next time"
+   ],
+   "kieu_dap": {
+    "Lần sau nhìn đếm ngược cho chắc": "ho_tro",
+    "Trust the countdown next time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Midnight reset, morning regret",
+   "dap": [
+    "Thức khuya đón reset chi vậy",
+    "Sleep before you regret it"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thức khuya đón reset chi vậy": "hai",
+    "Sleep before you regret it": "hai"
+   }
+  }
+ ]
+}

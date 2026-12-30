@@ -1,0 +1,164 @@
+{
+ "ten": "Vị trí tướng",
+ "tu_khoa": [
+  "đội hình",
+  "lineup",
+  "formation"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Tướng nào đứng trước thì hợp?",
+   "dap": [
+    "Người chịu đòn giỏi đứng đầu",
+    "Your toughest one leads"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Người chịu đòn giỏi đứng đầu": "chien_thuat",
+    "Your toughest one leads": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My lineup is pure chaos",
+   "dap": [
+    "Loạn mà thắng thì gọi là chiến thuật",
+    "If it wins, call it art"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Loạn mà thắng thì gọi là chiến thuật": "hai",
+    "If it wins, call it art": "hai"
+   }
+  },
+  {
+   "hoi": "Does hero order matter much?",
+   "dap": [
+    "Có, đổi chỗ thử là thấy khác",
+    "Yes, try swapping and compare"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, đổi chỗ thử là thấy khác": "chien_thuat",
+    "Yes, try swapping and compare": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Xếp đội xong ngắm mãi không chán",
+   "dap": [
+    "Ngắm đã rồi nhớ đem đi đánh",
+    "Now actually use it"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngắm đã rồi nhớ đem đi đánh": "hai",
+    "Now actually use it": "hai"
+   }
+  },
+  {
+   "hoi": "Recommended lineup, trust it?",
+   "dap": [
+    "Ổn cho nhanh, rảnh thì tự chỉnh",
+    "Fine for speed, tune it later"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ổn cho nhanh, rảnh thì tự chỉnh": "chien_thuat",
+    "Fine for speed, tune it later": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Không biết xếp sao cho đúng",
+   "dap": [
+    "Thử vài kiểu rồi xem báo cáo",
+    "Experiment and read reports"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Thử vài kiểu rồi xem báo cáo": "ho_tro",
+    "Experiment and read reports": "ho_tro"
+   }
+  },
+  {
+   "hoi": "The button picked my worst hero",
+   "dap": [
+    "Nút đó có gu riêng đó bạn",
+    "The button knows something"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nút đó có gu riêng đó bạn": "hai",
+    "The button knows something": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Đội nhì nên để tướng gì?",
+   "dap": [
+    "Tướng khá, để đội nhất xịn nhất",
+    "Good ones, best go first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tướng khá, để đội nhất xịn nhất": "chien_thuat",
+    "Good ones, best go first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội hình bạn ai đứng đầu?",
+   "dap": [
+    "Người lì đòn nhất",
+    "The most stubborn one"
+   ],
+   "kieu_dap": {
+    "Người lì đòn nhất": "hai",
+    "The most stubborn one": "hai"
+   }
+  },
+  {
+   "hoi": "Do you change order per enemy?",
+   "dap": [
+    "Gặp đội lạ thì đổi thử",
+    "I adjust for tough ones"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gặp đội lạ thì đổi thử": "chien_thuat",
+    "I adjust for tough ones": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My back row never fights",
+   "dap": [
+    "Đứng sau hóng chuyện thôi",
+    "Just watching the show"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đứng sau hóng chuyện thôi": "hai",
+    "Just watching the show": "hai"
+   }
+  },
+  {
+   "hoi": "Xếp kiểu nào cũng thua",
+   "dap": [
+    "Thiếu lực thì nâng trước đã",
+    "Power up before reshuffling"
+   ],
+   "kieu_dap": {
+    "Thiếu lực thì nâng trước đã": "ho_tro",
+    "Power up before reshuffling": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lineup by alphabet, why not",
+   "dap": [
+    "Chiến thuật bảng chữ cái",
+    "Alphabetical warfare"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chiến thuật bảng chữ cái": "hai",
+    "Alphabetical warfare": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "ten": "Mảnh tướng",
+ "tu_khoa": [
+  "manh tuong",
+  "shard"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Gom mảnh tướng bao giờ cho đủ?",
+   "dap": [
+    "Mỗi ngày vài mảnh, lâu mà chắc",
+    "A few a day, it adds up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mỗi ngày vài mảnh, lâu mà chắc": "chien_thuat",
+    "A few a day, it adds up": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Which hero gets my shards?",
+   "dap": [
+    "Tướng đội chính trước đã",
+    "Feed your main march first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tướng đội chính trước đã": "chien_thuat",
+    "Feed your main march first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Còn thiếu đúng một mảnh, tức ghê",
+   "dap": [
+    "Mảnh cuối bao giờ cũng trốn kỹ",
+    "The last shard always hides"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mảnh cuối bao giờ cũng trốn kỹ": "hai",
+    "The last shard always hides": "hai"
+   }
+  },
+  {
+   "hoi": "Shard collecting is a lifestyle",
+   "dap": [
+    "Đời mình ghép từ từng mảnh",
+    "Patience is the real hero"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đời mình ghép từ từng mảnh": "hai",
+    "Patience is the real hero": "hai"
+   }
+  },
+  {
+   "hoi": "Tăng sao được chưa đó?",
+   "dap": [
+    "Chưa đủ mảnh, chấm đỏ chưa hiện",
+    "Not yet, still short on shards"
+   ],
+   "kieu_dap": {
+    "Chưa đủ mảnh, chấm đỏ chưa hiện": "chien_thuat",
+    "Not yet, still short on shards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Spread shards or focus one?",
+   "dap": [
+    "Dồn một người cho lên sao sớm",
+    "Focus, one strong beats many weak"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dồn một người cho lên sao sớm": "chien_thuat",
+    "Focus, one strong beats many weak": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lâu quá mà chưa lên nổi sao",
+   "dap": [
+    "Kiên nhẫn chút, sắp tới rồi đó",
+    "You're closer than you think"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Kiên nhẫn chút, sắp tới rồi đó": "ho_tro",
+    "You're closer than you think": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Finally enough shards today",
+   "dap": [
+    "Chúc mừng, đãi cả nhà đi nào",
+    "Nice, that's worth the wait"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chúc mừng, đãi cả nhà đi nào": "ho_tro",
+    "Nice, that's worth the wait": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Mảnh tướng gom tới đâu rồi?",
+   "dap": [
+    "Được nửa cái đầu thôi",
+    "Just half his head so far"
+   ],
+   "kieu_dap": {
+    "Được nửa cái đầu thôi": "hai",
+    "Just half his head so far": "hai"
+   }
+  },
+  {
+   "hoi": "Do events give shards?",
+   "dap": [
+    "Nhiều sự kiện có, nhớ ngó",
+    "Many do, keep an eye out"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhiều sự kiện có, nhớ ngó": "chien_thuat",
+    "Many do, keep an eye out": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My hero is still in pieces",
+   "dap": [
+    "Lắp ráp chưa xong đó mà",
+    "Assembly still required"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lắp ráp chưa xong đó mà": "hai",
+    "Assembly still required": "hai"
+   }
+  },
+  {
+   "hoi": "Thiếu mảnh lên sao hoài",
+   "dap": [
+    "Để ý quà hoạt động là có",
+    "Activity rewards help a lot"
+   ],
+   "kieu_dap": {
+    "Để ý quà hoạt động là có": "ho_tro",
+    "Activity rewards help a lot": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Shard by shard, we rise",
+   "dap": [
+    "Lên chậm mà chắc như ốc sên",
+    "Snail speed, snail pride"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lên chậm mà chắc như ốc sên": "hai",
+    "Snail speed, snail pride": "hai"
+   }
+  },
+  {
+   "hoi": "Mảnh dư có làm gì được không?",
+   "dap": [
+    "Giữ đó, sau này có lúc cần",
+    "Keep them for later"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ đó, sau này có lúc cần": "chien_thuat",
+    "Keep them for later": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Which star do you aim for?",
+   "dap": [
+    "Thêm một sao trước cái đã",
+    "Just one more star first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thêm một sao trước cái đã": "chien_thuat",
+    "Just one more star first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Gom cả tháng chưa đủ",
+   "dap": [
+    "Sắp rồi, đừng bỏ",
+    "Almost there, keep going"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Sắp rồi, đừng bỏ": "ho_tro",
+    "Almost there, keep going": "ho_tro"
+   }
+  },
+  {
+   "hoi": "A shard a day keeps sadness away",
+   "dap": [
+    "Bác sĩ khuyên dùng đó",
+    "Doctor approved"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bác sĩ khuyên dùng đó": "hai",
+    "Doctor approved": "hai"
+   }
+  }
+ ]
+}

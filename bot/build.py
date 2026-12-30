@@ -10,6 +10,7 @@ P13m t108u: nang nha chinh 7 -> 8 hien bang "het giai doan tan thu" -> bot/novic
 "Tang cap" (nut co dong ho) tiep - khong bao gio "Tang cap ngay".
 """
 import os, re, time, logging
+from aowbot.domain.blockers import normalize
 from bot import hqlevel, novice_popup, ocr, resources
 
 log = logging.getLogger("aow")
@@ -119,9 +120,22 @@ def builder_state(ctx, img=None):
     return dom.idle_count(b[0], min(max_builders(ctx, b[1]), b[1])), b
 
 
+TITLE_ROI = (90, 94, 360, 50)           # ten cong trinh tren man nang cap
+
+
+def is_war_hall(title):
+    """(ham thuan) "Sanh chien tranh" (OCR chiu meo)."""
+    return bool(re.search(r"s\w{1,2}nh\s*ch\w{1,3}n\s*tr", title or ""))
+
+
 def note_started(ctx):
     """Dem cong trinh da bat dau trong luot ghe (runner: lan thu xay co tien trien khong) -> 'started'."""
     ctx.builds_started = getattr(ctx, "builds_started", 0) + 1
+    m = getattr(ctx, "mem", None)
+    if m and is_war_hall(getattr(ctx, "last_title", "")):      # chu du an 27/12: xong -> gioi han quan tang (legions.due)
+        done = time.time() + (getattr(ctx, "last_build_s", None) or 0)
+        m.set_fact(ctx.dev.idx, "war_hall_done", done)
+        log.info("Sanh chien tranh: xong thi them linh T3 vao cac quan doan")
     return "started"
 
 
@@ -677,6 +691,7 @@ def upgrade_here(ctx, depth=0, max_depth=4, late=False):
         return "blocked"
     up = ctx.v.find(img, "build/btn_upgrade")
     ctx.last_build_s = read_build_time(img, up) if up else None
+    ctx.last_title = normalize(ocr.text(img, TITLE_ROI, vi=True) or "") if up else ""
     free = free_instant_button(img, up) if up and not novice else None   # sau bang tan thu: chi "Tang cap"
     if free:
         log.info("Tang cap ngay MIEN PHI (0 kim cuong) - bam")

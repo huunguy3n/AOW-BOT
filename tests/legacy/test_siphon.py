@@ -338,7 +338,7 @@ def test_near_and_clamp_pan():
 
 def _run_ctx(st):
     return types.SimpleNamespace(mem=Mem(), store=st, dev=types.SimpleNamespace(idx=2),
-                                 cfg={"siphon": {"use_bag": False}}, ensure_city=lambda: None,
+                                 cfg={"siphon": {"use_bag": False, "spend_gems": False}}, ensure_city=lambda: None,
                                  march_full=lambda: False)
 
 

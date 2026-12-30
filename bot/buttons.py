@@ -20,10 +20,14 @@ from bot import ocr
 CLAIM, GO = "claim", "go"
 HUE_SPLIT = 92.5                 # < : xanh ngoc (Nhan); >= : xanh duong (Den)
 DANGER = re.compile(r"\b(mua|nap|mo khoa|dung thu|thanh toan|vnd|usd|tang toc|ngay)\b|\$|\d+[.,]\d+\s*(d|vnd)")
-SAFE_NGAY = re.compile(r"\bnhan ngay\b")
+SAFE_NGAY = re.compile(r"\b(nhan|hang) ngay\b")
 # chu nut NHAN (OCR 'eng' mat dau: 'nhan', 'nhen', 'nhan toan bo'). KHONG nhan theo mau mot minh: cung mau xanh ngoc con
 # co 'Chieu mo', 'Dong', 'Bat dau lai' va nut MUA bang kim cuong ('@ 1000') - khao sat 350 anh that 2026-11-21
 CLAIM_TXT = re.compile(r"\bnh\w{1,2}n\b|\bmi\w{1,2}n ph\w{1,2}\b")   # + "Mien phi" (chu du an 2026-11-22: co chu Mien phi thi nhan)
+
+
+# 29/12: "Xac nhan" (dong y mua / dat lai...) va "Nhan cang nhieu" (mo cho mua tai nguyen) co chu 'nhan' ma KHONG phai nhan qua
+NOT_CLAIM = re.compile(r"\bxac\s*nh\w*|\bnh\w{1,2}n cang\b|\bcang nh\w+u\b")
 
 
 @dataclass(frozen=True)
@@ -91,7 +95,15 @@ def is_danger(text):
 
 def is_claim_text(text):
     t = _norm(text)
-    return bool(CLAIM_TXT.search(t)) and not is_danger(t)
+    return bool(CLAIM_TXT.search(t)) and not NOT_CLAIM.search(t) and not is_danger(t)
+
+
+def read_both(img, b):
+    """Doc bang ca hai goi chu (29/12: goi 'eng' doc "Den" thanh 'pen', "Dung" thanh 'nrhngo'; goi tieng Viet dung). Ghep lai de
+    kiem tra tra phi xet ca hai."""
+    a = read_text(img, b)
+    v = _norm(ocr.text(img, (b.x - b.w // 2 + 4, b.y - b.h // 2 + 3, b.w - 8, b.h - 6), psm=6 if b.h >= TWO_LINE_H else 7, vi=True))
+    return a if not v or v in a else f"{a} {v}".strip()
 
 
 def claims(img, roi=None):
@@ -100,7 +112,7 @@ def claims(img, roi=None):
     for b in find(img, roi):
         if b.kind != CLAIM:
             continue
-        t = read_text(img, b)
+        t = read_both(img, b)
         if is_claim_text(t):
             out.append(Button(b.x, b.y, b.w, b.h, b.kind, b.hue, t))
     return out

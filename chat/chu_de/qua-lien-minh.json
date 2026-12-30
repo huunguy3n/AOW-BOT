@@ -1,0 +1,143 @@
+{
+ "ten": "Quà liên minh",
+ "hoi_dap": [
+  {
+   "hoi": "got your alliance gifts?",
+   "dap": [
+    "Yes, thanks everyone",
+    "Not yet, thanks for the reminder",
+    "Nhớ nhận sớm kẻo hết hạn nha"
+   ]
+  },
+  {
+   "hoi": "Tranh Đoạt Cứ Điểm nhận lợi nhuận chưa?",
+   "dap": [
+    "Để mình vào xem",
+    "Nhận rồi, vào tab đó là thấy",
+    "Let me go and claim it"
+   ]
+  },
+  {
+   "hoi": "quà liên minh nằm tab nào vậy?",
+   "dap": [
+    "Có hai tab, xem cả hai nha",
+    "Quà đặc biệt với quà thường đó",
+    "Two tabs, check both of them"
+   ]
+  },
+  {
+   "hoi": "nhận quà liên minh chưa?",
+   "dap": [
+    "Nhận rồi, cảm ơn cả nhà",
+    "Chưa, để mình vào nhận",
+    "Not yet, going to grab them now"
+   ]
+  },
+  {
+   "hoi": "Quà liên minh đầy rồi kìa cả nhà",
+   "dap": [
+    "Vào nhận ngay cho nóng",
+    "Going to open them now"
+   ],
+   "kieu_dap": {
+    "Vào nhận ngay cho nóng": "ho_tro",
+    "Going to open them now": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Who sends the most gifts?",
+   "dap": [
+    "Ai đánh tập kết nhiều thì có",
+    "The rally lovers usually"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ai đánh tập kết nhiều thì có": "chien_thuat",
+    "The rally lovers usually": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "A gift pile taller than my HQ",
+   "dap": [
+    "Mở tới sáng mai chưa hết",
+    "Unwrapping until tomorrow"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mở tới sáng mai chưa hết": "hai",
+    "Unwrapping until tomorrow": "hai"
+   }
+  },
+  {
+   "hoi": "Mở quà toàn được đồ nhỏ",
+   "dap": [
+    "Nhỏ mà nhiều là thành to",
+    "Small ones add up"
+   ],
+   "kieu_dap": {
+    "Nhỏ mà nhiều là thành to": "ho_tro",
+    "Small ones add up": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Someone here is very generous",
+   "dap": [
+    "Cảm ơn vị mạnh thường quân",
+    "Bless that mystery donor"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cảm ơn vị mạnh thường quân": "hai",
+    "Bless that mystery donor": "hai"
+   }
+  },
+  {
+   "hoi": "Có mấy tab quà, nhận hết chưa?",
+   "dap": [
+    "Cả hai tab, đừng sót",
+    "Check both tabs carefully"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cả hai tab, đừng sót": "chien_thuat",
+    "Check both tabs carefully": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do old gifts expire?",
+   "dap": [
+    "Nhận liền cho khỏi lo",
+    "Claim them soon to be safe"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhận liền cho khỏi lo": "chien_thuat",
+    "Claim them soon to be safe": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lần nào cũng quên tab thường",
+   "dap": [
+    "Giờ ghé vẫn kịp đó",
+    "Still time, go check"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Giờ ghé vẫn kịp đó": "ho_tro",
+    "Still time, go check": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Free stuff from friends, best stuff",
+   "dap": [
+    "Đồ chùa lúc nào cũng ngon",
+    "Free tastes better"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đồ chùa lúc nào cũng ngon": "hai",
+    "Free tastes better": "hai"
+   }
+  }
+ ]
+}

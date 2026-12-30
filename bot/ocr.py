@@ -51,7 +51,8 @@ def init(cmd, vietnamese=True, in_process=True):
     try:
         import pytesseract
         if cmd and os.path.exists(cmd):
-            pytesseract.pytesseract.tesseract_cmd = cmd
+            # tuyet doi: ban release de duong dan tuong doi, os.add_dll_directory (tessapi) can tuyet doi
+            pytesseract.pytesseract.tesseract_cmd = os.path.abspath(cmd)
         pytesseract.get_tesseract_version()
         _ok = True
         if in_process and tessapi.load(pytesseract.pytesseract.tesseract_cmd):

@@ -1,0 +1,175 @@
+{
+ "ten": "Cửa tiệm",
+ "tu_khoa": [
+  "tiệm",
+  "shop",
+  "mua"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Tiệm có gì đáng mua không?",
+   "dap": [
+    "Mua đồ đang thiếu, đừng mua vui",
+    "Buy what you lack, nothing else"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mua đồ đang thiếu, đừng mua vui": "chien_thuat",
+    "Buy what you lack, nothing else": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The shop keeps winking at me",
+   "dap": [
+    "Nhắm mắt đi qua là thắng",
+    "Close your eyes and walk past"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhắm mắt đi qua là thắng": "hai",
+    "Close your eyes and walk past": "hai"
+   }
+  },
+  {
+   "hoi": "Is the weekly shop worth checking?",
+   "dap": [
+    "Đáng, có giới hạn mỗi tuần",
+    "Yes, the limits reset weekly"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng, có giới hạn mỗi tuần": "chien_thuat",
+    "Yes, the limits reset weekly": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ bấm xem giá mà xỉu ngang",
+   "dap": [
+    "Giá đó mua cả căn cứ luôn",
+    "My wallet fainted too"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giá đó mua cả căn cứ luôn": "hai",
+    "My wallet fainted too": "hai"
+   }
+  },
+  {
+   "hoi": "Mua bằng gì thì đỡ tiếc?",
+   "dap": [
+    "Đồ miễn phí với điểm thưởng",
+    "Free points and reward coins"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đồ miễn phí với điểm thưởng": "chien_thuat",
+    "Free points and reward coins": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ mua nhầm đồ rồi",
+   "dap": [
+    "Đồ đó trước sau cũng xài tới",
+    "It will be useful someday"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đồ đó trước sau cũng xài tới": "ho_tro",
+    "It will be useful someday": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Window shopping in a war game",
+   "dap": [
+    "Ngắm cho đã rồi đi mỏ",
+    "Looking is always free"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngắm cho đã rồi đi mỏ": "hai",
+    "Looking is always free": "hai"
+   }
+  },
+  {
+   "hoi": "Nên giữ kim cương hay mua đồ?",
+   "dap": [
+    "Giữ cho khiên khẩn cấp trước đã",
+    "Keep them for emergency shields"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ cho khiên khẩn cấp trước đã": "chien_thuat",
+    "Keep them for emergency shields": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tiệm hôm nay có gì mới không?",
+   "dap": [
+    "Có giá mới làm mình tỉnh",
+    "New prices, instant sobriety"
+   ],
+   "kieu_dap": {
+    "Có giá mới làm mình tỉnh": "hai",
+    "New prices, instant sobriety": "hai"
+   }
+  },
+  {
+   "hoi": "What do you spend points on?",
+   "dap": [
+    "Mảnh với phiếu trước",
+    "Shards and tickets first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mảnh với phiếu trước": "chien_thuat",
+    "Shards and tickets first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I browse, I sigh, I leave",
+   "dap": [
+    "Quy trình ba bước chuẩn chỉ",
+    "My sacred routine"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Quy trình ba bước chuẩn chỉ": "hai",
+    "My sacred routine": "hai"
+   }
+  },
+  {
+   "hoi": "Phân vân hai món không biết lấy gì",
+   "dap": [
+    "Lấy món khó kiếm hơn",
+    "Take the rarer one"
+   ],
+   "kieu_dap": {
+    "Lấy món khó kiếm hơn": "ho_tro",
+    "Take the rarer one": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Sale banner, my natural enemy",
+   "dap": [
+    "Kẻ thù của tiết kiệm",
+    "The wallet's nemesis"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kẻ thù của tiết kiệm": "hai",
+    "The wallet's nemesis": "hai"
+   }
+  },
+  {
+   "hoi": "Ai lỡ mua món vô dụng chưa?",
+   "dap": [
+    "Rồi, giờ làm vật kỷ niệm",
+    "Yes, it is a souvenir now"
+   ],
+   "kieu_dap": {
+    "Rồi, giờ làm vật kỷ niệm": "hai",
+    "Yes, it is a souvenir now": "hai"
+   }
+  }
+ ]
+}

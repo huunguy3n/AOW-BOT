@@ -1,0 +1,212 @@
+{
+ "ten": "Cán bộ liên minh",
+ "tu_khoa": [
+  "trưởng",
+  "leader",
+  "officer"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Cảm ơn trưởng liên minh lo lắng nha",
+   "dap": [
+    "Làm việc không lương, đáng nể thật",
+    "Unpaid and still here, respect"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Làm việc không lương, đáng nể thật": "ho_tro",
+    "Unpaid and still here, respect": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What does an officer even do?",
+   "dap": [
+    "Nhắc việc, mời người, lo sự kiện",
+    "Remind, recruit, run events"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhắc việc, mời người, lo sự kiện": "chien_thuat",
+    "Remind, recruit, run events": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Làm trưởng chắc đau đầu lắm",
+   "dap": [
+    "Đầu đau, thể lực cũng cạn",
+    "Headaches are part of the job"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đầu đau, thể lực cũng cạn": "hai",
+    "Headaches are part of the job": "hai"
+   }
+  },
+  {
+   "hoi": "The leader never sleeps, I checked",
+   "dap": [
+    "Chắc ngủ bằng khiên đó",
+    "Sleeps inside a shield"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc ngủ bằng khiên đó": "hai",
+    "Sleeps inside a shield": "hai"
+   }
+  },
+  {
+   "hoi": "Liên minh cần gì ở thành viên?",
+   "dap": [
+    "Online đều, góp đều, trợ giúp đều",
+    "Be active, donate, help"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Online đều, góp đều, trợ giúp đều": "chien_thuat",
+    "Be active, donate, help": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình ít góp, hơi ngại",
+   "dap": [
+    "Có mặt là quý rồi, góp sau",
+    "Showing up already counts"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Có mặt là quý rồi, góp sau": "ho_tro",
+    "Showing up already counts": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I volunteer as official lurker",
+   "dap": [
+    "Chức đó đông người ứng cử lắm",
+    "That position is very crowded"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chức đó đông người ứng cử lắm": "hai",
+    "That position is very crowded": "hai"
+   }
+  },
+  {
+   "hoi": "Ai phụ trách báo giờ sự kiện?",
+   "dap": [
+    "Ai thấy trước nhắc trước cho vui",
+    "Whoever sees it first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ai thấy trước nhắc trước cho vui": "chien_thuat",
+    "Whoever sees it first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ai là người lo sự kiện tuần này?",
+   "dap": [
+    "Ai rảnh phụ một tay nha",
+    "Everyone helps a little"
+   ],
+   "kieu_dap": {
+    "Ai rảnh phụ một tay nha": "ho_tro",
+    "Everyone helps a little": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What makes a good leader?",
+   "dap": [
+    "Nhắc nhẹ, công bằng, có mặt",
+    "Fair, present and calm"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhắc nhẹ, công bằng, có mặt": "chien_thuat",
+    "Fair, present and calm": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Leaders herd cats with tanks",
+   "dap": [
+    "Chăn mèo cũng không khó bằng",
+    "Harder than herding cats"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chăn mèo cũng không khó bằng": "hai",
+    "Harder than herding cats": "hai"
+   }
+  },
+  {
+   "hoi": "Cán bộ nhắc hoài mà quên",
+   "dap": [
+    "Đặt nhắc riêng cho chắc",
+    "Set your own reminder"
+   ],
+   "kieu_dap": {
+    "Đặt nhắc riêng cho chắc": "ho_tro",
+    "Set your own reminder": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I nominate someone else",
+   "dap": [
+    "Đề cử người vắng mặt đi",
+    "Vote for whoever is offline"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đề cử người vắng mặt đi": "hai",
+    "Vote for whoever is offline": "hai"
+   }
+  },
+  {
+   "hoi": "Liên minh cần quy tắc gì?",
+   "dap": [
+    "Góp đều, không gây chuyện",
+    "Donate and avoid drama"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Góp đều, không gây chuyện": "chien_thuat",
+    "Donate and avoid drama": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do officers get extra rewards?",
+   "dap": [
+    "Được thêm việc là chắc",
+    "Extra chores, for sure"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Được thêm việc là chắc": "chien_thuat",
+    "Extra chores, for sure": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cảm ơn mấy anh chị nhắc việc",
+   "dap": [
+    "Không nhắc là quên sạch",
+    "We would forget everything"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Không nhắc là quên sạch": "ho_tro",
+    "We would forget everything": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Meeting in chat, nobody came",
+   "dap": [
+    "Họp online đúng nghĩa",
+    "Perfect attendance of zero"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Họp online đúng nghĩa": "hai",
+    "Perfect attendance of zero": "hai"
+   }
+  }
+ ]
+}

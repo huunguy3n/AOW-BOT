@@ -1,0 +1,211 @@
+{
+ "ten": "Công trình tài nguyên",
+ "tu_khoa": [
+  "nhà tài nguyên",
+  "farm"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nâng nhà tài nguyên có lời không?",
+   "dap": [
+    "Lời về lâu dài, có điều kiện thì làm",
+    "Pays off over time"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lời về lâu dài, có điều kiện thì làm": "chien_thuat",
+    "Pays off over time": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My farms work harder than me",
+   "dap": [
+    "Tụi nó đâu biết lướt chat",
+    "Someone has to work"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tụi nó đâu biết lướt chat": "hai",
+    "Someone has to work": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Nhớ bấm thu trên nhà chưa?",
+   "dap": [
+    "Chưa, cảm ơn đã nhắc nha",
+    "Good reminder, collecting now"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chưa, cảm ơn đã nhắc nha": "ho_tro",
+    "Good reminder, collecting now": "ho_tro"
+   }
+  },
+  {
+   "hoi": "So many bubbles to tap",
+   "dap": [
+    "Bấm bong bóng là thấy giàu",
+    "Pop pop, instant happiness"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bấm bong bóng là thấy giàu": "hai",
+    "Pop pop, instant happiness": "hai"
+   }
+  },
+  {
+   "hoi": "Upgrade farms or HQ first?",
+   "dap": [
+    "Đang thiếu tài nguyên thì để HQ trước",
+    "HQ first if you have enough"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đang thiếu tài nguyên thì để HQ trước": "chien_thuat",
+    "HQ first if you have enough": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mỏ dầu nhà mình chạy ì ạch",
+   "dap": [
+    "Chắc thiếu dầu để chạy máy bơm",
+    "An oil pump that needs oil"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc thiếu dầu để chạy máy bơm": "hai",
+    "An oil pump that needs oil": "hai"
+   }
+  },
+  {
+   "hoi": "Sản lượng thấp quá, nản",
+   "dap": [
+    "Đi mỏ ngoài bù vào là đủ",
+    "Gathering fills the gap"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi mỏ ngoài bù vào là đủ": "ho_tro",
+    "Gathering fills the gap": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Dầu dùng nhiều ở đâu?",
+   "dap": [
+    "Lên cấp cao là đòi dầu nhiều",
+    "Higher levels ask for more oil"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên cấp cao là đòi dầu nhiều": "chien_thuat",
+    "Higher levels ask for more oil": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bong bóng trên nhà đầy rồi kìa",
+   "dap": [
+    "Thu liền kẻo đầy phí",
+    "Tap them before they cap"
+   ],
+   "kieu_dap": {
+    "Thu liền kẻo đầy phí": "ho_tro",
+    "Tap them before they cap": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do resource buildings pay off?",
+   "dap": [
+    "Chạy cả lúc mình ngủ",
+    "They work while you sleep"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chạy cả lúc mình ngủ": "chien_thuat",
+    "They work while you sleep": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Tiny farms, giant appetite",
+   "dap": [
+    "Trồng một ăn mười",
+    "Grows one, army eats ten"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trồng một ăn mười": "hai",
+    "Grows one, army eats ten": "hai"
+   }
+  },
+  {
+   "hoi": "Nâng nhà tài nguyên mà tiếc",
+   "dap": [
+    "Đang thiếu nhà chính thì để sau",
+    "HQ first if it's stuck"
+   ],
+   "kieu_dap": {
+    "Đang thiếu nhà chính thì để sau": "ho_tro",
+    "HQ first if it's stuck": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My oil pump deserves a medal",
+   "dap": [
+    "Bơm không nghỉ ngày nào",
+    "Never took a day off"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bơm không nghỉ ngày nào": "hai",
+    "Never took a day off": "hai"
+   }
+  },
+  {
+   "hoi": "Nên nâng loại nào trước?",
+   "dap": [
+    "Loại đang thiếu nhiều nhất",
+    "The one you lack most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Loại đang thiếu nhiều nhất": "chien_thuat",
+    "The one you lack most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you collect every visit?",
+   "dap": [
+    "Vào là thu, thành thói quen",
+    "Every login, pure habit"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào là thu, thành thói quen": "chien_thuat",
+    "Every login, pure habit": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quên thu cả buổi trời",
+   "dap": [
+    "Còn đó mà, bấm là được",
+    "Still there, just tap"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Còn đó mà, bấm là được": "ho_tro",
+    "Still there, just tap": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Passive income, war edition",
+   "dap": [
+    "Thu nhập thụ động đó nha",
+    "Investors would be proud"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thu nhập thụ động đó nha": "hai",
+    "Investors would be proud": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,259 @@
+{
+ "ten": "Vật phẩm trong túi",
+ "tu_khoa": [
+  "vật phẩm",
+  "tăng tốc",
+  "speedup"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Tăng tốc nên để dành lúc nào?",
+   "dap": [
+    "Lúc việc gần xong hoặc đang gấp",
+    "Save them for urgent moments"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lúc việc gần xong hoặc đang gấp": "chien_thuat",
+    "Save them for urgent moments": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My bag is full of tiny speedups",
+   "dap": [
+    "Một đống năm phút, tính sao đây",
+    "A museum of five minute items"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Một đống năm phút, tính sao đây": "hai",
+    "A museum of five minute items": "hai"
+   }
+  },
+  {
+   "hoi": "Mở gói tài nguyên liền không?",
+   "dap": [
+    "Cần hãy mở, để túi cho an toàn",
+    "Open only when you need it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cần hãy mở, để túi cho an toàn": "chien_thuat",
+    "Open only when you need it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Forgot I had these items",
+   "dap": [
+    "Kho báu trong túi mà quên mất",
+    "Past me was very generous"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kho báu trong túi mà quên mất": "hai",
+    "Past me was very generous": "hai"
+   }
+  },
+  {
+   "hoi": "Rương chọn tài nguyên lấy gì?",
+   "dap": [
+    "Lấy loại đang thiếu nhất",
+    "Take whatever you lack most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lấy loại đang thiếu nhất": "chien_thuat",
+    "Take whatever you lack most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đồ nhiều quá, không biết có gì",
+   "dap": [
+    "Dọn túi như dọn nhà ngày tết",
+    "Spring cleaning, game edition"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Dọn túi như dọn nhà ngày tết": "hai",
+    "Spring cleaning, game edition": "hai"
+   }
+  },
+  {
+   "hoi": "Hết sạch tăng tốc rồi",
+   "dap": [
+    "Sự kiện với nhiệm vụ cho thêm mà",
+    "Quests give more, no worries"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Sự kiện với nhiệm vụ cho thêm mà": "ho_tro",
+    "Quests give more, no worries": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Use stamina potions or wait?",
+   "dap": [
+    "Còn lượt đánh thì uống luôn",
+    "Drink one if you have rallies left"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Còn lượt đánh thì uống luôn": "chien_thuat",
+    "Drink one if you have rallies left": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Túi bạn có gì ngon không?",
+   "dap": [
+    "Toàn đồ năm phút với một phút",
+    "One minute boosts, treasure"
+   ],
+   "kieu_dap": {
+    "Toàn đồ năm phút với một phút": "hai",
+    "One minute boosts, treasure": "hai"
+   }
+  },
+  {
+   "hoi": "Do you open packs early?",
+   "dap": [
+    "Không, cần mới mở",
+    "Only when needed"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không, cần mới mở": "chien_thuat",
+    "Only when needed": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Found a chest from last week",
+   "dap": [
+    "Kho báu bỏ quên",
+    "Past me left a present"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kho báu bỏ quên": "hai",
+    "Past me left a present": "hai"
+   }
+  },
+  {
+   "hoi": "Túi nhiều món không biết xài sao",
+   "dap": [
+    "Chạm vào đọc công dụng là rõ",
+    "Tap an item to read it"
+   ],
+   "kieu_dap": {
+    "Chạm vào đọc công dụng là rõ": "ho_tro",
+    "Tap an item to read it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I collect items like trophies",
+   "dap": [
+    "Sưu tầm chứ đâu dám xài",
+    "Too precious to use"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sưu tầm chứ đâu dám xài": "hai",
+    "Too precious to use": "hai"
+   }
+  },
+  {
+   "hoi": "Vật phẩm VIP để làm gì?",
+   "dap": [
+    "Kích VIP lấy quà ngày",
+    "Activate VIP for daily gifts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Kích VIP lấy quà ngày": "chien_thuat",
+    "Activate VIP for daily gifts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "When do you use big speedups?",
+   "dap": [
+    "Công trình lớn sắp kịp sự kiện",
+    "To finish before an event ends"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Công trình lớn sắp kịp sự kiện": "chien_thuat",
+    "To finish before an event ends": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Xài hết tăng tốc rồi hối hận",
+   "dap": [
+    "Kiếm lại được, đừng lo",
+    "More will drop, relax"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Kiếm lại được, đừng lo": "ho_tro",
+    "More will drop, relax": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My bag has its own zip code",
+   "dap": [
+    "To hơn cả căn cứ",
+    "Bigger than the base"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "To hơn cả căn cứ": "hai",
+    "Bigger than the base": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên để dành rương chọn không?",
+   "dap": [
+    "Để lúc thiếu gấp mở mới đã",
+    "Save it for a real shortage"
+   ],
+   "kieu_dap": {
+    "Để lúc thiếu gấp mở mới đã": "ho_tro",
+    "Save it for a real shortage": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What is your most saved item?",
+   "dap": [
+    "Tăng tốc loại dài",
+    "The long speedups"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tăng tốc loại dài": "chien_thuat",
+    "The long speedups": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I will use it someday, never",
+   "dap": [
+    "Câu thần chú của người giữ đồ",
+    "The hoarder's promise"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Câu thần chú của người giữ đồ": "hai",
+    "The hoarder's promise": "hai"
+   }
+  },
+  {
+   "hoi": "Opened a chest, got a chest",
+   "dap": [
+    "Rương trong rương, đỉnh cao",
+    "Chest inception"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rương trong rương, đỉnh cao": "hai",
+    "Chest inception": "hai"
+   }
+  }
+ ]
+}

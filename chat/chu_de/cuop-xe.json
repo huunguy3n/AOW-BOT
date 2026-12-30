@@ -1,0 +1,198 @@
+{
+ "ten": "Cướp xe",
+ "hoi_dap": [
+  {
+   "hoi": "found any good trucks?",
+   "dap": [
+    "Still refreshing for an orange one",
+    "Not today, guards are too strong",
+    "Đang làm mới chờ xe xịn đây"
+   ]
+  },
+  {
+   "hoi": "xe của mình nên thuê hộ vệ không?",
+   "dap": [
+    "Xe cam thì nên, xe thường thôi khỏi",
+    "Có xe xịn thì nên nhờ hộ tống",
+    "Worth it for gold trucks, skip the rest"
+   ]
+  },
+  {
+   "hoi": "xe đang cháy có cướp được không?",
+   "dap": [
+    "Bỏ đi, bị cướp trước rồi",
+    "Thôi chọn xe khác",
+    "Skip it, someone already hit that one"
+   ]
+  },
+  {
+   "hoi": "nên chọn xe nào để cướp?",
+   "dap": [
+    "Xe cam hoặc tím, hộ vệ yếu hơn mình",
+    "Xe có pha lê xanh thì lời nhất",
+    "Gold or purple, with weaker guards than you"
+   ]
+  },
+  {
+   "hoi": "hôm nay cướp xe chưa?",
+   "dap": [
+    "Còn lượt, đang chờ xe ngon",
+    "Xong hết lượt rồi",
+    "Refresh until a good one shows up"
+   ]
+  },
+  {
+   "hoi": "Hôm nay gặp xe nào ngon chưa?",
+   "dap": [
+    "Toàn xe lá rau, chán ghê",
+    "Only junk trucks so far"
+   ],
+   "kieu_dap": {
+    "Toàn xe lá rau, chán ghê": "hai",
+    "Only junk trucks so far": "hai"
+   }
+  },
+  {
+   "hoi": "What makes a truck worth it?",
+   "dap": [
+    "Xe xịn chở pha lê, hộ vệ yếu",
+    "Rare crystals and weak guards"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xe xịn chở pha lê, hộ vệ yếu": "chien_thuat",
+    "Rare crystals and weak guards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The guard was stronger than me",
+   "dap": [
+    "Đụng nhầm vệ sĩ thứ dữ rồi",
+    "You met the bodyguard from hell"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đụng nhầm vệ sĩ thứ dữ rồi": "hai",
+    "You met the bodyguard from hell": "hai"
+   }
+  },
+  {
+   "hoi": "Cướp hụt, mất cả hứng",
+   "dap": [
+    "Thua không mất lượt, làm lại đi",
+    "Try another, stay calm"
+   ],
+   "kieu_dap": {
+    "Thua không mất lượt, làm lại đi": "ho_tro",
+    "Try another, stay calm": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I feel like a highway bandit",
+   "dap": [
+    "Cướp có tâm, có giờ giấc",
+    "A bandit with a schedule"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cướp có tâm, có giờ giấc": "hai",
+    "A bandit with a schedule": "hai"
+   }
+  },
+  {
+   "hoi": "Xe đang cháy có đánh được không?",
+   "dap": [
+    "Bị người khác đánh rồi, bỏ đi",
+    "Someone already hit it, skip"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bị người khác đánh rồi, bỏ đi": "chien_thuat",
+    "Someone already hit it, skip": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you refresh a lot?",
+   "dap": [
+    "Làm mới tới khi có xe đáng",
+    "Until something good shows up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Làm mới tới khi có xe đáng": "chien_thuat",
+    "Until something good shows up": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chủ xe đó chắc đang khóc",
+   "dap": [
+    "Khóc xong đi cướp lại người khác",
+    "The circle of truck life"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khóc xong đi cướp lại người khác": "hai",
+    "The circle of truck life": "hai"
+   }
+  },
+  {
+   "hoi": "No crystal trucks today",
+   "dap": [
+    "Mai lại có, xe chạy hoài mà",
+    "Tomorrow brings new trucks"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Mai lại có, xe chạy hoài mà": "ho_tro",
+    "Tomorrow brings new trucks": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Xe tím đi ngang kìa bạn",
+   "dap": [
+    "Ngang qua là phải hỏi thăm",
+    "It would be rude to ignore it"
+   ],
+   "kieu_dap": {
+    "Ngang qua là phải hỏi thăm": "hai",
+    "It would be rude to ignore it": "hai"
+   }
+  },
+  {
+   "hoi": "Do you skip strong guards?",
+   "dap": [
+    "Mạnh hơn là bỏ, không tiếc",
+    "Stronger guard, I walk away"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mạnh hơn là bỏ, không tiếc": "chien_thuat",
+    "Stronger guard, I walk away": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My heist crew is very polite",
+   "dap": [
+    "Cướp mà còn chào hỏi",
+    "Robbery with manners"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cướp mà còn chào hỏi": "hai",
+    "Robbery with manners": "hai"
+   }
+  },
+  {
+   "hoi": "Canh mãi không có xe ngon",
+   "dap": [
+    "Lượt sau tính, đừng vội",
+    "No need to force it"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lượt sau tính, đừng vội": "ho_tro",
+    "No need to force it": "ho_tro"
+   }
+  }
+ ]
+}

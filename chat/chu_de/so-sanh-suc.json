@@ -1,0 +1,211 @@
+{
+ "ten": "Lực chiến",
+ "tu_khoa": [
+  "lực chiến",
+  "power"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Lực chiến hôm nay lên chút nào chưa?",
+   "dap": [
+    "Nhích được một ít, vui rồi",
+    "A small bump, still happy"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhích được một ít, vui rồi": "chien_thuat",
+    "A small bump, still happy": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Your power number scares me",
+   "dap": [
+    "Số đó dán lên cho oai thôi",
+    "Mostly decoration, promise"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Số đó dán lên cho oai thôi": "hai",
+    "Mostly decoration, promise": "hai"
+   }
+  },
+  {
+   "hoi": "What raises power fastest?",
+   "dap": [
+    "Nhà, lính, tướng đều cộng cả",
+    "Buildings, troops and heroes"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhà, lính, tướng đều cộng cả": "chien_thuat",
+    "Buildings, troops and heroes": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lực chiến tụt sau trận đó",
+   "dap": [
+    "Nó đang nằm trong bệnh viện",
+    "It's recovering in hospital"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đang nằm trong bệnh viện": "hai",
+    "It's recovering in hospital": "hai"
+   }
+  },
+  {
+   "hoi": "Should I hide my strength?",
+   "dap": [
+    "Khiên lo chuyện đó rồi",
+    "Just keep your shield ready"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên lo chuyện đó rồi": "chien_thuat",
+    "Just keep your shield ready": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lực chiến mãi không lên",
+   "dap": [
+    "Nâng đều vài hôm là thấy khác",
+    "Steady upgrades will show"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nâng đều vài hôm là thấy khác": "ho_tro",
+    "Steady upgrades will show": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Big number, small brain plays",
+   "dap": [
+    "Số to mà lái vào gai",
+    "Huge power, straight into spikes"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Số to mà lái vào gai": "hai",
+    "Huge power, straight into spikes": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Lực chiến cao có chắc thắng?",
+   "dap": [
+    "Không hẳn, tướng với binh chủng nữa",
+    "Not always, lineup matters"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không hẳn, tướng với binh chủng nữa": "chien_thuat",
+    "Not always, lineup matters": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lực chiến bạn lên được bao nhiêu?",
+   "dap": [
+    "Lên được một tí đáng yêu",
+    "A tiny adorable amount"
+   ],
+   "kieu_dap": {
+    "Lên được một tí đáng yêu": "hai",
+    "A tiny adorable amount": "hai"
+   }
+  },
+  {
+   "hoi": "Do you care about power rank?",
+   "dap": [
+    "Coi chơi, không đua",
+    "I look, I do not race"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi chơi, không đua": "chien_thuat",
+    "I look, I do not race": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Power level: politely medium",
+   "dap": [
+    "Trung bình một cách lịch sự",
+    "Respectfully average"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trung bình một cách lịch sự": "hai",
+    "Respectfully average": "hai"
+   }
+  },
+  {
+   "hoi": "Nhìn người ta mạnh mà nản",
+   "dap": [
+    "Họ cũng từng nhỏ như mình",
+    "They started small too"
+   ],
+   "kieu_dap": {
+    "Họ cũng từng nhỏ như mình": "ho_tro",
+    "They started small too": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My power grows while I blink",
+   "dap": [
+    "Chớp chậm thôi cho nó lên",
+    "Keep blinking then"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chớp chậm thôi cho nó lên": "hai",
+    "Keep blinking then": "hai"
+   }
+  },
+  {
+   "hoi": "Lực chiến gồm những gì?",
+   "dap": [
+    "Nhà, lính, tướng, nghiên cứu",
+    "Buildings, troops, heroes, tech"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhà, lính, tướng, nghiên cứu": "chien_thuat",
+    "Buildings, troops, heroes, tech": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Does healing restore power?",
+   "dap": [
+    "Lính về đủ thì số lên lại",
+    "It returns with your troops"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lính về đủ thì số lên lại": "chien_thuat",
+    "It returns with your troops": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh một trận tụt cả đống",
+   "dap": [
+    "Chữa và luyện lại là về",
+    "Heal and train to recover"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chữa và luyện lại là về": "ho_tro",
+    "Heal and train to recover": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Big numbers, small courage",
+   "dap": [
+    "Số to tim bé",
+    "Large stats, tiny heart"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Số to tim bé": "hai",
+    "Large stats, tiny heart": "hai"
+   }
+  }
+ ]
+}

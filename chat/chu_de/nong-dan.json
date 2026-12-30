@@ -1,0 +1,222 @@
+{
+ "ten": "Dân đi mỏ",
+ "tu_khoa": [
+  "nông dân",
+  "gather"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Đời mình gắn với cái mỏ",
+   "dap": [
+    "Mỏ nhớ mặt bạn luôn rồi",
+    "Honest work, respect"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mỏ nhớ mặt bạn luôn rồi": "hai",
+    "Honest work, respect": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How do you gather so much?",
+   "dap": [
+    "Đội về là gửi đi liền",
+    "Never let a squad sit at home"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội về là gửi đi liền": "chien_thuat",
+    "Never let a squad sit at home": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội tải nhiều hay đi nhanh hơn?",
+   "dap": [
+    "Tải đủ chở hết mỏ là đẹp",
+    "Enough load to empty the mine"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tải đủ chở hết mỏ là đẹp": "chien_thuat",
+    "Enough load to empty the mine": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Five squads out, base feels empty",
+   "dap": [
+    "Nhà vắng mà kho thì vui",
+    "Just shield if you're worried"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhà vắng mà kho thì vui": "hai",
+    "Just shield if you're worried": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Mỏ gần hay mỏ to lời hơn?",
+   "dap": [
+    "Tính cả giờ đi về mới biết",
+    "Count travel time both ways"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tính cả giờ đi về mới biết": "chien_thuat",
+    "Count travel time both ways": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My troops are miners now",
+   "dap": [
+    "Đổi nghề từ lính sang thợ mỏ",
+    "Career change, pickaxe unlocked"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đổi nghề từ lính sang thợ mỏ": "hai",
+    "Career change, pickaxe unlocked": "hai"
+   }
+  },
+  {
+   "hoi": "Gửi trước khi ngủ nên chọn mỏ nào?",
+   "dap": [
+    "Mỏ cấp cao, đào lâu cho đỡ trống",
+    "A big one that lasts the night"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mỏ cấp cao, đào lâu cho đỡ trống": "chien_thuat",
+    "A big one that lasts the night": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Gom mãi mà chưa đủ",
+   "dap": [
+    "Gần đủ rồi, thêm một chuyến nữa",
+    "One more trip and you're there"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Gần đủ rồi, thêm một chuyến nữa": "ho_tro",
+    "One more trip and you're there": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Nông dân chỉ huy điểm danh nào",
+   "dap": [
+    "Có mặt, cuốc sẵn sàng",
+    "Present, pickaxe ready"
+   ],
+   "kieu_dap": {
+    "Có mặt, cuốc sẵn sàng": "ho_tro",
+    "Present, pickaxe ready": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What is your favorite mine?",
+   "dap": [
+    "Mỏ gần mà cấp cao",
+    "Close and high level"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mỏ gần mà cấp cao": "chien_thuat",
+    "Close and high level": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My army thinks it's a farm",
+   "dap": [
+    "Lính quên cách cầm súng",
+    "Forgot how to hold rifles"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lính quên cách cầm súng": "hai",
+    "Forgot how to hold rifles": "hai"
+   }
+  },
+  {
+   "hoi": "Đi mỏ hoài thấy chán",
+   "dap": [
+    "Đổi gió đánh quái một vòng",
+    "Hunt monsters for a change"
+   ],
+   "kieu_dap": {
+    "Đổi gió đánh quái một vòng": "ho_tro",
+    "Hunt monsters for a change": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Harvest season never ends",
+   "dap": [
+    "Mùa gặt quanh năm",
+    "Four seasons of digging"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mùa gặt quanh năm": "hai",
+    "Four seasons of digging": "hai"
+   }
+  },
+  {
+   "hoi": "Gom một loại hay chia đều?",
+   "dap": [
+    "Ưu tiên cái thiếu, còn lại chia",
+    "Cover shortages first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ưu tiên cái thiếu, còn lại chia": "chien_thuat",
+    "Cover shortages first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you time your gathering?",
+   "dap": [
+    "Canh đội về là gửi tiếp",
+    "I resend once they're back"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Canh đội về là gửi tiếp": "chien_thuat",
+    "I resend once they're back": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đội đi lâu quá chưa về",
+   "dap": [
+    "Mỏ lớn thì lâu, ráng chờ",
+    "Big mines take a while"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Mỏ lớn thì lâu, ráng chờ": "ho_tro",
+    "Big mines take a while": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Proud farmer with a tank",
+   "dap": [
+    "Máy cày bọc thép",
+    "Armored tractor life"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Máy cày bọc thép": "hai",
+    "Armored tractor life": "hai"
+   }
+  },
+  {
+   "hoi": "Ai gom nhiều nhất tuần này vậy?",
+   "dap": [
+    "Ai ít than nhất chắc là người đó",
+    "Whoever complains the least"
+   ],
+   "kieu_dap": {
+    "Ai ít than nhất chắc là người đó": "hai",
+    "Whoever complains the least": "hai"
+   }
+  }
+ ]
+}

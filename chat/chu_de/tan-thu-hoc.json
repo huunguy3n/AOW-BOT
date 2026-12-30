@@ -1,0 +1,212 @@
+{
+ "ten": "Hướng dẫn tân thủ",
+ "tu_khoa": [
+  "tân thủ",
+  "tutorial",
+  "mũi tên"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Mũi tên vàng cứ chỉ hoài, theo không?",
+   "dap": [
+    "Theo đi, nó dắt đúng đường",
+    "Follow it, it knows the way"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Theo đi, nó dắt đúng đường": "chien_thuat",
+    "Follow it, it knows the way": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The arrow owns my life now",
+   "dap": [
+    "Nó chỉ đâu mình bấm đó",
+    "Where it points, I tap"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó chỉ đâu mình bấm đó": "hai",
+    "Where it points, I tap": "hai"
+   }
+  },
+  {
+   "hoi": "When does the tutorial end?",
+   "dap": [
+    "Lên vài cấp nhà chính là tự do",
+    "A few HQ levels and you're free"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên vài cấp nhà chính là tự do": "chien_thuat",
+    "A few HQ levels and you're free": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị bàn tay chỉ riết quen luôn",
+   "dap": [
+    "Không có nó lại thấy bơ vơ",
+    "I miss the pointing hand"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Không có nó lại thấy bơ vơ": "hai",
+    "I miss the pointing hand": "hai"
+   }
+  },
+  {
+   "hoi": "Bỏ qua lời thoại có sao không?",
+   "dap": [
+    "Không sao, nhiệm vụ vẫn ghi rõ",
+    "Fine, the quests still tell you"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không sao, nhiệm vụ vẫn ghi rõ": "chien_thuat",
+    "Fine, the quests still tell you": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Làm sai bước hướng dẫn rồi",
+   "dap": [
+    "Không sao, game sẽ chỉ lại",
+    "It will guide you again"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Không sao, game sẽ chỉ lại": "ho_tro",
+    "It will guide you again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I skipped all the story dialogue",
+   "dap": [
+    "Cốt truyện đang khóc ngoài kia",
+    "The story weeps quietly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cốt truyện đang khóc ngoài kia": "hai",
+    "The story weeps quietly": "hai"
+   }
+  },
+  {
+   "hoi": "Mới qua tân thủ thì làm gì?",
+   "dap": [
+    "Vào liên minh rồi đi theo nhiệm vụ",
+    "Join an alliance, follow quests"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào liên minh rồi đi theo nhiệm vụ": "chien_thuat",
+    "Join an alliance, follow quests": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mới chơi, nhiệm vụ đòi nhiều quá",
+   "dap": [
+    "Theo từng dòng một là xong",
+    "One line at a time"
+   ],
+   "kieu_dap": {
+    "Theo từng dòng một là xong": "ho_tro",
+    "One line at a time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What confused you at first?",
+   "dap": [
+    "Quá nhiều biểu tượng một lúc",
+    "All those icons at once"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quá nhiều biểu tượng một lúc": "chien_thuat",
+    "All those icons at once": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The pointing hand never tires",
+   "dap": [
+    "Tay đó chỉ cả ngày không mỏi",
+    "It points tirelessly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tay đó chỉ cả ngày không mỏi": "hai",
+    "It points tirelessly": "hai"
+   }
+  },
+  {
+   "hoi": "Bấm lộn mà không biết quay ra",
+   "dap": [
+    "Tìm nút đóng ở góc trên",
+    "Look for the close button"
+   ],
+   "kieu_dap": {
+    "Tìm nút đóng ở góc trên": "ho_tro",
+    "Look for the close button": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Tutorial soldiers never complain",
+   "dap": [
+    "Chờ hết tân thủ rồi biết",
+    "Just wait for the real ones"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chờ hết tân thủ rồi biết": "hai",
+    "Just wait for the real ones": "hai"
+   }
+  },
+  {
+   "hoi": "Tân thủ có cần khiên không?",
+   "dap": [
+    "Để ý hạn bảo hộ ban đầu",
+    "Watch when protection ends"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để ý hạn bảo hộ ban đầu": "chien_thuat",
+    "Watch when protection ends": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Should beginners join alliances?",
+   "dap": [
+    "Vào sớm, được giúp nhiều",
+    "Yes, help comes quickly"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào sớm, được giúp nhiều": "chien_thuat",
+    "Yes, help comes quickly": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Sợ làm sai hỏng tài khoản",
+   "dap": [
+    "Cứ bình tĩnh, khó hỏng lắm",
+    "Relax, mistakes are small"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cứ bình tĩnh, khó hỏng lắm": "ho_tro",
+    "Relax, mistakes are small": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Day one: general, day two: lost",
+   "dap": [
+    "Ngày ba xin trợ giúp",
+    "Day three: sending help"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngày ba xin trợ giúp": "hai",
+    "Day three: sending help": "hai"
+   }
+  }
+ ]
+}

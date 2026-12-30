@@ -86,10 +86,9 @@ def check_number(cfg, number, code, codes):
 
 
 def add_number(instances, n):
-    """Them n vao danh sach so tai khoan TAI CHO (runner va web dung chung list) - giu thu tu tang dan."""
+    """Them n vao danh sach so tai khoan TAI CHO (runner va web dung chung list) - noi vao cuoi, giu thu tu da xep."""
     if n not in instances:
         instances.append(n)
-        instances.sort()
     return instances
 
 
@@ -147,7 +146,7 @@ class AddFlow:
             return f"không có khách nháp '{self._draft(cfg)}' trong kho"
         self.runner.hold_vm(vm, "thêm tài khoản")
         self.st = {"phase": "cho_may", "vm": vm, "kind": kind, "since": time.time(), "prev": None,
-                   "msg": "Chờ lượt bot trên máy này xong", "error": None}
+                   "msg": "Đang ngắt lượt bot trên máy này", "error": None}
         threading.Thread(target=self._prepare, daemon=True, name=f"addacc-{vm}").start()
         log.info("Them tai khoan: giu may #%d (%s)", vm, kind)
         return None
@@ -158,7 +157,7 @@ class AddFlow:
             while self.runner.busy_on(vm):
                 if self.st.get("phase") != "cho_may":
                     return               # bi huy
-                time.sleep(2)
+                time.sleep(0.5)          # 28/12: luot dang chay tu ngat ngay (ctx.Yielded)
             if self.st.get("phase") != "cho_may":
                 return
             self._set(phase="chuan_bi", msg="Đang bật máy / mở game")

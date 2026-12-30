@@ -1,0 +1,155 @@
+{
+ "ten": "Ngày chiến tranh",
+ "hoi_dap": [
+  {
+   "hoi": "ready for war day?",
+   "dap": [
+    "Shield first, everything else later",
+    "Troops home, then shield up",
+    "Khiên trước, mấy việc khác tính sau"
+   ]
+  },
+  {
+   "hoi": "ngày chiến tranh cần chuẩn bị gì?",
+   "dap": [
+    "Khiên đủ cả ngày với rút quân về",
+    "Rút quân, bật khiên, xong là yên tâm",
+    "Enough shields and all marches back home"
+   ]
+  },
+  {
+   "hoi": "quân ở ngoài thì mấy giờ phải về?",
+   "dap": [
+    "Trước 7 giờ sáng thứ bảy nha",
+    "Về trước 7 giờ sáng cho chắc",
+    "Before 00:00 UTC on Saturday"
+   ]
+  },
+  {
+   "hoi": "ngày chiến tranh có đi mỏ không?",
+   "dap": [
+    "Mỏ thường thì không, dễ mất lính",
+    "Chỉ mỏ liên minh thôi cho an toàn",
+    "Normal mines are risky that day"
+   ]
+  },
+  {
+   "hoi": "tuần này có chiến tranh không nhỉ?",
+   "dap": [
+    "Hai tuần một lần, xem bảng sự kiện nha",
+    "Vào Hoạt động xem giai đoạn là biết",
+    "Every two weeks, check the event board"
+   ]
+  },
+  {
+   "hoi": "Ngày chiến tranh tới rồi nha mọi người",
+   "dap": [
+    "Khiên bật hết chưa cả nhà",
+    "Shields up, everyone check"
+   ],
+   "kieu_dap": {
+    "Khiên bật hết chưa cả nhà": "ho_tro",
+    "Shields up, everyone check": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What do you do on war day?",
+   "dap": [
+    "Giữ khiên rồi làm việc trong nhà",
+    "Stay shielded, work inside"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ khiên rồi làm việc trong nhà": "chien_thuat",
+    "Stay shielded, work inside": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "War day, my troops hide well",
+   "dap": [
+    "Trốn giỏi cũng là tài năng",
+    "Elite hiding skills"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trốn giỏi cũng là tài năng": "hai",
+    "Elite hiding skills": "hai"
+   }
+  },
+  {
+   "hoi": "Lỡ còn quân ngoài mỏ thì sao?",
+   "dap": [
+    "Gọi về sớm trước giờ cho chắc",
+    "Recall them early, stay safe"
+   ],
+   "kieu_dap": {
+    "Gọi về sớm trước giờ cho chắc": "chien_thuat",
+    "Recall them early, stay safe": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I fear nothing behind my bubble",
+   "dap": [
+    "Gan dạ trong bong bóng xanh",
+    "Very brave inside the dome"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Gan dạ trong bong bóng xanh": "hai",
+    "Very brave inside the dome": "hai"
+   }
+  },
+  {
+   "hoi": "Ngày đó có nên đánh ai không?",
+   "dap": [
+    "Đánh là mất khiên, tính kỹ nha",
+    "Attacking drops your shield"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đánh là mất khiên, tính kỹ nha": "chien_thuat",
+    "Attacking drops your shield": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Should I hoard before war day?",
+   "dap": [
+    "Tiêu bớt đi cho đỡ bị nhắm",
+    "Spend some, look less tasty"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tiêu bớt đi cho đỡ bị nhắm": "chien_thuat",
+    "Spend some, look less tasty": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lần đầu gặp ngày này, run quá",
+   "dap": [
+    "Có khiên là yên tâm rồi",
+    "A shield is all you need"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Có khiên là yên tâm rồi": "ho_tro",
+    "A shield is all you need": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Không khí căng như dây đàn",
+   "dap": [
+    "Đàn này ai gảy là cháy nhà",
+    "Nobody touch anything"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đàn này ai gảy là cháy nhà": "hai",
+    "Nobody touch anything": "hai"
+   }
+  }
+ ],
+ "thu": [
+  6,
+  7
+ ]
+}

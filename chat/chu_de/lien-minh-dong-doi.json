@@ -1,0 +1,259 @@
+{
+ "ten": "Đồng đội",
+ "tu_khoa": [
+  "liên minh",
+  "alliance",
+  "đồng đội"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Liên minh mình đông vui ghê",
+   "dap": [
+    "Vui vậy nên mới ở lâu",
+    "Best people, glad to be here"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vui vậy nên mới ở lâu": "ho_tro",
+    "Best people, glad to be here": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Who is the quietest member here?",
+   "dap": [
+    "Người đó đang đọc mà không nói",
+    "Probably the one reading this"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Người đó đang đọc mà không nói": "hai",
+    "Probably the one reading this": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Ở liên minh có lợi gì nhỉ?",
+   "dap": [
+    "Trợ giúp, công nghệ, quà, đủ cả",
+    "Help, tech and gifts, a lot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Trợ giúp, công nghệ, quà, đủ cả": "chien_thuat",
+    "Help, tech and gifts, a lot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "New here, any advice for me?",
+   "dap": [
+    "Góp đều, trợ giúp đều là ổn rồi",
+    "Donate, help others, relax"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Góp đều, trợ giúp đều là ổn rồi": "ho_tro",
+    "Donate, help others, relax": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Cả nhà im quá, ngủ hết rồi hả?",
+   "dap": [
+    "Đang đếm kim loại, đừng làm ồn",
+    "Counting resources, do not disturb"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đang đếm kim loại, đừng làm ồn": "hai",
+    "Counting resources, do not disturb": "hai"
+   }
+  },
+  {
+   "hoi": "Glad to have this team",
+   "dap": [
+    "Cảm ơn mọi người lúc nào cũng giúp",
+    "Same, we grow together"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cảm ơn mọi người lúc nào cũng giúp": "ho_tro",
+    "Same, we grow together": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Ai rảnh nhớ bấm trợ giúp nha",
+   "dap": [
+    "Bấm liền đây, một cái là xong",
+    "On it, one tap for everyone"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bấm liền đây, một cái là xong": "ho_tro",
+    "On it, one tap for everyone": "ho_tro"
+   }
+  },
+  {
+   "hoi": "This chat is my daily news",
+   "dap": [
+    "Tin nóng nhất là ai hết kim loại",
+    "Breaking: metal is gone again"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tin nóng nhất là ai hết kim loại": "hai",
+    "Breaking: metal is gone again": "hai"
+   }
+  },
+  {
+   "hoi": "Liên minh hôm nay đông online ghê",
+   "dap": [
+    "Chắc có ai đồn phát quà",
+    "Someone mentioned free gifts"
+   ],
+   "kieu_dap": {
+    "Chắc có ai đồn phát quà": "hai",
+    "Someone mentioned free gifts": "hai"
+   }
+  },
+  {
+   "hoi": "What keeps an alliance alive?",
+   "dap": [
+    "Ai cũng góp một tay",
+    "Everyone doing a little"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ai cũng góp một tay": "chien_thuat",
+    "Everyone doing a little": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "This group feels like home",
+   "dap": [
+    "Nhà mà toàn xe tăng",
+    "A home full of tanks"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhà mà toàn xe tăng": "hai",
+    "A home full of tanks": "hai"
+   }
+  },
+  {
+   "hoi": "Vắng quá nói chuyện một mình",
+   "dap": [
+    "Có mình nè, nghe đây",
+    "I'm here, go ahead"
+   ],
+   "kieu_dap": {
+    "Có mình nè, nghe đây": "ho_tro",
+    "I'm here, go ahead": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Alliance therapy session open",
+   "dap": [
+    "Vào đây kể nỗi đau kim loại",
+    "Share your metal trauma"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vào đây kể nỗi đau kim loại": "hai",
+    "Share your metal trauma": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên ở một liên minh lâu?",
+   "dap": [
+    "Ở lâu quen mặt, dễ giúp nhau",
+    "Staying builds trust"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ở lâu quen mặt, dễ giúp nhau": "chien_thuat",
+    "Staying builds trust": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you help newcomers?",
+   "dap": [
+    "Hỏi gì biết thì chỉ",
+    "Whenever I know the answer"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Hỏi gì biết thì chỉ": "chien_thuat",
+    "Whenever I know the answer": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình hay vắng, xin lỗi nha",
+   "dap": [
+    "Bận thì cứ lo, về là vui",
+    "Real life first, welcome back"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bận thì cứ lo, về là vui": "ho_tro",
+    "Real life first, welcome back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Strongest alliance at chatting",
+   "dap": [
+    "Vô địch nói, tập sự đánh",
+    "World champions of talking"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vô địch nói, tập sự đánh": "hai",
+    "World champions of talking": "hai"
+   }
+  },
+  {
+   "hoi": "Cả nhà hôm nay sao rồi?",
+   "dap": [
+    "Ổn hết, chỉ thiếu kim loại",
+    "All good, short on metal"
+   ],
+   "kieu_dap": {
+    "Ổn hết, chỉ thiếu kim loại": "ho_tro",
+    "All good, short on metal": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Who do you ask for tips?",
+   "dap": [
+    "Ai lâu năm thì hỏi",
+    "The veterans here"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ai lâu năm thì hỏi": "chien_thuat",
+    "The veterans here": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Group hug, tanks included",
+   "dap": [
+    "Ôm coi chừng cấn pháo",
+    "Careful with the cannons"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ôm coi chừng cấn pháo": "hai",
+    "Careful with the cannons": "hai"
+   }
+  },
+  {
+   "hoi": "This alliance runs on jokes",
+   "dap": [
+    "Với một ít lương thực",
+    "And a little food"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Với một ít lương thực": "hai",
+    "And a little food": "hai"
+   }
+  }
+ ]
+}

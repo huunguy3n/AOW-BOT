@@ -1,0 +1,223 @@
+{
+ "ten": "Đóng góp liên minh",
+ "tu_khoa": [
+  "đóng góp",
+  "donate",
+  "alliance tech"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Công nghệ liên minh lên tới đâu rồi?",
+   "dap": [
+    "Góp đều là lên, ai cũng được lợi",
+    "Donate daily and it climbs"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Góp đều là lên, ai cũng được lợi": "chien_thuat",
+    "Donate daily and it climbs": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Why donate at all?",
+   "dap": [
+    "Buff cho cả liên minh, lời mà",
+    "The buffs help all of us"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Buff cho cả liên minh, lời mà": "chien_thuat",
+    "The buffs help all of us": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình góp vàng muốn mỏi tay",
+   "dap": [
+    "Tay mỏi mà lòng vui là được",
+    "A true hero of the donate button"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tay mỏi mà lòng vui là được": "hai",
+    "A true hero of the donate button": "hai"
+   }
+  },
+  {
+   "hoi": "My gold went to a good cause",
+   "dap": [
+    "Cả nhà cảm ơn tấm lòng vàng",
+    "Thank you for your service"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cả nhà cảm ơn tấm lòng vàng": "ho_tro",
+    "Thank you for your service": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hôm nay ai góp nhiều nhất nhỉ?",
+   "dap": [
+    "Không phải mình đâu, mình góp ít",
+    "Someone with very fast thumbs"
+   ],
+   "kieu_dap": {
+    "Không phải mình đâu, mình góp ít": "hai",
+    "Someone with very fast thumbs": "hai"
+   }
+  },
+  {
+   "hoi": "Is it worth using gems to donate?",
+   "dap": [
+    "Dùng vàng thôi, kim cương để khiên",
+    "Gold only, save gems for shields"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dùng vàng thôi, kim cương để khiên": "chien_thuat",
+    "Gold only, save gems for shields": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mình góp được có chút xíu",
+   "dap": [
+    "Nhiều người chút xíu là thành lớn",
+    "Every bit helps, truly"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhiều người chút xíu là thành lớn": "ho_tro",
+    "Every bit helps, truly": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Donate button, my old friend",
+   "dap": [
+    "Bấm quen tay, nhắm mắt cũng trúng",
+    "Muscle memory at this point"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bấm quen tay, nhắm mắt cũng trúng": "hai",
+    "Muscle memory at this point": "hai"
+   }
+  },
+  {
+   "hoi": "Ai chưa góp công nghệ giơ tay",
+   "dap": [
+    "Giơ tay rồi lại hạ xuống",
+    "Raising hand, then hiding"
+   ],
+   "kieu_dap": {
+    "Giơ tay rồi lại hạ xuống": "hai",
+    "Raising hand, then hiding": "hai"
+   }
+  },
+  {
+   "hoi": "Which alliance tech matters most?",
+   "dap": [
+    "Cái giúp xây với gom nhanh",
+    "Speed and gathering bonuses"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cái giúp xây với gom nhanh": "chien_thuat",
+    "Speed and gathering bonuses": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I donate therefore I am",
+   "dap": [
+    "Triết gia của nút quyên góp",
+    "The donation philosopher"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Triết gia của nút quyên góp": "hai",
+    "The donation philosopher": "hai"
+   }
+  },
+  {
+   "hoi": "Lượt góp hồi chậm ghê",
+   "dap": [
+    "Ghé vài lần một ngày là đều",
+    "Visit a few times daily"
+   ],
+   "kieu_dap": {
+    "Ghé vài lần một ngày là đều": "ho_tro",
+    "Visit a few times daily": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Gold goes in, pride comes out",
+   "dap": [
+    "Đổi vàng lấy lòng tự hào",
+    "Trading coins for pride"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đổi vàng lấy lòng tự hào": "hai",
+    "Trading coins for pride": "hai"
+   }
+  },
+  {
+   "hoi": "Góp xong có được điểm gì?",
+   "dap": [
+    "Có điểm đóng góp đổi đồ",
+    "Contribution points, useful ones"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có điểm đóng góp đổi đồ": "chien_thuat",
+    "Contribution points, useful ones": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you donate every day?",
+   "dap": [
+    "Ngày nào nhớ là góp",
+    "Whenever I remember to"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngày nào nhớ là góp": "chien_thuat",
+    "Whenever I remember to": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quên góp mấy ngày rồi",
+   "dap": [
+    "Góp lại hôm nay là được",
+    "Start again today"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Góp lại hôm nay là được": "ho_tro",
+    "Start again today": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My donation was tiny but loud",
+   "dap": [
+    "Nhỏ mà có võ",
+    "Small coin, big energy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhỏ mà có võ": "hai",
+    "Small coin, big energy": "hai"
+   }
+  },
+  {
+   "hoi": "Who reminds you to donate?",
+   "dap": [
+    "Chấm đỏ nhắc mỗi ngày",
+    "The red dot, daily"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chấm đỏ nhắc mỗi ngày": "chien_thuat",
+    "The red dot, daily": "chien_thuat"
+   }
+  }
+ ]
+}

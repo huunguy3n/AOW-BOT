@@ -1,0 +1,163 @@
+{
+ "ten": "Cột mốc nhà chính",
+ "tu_khoa": [
+  "cột mốc",
+  "milestone"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Mốc nhà chính nào đáng mong nhất?",
+   "dap": [
+    "Mốc mở thêm quân đoàn đó",
+    "The one that adds a march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mốc mở thêm quân đoàn đó": "chien_thuat",
+    "The one that adds a march": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I finally leveled up my HQ",
+   "dap": [
+    "Đãi cả liên minh đi nha",
+    "Big day, congratulations"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đãi cả liên minh đi nha": "ho_tro",
+    "Big day, congratulations": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Nhà chính lên có mạnh hơn liền?",
+   "dap": [
+    "Mở đường thôi, còn phải nâng tiếp",
+    "It unlocks more to upgrade"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mở đường thôi, còn phải nâng tiếp": "chien_thuat",
+    "It unlocks more to upgrade": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "One level took me forever",
+   "dap": [
+    "Lâu bằng chờ người yêu trả lời",
+    "Longer than my patience"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lâu bằng chờ người yêu trả lời": "hai",
+    "Longer than my patience": "hai"
+   }
+  },
+  {
+   "hoi": "What should follow a new HQ level?",
+   "dap": [
+    "Mở công trình mới rồi nghiên cứu",
+    "New buildings, then research"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mở công trình mới rồi nghiên cứu": "chien_thuat",
+    "New buildings, then research": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Còn xa mốc đó quá",
+   "dap": [
+    "Đi từng bước, tới lúc nào không hay",
+    "One step at a time"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi từng bước, tới lúc nào không hay": "ho_tro",
+    "One step at a time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "New level, new resource pain",
+   "dap": [
+    "Cấp mới đòi giá mới",
+    "Higher level, higher bills"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cấp mới đòi giá mới": "hai",
+    "Higher level, higher bills": "hai"
+   }
+  },
+  {
+   "hoi": "Có mốc nào dễ bị kẹt không?",
+   "dap": [
+    "Mốc đòi nhiều công trình phụ",
+    "Ones needing many side upgrades"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mốc đòi nhiều công trình phụ": "chien_thuat",
+    "Ones needing many side upgrades": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ai gần lên cấp nhà chính mới?",
+   "dap": [
+    "Gần, chỉ thiếu cả đống đồ",
+    "Close, just need everything"
+   ],
+   "kieu_dap": {
+    "Gần, chỉ thiếu cả đống đồ": "hai",
+    "Close, just need everything": "hai"
+   }
+  },
+  {
+   "hoi": "Do you celebrate HQ upgrades?",
+   "dap": [
+    "Có, bằng cách nâng tiếp",
+    "By queuing the next one"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, bằng cách nâng tiếp": "chien_thuat",
+    "By queuing the next one": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "New HQ, who is this palace?",
+   "dap": [
+    "Nhà mới mà chủ cũ",
+    "Fancy house, same commander"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhà mới mà chủ cũ": "hai",
+    "Fancy house, same commander": "hai"
+   }
+  },
+  {
+   "hoi": "Lên cấp xong việc mở ra cả đống",
+   "dap": [
+    "Làm dần, không ai giục đâu",
+    "No rush, take them one by one"
+   ],
+   "kieu_dap": {
+    "Làm dần, không ai giục đâu": "ho_tro",
+    "No rush, take them one by one": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Castle status: slightly bigger",
+   "dap": [
+    "Oai thêm một viên gạch",
+    "One brick fancier"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Oai thêm một viên gạch": "hai",
+    "One brick fancier": "hai"
+   }
+  }
+ ]
+}

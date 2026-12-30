@@ -1,0 +1,223 @@
+{
+ "ten": "Mở rộng lãnh thổ",
+ "tu_khoa": [
+  "lãnh thổ",
+  "phiến quân",
+  "territory"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Mở thêm đất để làm gì vậy?",
+   "dap": [
+    "Có chỗ xây thêm công trình đó",
+    "More room for new buildings"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có chỗ xây thêm công trình đó": "chien_thuat",
+    "More room for new buildings": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Those small rebels on my land...",
+   "dap": [
+    "Ở nhờ mà không trả tiền thuê",
+    "Free tenants, very rude"
+   ],
+   "kieu_dap": {
+    "Ở nhờ mà không trả tiền thuê": "hai",
+    "Free tenants, very rude": "hai"
+   }
+  },
+  {
+   "hoi": "Đánh phiến quân trong thành khó không?",
+   "dap": [
+    "Dự đoán thắng rồi đánh là ổn",
+    "Attack when it says you'll win"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dự đoán thắng rồi đánh là ổn": "chien_thuat",
+    "Attack when it says you'll win": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My city finally has more space",
+   "dap": [
+    "Rộng rồi mà vẫn thấy chật",
+    "Still no room for my dreams"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rộng rồi mà vẫn thấy chật": "hai",
+    "Still no room for my dreams": "hai"
+   }
+  },
+  {
+   "hoi": "Phiến quân đứng đó chờ mình hả?",
+   "dap": [
+    "Chờ lâu quá tụi nó ngủ luôn",
+    "Politely waiting since forever"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chờ lâu quá tụi nó ngủ luôn": "ca_khia",
+    "Politely waiting since forever": "hai"
+   }
+  },
+  {
+   "hoi": "Chưa đủ cấp mở ô này",
+   "dap": [
+    "Lên nhà chính là mở thêm thôi",
+    "Raise your HQ and come back"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lên nhà chính là mở thêm thôi": "ho_tro",
+    "Raise your HQ and come back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Where should I expand first?",
+   "dap": [
+    "Ô nào game chỉ thì đánh ô đó",
+    "Follow the arrow, it works"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ô nào game chỉ thì đánh ô đó": "chien_thuat",
+    "Follow the arrow, it works": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đất mới mà chưa biết xây gì",
+   "dap": [
+    "Xây tạm cái kho cho đỡ trống",
+    "A warehouse never hurts"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xây tạm cái kho cho đỡ trống": "hai",
+    "A warehouse never hurts": "hai"
+   }
+  },
+  {
+   "hoi": "Đất trong thành mở hết chưa?",
+   "dap": [
+    "Còn một đống ổ khóa",
+    "Still a pile of padlocks"
+   ],
+   "kieu_dap": {
+    "Còn một đống ổ khóa": "hai",
+    "Still a pile of padlocks": "hai"
+   }
+  },
+  {
+   "hoi": "Why clear the rebels inside?",
+   "dap": [
+    "Lấy đất xây, có quà nữa",
+    "Space to build, plus loot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lấy đất xây, có quà nữa": "chien_thuat",
+    "Space to build, plus loot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Rebels in my own backyard",
+   "dap": [
+    "Nuôi báo cô bấy lâu",
+    "Squatters since day one"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nuôi báo cô bấy lâu": "hai",
+    "Squatters since day one": "hai"
+   }
+  },
+  {
+   "hoi": "Chỗ xây chật quá rồi",
+   "dap": [
+    "Đánh thêm một ô là rộng",
+    "Clear one more tile"
+   ],
+   "kieu_dap": {
+    "Đánh thêm một ô là rộng": "ho_tro",
+    "Clear one more tile": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I liberated a parking lot",
+   "dap": [
+    "Công trạng lẫy lừng",
+    "A heroic achievement"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Công trạng lẫy lừng": "hai",
+    "A heroic achievement": "hai"
+   }
+  },
+  {
+   "hoi": "Ô khóa có chữ cấp là sao?",
+   "dap": [
+    "Đủ cấp nhà chính mới đánh",
+    "You need that HQ level first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đủ cấp nhà chính mới đánh": "chien_thuat",
+    "You need that HQ level first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you expand right away?",
+   "dap": [
+    "Được là làm liền, rộng cho sướng",
+    "As soon as it unlocks"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Được là làm liền, rộng cho sướng": "chien_thuat",
+    "As soon as it unlocks": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đánh ô mới bị thua",
+   "dap": [
+    "Thêm lính rồi quay lại",
+    "Return with more troops"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Thêm lính rồi quay lại": "ho_tro",
+    "Return with more troops": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My empire grows by one square",
+   "dap": [
+    "Đế chế một ô vuông",
+    "A mighty square empire"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đế chế một ô vuông": "hai",
+    "A mighty square empire": "hai"
+   }
+  },
+  {
+   "hoi": "How many tiles are left for you?",
+   "dap": [
+    "Còn kha khá, làm dần",
+    "Quite a few, one by one"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Còn kha khá, làm dần": "chien_thuat",
+    "Quite a few, one by one": "chien_thuat"
+   }
+  }
+ ]
+}

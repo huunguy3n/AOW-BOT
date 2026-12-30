@@ -1,0 +1,210 @@
+{
+ "ten": "Kho rỗng",
+ "tu_khoa": [
+  "kho"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "HQ upgrade xong là sạch kho!",
+   "dap": [
+    "Kho sạch như chưa từng có gì",
+    "Easy come, easy go, resources too"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kho sạch như chưa từng có gì": "hai",
+    "Easy come, easy go, resources too": "hai"
+   }
+  },
+  {
+   "hoi": "Should I save before upgrading?",
+   "dap": [
+    "Gom đủ rồi bấm một lần cho gọn",
+    "Save first, then upgrade in one go"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gom đủ rồi bấm một lần cho gọn": "chien_thuat",
+    "Save first, then upgrade in one go": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My resources disappeared again",
+   "dap": [
+    "Chúng nó đi theo thợ xây hết rồi",
+    "Your builder says thank you"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chúng nó đi theo thợ xây hết rồi": "hai",
+    "Your builder says thank you": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Kho mình vừa đầy được năm phút",
+   "dap": [
+    "Năm phút là kỷ lục của bạn đó",
+    "Enjoy it while it lasts"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Năm phút là kỷ lục của bạn đó": "ca_khia",
+    "Enjoy it while it lasts": "hai"
+   }
+  },
+  {
+   "hoi": "Gom đủ một loại mà thiếu loại kia",
+   "dap": [
+    "Gửi đội đi đúng loại đang thiếu",
+    "Send squads for the one you lack"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gửi đội đi đúng loại đang thiếu": "chien_thuat",
+    "Send squads for the one you lack": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Just one more upgrade, I promised",
+   "dap": [
+    "Câu đó mình nghe từ cấp 1 rồi",
+    "That promise never survives"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Câu đó mình nghe từ cấp 1 rồi": "hai",
+    "That promise never survives": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Why is metal always short?",
+   "dap": [
+    "Công trình nào cũng đòi kim loại",
+    "Almost every building eats metal"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Công trình nào cũng đòi kim loại": "chien_thuat",
+    "Almost every building eats metal": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nhìn kho trống mà buồn quá",
+   "dap": [
+    "Đội đi mỏ về là đầy lại thôi",
+    "Your gatherers will fix that soon"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đội đi mỏ về là đầy lại thôi": "ho_tro",
+    "Your gatherers will fix that soon": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Vừa nâng xong giờ kho sạch trơn",
+   "dap": [
+    "Sạch bong kin kít luôn",
+    "Spotless, not a crumb left"
+   ],
+   "kieu_dap": {
+    "Sạch bong kin kít luôn": "hai",
+    "Spotless, not a crumb left": "hai"
+   }
+  },
+  {
+   "hoi": "What do you do with an empty stock?",
+   "dap": [
+    "Gửi đội đi mỏ rồi chờ",
+    "Send gatherers and wait"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gửi đội đi mỏ rồi chờ": "chien_thuat",
+    "Send gatherers and wait": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My warehouse hosts spiders now",
+   "dap": [
+    "Nhện cũng chê trống",
+    "Even the spiders moved out"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhện cũng chê trống": "hai",
+    "Even the spiders moved out": "hai"
+   }
+  },
+  {
+   "hoi": "Đếm kho mà muốn khóc",
+   "dap": [
+    "Mai đầy lại thôi mà",
+    "It fills up again, promise"
+   ],
+   "kieu_dap": {
+    "Mai đầy lại thôi mà": "ho_tro",
+    "It fills up again, promise": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Broke commander reporting",
+   "dap": [
+    "Chỉ huy ăn mì gói đây rồi",
+    "Instant noodle general"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chỉ huy ăn mì gói đây rồi": "hai",
+    "Instant noodle general": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên vét kho để nâng không?",
+   "dap": [
+    "Vét được, miễn là có khiên",
+    "Fine if you're shielded"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vét được, miễn là có khiên": "chien_thuat",
+    "Fine if you're shielded": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you keep a reserve?",
+   "dap": [
+    "Gói trong túi là của để dành",
+    "Unopened packs are my savings"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gói trong túi là của để dành": "chien_thuat",
+    "Unopened packs are my savings": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Không đủ luyện lính luôn",
+   "dap": [
+    "Thu mấy bong bóng trên nhà đi",
+    "Tap those bubbles first"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Thu mấy bong bóng trên nhà đi": "ho_tro",
+    "Tap those bubbles first": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Zero metal, maximum drama",
+   "dap": [
+    "Kịch tính hơn phim",
+    "Better than any soap opera"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kịch tính hơn phim": "hai",
+    "Better than any soap opera": "hai"
+   }
+  }
+ ]
+}

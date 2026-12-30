@@ -1,0 +1,164 @@
+{
+ "ten": "Điểm sự kiện",
+ "tu_khoa": [
+  "điểm sự kiện",
+  "token",
+  "coin"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Điểm đổi quà để lâu có mất không?",
+   "dap": [
+    "Đổi trước khi sự kiện đóng nha",
+    "Spend them before it ends"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đổi trước khi sự kiện đóng nha": "chien_thuat",
+    "Spend them before it ends": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I forgot to spend event coins",
+   "dap": [
+    "Tiền âm phủ rồi đó bạn",
+    "Now they're just memories"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tiền âm phủ rồi đó bạn": "hai",
+    "Now they're just memories": "ca_khia"
+   }
+  },
+  {
+   "hoi": "What do you buy with tokens?",
+   "dap": [
+    "Mảnh tướng nếu có bán",
+    "Hero shards when available"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mảnh tướng nếu có bán": "chien_thuat",
+    "Hero shards when available": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Còn thiếu vài điểm là đổi được",
+   "dap": [
+    "Vài điểm đó đau nhất đời",
+    "So close it hurts"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vài điểm đó đau nhất đời": "hai",
+    "So close it hurts": "hai"
+   }
+  },
+  {
+   "hoi": "Kiếm điểm sự kiện cách nào nhanh?",
+   "dap": [
+    "Làm nhiệm vụ ngày của sự kiện",
+    "Daily event tasks first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Làm nhiệm vụ ngày của sự kiện": "chien_thuat",
+    "Daily event tasks first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Sự kiện này mình bỏ lỡ nhiều",
+   "dap": [
+    "Đợt sau làm từ đầu là đủ",
+    "Start early next time"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đợt sau làm từ đầu là đủ": "ho_tro",
+    "Start early next time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My coins are saving for a dream",
+   "dap": [
+    "Mơ to thì nhịn lâu nha",
+    "Dream big, wait long"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mơ to thì nhịn lâu nha": "hai",
+    "Dream big, wait long": "hai"
+   }
+  },
+  {
+   "hoi": "Should I exchange now or later?",
+   "dap": [
+    "Coi hết món rồi hẵng đổi",
+    "See everything, then trade"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi hết món rồi hẵng đổi": "chien_thuat",
+    "See everything, then trade": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Điểm sự kiện gom được nhiều không?",
+   "dap": [
+    "Nhiều như nước mắt",
+    "As many as my tears"
+   ],
+   "kieu_dap": {
+    "Nhiều như nước mắt": "hai",
+    "As many as my tears": "hai"
+   }
+  },
+  {
+   "hoi": "What is the best exchange item?",
+   "dap": [
+    "Món mình khó kiếm nhất",
+    "Whatever you rarely get"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Món mình khó kiếm nhất": "chien_thuat",
+    "Whatever you rarely get": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Token collector, expert level",
+   "dap": [
+    "Chuyên gia nhặt xu",
+    "Professional coin goblin"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chuyên gia nhặt xu": "hai",
+    "Professional coin goblin": "hai"
+   }
+  },
+  {
+   "hoi": "Đổi xong mới thấy món ngon hơn",
+   "dap": [
+    "Đợt sau coi hết rồi đổi",
+    "Check everything next time"
+   ],
+   "kieu_dap": {
+    "Đợt sau coi hết rồi đổi": "ho_tro",
+    "Check everything next time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Expired tokens, a sad story",
+   "dap": [
+    "Truyện buồn nhất game",
+    "A tragedy in one act"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Truyện buồn nhất game": "hai",
+    "A tragedy in one act": "hai"
+   }
+  }
+ ]
+}

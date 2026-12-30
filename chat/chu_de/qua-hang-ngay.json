@@ -1,0 +1,206 @@
+{
+ "ten": "Quà hằng ngày",
+ "hoi_dap": [
+  {
+   "hoi": "collected your daily rewards?",
+   "dap": [
+    "All done, chests opened",
+    "Almost, two missions left",
+    "Nhận hết rồi, rương cũng mở rồi"
+   ]
+  },
+  {
+   "hoi": "quà đăng nhập nhận chưa?",
+   "dap": [
+    "Nhận rồi, cột miễn phí thôi",
+    "Chưa, vào Phúc lợi nhận liền",
+    "Don't miss the free ones"
+   ]
+  },
+  {
+   "hoi": "thư có quà đó, nhận chưa?",
+   "dap": [
+    "Nhận sạch rồi",
+    "Ủa thế à, để mình mở thư",
+    "Mail gifts are easy to forget"
+   ]
+  },
+  {
+   "hoi": "rương VIP hôm nay nhận chưa?",
+   "dap": [
+    "Nhận rồi, có rương miễn phí mà",
+    "Để vào nhận ngay",
+    "The free chest is worth a tap"
+   ]
+  },
+  {
+   "hoi": "điểm danh hôm nay chưa?",
+   "dap": [
+    "Rồi, ngày nào cũng điểm danh",
+    "Suýt quên, cảm ơn bạn nhắc",
+    "Every day counts, don't skip it"
+   ]
+  },
+  {
+   "hoi": "làm nhiệm vụ ngày xong chưa?",
+   "dap": [
+    "Gần xong, còn mấy cái nữa",
+    "Xong rồi, mở hết rương rồi",
+    "Almost free rewards, worth doing"
+   ]
+  },
+  {
+   "hoi": "Quà hôm nay nhận chưa mọi người?",
+   "dap": [
+    "Nhận rồi, toàn đồ tí hon",
+    "Claimed, all tiny things"
+   ],
+   "kieu_dap": {
+    "Nhận rồi, toàn đồ tí hon": "hai",
+    "Claimed, all tiny things": "hai"
+   }
+  },
+  {
+   "hoi": "What daily rewards do you skip?",
+   "dap": [
+    "Không bỏ cái nào miễn phí",
+    "Nothing free gets skipped"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không bỏ cái nào miễn phí": "chien_thuat",
+    "Nothing free gets skipped": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I love buttons that say Claim",
+   "dap": [
+    "Chữ đó đẹp nhất trong game",
+    "The prettiest word ever"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chữ đó đẹp nhất trong game": "hai",
+    "The prettiest word ever": "hai"
+   }
+  },
+  {
+   "hoi": "Quên nhận quà hôm qua rồi",
+   "dap": [
+    "Thôi hôm nay nhận bù tinh thần",
+    "Today is a new one"
+   ],
+   "kieu_dap": {
+    "Thôi hôm nay nhận bù tinh thần": "ho_tro",
+    "Today is a new one": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Free chest, my whole mood",
+   "dap": [
+    "Rương rỗng cũng vẫn vui",
+    "Even empty it cheers me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rương rỗng cũng vẫn vui": "hai",
+    "Even empty it cheers me": "hai"
+   }
+  },
+  {
+   "hoi": "Rương năng động mấy mốc nhỉ?",
+   "dap": [
+    "Làm nhiệm vụ ngày là mở dần",
+    "Daily tasks open them all"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Làm nhiệm vụ ngày là mở dần": "chien_thuat",
+    "Daily tasks open them all": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you claim before upgrading?",
+   "dap": [
+    "Nhận trước, có khi đủ luôn",
+    "Claim first, it may be enough"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhận trước, có khi đủ luôn": "chien_thuat",
+    "Claim first, it may be enough": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hôm nay bận quá chưa nhận gì",
+   "dap": [
+    "Ghé hai phút là nhận hết",
+    "Two minutes is enough"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ghé hai phút là nhận hết": "ho_tro",
+    "Two minutes is enough": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Claimed everything, feeling rich",
+   "dap": [
+    "Giàu đúng một nhịp tim",
+    "Rich for one heartbeat"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Giàu đúng một nhịp tim": "hai",
+    "Rich for one heartbeat": "hai"
+   }
+  },
+  {
+   "hoi": "Còn quà nào chưa lấy không ta?",
+   "dap": [
+    "Ngó thư với phúc lợi nữa nha",
+    "Check mail and welfare too"
+   ],
+   "kieu_dap": {
+    "Ngó thư với phúc lợi nữa nha": "ho_tro",
+    "Check mail and welfare too": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Does routine matter here?",
+   "dap": [
+    "Ngày nào cũng ghé là lời nhất",
+    "Daily visits pay the most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngày nào cũng ghé là lời nhất": "chien_thuat",
+    "Daily visits pay the most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Free stuff detector activated",
+   "dap": [
+    "Radar quà miễn phí kêu rồi",
+    "Beeping loudly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Radar quà miễn phí kêu rồi": "hai",
+    "Beeping loudly": "hai"
+   }
+  },
+  {
+   "hoi": "Mở rương toàn đồ có rồi",
+   "dap": [
+    "Tích lại sau này đỡ lắm",
+    "It adds up over time"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Tích lại sau này đỡ lắm": "ho_tro",
+    "It adds up over time": "ho_tro"
+   }
+  }
+ ]
+}

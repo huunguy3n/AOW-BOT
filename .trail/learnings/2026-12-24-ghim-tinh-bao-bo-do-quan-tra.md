@@ -3,7 +3,7 @@ title: "Ghim Tinh bao bo do, quan doan giu vo ich va Phuc loi nhan 1 dong: loi l
 author: Trần
 date: 2026-12-24
 branch: main
-cost: { minutes: 436, tokens: 4426707 }
+cost: { minutes: 602, tokens: 6405842 }
 id: l-06dafa64
 scope: repo
 status: active
@@ -79,6 +79,19 @@ In the code: `warday.recorded_until` (dung chung `scheduler.shield_until`), `def
 In the code: intel_watch.next_spawn / mark_empty / recheck_due, scheduler.plan_intel, notify.intel_spawn_utc [12, 20], notify.intel_recheck_min 60.
 Chu du an 27/12/2026: hoan thanh 1 tinh bao va nhan qua co xac suat moc them tinh bao moi. Con ghim mo (quan dang toi, chua nhan qua) hay viec dang do -> khong khoa, moi luot ghe deu mo bang nhan qua va quet lai.
 In the code: intel_watch.mark_empty(pending=True), notify.intel bien moving.
+Chu du an 27/12/2026: chi tang cap tuong nam trong Tao doi, quan doan tren xuong duoi, tuong trai sang phai, tuong truoc cham moc moi sang tuong sau. Tuong len cap hoac Sanh chien tranh xong thi suc chua tang -> them linh T3 moi loai toi 20.000 roi Luu. Nut "+" tang 1.000 khi duoi 100k quan, 10.000 khi tren 100k. Chi tang, khong bao gio Luu khi so linh giam.
+Chu du an 27/12/2026: nha chinh duoi 19 co 2 quan doan (6 tuong), tu 19 co 3, mua them 4, VIP 5; so quan doan = gioi han xuat chinh. Cho phep dat lai (tra het EXP) tuong ngoai Tao doi. Bot chi dat lai khi het EXP ma tuong trong doi chua cham moc, tuong tu Lv.10, tai khoan chinh khong lam. Chay that 28/12: #12 5 tuong, #10 10 tuong, #6 9 tuong; #10 #6 sau do ca 6 tuong cham moc.
+Chu du an 28/12/2026: thieu linh T3 thi luyen, luyen xong thi chinh lai doi. Moi lan them linh nho so thieu tung loai; vua bam Huan luyen thi doc dong ho me linh; me T3 cua loai dang thieu xong -> lich hen ghe dung luc do.
+Chu du an (28/12/2026): khi bam nut hut tai nguyen, farm dung het kim cuong va goi trong tui truoc khi gui quan. Ruong chon tai nguyen lay thuc pham. Kim cuong mua o Tiem VIP truoc (khoang 3.333 thuc pham moi kim cuong) roi moi mua muc Dung dao cu (2.000 moi kim cuong), luon mua loai dang it nhat, hop kim nhan 20. Tai khoan chinh khong bao gio lam viec nay.
+In the code: bot/modules/siphon_gems.py, cong tac siphon.spend_gems trong config.yaml, nguon "siphon" trong bang gem_ev.
+Chu du an (28/12/2026) xem chay that #7: dung goi qua dong Dung dao cu thay tab Tai nguyen cua tui; mua goi 100K keo thanh het co, mot lan, cho loai dang it nhat theo kho hien tai.
+In the code: bot/modules/siphon_gems.py, use_bag trong bot/modules/siphon.py.
+28/12/2026: thay tieu de TT phuc loi thi khong xu ly nhu man su kien Le hoi. In the code: bot/modules/mission.py festival_tab, bot/modules/notify.py _glow_now.
+Chu du an 28/12/2026: web phai hien server cua tung tai khoan ngay trong danh sach may; man thong tin nhan vat chi mo 1 lan cho tai khoan chua co thong tin. In the code: observe.read_profile, observe.note_server, rebelmap.server_no.
+28/12/2026: Android cua LDPlayer treo roi tu reset ngay sau khi tat game de doi tai khoan (3 lan trong ngay, ca 2 may). Bot nhan ra bang ma lan khoi dong, cho may len lai, nap lai 1 lan; kiem ban chep truoc khi de len file that. In the code: Runner._load_account, accounts.LinkError, Host.boot_id.
+Chu du an 28/12/2026: bam Them tai khoan tren web thi bot bo ngay viec dang lam tren may do. Ngat o moi khung chup va trong vong lai tran; chi de lam not viec bat khien va mua bang kim cuong dang do. Luot bi ngat khong tinh la da ghe. In the code: ctx.Yielded, ctx.no_break, Runner.held.
+29/12/2026, chủ dự án cho đọc thư mọi tài khoản để sớm tìm công thức sát thương. Dạng khớp nhất: lính hạ mỗi đòn tỉ lệ với số lính mũ 0,88 x công x (1 + sát thương gây ra) / (thủ x máu x (1 + giảm sát thương)); cộng riêng loại và cộng toàn diện nhân nhau. Ba loại quân cùng đánh hàng trước nhất (tank, xe, lính); trận dừng ở lượt 25 và bên thủ giữ được. Vì các mục nhân nhau, mục đang có % thấp nhất nâng lời nhất.
+In the code: src/aowbot/domain/damage.py, tools/battle_formula.py, bot/battle_report.py, docs/strategy/cong-thuc-sat-thuong.md.
 
 ## Tried and ruled out
 Nghi Phuc loi chi nhan 1 dong vi o qua khong duoc nhan dien: sai. Bang qua van dang che (nut quay lai bi mo, diem 0,899 thay vi 1,0), vi diem khop dong chu chi 0,49-0,66 duoi nguong 0,75 do nen thay doi.
@@ -114,6 +127,20 @@ Trung vi 14 ngay theo tung (loai, cap, tab): it mau, cham theo khi toc do doi (l
 Chi thu lai khien 1h khi bao hong (sua 26/12): lam mat them mot khien, vi lan dau that ra da thanh cong; loi nam o cho doc "1d:23:17:01" thanh 14 gio.
 Nhan sai mau / bo sot ghim: sai. Go khoa (fact intel_empty_until) luc 22:29 la bot thay ngay va lam duoc cac ghim do.
 Bang intel_change 10-16/12: khoang chua 19h co ghim moi 28/30, 03h 23/24, 11h chi 2/29.
+Nut but chi tren the quan doan: chi doi ten doi, khong vao man xep quan; phai cham than the. OCR tieu de "Cai dat Quan doan" ra rong vi nen sang -> dung anh mau tieu de. Keo thanh truot ra so le nen dat ve 0 roi bam "+".
+Khong Luu khi 1 loai linh giam: bo, vi so tren the la so cu (#2 tank 800 -> 280 nhung xe 150 -> 6.775) nen mat ca lan them; nay so tong linh. Doc thong bao "thanh cong" de biet da Luu: truot 4/4 vi chu de len the 2; nay so so linh tren the.
+Chi thu lai moi 3 gio (cach cu): linh luyen xong nam cho, nha linh dung khong. Khong keo may khi me T4+ hoac loai khong thieu xong: khong co gi de them vao doi.
+Dong "Mua o Tiem" cua bang Thuc pham: bo, no mo man goi nap tien that chu khong phai Tiem VIP. Duong dung la man VIP roi nut Tiem goc phai.
+Dung goi trong tui: lap vo han voi goi hop kim, vi nha chinh duoi 13 game khong cho dung ma bang van dong nhu da dung. Mua tung goi can bang: dung nhung moi goi mat 9 giay.
+Nghi vien sang nhay lam truot nhan dien: chi khoang 10 % khung truot, khong giai thich duoc moi luot deu hut; van them nhin lai. Nghi tab bi danh dau vo ich: khong co tab nao.
+Cat rieng phan so server tren thanh toa do roi doc: hong ca dong vi cat giua chu so; phai doc ca thanh (95/99 anh dung, 4 anh khong doc duoc, 0 anh sai).
+Mo man thong tin moi ngay: chu du an khong muon.
+Nghi kho sao luu hong: 16 tai khoan deu khop tren 2 o dia. Nghi lenh su cham: do 88 lan moi may, toi da 0,7 giay, khong lan nao hong. Nghi 2 luong dung chung file tam: moi may co file rieng.
+Chi kiem giua hai buoc (nhu nut Dung): mot buoc co the vai phut, tung phai cho 14 phut tu 23:04 toi 23:18.
+Dung ngoai le thuong: module bat loi thuong va chay tiep, nen phai la loai khong bi bat.
+- Giảm sát thương trừ thẳng (1 + st - giảm): sai số gấp 4-5 lần trên hai trận người chơi, và game có giảm trên 100 %.
+- Lính mũ 0,5 hoặc 0,75: sai rõ trên 25 trận farm đánh quái.
+- Đọc cụm "5(1)" bằng một lần OCR: ra "3(1)" hoặc "93(1)", phải xóa phần màu cam rồi đọc riêng số xám.
 
 ## Watch out
 Mat bang suc manh quan doan (rebels.legion_levels) cua #1 trong settings.json thi bot thoi bam "Doi hinh de xuat" -> dem doi T3 di danh -> thieu luc chien -> khoa 12 gio. Chua chay that.
@@ -151,3 +178,16 @@ In the code: bot/rebelmap.py, bot/modules/rebels.py, bot/state.py (legion_table)
 Dong ho khien tren thanh pho hay khong doc duoc; "co khien ma khong biet gio" khong duoc hieu la het khien. Khong thu dong khien dai hon khi mot dong bao "active". Chua chay that (ngay chien tranh ke 09/01/2027).
 Doi khi ghim hien tre toi gan 1 gio sau moc, nen can ca luat nhin lai moi 60 phut. "het ghim lam duoc" chi dung tai luc nhin, dung suy ra ca dot 8 gio. Ban sua chua chay that.
 Log "bo 1 ghim mo" roi "het ghim lam duoc" lien nhau (vd #1 27/12 08:15) la dau hieu cua loi cu.
+Linh dang di ngoai: the van hien so da luu, nhung cham vao hang thi game tinh lai theo linh o nha nen so giam (that #7: 4198 -> 240) -> khong Luu, thu lai sau. Suc chua tank o man thu thap truoc day bi o doc cat mat chu so (27850 thanh 2785 hoac khong doc duoc) nen #11 #12 luyen thieu tank T3, quan doan 2 va 3 cua #11 co 0 tank.
+In the code: bot/modules/legions.py, teams.t3_per_slot, gather.read_caps.
+Ngay sau khi keo / bam, so tren hang con dang chay nen OCR rong -> tung dung o 1.000. Danh sach Tao doi con troi thi cham the 2 ma vao the 1 (#10) -> doi vien the dung cho va 2 khung giong nhau.
+In the code: `bot/modules/teams.py`, `bot/modules/legions.py` (`reset_outsiders`, `better`, `card_at`, `read_row`).
+#12: 1 me 5.060 tank T3 mat ~4,5 gio, thieu 24.820 -> gioi han la toc do luyen. "Khong co nut Huan luyen" o #12 co the do man chua ve xong; nay nhin lai 3 lan. Me bat dau truoc khi co luat nay khong co gio xong -> van theo 3 gio.
+In the code: `bot/modules/legions.py` (`lacking`, `batches`), `bot/modules/train.py` (`note_batch`, `by_lack`), `bot/scheduler.py` (`plan_teams`).
+Moi chay khu voi nut mua bi chan (#4, #7), chua mua that lan nao. Farm nha chinh thap khong co hop kim trong muc Dung dao cu, va Tiem VIP chi ban hop kim tu VIP 4. OCR doc nham gia 2.500 thanh 2.900 nen gia phai khop danh sach co dinh.
+Sau nut gia con hop hoi lai Ban muon mua. Gia do mot chu so chi 46 diem do, nguong phai thap.
+Luat nhan mau cua the thuong Le hoi (pass_screen) khop ca man khac co cot tim va cot vang; man moi kieu nay phai loai bang tieu de.
+Nhan server dat canh ten may lam che mat chu "may #"; de o hang nhan phia duoi.
+Dau hieu nam o Logs/VBox.log cua tung may ao: "Guest seems to be unresponsive" roi "Reset initiated by ACPI". Chua biet vi sao nhan Android treo; ma lenh adb hong khong nem loi nen chi lo ra o buoc so hash.
+Luc dang bat may, cho ADB hay ghi file dinh danh thi khong ngat giua chung, chi ngat ngay sau do.
+Dạng chia của sát thương / giảm sát thương chỉ dựa trên 2 trận người chơi T10 và chọn từ 18 dạng thử. Chưa biết hệ số chí mạng, hệ số kỹ năng, hệ số bậc lính T5-T10. Đổi tab thư thì danh sách giữ chỗ cuộn của tab trước, phải kéo về đầu, không thì bỏ sót trận mới nhất.

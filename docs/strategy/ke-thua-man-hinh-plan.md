@@ -77,3 +77,15 @@ Cấp 5 đã có mầm ở kế hoạch nhà chính (nhớ số tài nguyên c�
 ## 6. Làm trước
 
 Cấp 1 và cấp 2. Riêng trong cấp 2, icon sự kiện không tắt chấm (cây thông) làm đầu tiên vì tốn giờ máy nhiều nhất.
+
+## 7. Đo ngày 29/12/2026
+
+- **Số quà** (lần nhận làm màn hình đổi, mỗi tài khoản cũ mỗi ngày): 23/12 54,8 · 24/12 50,4 · 25/12 66,4 · 26/12 41,2 (ngày
+  chiến tranh, 5 tài khoản) · 27/12 47,7 · 28/12 64,4. Quà không giảm.
+- **Mở chấm đỏ `generic` vô ích:** 25/12 84 % · 27/12 35 % · 28/12 65 % (số lần: 1.113 → 75 → 109). Chưa đạt mốc 30 %; hơn nửa
+  số lần vô ích của 28/12 là "Quà đăng nhập" bị nhận nhầm, đã sửa cùng ngày.
+- **Nút và tab chung** ([bot/widgets.py](../../bot/widgets.py)), 101 ảnh không dùng khi chỉnh: 25 hàng tab tìm ra đều đúng; nút
+  khoảng 95 % đúng (xem bằng mắt). Còn thiếu: hàng tab chữ mờ ở màn đội hình chiến dịch, tab nhỏ (loại lính, quân đoàn), nút
+  "Hủy" đỏ trên bản đồ, nút giá kim cương. Còn nhầm: khung vàng trong báo cáo chiến đấu.
+- **Đã gắn:** quét tab Phúc lợi / Hoạt động / Lễ hội theo tên ([bot/tabbook.py](../../bot/tabbook.py)); màn lạ mở từ chấm đỏ thì
+  vào từng tab có chấm đỏ, chỉ nhận nút "Nhận". Các bước khác giữ cách nhận nút cũ.

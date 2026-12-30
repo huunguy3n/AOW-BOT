@@ -12,7 +12,7 @@ Bo qua: chat, co lien minh (chi R4). Thu/chien dich/lien minh do cac buoc rieng 
 import re, time, logging
 import cv2
 import numpy as np
-from bot import buttons, guide_tile, intel_pins, intel_rules as IR, map_menu, mapwait, ocr, screens, world_target
+from bot import buttons, guide_tile, intel_pins, intel_rules as IR, map_menu, mapwait, ocr, screens, tabbook, widgets, world_target
 from bot.badges import red_dots, glow_tiles, nhan_tiles, tile_locked
 from bot.modules import campaign
 
@@ -112,6 +112,20 @@ def free_column_tiles(tiles, epic_y):
     return [t for t in tiles if t[0] < EPIC_SPLIT_X and t[1] > epic_y]
 
 
+GLOW_LOOKS = 4               # vien sang la den chay: ~10 % khung khong nhan ra (do #12 28/12) -> nhin lai
+
+
+def _glow_now(ctx, usable):
+    """Khung co o phat sang dung duoc; tab co cot "Su thi" ma chua thay thi nhin lai toi GLOW_LOOKS khung. -> [o]"""
+    for k in range(GLOW_LOOKS):
+        img = ctx.shot()
+        tiles = usable(img)
+        if tiles or epic_header(img) is None or k == GLOW_LOOKS - 1:
+            return tiles
+        time.sleep(0.3)
+        ctx._img = None                 # khong dung lai khung vua chup
+
+
 def claim_glow_tiles(ctx, max_taps=6):
     """O qua phat sang khong co nut "Nhan" rieng (tab "Qua dang nhap", "Chuc phuc tan thu", "Diem danh 30 ngay"):
     cham thang vao o. P9-3: chay TRUOC khi luot danh sach (Diem danh 30 ngay: bam o hao quang, KHONG luot)."""
@@ -121,13 +135,16 @@ def claim_glow_tiles(ctx, max_taps=6):
     dead = getattr(ctx, "glow_dead", None)
     if dead is None:
         dead = ctx.glow_dead = set()     # P13e-4: o bam roi van sang (o khoa / khong hieu luc) -> khong bam lai trong luot ghe
-    for _ in range(max_taps):
-        img = ctx.shot()
+
+    def usable(img):
         # glow_tiles: vien xanh ngoc (Qua dang nhap); nhan_tiles: chu "Nhan" xanh la + vien vang (Diem danh 30 ngay)
         tiles = [t for t in glow_tiles(img) + nhan_tiles(img)
                  if (t[0] // 30, t[1] // 30) not in seen and (t[0] // 30, t[1] // 30) not in dead]
         tiles = g.keep("glow", free_column_tiles(tiles, epic_header(img)))   # P12-2: o bam 2 lan van sang -> bo
-        tiles = [t for t in tiles if not tile_locked(img, t[0], t[1])]       # P13-7: o co O KHOA (moc > cap) -> khong bam
+        return [t for t in tiles if not tile_locked(img, t[0], t[1])]        # P13-7: o co O KHOA (moc > cap) -> khong bam
+
+    for _ in range(max_taps):
+        tiles = _glow_now(ctx, usable)
         if not tiles:
             break
         x, y = tiles[0]
@@ -330,25 +347,39 @@ def hub(ctx, cards):
         ctx.tap(cal[0], cal[1], wait=1.5)
         ctx.tap_first(["common/btn_close", "common/btn_x"], wait=1.0)
         log.info("Hoat dong: xem lich tuan (xoa cham do)")
-    for page in range(3):
-        visits = {}
+    book, visits, names = tabbook.Book(ctx, TAB_DEAD_H), {}, None
+    for page in range(HUB_PAGES):
         for _ in range(12):
             # P9-3: tab con cham do sau khi nhan (con muc khac) -> vao LAI (toi da TAB_REVISIT lan, chi khi lan truoc
             # nhan duoc gi); truoc day moi tab chi vao 1 lan ("chi bam 1 cham do roi bo di", live-run-2)
+            # 29/12: tab nhan bang TEN (widgets) -> nho xuyen cac trang cuon, tab o mep khong bi mo lai o trang sau
             img = ctx.shot()
-            dots = [d for d in red_dots(img, TAB_STRIP) if tab_open_again(visits.get(d[0] // 40))
-                    and not tabs.dead(img, d[0] - 30, d[1] + 40)]
-            if not dots:
+            found = widgets.tabs(img, read=True, kind="icon")
+            if page and names and widgets.same_row(found, names):      # cuon ma hang tab dung yen = da toi cuoi
+                return total
+            names = None
+            todo = []
+            for d in red_dots(img, TAB_STRIP):
+                t = widgets.tab_of(found, d)
+                k = next((n for n in visits if isinstance(n, str) and widgets.same_name(n, t.text)), t.text) if t and t.text \
+                    else (page, d[0] // 40)
+                rest = book.resting(k) if isinstance(k, str) else tabs.dead(img, d[0] - 30, d[1] + 40)
+                if tab_open_again(visits.get(k)) and not rest:
+                    todo.append((d, t, k))
+            if not todo:
+                names = found
                 break
-            x, y = dots[0]
-            ctx.tap(x - 30, y + 40, wait=1.5)   # cham icon tab (cham do o goc tren-phai)
+            (x, y), t, k = todo[0]
+            tx, ty = (t.x, t.y) if t else (x - 30, y + 40)      # cham icon tab (cham do o goc tren-phai)
+            t0 = time.time()
+            ctx.tap(tx, ty, wait=1.5)
             from bot.modules import mission
-            fest = mission.festival_tab(ctx, x - 30)   # 21/12: Le hoi Giang sinh (Su menh); reddots goi hub cards=True
+            fest = mission.festival_tab(ctx, tx)   # 21/12: Le hoi Giang sinh (Su menh); reddots goi hub cards=True
             from bot.modules import allywar
             signed = allywar.from_tab(ctx) if fest is None else None   # "Cuoc thi Lien minh": ghi danh (chu du an 23/12)
             bets = champion.from_tab(ctx) if fest is None and signed is None else None   # tab "Quan quan tuan" (09/12)
             if bets == champion.SKIP:           # cham do cua tab nay khong tat: khong quet, khong tinh vao "cham vo ich"
-                visits[x // 40] = (TAB_REVISIT, 0)
+                visits[k] = (TAB_REVISIT, 0)
                 continue
             if bets is not None and ctx.is_home():
                 return total + bets             # lo ve thanh pho: khong quet "tab" tren man thanh
@@ -360,13 +391,43 @@ def hub(ctx, cards):
                 if not here:                    # dang o man khac: khong quet "tab" tren man do
                     return total + got
             # 20/12: vao tab ma khong nhan duoc gi va cham do con nguyen, 2 lan lien -> nghi TAB_DEAD_H gio
-            tabs.note(img, x - 30, y + 40, got > 0 or dot_gone(red_dots(ctx.shot(), TAB_STRIP), (x, y)))
-            k = x // 40
+            useful = got > 0 or dot_gone(red_dots(ctx.shot(), TAB_STRIP), (x, y))
+            if isinstance(k, str):
+                book.note(k, useful, time.time() - t0)
+                log.info("Tab '%s': nhan %s%s", k, got, "" if useful else " (cham do con nguyen)")
+            else:
+                tabs.note(img, x - 30, y + 40, useful)
             visits[k] = (visits.get(k, (0, 0))[0] + 1, got)
             total += got
         ctx.dev.swipe(460, 120, 120, 120, 500)  # cuon hang tab sang phai
         time.sleep(1.0)
     return total
+
+
+HUB_PAGES = 4           # truoc 29/12: 3 trang co dinh; nay dung som khi hang tab dung yen
+ROW_SKIP = re.compile(r"thong hanh|hanh trinh|su thi|\bserver\b|thuoc tinh|ky nang|trang bi")     # tra phi / chat / man Tuong
+
+
+def tab_rows(ctx, max_taps=5):
+    """29/12: bang bat ky co hang tab chu (widgets "cell"): vao tung tab CO CHAM DO, chi nhan nut "Nhan" xanh. Khong doc duoc
+    ten tab, tab tra phi, chat, man Tuong -> khong cham. -> so lan nhan."""
+    if in_alliance(ctx):
+        return 0
+    n, done = 0, []
+    for _ in range(max_taps):
+        row = widgets.tabs(ctx.shot(), read=True, kind="cell")
+        if any(ROW_SKIP.search(t.text) for t in row if "thong hanh" not in t.text):
+            break
+        t = next((t for t in row if t.dot and not t.selected and t.text and not ROW_SKIP.search(t.text)
+                  and not buttons.is_danger(t.text) and not any(widgets.same_name(t.text, d) for d in done)), None)
+        if not t:
+            break
+        done.append(t.text)
+        ctx.tap(t.x, t.y, wait=1.2)
+        got = ctx.claim_buttons()
+        log.info("Hang tab: '%s' co cham do -> nhan %d", t.text, got)
+        n += got
+    return n
 
 
 TAB_REVISIT = 3
@@ -2237,9 +2298,7 @@ def heroes(ctx, max_heroes=6):
         log.info("Tuong: may nay tat notify.hero_levelup + hero_upgrade -> khong dung vao tuong")
         return 0
     n, done = unlock_heroes(ctx), set()
-    if hero_levelup_on(ctx):
-        n += level_in_order(ctx)
-    for _ in range(max_heroes):
+    for _ in range(max_heroes if hero_upgrade_on(ctx) else 0):      # khong nang sao / ky nang -> khong mo tung the
         img = ctx.shot()
         if not ctx.v.find(img, "hero/title"):
             break
@@ -2253,30 +2312,11 @@ def heroes(ctx, max_heroes=6):
         x, y = min(cards, key=lambda c: (c[1] // 110, c[0]))
         done.add((x // 90, y // 110))
         ctx.tap(x, y, wait=2.0)                    # giua the tuong
-        n += hero_detail(ctx, levelup=False)       # tang cap Lv theo thu tu o level_in_order
+        n += hero_detail(ctx, levelup=False)       # tang cap Lv: legions.level_heroes ben duoi
         ctx.tap_first(["common/btn_back"], wait=1.5)
-    return n
-
-
-def level_in_order(ctx):
-    """Chu du an 24/12: tang cap tuong O DAU toi khi cham moc gioi han roi moi sang o 2, 3...; chi toi da so quan doan
-    x 3 tuong. Tuong chua toi moc (het EXP / vang) -> dung, KHONG tieu EXP cho tuong sau. -> so lan bam."""
-    from bot.modules import hero_up
-    total = getattr(ctx, "_known_march_total", None)
-    legions = (total() if total else None) or 2
-    n = 0
-    for k, (x, y) in enumerate(hero_up.slots(legions)):
-        if not ctx.v.find(ctx.shot(), "hero/title"):
-            break
-        ctx.tap(x, y, wait=2.0)
-        if ctx.v.find(ctx.shot(), "hero/title"):
-            break                                   # khong mo duoc the (o trong)
-        n += hero_detail(ctx, upgrade=False)
-        full = hero_up.capped(ctx.shot())
-        ctx.tap_first(["common/btn_back"], wait=1.5)
-        if not full:
-            log.info("Tuong: o %d/%d chua toi moc gioi han - khong tang tuong sau", k + 1, legions * 3)
-            break
+    if hero_levelup_on(ctx):                       # chu du an 27/12: chi tang cap tuong trong Tao doi, tren -> duoi
+        from bot.modules import legions
+        n += legions.level_heroes(ctx)
     return n
 
 

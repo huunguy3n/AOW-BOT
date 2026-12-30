@@ -1,0 +1,164 @@
+{
+ "ten": "Xe hàng của mình",
+ "tu_khoa": [
+  "xe hàng",
+  "hộ tống",
+  "truck"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Xe của bạn gửi đi chưa?",
+   "dap": [
+    "Đang chờ xe xịn rồi mới gửi",
+    "Waiting for a better truck"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đang chờ xe xịn rồi mới gửi": "chien_thuat",
+    "Waiting for a better truck": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Someone robbed my truck again",
+   "dap": [
+    "Hàng xóm mượn đỡ đó mà",
+    "They say thanks for the gift"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hàng xóm mượn đỡ đó mà": "hai",
+    "They say thanks for the gift": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Who should escort my truck?",
+   "dap": [
+    "Nhờ người lực chiến cao một chút",
+    "Ask someone with high power"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhờ người lực chiến cao một chút": "chien_thuat",
+    "Ask someone with high power": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Xe mình bốc khói trên đường",
+   "dap": [
+    "Nghe mùi là biết bị ghé rồi",
+    "Smells like lost cargo"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nghe mùi là biết bị ghé rồi": "hai",
+    "Smells like lost cargo": "hai"
+   }
+  },
+  {
+   "hoi": "Is a purple truck worth escorting?",
+   "dap": [
+    "Đáng nếu chở pha lê xanh",
+    "If it carries blue crystals"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đáng nếu chở pha lê xanh": "chien_thuat",
+    "If it carries blue crystals": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị cướp xe, tức ghê",
+   "dap": [
+    "Lần sau kiếm hộ vệ mạnh hơn",
+    "Get a stronger escort next time"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lần sau kiếm hộ vệ mạnh hơn": "ho_tro",
+    "Get a stronger escort next time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My truck came back in one piece",
+   "dap": [
+    "Phép màu có thật rồi đó",
+    "A miracle on wheels"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phép màu có thật rồi đó": "hai",
+    "A miracle on wheels": "hai"
+   }
+  },
+  {
+   "hoi": "Xe xịn mà không ai hộ tống thì sao?",
+   "dap": [
+    "Chờ một lát rồi tự đi cũng được",
+    "Wait a bit, or go alone"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chờ một lát rồi tự đi cũng được": "chien_thuat",
+    "Wait a bit, or go alone": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ai rảnh hộ tống xe giúp mình?",
+   "dap": [
+    "Đủ lực thì mình nhận",
+    "I'll help if I'm strong enough"
+   ],
+   "kieu_dap": {
+    "Đủ lực thì mình nhận": "ho_tro",
+    "I'll help if I'm strong enough": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you send trucks every day?",
+   "dap": [
+    "Có xe xịn là gửi liền",
+    "Whenever a good one shows"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có xe xịn là gửi liền": "chien_thuat",
+    "Whenever a good one shows": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My truck has trust issues now",
+   "dap": [
+    "Bị cướp riết sinh nghi",
+    "Robbed too many times"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bị cướp riết sinh nghi": "hai",
+    "Robbed too many times": "hai"
+   }
+  },
+  {
+   "hoi": "Gửi xe đi mà lo ghê",
+   "dap": [
+    "Có hộ vệ mạnh là yên",
+    "A strong guard helps"
+   ],
+   "kieu_dap": {
+    "Có hộ vệ mạnh là yên": "ho_tro",
+    "A strong guard helps": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Cargo delivered, miracle logged",
+   "dap": [
+    "Ghi vào sử sách liên minh",
+    "Put it in the history books"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ghi vào sử sách liên minh": "hai",
+    "Put it in the history books": "hai"
+   }
+  }
+ ]
+}

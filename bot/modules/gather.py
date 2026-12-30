@@ -13,7 +13,7 @@ lan tuong tang cap] thay doi.
 import collections, re, time, logging
 import cv2
 import numpy as np
-from bot import gather_rules, mapwait, ocr, screens, tplneed
+from bot import base_km, gather_rules, mapwait, ocr, screens, tplneed
 
 log = logging.getLogger("aow")
 
@@ -515,6 +515,7 @@ def try_dispatch(ctx, rtype, level, max_level):
     if not found:
         ctx.save_debug(f"no_gather_btn_{rtype}{level}")
         return NOT_FOUND
+    km = base_km.read(ctx.v, ctx._img)       # 30/12 (chu du an): game hien san khoang cach tu can cu khi chon mo
     g = ctx.cfg["gather"]
     only_full = g.get("only_full", True)
     known = _mem(ctx).fact(ctx.dev.idx, f"mine_cap:{rtype}:{level}") if _mem(ctx) else None
@@ -608,7 +609,14 @@ def try_dispatch(ctx, rtype, level, max_level):
         ctx.back_out()
         return OWN
     disp = {"type": rtype, "level": level, "amount": amount, "load": load, "travel": travel, "t": now,
-            "xy": list(xy) if xy else None, "tab": tab, "heroes": read_heroes(img)}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
+            "xy": list(xy) if xy else None, "tab": tab, "heroes": read_heroes(img), "km": km}      # tab: so tab quan doan | keep | recommended (tri nho thoi gian thu thap)
+    if km and travel:
+        log.info("  cach %d km, di %ss -> %.2f s/km", km, travel, travel / km)
+    elif km:                                 # khong doc duoc "di mat" -> uoc tu khoang cach va van toc may lan gui gan nhat
+        est = base_km.travel_of(km, _dispatches(ctx))
+        if est:
+            log.info("  cach %d km -> uoc di %ss (khong doc duoc 'di mat')", km, est)
+            disp.update(travel=est, travel_est=True)
     ctx.tap_tpl("gather/btn_march", wait=2.0)
     img = ctx.shot()
     contested = ctx.v.has("gather/dlg_contested") and ctx.v.find(img, "gather/dlg_contested")
@@ -937,7 +945,7 @@ def read_load(img, g=None):
 
 
 CAP_FACT = "legion_cap"       # {"cap": [tank, xe, linh], "at": [..]}: suc chua lon nhat 1 quan doan theo loai quan
-CAP_ROIS = ((30, 150), (215, 150), (390, 145))     # (x, w) 3 o "dang xep/suc chua" tren man quan doan
+CAP_ROIS = ((112, 112), (266, 108), (408, 118))    # (x, w) 3 o "dang xep/suc chua" (27/12: o cu cat mat chu so -> tank khong bao gio doc duoc, 27850 thanh 2785)
 CAP_MIN, CAP_MAX = 200, 500000
 
 
@@ -950,7 +958,10 @@ def parse_cap(s):
 
 def read_caps(img, y):
     """Suc chua [tank, xe tang, quan linh] cua quan doan dang chon; o nao khong doc duoc -> None."""
-    return [parse_cap(ocr.text(img, (x, y, w, 24), "0123456789/,")) for x, w in CAP_ROIS]
+    def one(x, w):
+        return parse_cap(ocr.text(img, (x, y - 2, w, 28), "0123456789/", scale=3, psm=7))
+    caps = [one(x, w) for x, w in CAP_ROIS]
+    return [caps[0] or one(60, 105)] + caps[1:]        # man quan doan khong co hang tab lui ve trai 50 px
 
 
 def note_caps(ctx, caps, now=None):
@@ -1050,6 +1061,12 @@ def run(ctx, limit=None):
         w = scheduler.war_window(m, ctx.dev.idx, ctx.cfg, time.time()) if m else None
         if w:       # agent cuoi luot khong doi gui nua (26/12: ghe #11 lai moi 2,5 phut suot cua so)
             m.set_fact(ctx.dev.idx, "gather_war_until", w.end)
+        return 0
+    m = _mem(ctx)
+    home = scheduler.home_until(m, ctx.dev.idx, time.time())
+    if home:        # 30/12: vua bi danh, da co khien -> quan o nha (agent cung khong doi gui toi moc do)
+        log.info("Thu thap: vua bi tan cong - giu quan o nha toi %s", time.strftime("%H:%M", time.localtime(home)))
+        m.set_fact(ctx.dev.idx, "gather_war_until", home)
         return 0
     if limit is None:                  # P13b: mo lien minh hoan tu buoc lien minh -> gui cuoi luot, ngay truoc thu thap
         try:

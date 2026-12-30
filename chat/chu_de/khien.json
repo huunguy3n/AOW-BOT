@@ -1,0 +1,198 @@
+{
+ "ten": "Khiên",
+ "hoi_dap": [
+  {
+   "hoi": "is your shield on?",
+   "dap": [
+    "Let me check, thanks for asking",
+    "I use the free treaty when it's ready",
+    "Để mình ngó lại khiên cái đã"
+   ]
+  },
+  {
+   "hoi": "đang có khiên dài thì bật khiên ngắn được không?",
+   "dap": [
+    "Đừng, khiên mới thay luôn khiên cũ",
+    "Không nên, nó đè chứ không cộng thêm",
+    "Don't, the new shield replaces the old one"
+   ]
+  },
+  {
+   "hoi": "Hiệp ước hòa bình bảo vệ được bao lâu?",
+   "dap": [
+    "8 tiếng, nhớ bấm sớm 1 tiếng",
+    "Chờ 1 tiếng rồi được 8 tiếng",
+    "8 hours, but start it 1 hour early"
+   ]
+  },
+  {
+   "hoi": "khiên miễn phí ở đâu vậy?",
+   "dap": [
+    "Hiệp ước hòa bình đó, không tốn gì",
+    "Vào Bảo Hộ Chiến Tranh, có Hiệp ước",
+    "The peace treaty is free"
+   ]
+  },
+  {
+   "hoi": "nhớ bật khiên trước khi ngủ nhé",
+   "dap": [
+    "Ừ, cảm ơn bạn nhắc",
+    "Ok để mình kiểm tra lại",
+    "Good reminder, thanks"
+   ]
+  },
+  {
+   "hoi": "Khiên ai còn lâu không đó?",
+   "dap": [
+    "Còn vài tiếng, đang đếm từng phút",
+    "A few hours, counting down"
+   ],
+   "kieu_dap": {
+    "Còn vài tiếng, đang đếm từng phút": "hai",
+    "A few hours, counting down": "hai"
+   }
+  },
+  {
+   "hoi": "When do you renew your shield?",
+   "dap": [
+    "Trước khi hết một lúc cho chắc",
+    "A bit before it runs out"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Trước khi hết một lúc cho chắc": "chien_thuat",
+    "A bit before it runs out": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My shield expired while eating",
+   "dap": [
+    "Ăn xong ra thấy nhà khói",
+    "Dinner had a price today"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ăn xong ra thấy nhà khói": "hai",
+    "Dinner had a price today": "hai"
+   }
+  },
+  {
+   "hoi": "Sắp hết khiên mà đang bận",
+   "dap": [
+    "Bật liền đi, để đó là quên",
+    "Do it now before you forget"
+   ],
+   "kieu_dap": {
+    "Bật liền đi, để đó là quên": "ho_tro",
+    "Do it now before you forget": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Blue bubble, best bubble",
+   "dap": [
+    "Bong bóng quý nhất đời chỉ huy",
+    "The comfiest bubble ever"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bong bóng quý nhất đời chỉ huy": "hai",
+    "The comfiest bubble ever": "hai"
+   }
+  },
+  {
+   "hoi": "Có khiên thì đi mỏ được không?",
+   "dap": [
+    "Đi được, mà đội ngoài không có khiên",
+    "Yes, but marches stay exposed"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi được, mà đội ngoài không có khiên": "chien_thuat",
+    "Yes, but marches stay exposed": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Is a free shield enough?",
+   "dap": [
+    "Nghỉ ngắn thì đủ, đi lâu thì không",
+    "Fine for short breaks only"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nghỉ ngắn thì đủ, đi lâu thì không": "chien_thuat",
+    "Fine for short breaks only": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vừa bị đánh vì quên khiên",
+   "dap": [
+    "Ai cũng dính một lần, rồi nhớ",
+    "Happens once, then never again"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ai cũng dính một lần, rồi nhớ": "ho_tro",
+    "Happens once, then never again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Khiên trong túi là bảo hiểm nhà",
+   "dap": [
+    "Không có nó ngủ không ngon",
+    "Sleep insurance, truly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Không có nó ngủ không ngon": "hai",
+    "Sleep insurance, truly": "hai"
+   }
+  },
+  {
+   "hoi": "Khiên nhà ai sắp hết thì ngó nha",
+   "dap": [
+    "Cảm ơn đã nhắc, coi liền",
+    "Thanks, checking it now"
+   ],
+   "kieu_dap": {
+    "Cảm ơn đã nhắc, coi liền": "ho_tro",
+    "Thanks, checking it now": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Long shield or short ones?",
+   "dap": [
+    "Đi lâu thì khiên dài cho gọn",
+    "Long one if you're away"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi lâu thì khiên dài cho gọn": "chien_thuat",
+    "Long one if you're away": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I talk to my shield at night",
+   "dap": [
+    "Nó có trả lời không đó",
+    "Does it answer back?"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó có trả lời không đó": "hai",
+    "Does it answer back?": "hai"
+   }
+  },
+  {
+   "hoi": "My shield is my best friend",
+   "dap": [
+    "Bạn thân mà tính theo giờ",
+    "A friendship with a timer"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bạn thân mà tính theo giờ": "hai",
+    "A friendship with a timer": "hai"
+   }
+  }
+ ]
+}

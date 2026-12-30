@@ -1,0 +1,162 @@
+{
+ "ten": "Thưởng treo máy",
+ "tu_khoa": [
+  "treo máy",
+  "idle"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nhận quà treo máy chưa bạn?",
+   "dap": [
+    "Cảm ơn, mình vào lấy liền",
+    "Claiming it right now"
+   ],
+   "kieu_dap": {
+    "Cảm ơn, mình vào lấy liền": "ho_tro",
+    "Claiming it right now": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Idle rewards, my favourite hero",
+   "dap": [
+    "Ngồi không vẫn có quà, sướng",
+    "Doing nothing, earning something"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngồi không vẫn có quà, sướng": "hai",
+    "Doing nothing, earning something": "hai"
+   }
+  },
+  {
+   "hoi": "How often should I collect idle loot?",
+   "dap": [
+    "Ngày vài lần là khỏi đầy kho",
+    "A few times a day is plenty"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ngày vài lần là khỏi đầy kho": "chien_thuat",
+    "A few times a day is plenty": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quà treo máy đầy mà quên lấy",
+   "dap": [
+    "Phí của trời quá chừng luôn",
+    "A tragedy of full chests"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phí của trời quá chừng luôn": "hai",
+    "A tragedy of full chests": "hai"
+   }
+  },
+  {
+   "hoi": "Does idle time pile up forever?",
+   "dap": [
+    "Đầy là dừng, nên lấy đều",
+    "It caps, so collect often"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đầy là dừng, nên lấy đều": "chien_thuat",
+    "It caps, so collect often": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cày không bằng ngủ, đúng không?",
+   "dap": [
+    "Ngủ dậy có quà là thắng rồi",
+    "Sleeping is a valid tactic"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngủ dậy có quà là thắng rồi": "hai",
+    "Sleeping is a valid tactic": "hai"
+   }
+  },
+  {
+   "hoi": "Mình ít thời gian chơi lắm",
+   "dap": [
+    "Lấy treo máy với quà ngày là ổn",
+    "Idle loot and dailies go far"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lấy treo máy với quà ngày là ổn": "ho_tro",
+    "Idle loot and dailies go far": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Treo máy cho được gì nhỉ?",
+   "dap": [
+    "Đồ lặt vặt, tích lâu cũng đáng",
+    "Small stuff that adds up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đồ lặt vặt, tích lâu cũng đáng": "chien_thuat",
+    "Small stuff that adds up": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quà treo máy đầy chưa ta?",
+   "dap": [
+    "Ghé coi là biết, lấy đi bạn",
+    "Go check and grab it"
+   ],
+   "kieu_dap": {
+    "Ghé coi là biết, lấy đi bạn": "ho_tro",
+    "Go check and grab it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is it better after new stages?",
+   "dap": [
+    "Qua thêm màn thì quà khá hơn",
+    "Further stages pay better"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Qua thêm màn thì quà khá hơn": "chien_thuat",
+    "Further stages pay better": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My army works while I nap",
+   "dap": [
+    "Lính tăng ca, sếp ngủ",
+    "Best boss ever, asleep"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lính tăng ca, sếp ngủ": "hai",
+    "Best boss ever, asleep": "hai"
+   }
+  },
+  {
+   "hoi": "Bỏ game hai ngày, quà sao rồi?",
+   "dap": [
+    "Đầy là dừng, vào lấy thôi",
+    "It waits at the cap"
+   ],
+   "kieu_dap": {
+    "Đầy là dừng, vào lấy thôi": "ho_tro",
+    "It waits at the cap": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Free loot with zero skill",
+   "dap": [
+    "Đúng sở trường của mình",
+    "Finally, my talent"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đúng sở trường của mình": "hai",
+    "Finally, my talent": "hai"
+   }
+  }
+ ]
+}

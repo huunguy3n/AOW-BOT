@@ -1,0 +1,211 @@
+{
+ "ten": "Viện trợ",
+ "tu_khoa": [
+  "viện trợ",
+  "reinforce"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Ai cần viện trợ cứ nói nha",
+   "dap": [
+    "Cảm ơn, có vậy mới yên tâm",
+    "Thank you, good to know"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cảm ơn, có vậy mới yên tâm": "ho_tro",
+    "Thank you, good to know": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How does reinforcing work?",
+   "dap": [
+    "Gửi đội qua đứng gác nhà bạn đó",
+    "You send a march to guard them"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gửi đội qua đứng gác nhà bạn đó": "chien_thuat",
+    "You send a march to guard them": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quân mình qua nhà bạn chơi nè",
+   "dap": [
+    "Nhớ đem theo đồ ăn nha",
+    "Guests who fight, nice"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhớ đem theo đồ ăn nha": "hai",
+    "Guests who fight, nice": "hai"
+   }
+  },
+  {
+   "hoi": "My reinforcement arrived after the fight",
+   "dap": [
+    "Tới dọn dẹp cũng là giúp",
+    "The cleanup crew is here"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tới dọn dẹp cũng là giúp": "hai",
+    "The cleanup crew is here": "hai"
+   }
+  },
+  {
+   "hoi": "Viện trợ có mất lính không?",
+   "dap": [
+    "Có đánh thì có tổn thất",
+    "Losses happen if there's a fight"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có đánh thì có tổn thất": "chien_thuat",
+    "Losses happen if there's a fight": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cảm ơn đội bạn tới đỡ đòn",
+   "dap": [
+    "Liên minh mà, khách sáo gì",
+    "That's what alliances do"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Liên minh mà, khách sáo gì": "ho_tro",
+    "That's what alliances do": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Should I leave room for allies?",
+   "dap": [
+    "Giữ một đội rảnh lúc căng",
+    "Keep one march free in tense times"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ một đội rảnh lúc căng": "chien_thuat",
+    "Keep one march free in tense times": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Borrowing soldiers, returning never",
+   "dap": [
+    "Nợ lính là nợ khó trả",
+    "Interest is paid in metal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nợ lính là nợ khó trả": "hai",
+    "Interest is paid in metal": "hai"
+   }
+  },
+  {
+   "hoi": "Nhà mình sắp bị đánh, ai cứu không?",
+   "dap": [
+    "Để mình gửi một đội qua",
+    "Sending a march to you"
+   ],
+   "kieu_dap": {
+    "Để mình gửi một đội qua": "ho_tro",
+    "Sending a march to you": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you keep a march for allies?",
+   "dap": [
+    "Rảnh một đội là đỡ được bạn",
+    "One free march for friends"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Rảnh một đội là đỡ được bạn": "chien_thuat",
+    "One free march for friends": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Reinforcement arriving, with snacks",
+   "dap": [
+    "Cứu viện kiêm giao đồ ăn",
+    "Delivery and defense"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cứu viện kiêm giao đồ ăn": "hai",
+    "Delivery and defense": "hai"
+   }
+  },
+  {
+   "hoi": "Đội qua giúp chưa tới kịp",
+   "dap": [
+    "Lần sau báo sớm hơn chút",
+    "Call a bit earlier next time"
+   ],
+   "kieu_dap": {
+    "Lần sau báo sớm hơn chút": "ho_tro",
+    "Call a bit earlier next time": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I guard your base and nap there",
+   "dap": [
+    "Khách ngủ lại luôn hả",
+    "The guest who never leaves"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khách ngủ lại luôn hả": "hai",
+    "The guest who never leaves": "hai"
+   }
+  },
+  {
+   "hoi": "Viện trợ đội nào thì hợp?",
+   "dap": [
+    "Đội mạnh đang ở nhà",
+    "A strong idle one"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội mạnh đang ở nhà": "chien_thuat",
+    "A strong idle one": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Can you reinforce while shielded?",
+   "dap": [
+    "Coi cảnh báo trước khi gửi nha",
+    "Read the warning before sending"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi cảnh báo trước khi gửi nha": "chien_thuat",
+    "Read the warning before sending": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cảm ơn đã đứng cùng mình",
+   "dap": [
+    "Cùng cờ cùng chịu, nói chi",
+    "Same flag, same fight"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cùng cờ cùng chịu, nói chi": "ho_tro",
+    "Same flag, same fight": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My heroes love visiting friends",
+   "dap": [
+    "Đi chơi có vũ trang",
+    "An armed house visit"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đi chơi có vũ trang": "hai",
+    "An armed house visit": "hai"
+   }
+  }
+ ]
+}

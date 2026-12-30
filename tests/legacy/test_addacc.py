@@ -73,10 +73,10 @@ def test_code_for():
 
 
 def test_add_number_in_place():
-    lst = [0, 1, 2]
+    lst = [1, 0, 2]                 # 28/12: thu tu chu du an xep trong config phai giu nguyen
     same = addacc.add_number(lst, 13)
     addacc.add_number(lst, 13)
-    assert same is lst and lst == [0, 1, 2, 13]
+    assert same is lst and lst == [1, 0, 2, 13]
 
 
 def test_members_from_settings_string_keys():

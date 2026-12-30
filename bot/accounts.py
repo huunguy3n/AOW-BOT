@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import os
+import subprocess
 import tempfile
 import threading
 import time
@@ -27,6 +28,11 @@ CREATE_TIMEOUT_S = 180
 
 class AccountError(RuntimeError):
     pass
+
+
+class LinkError(AccountError):
+    """May / ADB hong giua chung (28/12: nhan Android cua LDPlayer treo roi tu khoi dong lai ngay sau khi tat game) -
+    du lieu trong kho khong sao, cho may len lai roi lam lai duoc."""
 
 
 def sha(data):
@@ -143,6 +149,16 @@ class Host:
     def su(self, cmd):
         return self.dev._cmd("shell", f"su -c '{cmd}'").replace("\r", "").strip()
 
+    def boot_id(self):
+        """Ma lan khoi dong cua Android; doi = may da tu khoi dong lai. "" khi khong hoi duoc."""
+        try:
+            return self.su("cat /proc/sys/kernel/random/boot_id")
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+    def enable(self):
+        self.su(f"pm enable --user 0 {self.pkg}")
+
     def require_root(self):
         if "uid=0" not in self.su("id"):
             raise AccountError("instance chua bat root mode (ldconsole modify --root 1 khi may da tat)")
@@ -177,7 +193,7 @@ class Host:
             if state["keep"]:
                 log.error("GIU KHOA %s: khoi phuc tay roi 'pm enable'", self.pkg)
             else:
-                self.su(f"pm enable --user 0 {self.pkg}")
+                self.enable()
 
     def read(self):
         """Noi dung file (None neu chua co). Con file .bak = lan ghi truoc do dang -> Android dung .bak."""
@@ -194,13 +210,15 @@ class Host:
             with tempfile.TemporaryDirectory() as td:
                 local = os.path.join(td, FILE)
                 self.dev._cmd("pull", self.TMP, local)   # pull: khong doi LF -> CRLF nhu exec-out
+                if not os.path.isfile(local):
+                    raise LinkError("khong lay duoc file dinh danh ve (ADB / may hong giua chung)")
                 with open(local, "rb") as f:
                     data = f.read()
             want = self.su(f"sha256sum {src}")[:64]
         finally:
             self.su(f"rm -f {self.TMP}")
         if sha(data) != want:
-            raise AccountError("doc file dinh danh sai checksum")
+            raise LinkError("doc file dinh danh sai checksum")
         return data
 
     def remove(self):
@@ -216,12 +234,14 @@ class Host:
                 with open(local, "wb") as f:
                     f.write(data)
                 self.dev._cmd("push", local, self.TMP)
+            if self.su(f"sha256sum {self.TMP}")[:64] != sha(data):     # chua dung vao file that
+                raise LinkError("chep file dinh danh len may bi hong (ADB / may hong giua chung)")
             self.su(f"rm -f {self.path}.bak; cp {self.TMP} {self.path}; chown {owner} {self.path}; "
-                    f"chmod 660 {self.path}; chcon {ctx} {self.path}")
+                    f"chmod 660 {self.path}; chcon {ctx} {self.path}; sync")      # sync: may treo ngay sau do thi file khong rong
         finally:
             self.su(f"rm -f {self.TMP}")
         if self.su(f"sha256sum {self.path}")[:64] != sha(data):
-            raise AccountError("ghi file dinh danh sai checksum")
+            raise LinkError("ghi file dinh danh sai checksum")
 
 
 def capture(host, store, acc):

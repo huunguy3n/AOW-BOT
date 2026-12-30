@@ -174,10 +174,28 @@ def icons(a):
         print(f"{i:<3d} {e['kind']:11s} {e['cell']:7s} {e['opens']:4d} {e['useful']:6d} {e['secs'] / 60:6.1f} {e['fails']:5d}")
 
 
+def tabs(a):
+    """So nho theo ten tab (bot/tabbook.py): gop moi tai khoan."""
+    from bot import tabbook, widgets
+    m = Memory(readonly=True)
+    out = []
+    for (i,) in m.query("SELECT inst FROM facts WHERE key=?", (tabbook.Book.FACT,)):
+        for e in m.fact(i, tabbook.Book.FACT) or []:
+            g = next((g for g in out if widgets.same_name(g["name"], e["name"])), None)
+            if g is None:
+                out.append(g := {"name": e["name"], "opens": 0, "useful": 0, "secs": 0, "tk": set()})
+            for k in ("opens", "useful", "secs"):
+                g[k] += e[k]
+            g["tk"].add(i)
+    print("   mo  co ich  phut  so tk  tab")
+    for g in sorted(out, key=lambda g: -g["secs"]):
+        print(f"{g['opens']:5d} {g['useful']:6d} {g['secs'] / 60:6.1f} {len(g['tk']):5d}   {g['name']}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["report", "train", "eval", "cand", "unknown", "icons"])
+    ap.add_argument("cmd", choices=["report", "train", "eval", "cand", "unknown", "icons", "tabs"])
     ap.add_argument("--hours", type=float, default=24)
     ap.add_argument("--max", type=int, default=4000)
     a = ap.parse_args()
-    {"report": report, "train": train, "eval": evaluate, "cand": cand, "unknown": unknown, "icons": icons}[a.cmd](a)
+    {"report": report, "train": train, "eval": evaluate, "cand": cand, "unknown": unknown, "icons": icons, "tabs": tabs}[a.cmd](a)

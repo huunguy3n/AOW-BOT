@@ -53,6 +53,35 @@ def test_unknown_queues_do_not_wake_the_machine(tmp_path):
     assert p.at is None and not p.confident               # chi chay kem
 
 
+# ---------- 29/12 (chu du an): tai khoan chinh di truoc ----------
+def test_main_account_goes_first_except_uncovered_farm():
+    V = scheduler.Visit
+    due = [V(7, 10), V(5, 20), V(1, 30)]
+    assert scheduler.pick_due(due, {}, set(), str, [1]).idx == 1
+    assert scheduler.pick_due(due, {}, {7}, str, [1]).idx == 1
+    assert scheduler.pick_due(due, {}, set(), str, [1], {5}).idx == 5
+    assert scheduler.pick_due(due[:2], {}, set(), str, [1]).idx == 7
+
+
+def _returned(tmp_path, back_ago):
+    m = mem_with(tmp_path, [(3000 + 900 * k, {"gather": 0}) for k in range(4)],
+                 {"march_total": 5, "march_used": 5, "observed_at": NOW - 2900, "world_open": True})
+    m._exec("INSERT INTO timers(inst, key, due_at, src, conf, updated) VALUES (1,'march:0',?,'ocr',0.7,?)", (NOW - back_ago, NOW - 2900))
+    return m
+
+
+def test_main_account_sends_returned_legion_at_once(tmp_path):
+    m, main, on = _returned(tmp_path, 100), {**CFG, "main_accounts": [1]}, {"gather": True}
+    v = scheduler.decide_one(m, 1, ["gather"], on, main, NOW)
+    assert v.at <= NOW and "gather" in v.steps and "doi ve" in v.why
+    assert scheduler.decide_one(m, 1, ["gather"], on, CFG, NOW).at > NOW            # farm: van gian
+
+
+def test_main_account_does_not_loop_on_old_return(tmp_path):
+    m = _returned(tmp_path, 3100)                   # doi ve TRUOC lan ghe gan nhat ma lan do gui 0 doi -> van gian
+    assert scheduler.decide_one(m, 1, ["gather"], {"gather": True}, {**CFG, "main_accounts": [1]}, NOW).at > NOW
+
+
 def test_intel_refresh_is_a_schedule(tmp_path):
     m = mem_with(tmp_path, [(3000, {"intel": 2})], {"intel_empty_until": NOW + 500})
     assert scheduler.plan_intel(m, 1, NOW).at == NOW + 500

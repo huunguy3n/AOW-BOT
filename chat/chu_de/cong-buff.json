@@ -1,0 +1,211 @@
+{
+ "ten": "Cổng cộng quân",
+ "tu_khoa": [
+  "cổng",
+  "buff",
+  "gate"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Cổng xanh với bảng đỏ chọn gì?",
+   "dap": [
+    "Xanh chắc ăn, đỏ thì xem số",
+    "Green is safe, check red numbers"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xanh chắc ăn, đỏ thì xem số": "chien_thuat",
+    "Green is safe, check red numbers": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I missed every single blue gate",
+   "dap": [
+    "Cổng xanh ngại bạn đó mà",
+    "The gates saw you coming"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cổng xanh ngại bạn đó mà": "hai",
+    "The gates saw you coming": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Should I shoot the red board?",
+   "dap": [
+    "Còn xa thì bắn, gần rồi thì né",
+    "Shoot from far, dodge up close"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Còn xa thì bắn, gần rồi thì né": "chien_thuat",
+    "Shoot from far, dodge up close": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ăn trúng cổng trừ quân, đau ghê",
+   "dap": [
+    "Tự tay dắt lính đi bay màu",
+    "You volunteered those troops"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tự tay dắt lính đi bay màu": "hai",
+    "You volunteered those troops": "ca_khia"
+   }
+  },
+  {
+   "hoi": "My army just doubled, amazing",
+   "dap": [
+    "Tận hưởng đi, chút là gặp gai",
+    "Enjoy it before the spikes"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tận hưởng đi, chút là gặp gai": "hai",
+    "Enjoy it before the spikes": "hai"
+   }
+  },
+  {
+   "hoi": "Lái trật cổng hoài, buồn",
+   "dap": [
+    "Trượt tay chút thôi, trận sau nha",
+    "Shake it off, next run is yours"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Trượt tay chút thôi, trận sau nha": "ho_tro",
+    "Shake it off, next run is yours": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is the far gate worth it?",
+   "dap": [
+    "Đường tới đó có gai thì thôi",
+    "Only if the path is clear"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đường tới đó có gai thì thôi": "chien_thuat",
+    "Only if the path is clear": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Số cổng đỏ to bằng cái nhà",
+   "dap": [
+    "Thấy số đó là quay đầu liền",
+    "Nope, not touching that"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thấy số đó là quay đầu liền": "hai",
+    "Nope, not touching that": "hai"
+   }
+  },
+  {
+   "hoi": "Hôm nay ăn được cổng to không?",
+   "dap": [
+    "Ăn được cổng to, xong đâm gai",
+    "Big gate, then big spikes"
+   ],
+   "kieu_dap": {
+    "Ăn được cổng to, xong đâm gai": "hai",
+    "Big gate, then big spikes": "hai"
+   }
+  },
+  {
+   "hoi": "Which gate do you aim for?",
+   "dap": [
+    "Cổng cho nhiều mà đường sạch",
+    "Big bonus with a clean lane"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cổng cho nhiều mà đường sạch": "chien_thuat",
+    "Big bonus with a clean lane": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The blue gate ran away",
+   "dap": [
+    "Nó đâu muốn làm bạn",
+    "It did not want your army"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đâu muốn làm bạn": "hai",
+    "It did not want your army": "hai"
+   }
+  },
+  {
+   "hoi": "Đội đông lên nhìn đã ghê",
+   "dap": [
+    "Giữ được tới cuối càng đã",
+    "Now keep them alive"
+   ],
+   "kieu_dap": {
+    "Giữ được tới cuối càng đã": "ho_tro",
+    "Now keep them alive": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Negative gate, positive attitude",
+   "dap": [
+    "Trừ quân không trừ niềm vui",
+    "Losing troops, not spirit"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trừ quân không trừ niềm vui": "hai",
+    "Losing troops, not spirit": "hai"
+   }
+  },
+  {
+   "hoi": "Hai cổng xanh mà chỉ ăn được một",
+   "dap": [
+    "Tham thì thâm đó bạn",
+    "Pick one, cry about the other"
+   ],
+   "kieu_dap": {
+    "Tham thì thâm đó bạn": "hai",
+    "Pick one, cry about the other": "hai"
+   }
+  },
+  {
+   "hoi": "Should I chase a small gate?",
+   "dap": [
+    "Nhỏ mà tiện đường thì ăn",
+    "Take it if it's on the way"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhỏ mà tiện đường thì ăn": "chien_thuat",
+    "Take it if it's on the way": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lỡ lao vào cổng đỏ rồi",
+   "dap": [
+    "Còn quân là còn đánh được",
+    "Keep steering, troops remain"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Còn quân là còn đánh được": "ho_tro",
+    "Keep steering, troops remain": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My army grew, my skills did not",
+   "dap": [
+    "Đông quân mà lái vẫn vậy",
+    "Same driver, more passengers"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đông quân mà lái vẫn vậy": "hai",
+    "Same driver, more passengers": "hai"
+   }
+  }
+ ]
+}

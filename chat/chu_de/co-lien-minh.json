@@ -1,0 +1,164 @@
+{
+ "ten": "Cờ và cứ điểm",
+ "tu_khoa": [
+  "cờ",
+  "cứ điểm",
+  "stronghold"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Cứ điểm liên minh mình ổn không?",
+   "dap": [
+    "Vào bảng lãnh thổ xem là rõ",
+    "Check the territory panel"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào bảng lãnh thổ xem là rõ": "chien_thuat",
+    "Check the territory panel": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Who planted a flag in my yard?",
+   "dap": [
+    "Cắm cờ xong đòi tiền nhà luôn",
+    "Congrats, you have a landlord"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cắm cờ xong đòi tiền nhà luôn": "hai",
+    "Congrats, you have a landlord": "hai"
+   }
+  },
+  {
+   "hoi": "Why do alliances fight over strongholds?",
+   "dap": [
+    "Giữ được thì có lợi nhuận",
+    "Holding them pays rewards"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ được thì có lợi nhuận": "chien_thuat",
+    "Holding them pays rewards": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đứng nhìn cờ bay cũng tự hào",
+   "dap": [
+    "Cờ bay còn mình bay theo gai",
+    "Proud flag, humble soldiers"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cờ bay còn mình bay theo gai": "hai",
+    "Proud flag, humble soldiers": "hai"
+   }
+  },
+  {
+   "hoi": "Should small players help defend?",
+   "dap": [
+    "Góp đội nào hay đội đó",
+    "Every march helps the defense"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Góp đội nào hay đội đó": "chien_thuat",
+    "Every march helps the defense": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cứ điểm bị chiếm rồi, tiếc",
+   "dap": [
+    "Gom lại rồi lấy về sau",
+    "Regroup and take it back later"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Gom lại rồi lấy về sau": "ho_tro",
+    "Regroup and take it back later": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Territory colors look so pretty",
+   "dap": [
+    "Tô màu bản đồ là đam mê",
+    "Map painting is a lifestyle"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tô màu bản đồ là đam mê": "hai",
+    "Map painting is a lifestyle": "hai"
+   }
+  },
+  {
+   "hoi": "Lợi nhuận cứ điểm nhận ở đâu?",
+   "dap": [
+    "Tranh Đoạt Cứ Điểm, bấm Nhận",
+    "Claim it in the stronghold tab"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tranh Đoạt Cứ Điểm, bấm Nhận": "chien_thuat",
+    "Claim it in the stronghold tab": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Cứ điểm hôm nay còn của mình không?",
+   "dap": [
+    "Còn, mọi người giữ tốt lắm",
+    "Still ours, nice work"
+   ],
+   "kieu_dap": {
+    "Còn, mọi người giữ tốt lắm": "ho_tro",
+    "Still ours, nice work": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you collect stronghold rewards?",
+   "dap": [
+    "Vào lãnh thổ là nhận liền",
+    "Every visit to territory"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Vào lãnh thổ là nhận liền": "chien_thuat",
+    "Every visit to territory": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Our flag looks handsome today",
+   "dap": [
+    "Cờ mới giặt đó mà",
+    "Freshly washed"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cờ mới giặt đó mà": "hai",
+    "Freshly washed": "hai"
+   }
+  },
+  {
+   "hoi": "Địch cắm cờ sát nhà rồi",
+   "dap": [
+    "Báo cả liên minh cùng tính",
+    "Tell the alliance, plan together"
+   ],
+   "kieu_dap": {
+    "Báo cả liên minh cùng tính": "ho_tro",
+    "Tell the alliance, plan together": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Flags everywhere, taxes nowhere",
+   "dap": [
+    "May mà chưa thu thuế",
+    "No tax collector yet"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "May mà chưa thu thuế": "hai",
+    "No tax collector yet": "hai"
+   }
+  }
+ ]
+}

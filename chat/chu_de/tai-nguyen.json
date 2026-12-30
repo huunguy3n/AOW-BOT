@@ -1,0 +1,206 @@
+{
+ "ten": "Tài nguyên",
+ "hoi_dap": [
+  {
+   "hoi": "what do you need most?",
+   "dap": [
+    "Metal, as usual",
+    "Alloy, it takes forever",
+    "Kim loại, lúc nào cũng thiếu"
+   ]
+  },
+  {
+   "hoi": "low on resources again?",
+   "dap": [
+    "Yeah, metal is always gone",
+    "Sent my troops to gather already",
+    "Thiếu thì đi mỏ thôi, kim loại hết lẹ lắm"
+   ]
+  },
+  {
+   "hoi": "kho đầy chưa bạn?",
+   "dap": [
+    "Chưa, vừa gom xong lại xây hết",
+    "Còn trống nhiều lắm",
+    "Not full, I spend it as fast as I get it"
+   ]
+  },
+  {
+   "hoi": "gói tài nguyên trong túi nên dùng lúc nào?",
+   "dap": [
+    "Lúc sắp nâng cấp hãy mở",
+    "Để trong túi cho an toàn",
+    "Open them right before an upgrade"
+   ]
+  },
+  {
+   "hoi": "hợp kim gom sao cho nhanh?",
+   "dap": [
+    "Đi mỏ hợp kim đều là được",
+    "Gom từ từ thôi, mỏ này chậm lắm",
+    "Keep a squad on alloy mines"
+   ]
+  },
+  {
+   "hoi": "dạo này thiếu tài nguyên gì?",
+   "dap": [
+    "Hợp kim, chờ mãi mới được chút",
+    "Hợp kim, gom chậm quá",
+    "Metal, always metal"
+   ]
+  },
+  {
+   "hoi": "Kho ai còn dư gì không nè?",
+   "dap": [
+    "Dư nỗi buồn, thiếu kim loại",
+    "Plenty of sadness, no metal"
+   ],
+   "kieu_dap": {
+    "Dư nỗi buồn, thiếu kim loại": "hai",
+    "Plenty of sadness, no metal": "hai"
+   }
+  },
+  {
+   "hoi": "How do you stop running out?",
+   "dap": [
+    "Đội nào rảnh là gửi đi mỏ",
+    "Keep every free squad gathering"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội nào rảnh là gửi đi mỏ": "chien_thuat",
+    "Keep every free squad gathering": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Resources come slow, leave fast",
+   "dap": [
+    "Đúng kiểu lương tháng",
+    "Exactly like a paycheck"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đúng kiểu lương tháng": "hai",
+    "Exactly like a paycheck": "hai"
+   }
+  },
+  {
+   "hoi": "Thiếu một chút nữa thôi",
+   "dap": [
+    "Mở gói trong túi là vừa",
+    "Open a pack from your bag"
+   ],
+   "kieu_dap": {
+    "Mở gói trong túi là vừa": "ho_tro",
+    "Open a pack from your bag": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My warehouse echoes now",
+   "dap": [
+    "Hét một tiếng nghe vọng lại",
+    "Shout and hear yourself"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hét một tiếng nghe vọng lại": "hai",
+    "Shout and hear yourself": "hai"
+   }
+  },
+  {
+   "hoi": "Kho đầy có mất phần dư không?",
+   "dap": [
+    "Nên tiêu sớm cho khỏi phí",
+    "Spend it before it piles up"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nên tiêu sớm cho khỏi phí": "chien_thuat",
+    "Spend it before it piles up": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "What runs out first for you?",
+   "dap": [
+    "Kim loại, lần nào cũng vậy",
+    "Metal, without fail"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Kim loại, lần nào cũng vậy": "chien_thuat",
+    "Metal, without fail": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị cướp mất nửa kho",
+   "dap": [
+    "Gom lại được, lính còn là mừng",
+    "You can gather it again"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Gom lại được, lính còn là mừng": "ho_tro",
+    "You can gather it again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Rich in the morning, broke by noon",
+   "dap": [
+    "Đại gia nửa ngày",
+    "A tycoon until lunch"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đại gia nửa ngày": "hai",
+    "A tycoon until lunch": "hai"
+   }
+  },
+  {
+   "hoi": "Loại nào bạn dư nhiều nhất?",
+   "dap": [
+    "Dư nhất là nỗi nhớ kim loại",
+    "A surplus of longing"
+   ],
+   "kieu_dap": {
+    "Dư nhất là nỗi nhớ kim loại": "hai",
+    "A surplus of longing": "hai"
+   }
+  },
+  {
+   "hoi": "Do you trade one gap for another?",
+   "dap": [
+    "Gom bù loại thiếu trước đã",
+    "Fix the shortage first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gom bù loại thiếu trước đã": "chien_thuat",
+    "Fix the shortage first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My stock is a balanced diet of none",
+   "dap": [
+    "Cân bằng, đều bằng không",
+    "Perfectly balanced, all zero"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cân bằng, đều bằng không": "hai",
+    "Perfectly balanced, all zero": "hai"
+   }
+  },
+  {
+   "hoi": "Chờ tài nguyên mà sốt cả ruột",
+   "dap": [
+    "Treo đó mai quay lại nhận",
+    "Come back tomorrow for it"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Treo đó mai quay lại nhận": "ho_tro",
+    "Come back tomorrow for it": "ho_tro"
+   }
+  }
+ ]
+}

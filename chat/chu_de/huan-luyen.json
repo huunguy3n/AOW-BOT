@@ -1,0 +1,198 @@
+{
+ "ten": "Huấn luyện",
+ "hoi_dap": [
+  {
+   "hoi": "what troops are you training?",
+   "dap": [
+    "T3 for now, need a full squad",
+    "Whatever my squads are missing",
+    "Đang bù T3 cho đủ mấy đội"
+   ]
+  },
+  {
+   "hoi": "đội còn thiếu lính không?",
+   "dap": [
+    "Còn, đang luyện thêm T3",
+    "Thiếu xe, đang luyện bù",
+    "Train whatever your marches are missing"
+   ]
+  },
+  {
+   "hoi": "trại lính xong nhớ luyện mẻ mới nha",
+   "dap": [
+    "Ừ, để trại trống là phí",
+    "Ok, mình xếp mẻ mới rồi",
+    "Yes, an empty camp is wasted time"
+   ]
+  },
+  {
+   "hoi": "nên luyện lính loại nào trước?",
+   "dap": [
+    "Loại nào đội thiếu thì luyện trước",
+    "Chia đều tank, xe với bộ binh",
+    "Whatever your marches are missing"
+   ]
+  },
+  {
+   "hoi": "lính đang luyện bậc mấy rồi?",
+   "dap": [
+    "Đang luyện T3 cho đủ đội",
+    "T3 là chính, từ từ lên cao",
+    "The highest one your camp allows"
+   ]
+  },
+  {
+   "hoi": "Trại lính nhà bạn đang luyện gì?",
+   "dap": [
+    "Luyện kiên nhẫn là chính",
+    "Mostly training my patience"
+   ],
+   "kieu_dap": {
+    "Luyện kiên nhẫn là chính": "hai",
+    "Mostly training my patience": "hai"
+   }
+  },
+  {
+   "hoi": "Which troop do you train most?",
+   "dap": [
+    "Loại nào đội chính đang thiếu",
+    "Whatever my main march lacks"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Loại nào đội chính đang thiếu": "chien_thuat",
+    "Whatever my main march lacks": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My recruits keep asking for food",
+   "dap": [
+    "Ăn như hạm mà đòi thêm",
+    "Hungry little heroes"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ăn như hạm mà đòi thêm": "hai",
+    "Hungry little heroes": "hai"
+   }
+  },
+  {
+   "hoi": "Luyện hoài mà đội vẫn chưa đầy",
+   "dap": [
+    "Sức chứa lớn thì lâu, đừng nản",
+    "Big marches take time to fill"
+   ],
+   "kieu_dap": {
+    "Sức chứa lớn thì lâu, đừng nản": "ho_tro",
+    "Big marches take time to fill": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Fresh soldiers, who is this boss?",
+   "dap": [
+    "Ra mắt chỉ huy đi các em",
+    "Meet your tired commander"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ra mắt chỉ huy đi các em": "hai",
+    "Meet your tired commander": "hai"
+   }
+  },
+  {
+   "hoi": "Tăng tốc lúc luyện có đáng không?",
+   "dap": [
+    "Gấp thì xài, không thì để dành",
+    "Only when you're in a hurry"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gấp thì xài, không thì để dành": "chien_thuat",
+    "Only when you're in a hurry": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you fill all three camps?",
+   "dap": [
+    "Lấp đủ ba hàng cho khỏi phí",
+    "All three, never waste a queue"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lấp đủ ba hàng cho khỏi phí": "chien_thuat",
+    "All three, never waste a queue": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Quên luyện cả ngày rồi",
+   "dap": [
+    "Giờ bấm cũng chưa muộn đâu",
+    "Start now, it still counts"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Giờ bấm cũng chưa muộn đâu": "ho_tro",
+    "Start now, it still counts": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lính xếp hàng dài thấy oai ghê",
+   "dap": [
+    "Oai cho tới khi phải nuôi",
+    "Proud until the food bill"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Oai cho tới khi phải nuôi": "hai",
+    "Proud until the food bill": "hai"
+   }
+  },
+  {
+   "hoi": "Luyện lính loại nào cho đỡ tốn?",
+   "dap": [
+    "Coi bảng tài nguyên từng loại",
+    "Compare the cost on each camp"
+   ],
+   "kieu_dap": {
+    "Coi bảng tài nguyên từng loại": "chien_thuat",
+    "Compare the cost on each camp": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Recruit number one says hello",
+   "dap": [
+    "Chào tân binh, chúc may mắn",
+    "Good luck, little soldier"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chào tân binh, chúc may mắn": "hai",
+    "Good luck, little soldier": "hai"
+   }
+  },
+  {
+   "hoi": "Is it worth queuing big batches?",
+   "dap": [
+    "Đi vắng lâu thì mẻ lớn",
+    "Big ones if you're away"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi vắng lâu thì mẻ lớn": "chien_thuat",
+    "Big ones if you're away": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lính luyện hoài vẫn thiếu",
+   "dap": [
+    "Đánh ít lại, hao ít lại",
+    "Fewer losses, faster growth"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đánh ít lại, hao ít lại": "ho_tro",
+    "Fewer losses, faster growth": "ho_tro"
+   }
+  }
+ ]
+}

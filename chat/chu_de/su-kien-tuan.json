@@ -1,0 +1,211 @@
+{
+ "ten": "Lịch sự kiện",
+ "tu_khoa": [
+  "bảng xếp hạng",
+  "leaderboard",
+  "ranking"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Hôm nay sự kiện tính điểm gì?",
+   "dap": [
+    "Mở bảng sự kiện là thấy liền",
+    "The event panel shows it"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mở bảng sự kiện là thấy liền": "chien_thuat",
+    "The event panel shows it": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Top of the leaderboard? Dreaming",
+   "dap": [
+    "Mơ thì miễn phí mà bạn",
+    "Top half is still a win"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mơ thì miễn phí mà bạn": "hai",
+    "Top half is still a win": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Nên đua hạng không nhỉ?",
+   "dap": [
+    "Đủ quà mình cần rồi thì thôi",
+    "Get your rewards, skip the race"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đủ quà mình cần rồi thì thôi": "chien_thuat",
+    "Get your rewards, skip the race": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Rank one spends more than my rent",
+   "dap": [
+    "Đừng nhìn, nhìn là tủi",
+    "Admire from a safe distance"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đừng nhìn, nhìn là tủi": "ca_khia",
+    "Admire from a safe distance": "hai"
+   }
+  },
+  {
+   "hoi": "Should I hold items for events?",
+   "dap": [
+    "Giữ lại dùng đúng ngày sẽ có điểm",
+    "Holding for event days pays off"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Giữ lại dùng đúng ngày sẽ có điểm": "chien_thuat",
+    "Holding for event days pays off": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Điểm mình thấp quá trời",
+   "dap": [
+    "Nhận được quà là thành công rồi",
+    "Any reward is a good reward"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhận được quà là thành công rồi": "ho_tro",
+    "Any reward is a good reward": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Another event? I just finished one",
+   "dap": [
+    "Game sợ mình rảnh đó mà",
+    "No rest for commanders"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Game sợ mình rảnh đó mà": "hai",
+    "No rest for commanders": "hai"
+   }
+  },
+  {
+   "hoi": "Mốc quà sự kiện tới đâu rồi?",
+   "dap": [
+    "Còn một mốc nữa là đủ",
+    "So close, yet so far"
+   ],
+   "kieu_dap": {
+    "Còn một mốc nữa là đủ": "chien_thuat",
+    "So close, yet so far": "hai"
+   }
+  },
+  {
+   "hoi": "Tuần này có sự kiện gì hay không?",
+   "dap": [
+    "Có sự kiện thiếu kim loại",
+    "The great metal shortage"
+   ],
+   "kieu_dap": {
+    "Có sự kiện thiếu kim loại": "hai",
+    "The great metal shortage": "hai"
+   }
+  },
+  {
+   "hoi": "Do you plan for weekly events?",
+   "dap": [
+    "Để dành đồ đúng ngày xài",
+    "Save items for the right day"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để dành đồ đúng ngày xài": "chien_thuat",
+    "Save items for the right day": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Ranked first in my own heart",
+   "dap": [
+    "Hạng nhất trong lòng mẹ",
+    "First place in spirit"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hạng nhất trong lòng mẹ": "hai",
+    "First place in spirit": "hai"
+   }
+  },
+  {
+   "hoi": "Điểm sự kiện lẹt đẹt",
+   "dap": [
+    "Mốc nhỏ cũng có quà mà",
+    "Small milestones still pay"
+   ],
+   "kieu_dap": {
+    "Mốc nhỏ cũng có quà mà": "ho_tro",
+    "Small milestones still pay": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Event started, sleep cancelled",
+   "dap": [
+    "Ngủ là gì, có ăn được không",
+    "Sleep is cancelled, officer"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngủ là gì, có ăn được không": "hai",
+    "Sleep is cancelled, officer": "hai"
+   }
+  },
+  {
+   "hoi": "Nên làm mốc nào là dừng?",
+   "dap": [
+    "Tới mốc còn làm miễn phí được",
+    "Stop where free play ends"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tới mốc còn làm miễn phí được": "chien_thuat",
+    "Stop where free play ends": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Is the leaderboard worth it?",
+   "dap": [
+    "Với F2P thì ngắm là chính",
+    "Mostly a view for free players"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Với F2P thì ngắm là chính": "chien_thuat",
+    "Mostly a view for free players": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Mệt quá không theo nổi sự kiện",
+   "dap": [
+    "Nghỉ cũng được, game còn dài",
+    "Skip it, the game is long"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nghỉ cũng được, game còn dài": "ho_tro",
+    "Skip it, the game is long": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Another week, another scoreboard",
+   "dap": [
+    "Bảng mới, số cũ",
+    "New board, same me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bảng mới, số cũ": "hai",
+    "New board, same me": "hai"
+   }
+  }
+ ]
+}

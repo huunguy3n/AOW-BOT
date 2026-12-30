@@ -1,0 +1,151 @@
+{
+ "ten": "Nghiên cứu",
+ "hoi_dap": [
+  {
+   "hoi": "what are you researching?",
+   "dap": [
+    "Economy branch first",
+    "Whatever the game recommends",
+    "Đang đi nhánh Phát triển trước"
+   ]
+  },
+  {
+   "hoi": "nghiên cứu lâu quá trời",
+   "dap": [
+    "Bấm nhờ liên minh trợ giúp đi",
+    "Cứ để chạy rồi đi làm việc khác",
+    "Ask for alliance help, it cuts the time"
+   ]
+  },
+  {
+   "hoi": "Sở Công Nghệ cấp mấy rồi?",
+   "dap": [
+    "Đang nâng, bị kẹt vì thiếu cấp",
+    "Còn thấp, phải nâng mới mở tiếp",
+    "Mine gets stuck on requirements a lot"
+   ]
+  },
+  {
+   "hoi": "nên nghiên cứu nhánh nào trước?",
+   "dap": [
+    "Phát triển, rồi Đào tạo, Quân sự sau",
+    "Phát triển trước cho lợi tài nguyên",
+    "Growth first, then training, then military"
+   ]
+  },
+  {
+   "hoi": "đang nghiên cứu gì đó?",
+   "dap": [
+    "Nhánh Phát triển trước đã",
+    "Theo mục Khuyến khích của game thôi",
+    "Growth branch is always a safe pick"
+   ]
+  },
+  {
+   "hoi": "Sở Công Nghệ đang chạy gì đó?",
+   "dap": [
+    "Chạy chậm như rùa đó bạn",
+    "Running at turtle speed"
+   ],
+   "kieu_dap": {
+    "Chạy chậm như rùa đó bạn": "hai",
+    "Running at turtle speed": "hai"
+   }
+  },
+  {
+   "hoi": "Which research branch first?",
+   "dap": [
+    "Phát triển trước cho nền chắc",
+    "Development first, solid base"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Phát triển trước cho nền chắc": "chien_thuat",
+    "Development first, solid base": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My scientists want a raise",
+   "dap": [
+    "Trả lương bằng lương thực nha",
+    "Pay them in bread"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Trả lương bằng lương thực nha": "hai",
+    "Pay them in bread": "hai"
+   }
+  },
+  {
+   "hoi": "Nghiên cứu tốn quá, ngán thiệt",
+   "dap": [
+    "Lợi ích thì theo mãi, đáng mà",
+    "The bonus stays forever"
+   ],
+   "kieu_dap": {
+    "Lợi ích thì theo mãi, đáng mà": "ho_tro",
+    "The bonus stays forever": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Science is slow, war is fast",
+   "dap": [
+    "Vậy nhà khoa học nên mang khiên",
+    "Give the lab a shield"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Vậy nhà khoa học nên mang khiên": "hai",
+    "Give the lab a shield": "hai"
+   }
+  },
+  {
+   "hoi": "Hàng chờ nghiên cứu trống thì sao?",
+   "dap": [
+    "Lấp liền, bỏ trống là phí",
+    "Fill it at once"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lấp liền, bỏ trống là phí": "chien_thuat",
+    "Fill it at once": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you finish one branch first?",
+   "dap": [
+    "Đi đều tay, kẹt thì đổi nhánh",
+    "Switch when one gets stuck"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi đều tay, kẹt thì đổi nhánh": "chien_thuat",
+    "Switch when one gets stuck": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đòi nâng Sở mới làm tiếp được",
+   "dap": [
+    "Nâng Sở lên là mở thêm thôi",
+    "Upgrade the lab and continue"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nâng Sở lên là mở thêm thôi": "ho_tro",
+    "Upgrade the lab and continue": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Nghiên cứu xong mà không biết được gì",
+   "dap": [
+    "Được cộng phần trăm vô hình đó",
+    "Invisible percentages, enjoy"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Được cộng phần trăm vô hình đó": "hai",
+    "Invisible percentages, enjoy": "hai"
+   }
+  }
+ ]
+}

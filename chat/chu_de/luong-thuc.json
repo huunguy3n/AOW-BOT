@@ -1,0 +1,163 @@
+{
+ "ten": "Lương thực",
+ "tu_khoa": [
+  "lương thực",
+  "food"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Lính ăn gì mà hao gạo dữ",
+   "dap": [
+    "Ăn cho chính mình với bạn bè nữa",
+    "Growing soldiers, big appetite"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ăn cho chính mình với bạn bè nữa": "hai",
+    "Growing soldiers, big appetite": "hai"
+   }
+  },
+  {
+   "hoi": "My army eats faster than I farm",
+   "dap": [
+    "Cho tụi nó ăn kiêng đi",
+    "Put them on a diet"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Cho tụi nó ăn kiêng đi": "hai",
+    "Put them on a diet": "hai"
+   }
+  },
+  {
+   "hoi": "Lương thực gom sao cho đủ?",
+   "dap": [
+    "Đi mỏ xen kẽ với thu trên nhà",
+    "Mix mine runs and farm bubbles"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đi mỏ xen kẽ với thu trên nhà": "chien_thuat",
+    "Mix mine runs and farm bubbles": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Food storage says goodbye again",
+   "dap": [
+    "Kho vẫy tay chào tạm biệt",
+    "It never even said hello"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kho vẫy tay chào tạm biệt": "hai",
+    "It never even said hello": "hai"
+   }
+  },
+  {
+   "hoi": "Do buildings need much food?",
+   "dap": [
+    "Cũng nhiều, nhất là lúc cấp cao",
+    "Quite a lot at higher levels"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cũng nhiều, nhất là lúc cấp cao": "chien_thuat",
+    "Quite a lot at higher levels": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hết lương thực, không luyện được",
+   "dap": [
+    "Đợi một chuyến mỏ về là có",
+    "One gather trip fixes that"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đợi một chuyến mỏ về là có": "ho_tro",
+    "One gather trip fixes that": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Is food the easiest to get?",
+   "dap": [
+    "Dễ hơn hợp kim nhiều",
+    "Far easier than alloy"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Dễ hơn hợp kim nhiều": "chien_thuat",
+    "Far easier than alloy": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lính đói có đánh được không nhỉ",
+   "dap": [
+    "Đói thì cắn địch cho no",
+    "Hungry troops bite harder"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đói thì cắn địch cho no": "hai",
+    "Hungry troops bite harder": "hai"
+   }
+  },
+  {
+   "hoi": "Lương thực đủ nuôi quân không?",
+   "dap": [
+    "Đủ nếu tụi nó nhịn sáng",
+    "If they skip breakfast"
+   ],
+   "kieu_dap": {
+    "Đủ nếu tụi nó nhịn sáng": "hai",
+    "If they skip breakfast": "hai"
+   }
+  },
+  {
+   "hoi": "What uses food fastest?",
+   "dap": [
+    "Luyện quân đông là thấy ngay",
+    "Training big batches"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Luyện quân đông là thấy ngay": "chien_thuat",
+    "Training big batches": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My cooks filed a complaint",
+   "dap": [
+    "Đầu bếp đình công rồi",
+    "The kitchen is on strike"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đầu bếp đình công rồi": "hai",
+    "The kitchen is on strike": "hai"
+   }
+  },
+  {
+   "hoi": "Gửi đội đi mỏ lương thực đây",
+   "dap": [
+    "Đi may mắn, về đầy kho nha",
+    "Safe march, full baskets"
+   ],
+   "kieu_dap": {
+    "Đi may mắn, về đầy kho nha": "ho_tro",
+    "Safe march, full baskets": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Feed me, said ten thousand men",
+   "dap": [
+    "Mười ngàn cái bát đang chờ",
+    "Ten thousand empty bowls"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mười ngàn cái bát đang chờ": "hai",
+    "Ten thousand empty bowls": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "ten": "Chấm đỏ",
+ "hoi_dap": [
+  {
+   "hoi": "so many red dots today",
+   "dap": [
+    "Same here, can't ignore them",
+    "I only tap the ones with gifts",
+    "Mở cái nào có quà thì mở trước thôi"
+   ]
+  },
+  {
+   "hoi": "có chấm đỏ mà mở ra chẳng có gì",
+   "dap": [
+    "Game này hay vậy lắm",
+    "Chắc là quảng cáo gói nạp đó",
+    "This game loves doing that"
+   ]
+  },
+  {
+   "hoi": "chấm đỏ nhiều quá, bấm mãi không hết",
+   "dap": [
+    "Mình cũng vậy, nhìn là ngứa tay",
+    "Bấm cái nào có quà trước thôi",
+    "Same here, they never end"
+   ]
+  },
+  {
+   "hoi": "Sáng vào thấy chấm đỏ khắp nơi",
+   "dap": [
+    "Như cây thông giáng sinh luôn",
+    "It looks like a holiday tree"
+   ],
+   "kieu_dap": {
+    "Như cây thông giáng sinh luôn": "hai",
+    "It looks like a holiday tree": "hai"
+   }
+  },
+  {
+   "hoi": "Which red dot do you clear first?",
+   "dap": [
+    "Quà trước, nâng cấp tính sau",
+    "Free rewards first, then upgrades"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Quà trước, nâng cấp tính sau": "chien_thuat",
+    "Free rewards first, then upgrades": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I tapped every dot, still more",
+   "dap": [
+    "Nó đẻ thêm lúc bạn quay lưng",
+    "They multiply when you look away"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó đẻ thêm lúc bạn quay lưng": "hai",
+    "They multiply when you look away": "hai"
+   }
+  },
+  {
+   "hoi": "Chấm đỏ này bấm hoài không mất",
+   "dap": [
+    "Thoát ra vào lại thử coi",
+    "Try reopening that panel"
+   ],
+   "kieu_dap": {
+    "Thoát ra vào lại thử coi": "ho_tro",
+    "Try reopening that panel": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Red dots run my whole day",
+   "dap": [
+    "Không có nó chẳng biết làm gì",
+    "Without them I'd be lost"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Không có nó chẳng biết làm gì": "hai",
+    "Without them I'd be lost": "hai"
+   }
+  },
+  {
+   "hoi": "Chấm đỏ trên tướng nghĩa là gì?",
+   "dap": [
+    "Có thứ nâng được, mở ra xem",
+    "Something can be upgraded there"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có thứ nâng được, mở ra xem": "chien_thuat",
+    "Something can be upgraded there": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Too many dots, feeling lost",
+   "dap": [
+    "Từ từ, xóa từng cái một",
+    "One at a time, no pressure"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Từ từ, xóa từng cái một": "ho_tro",
+    "One at a time, no pressure": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Vừa dọn sạch chấm, sướng cả người",
+   "dap": [
+    "Tận hưởng được ba giây thôi",
+    "Enjoy those three seconds"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tận hưởng được ba giây thôi": "hai",
+    "Enjoy those three seconds": "hai"
+   }
+  },
+  {
+   "hoi": "Do you ever ignore red dots?",
+   "dap": [
+    "Mấy cái đòi nạp thì mình lơ",
+    "The paid ones, always"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Mấy cái đòi nạp thì mình lơ": "chien_thuat",
+    "The paid ones, always": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chấm đỏ cuối cùng nằm đâu vậy?",
+   "dap": [
+    "Trốn trong tab thứ ba chứ đâu",
+    "Hiding in the third tab"
+   ],
+   "kieu_dap": {
+    "Trốn trong tab thứ ba chứ đâu": "hai",
+    "Hiding in the third tab": "hai"
+   }
+  },
+  {
+   "hoi": "Do red dots ever lie?",
+   "dap": [
+    "Có khi vào không nhận được gì",
+    "Sometimes there is nothing"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có khi vào không nhận được gì": "chien_thuat",
+    "Sometimes there is nothing": "chien_thuat"
+   }
+  }
+ ]
+}

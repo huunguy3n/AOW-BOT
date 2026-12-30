@@ -1,0 +1,223 @@
+{
+ "ten": "Nghỉ giữa chừng",
+ "tu_khoa": [
+  "nghỉ game",
+  "break",
+  "afk"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Mai mình bận, cả ngày không vào",
+   "dap": [
+    "Bật khiên rồi yên tâm đi nha",
+    "Shield on, enjoy your day"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bật khiên rồi yên tâm đi nha": "ho_tro",
+    "Shield on, enjoy your day": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Taking a break, tell my troops",
+   "dap": [
+    "Lính nói khỏi lo, cứ đi đi",
+    "They'll pretend to train"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Lính nói khỏi lo, cứ đi đi": "hai",
+    "They'll pretend to train": "hai"
+   }
+  },
+  {
+   "hoi": "Nghỉ vài ngày có sao không?",
+   "dap": [
+    "Khiên đủ dài là ổn thôi",
+    "Fine with a long enough shield"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên đủ dài là ổn thôi": "chien_thuat",
+    "Fine with a long enough shield": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nói nghỉ mà năm phút vào lại",
+   "dap": [
+    "Kỷ lục nghỉ ngắn nhất là đây",
+    "Shortest retirement ever"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kỷ lục nghỉ ngắn nhất là đây": "hai",
+    "Shortest retirement ever": "hai"
+   }
+  },
+  {
+   "hoi": "What to queue before leaving?",
+   "dap": [
+    "Việc dài nhất cho công trình với lính",
+    "Longest builds and research"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Việc dài nhất cho công trình với lính": "chien_thuat",
+    "Longest builds and research": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lâu quá mới vào, thấy lạ lẫm",
+   "dap": [
+    "Nhận quà tồn trước là quen liền",
+    "Claim the backlog, ease back in"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhận quà tồn trước là quen liền": "ho_tro",
+    "Claim the backlog, ease back in": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My base survived without me",
+   "dap": [
+    "Nó tự lập hơn bạn nghĩ",
+    "Independent little base"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó tự lập hơn bạn nghĩ": "hai",
+    "Independent little base": "hai"
+   }
+  },
+  {
+   "hoi": "Nghỉ thì có nên gửi quân đi mỏ?",
+   "dap": [
+    "Gửi đi, về là kho có đồ",
+    "Yes, they bring loot home"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Gửi đi, về là kho có đồ": "chien_thuat",
+    "Yes, they bring loot home": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nay mệt, chắc nghỉ một hôm",
+   "dap": [
+    "Nghỉ đi, game chờ được",
+    "Rest, the game can wait"
+   ],
+   "kieu_dap": {
+    "Nghỉ đi, game chờ được": "ho_tro",
+    "Rest, the game can wait": "ho_tro"
+   }
+  },
+  {
+   "hoi": "How long can your shield cover?",
+   "dap": [
+    "Coi đồng hồ khiên là biết",
+    "The shield timer tells you"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi đồng hồ khiên là biết": "chien_thuat",
+    "The shield timer tells you": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I quit, see you in ten minutes",
+   "dap": [
+    "Mười phút là kỷ lục rồi",
+    "A new quitting record"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mười phút là kỷ lục rồi": "hai",
+    "A new quitting record": "hai"
+   }
+  },
+  {
+   "hoi": "Sợ nghỉ rồi tụt lại",
+   "dap": [
+    "Vài ngày không sao đâu",
+    "A few days changes little"
+   ],
+   "kieu_dap": {
+    "Vài ngày không sao đâu": "ho_tro",
+    "A few days changes little": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Real life update: very buggy",
+   "dap": [
+    "Đời nhiều lỗi hơn game",
+    "Worse than any patch"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đời nhiều lỗi hơn game": "hai",
+    "Worse than any patch": "hai"
+   }
+  },
+  {
+   "hoi": "Trước khi nghỉ nhớ gì nhất?",
+   "dap": [
+    "Khiên, khiên, và khiên",
+    "Shield, shield, and shield"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên, khiên, và khiên": "chien_thuat",
+    "Shield, shield, and shield": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Should someone watch my base?",
+   "dap": [
+    "Nhờ đồng đội ngó giùm cũng được",
+    "Ask an ally to peek"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhờ đồng đội ngó giùm cũng được": "chien_thuat",
+    "Ask an ally to peek": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lâu rồi mới thấy bạn lại",
+   "dap": [
+    "Vẫn nhớ đường về nhà đó",
+    "Still know the way home"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vẫn nhớ đường về nhà đó": "ho_tro",
+    "Still know the way home": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Offline gang, leaving quietly",
+   "dap": [
+    "Rón rén đăng xuất",
+    "Sneaking out softly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rón rén đăng xuất": "hai",
+    "Sneaking out softly": "hai"
+   }
+  },
+  {
+   "hoi": "Mai gặp lại nha mọi người",
+   "dap": [
+    "Mai gặp, đừng quên khiên",
+    "See you, mind your shield"
+   ],
+   "kieu_dap": {
+    "Mai gặp, đừng quên khiên": "ho_tro",
+    "See you, mind your shield": "ho_tro"
+   }
+  }
+ ]
+}

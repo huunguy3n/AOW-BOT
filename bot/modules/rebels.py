@@ -891,6 +891,10 @@ def attack(ctx):
     if wait:
         log.info("Phan quan: chua du the luc tap ket - cho toi %s", time.strftime("%H:%M", time.localtime(wait)))
         return 0
+    from bot import scheduler
+    if scheduler.home_until(getattr(ctx, "mem", None), ctx.dev.idx, time.time()):
+        log.info("Phan quan: vua bi tan cong - giu quan o nha")     # truoc no_idle: khong ghi rebels_starved
+        return 0
     if no_idle(ctx):
         log.info("Phan quan: het quan doan ranh - khong mo tap ket")
         return 0

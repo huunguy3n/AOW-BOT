@@ -9,6 +9,7 @@ Gioi han: bot chay lan luot tung may, may dang tat thi khong phan ung duoc.
 import re, time, logging
 import cv2
 from bot import ocr, tplneed
+from bot.ctx import no_break
 from aowbot.domain import policy
 from aowbot.domain import warday as W
 from aowbot.domain.policy import SHIELD_TAP as TAP, shield_spend as spent_amount
@@ -22,6 +23,7 @@ FREE_RX = re.compile(r"mi\w{0,2}n\s*ph")
 _CAP_CFG = object()        # shield(cap=...) mac dinh: lay defense.gem_cap_daily
 TAP_WAIT_FAST = 0.7      # 04/12: cho sau cham khi dang bi tan cong (thuong 1,5 s)
 QUIET_OK_S, QUIET_FAIL_S = 300, 30   # 04/12: sau phong thu khong ngat buoc lai trong ngan nay giay (ok / that bai)
+HOME_MIN_S = 3600          # co khien ma khong biet han -> van giu quan o nha it nhat 1 gio
 ACTIVE_ROI = (130, 79, 280, 17)   # "Thoi gian co hieu luc 2d:05:54:58"
 
 
@@ -347,6 +349,7 @@ def _snap(ctx, tag):
         log.debug("luu anh khien loi: %s", e)
 
 
+@no_break
 def shield(ctx, force=False, hours=None, allow_buy=None, extend=False, cap=_CAP_CFG, src="shield"):
     """hours/allow_buy: ghi de cau hinh. extend=True: bat them khi van con khien (gia han truoc khi het) thay vi coi
     la 'active'. cap: tran kim cuong/ngay (mac dinh defense.gem_cap_daily; None = khong gioi han - CHI ngay chien
@@ -468,6 +471,7 @@ def panel_active(img):
 PEACE_SPAN_H = 9        # chuan bi 1h + bao ho 8h
 
 
+@no_break
 def peace(ctx, skip_if_active=False):
     """Hiep uoc hoa binh (dong 8h, chu du an 2026-11-23 dong y dung): MIEN PHI, chuan bi 1h roi bao ho 8h, hoi 14h.
     Chi bam 'Dung' khi phia tren nut co chu 'Mien phi' (dang hoi / khong doc duoc -> khong bam). Kiem lai: sau khi
@@ -554,6 +558,27 @@ def attack_shield(ctx):
     return peace(ctx)
 
 
+def hold_home(ctx):
+    """Co khien sau khi bi danh: khong gui quan di dau toi het khien (khong doc duoc han -> 1 gio)."""
+    mem = getattr(ctx, "mem", None)
+    if not mem:
+        return
+    from bot import scheduler
+    from bot.modules import warday
+    now = time.time()
+    until = warday.recorded_until(ctx, warday.wcfg(ctx.cfg))
+    until = until if until and until > now else now + HOME_MIN_S
+    mem.set_fact(ctx.dev.idx, scheduler.HOME_KEY, until)
+    log.info("Bi tan cong, da co khien: giu quan o nha toi %s", time.strftime("%d/%m %H:%M", time.localtime(until)))
+
+
+def release_home(ctx):
+    mem = getattr(ctx, "mem", None)
+    if mem:
+        from bot import scheduler
+        mem.set_fact(ctx.dev.idx, scheduler.HOME_KEY, 0)
+
+
 def evacuate(ctx):
     """Gui moi doi hanh quan ranh di thu thap de quan khong o trong thanh.
     14/12 (chu du an, #6 so tan doi tai 327.687 toi mo kim loai cap 8 con 1.320.000, di 24 phut): so tan VAN giu luat
@@ -609,6 +634,13 @@ def _defend(ctx, d, force):
             log.info("Bi tan cong ngay thuong -> %s", res)
     # 11/12 (chu du an: #8 het quan doan van di tim mo): may dang hut (res == "siphon") quan da ra ngoai het ->
     # khong so tan; hanh quan day cung khong gui them
+    # 30/12 (chu du an): "so tan khi khong khien, con khien roi phai giu quan o nha"
+    if res in ("shielded", "active"):
+        if not force:           # bam tay tu web khong phai bi danh
+            hold_home(ctx)
+        return res
+    if res != "siphon":
+        release_home(ctx)
     if d.get("evacuate_troops") and res != "siphon":
         try:
             full = bool(ctx.march_full())

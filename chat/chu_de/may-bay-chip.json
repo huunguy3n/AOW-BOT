@@ -1,0 +1,211 @@
+{
+ "ten": "Máy bay và chip",
+ "tu_khoa": [
+  "máy bay",
+  "chip",
+  "plane"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Máy bay đội chính là con nào?",
+   "dap": [
+    "Con nào nhìn ngầu thì mình cho bay",
+    "The strongest one I own"
+   ],
+   "kieu_dap": {
+    "Con nào nhìn ngầu thì mình cho bay": "hai",
+    "The strongest one I own": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Are plane chips important?",
+   "dap": [
+    "Ô chip bỏ trống là phí đó bạn",
+    "Yes, empty slots are wasted"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Ô chip bỏ trống là phí đó bạn": "chien_thuat",
+    "Yes, empty slots are wasted": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My plane looks cooler than me",
+   "dap": [
+    "Phi công còn chưa được vậy đâu",
+    "Not a high bar, honestly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Phi công còn chưa được vậy đâu": "hai",
+    "Not a high bar, honestly": "ca_khia"
+   }
+  },
+  {
+   "hoi": "Chip công hay chip thủ trước?",
+   "dap": [
+    "Tùy đội đứng đầu chịu đòn hay đánh",
+    "Depends what your squad lacks"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tùy đội đứng đầu chịu đòn hay đánh": "chien_thuat",
+    "Depends what your squad lacks": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "One does not simply find good chips",
+   "dap": [
+    "Chip xịn trốn kỹ hơn tướng cam",
+    "Rare as an orange hero"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chip xịn trốn kỹ hơn tướng cam": "hai",
+    "Rare as an orange hero": "hai"
+   }
+  },
+  {
+   "hoi": "Máy bay mình còn yếu quá",
+   "dap": [
+    "Nâng dần là khác ngay thôi",
+    "Upgrade bit by bit, it shows"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nâng dần là khác ngay thôi": "ho_tro",
+    "Upgrade bit by bit, it shows": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Should every march get a plane?",
+   "dap": [
+    "Đội nào đánh nhiều thì ưu tiên",
+    "Give it to who fights most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội nào đánh nhiều thì ưu tiên": "chien_thuat",
+    "Give it to who fights most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Máy bay bay qua che hết con lăn",
+   "dap": [
+    "Ngầu quá mà quên né luôn",
+    "Beautiful view, straight into spikes"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ngầu quá mà quên né luôn": "hai",
+    "Beautiful view, straight into spikes": "hai"
+   }
+  },
+  {
+   "hoi": "Máy bay của bạn lên mấy sao rồi?",
+   "dap": [
+    "Sao trên trời nhiều hơn",
+    "More stars in the real sky"
+   ],
+   "kieu_dap": {
+    "Sao trên trời nhiều hơn": "hai",
+    "More stars in the real sky": "hai"
+   }
+  },
+  {
+   "hoi": "Which march gets your best plane?",
+   "dap": [
+    "Đội ra trận nhiều nhất",
+    "The one that fights most"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội ra trận nhiều nhất": "chien_thuat",
+    "The one that fights most": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My plane refuses to be humble",
+   "dap": [
+    "Bay cao quá quên lính dưới đất",
+    "Too cool for ground troops"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Bay cao quá quên lính dưới đất": "hai",
+    "Too cool for ground troops": "hai"
+   }
+  },
+  {
+   "hoi": "Chip toàn loại thấp",
+   "dap": [
+    "Lắp tạm còn hơn bỏ trống",
+    "Low chips beat empty slots"
+   ],
+   "kieu_dap": {
+    "Lắp tạm còn hơn bỏ trống": "ho_tro",
+    "Low chips beat empty slots": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Air support, emotionally",
+   "dap": [
+    "Hỗ trợ tinh thần là chính",
+    "Moral support mostly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hỗ trợ tinh thần là chính": "hai",
+    "Moral support mostly": "hai"
+   }
+  },
+  {
+   "hoi": "Có nên nâng nhiều máy bay một lúc?",
+   "dap": [
+    "Một chiếc tốt trước cho chắc",
+    "Build one good plane first"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Một chiếc tốt trước cho chắc": "chien_thuat",
+    "Build one good plane first": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do planes really change fights?",
+   "dap": [
+    "Có đỡ thấy rõ trong báo cáo",
+    "Reports show the difference"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có đỡ thấy rõ trong báo cáo": "chien_thuat",
+    "Reports show the difference": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chưa hiểu chip hoạt động sao",
+   "dap": [
+    "Lắp thử rồi xem chỉ số đổi",
+    "Fit one and watch the stats"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lắp thử rồi xem chỉ số đổi": "ho_tro",
+    "Fit one and watch the stats": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Propellers go brr, budget goes brr",
+   "dap": [
+    "Tiền bay theo cánh quạt",
+    "Money flies with the plane"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tiền bay theo cánh quạt": "hai",
+    "Money flies with the plane": "hai"
+   }
+  }
+ ]
+}

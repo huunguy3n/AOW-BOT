@@ -1,0 +1,155 @@
+{
+ "ten": "Mỏ liên minh",
+ "hoi_dap": [
+  {
+   "hoi": "did you visit the alliance mine?",
+   "dap": [
+    "Not yet, waiting for a free squad",
+    "Yes, one squad is there now",
+    "Mỏ liên minh tiện mà, nhớ ghé"
+   ]
+  },
+  {
+   "hoi": "mỏ liên minh có an toàn hơn không?",
+   "dap": [
+    "Yên tâm hơn mỏ thường nhiều",
+    "Có, ngày chiến tranh vẫn đi được",
+    "It feels safer than a normal mine"
+   ]
+  },
+  {
+   "hoi": "đi mỏ liên minh chưa?",
+   "dap": [
+    "Chưa, còn đội rảnh sẽ đi",
+    "Đi rồi, đội đang ở đó",
+    "Not yet, I will when a squad is free"
+   ]
+  },
+  {
+   "hoi": "mỏ liên minh mở chưa nhỉ?",
+   "dap": [
+    "Để mình vào xem thử",
+    "Bạn mở bảng liên minh xem nha",
+    "Let me check the alliance panel"
+   ]
+  },
+  {
+   "hoi": "Mỏ liên minh đang mở đó mọi người",
+   "dap": [
+    "Gửi một đội qua liền đây",
+    "Sending one squad now"
+   ],
+   "kieu_dap": {
+    "Gửi một đội qua liền đây": "ho_tro",
+    "Sending one squad now": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Why join the alliance mine?",
+   "dap": [
+    "Thêm tài nguyên mà đỡ lo hơn",
+    "Extra income with less worry"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thêm tài nguyên mà đỡ lo hơn": "chien_thuat",
+    "Extra income with less worry": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I brought my tiniest march",
+   "dap": [
+    "Tí hon mà có lòng là quý",
+    "Small squad, big heart"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tí hon mà có lòng là quý": "hai",
+    "Small squad, big heart": "hai"
+   }
+  },
+  {
+   "hoi": "Quên gửi đội vào mỏ chung rồi",
+   "dap": [
+    "Đợt sau canh là được",
+    "Catch the next one"
+   ],
+   "kieu_dap": {
+    "Đợt sau canh là được": "ho_tro",
+    "Catch the next one": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Group digging, very social",
+   "dap": [
+    "Đào mỏ cũng phải có hội",
+    "Even miners need friends"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đào mỏ cũng phải có hội": "hai",
+    "Even miners need friends": "hai"
+   }
+  },
+  {
+   "hoi": "Mỏ chung có tính điểm gì không?",
+   "dap": [
+    "Cứ vào bảng liên minh mà coi",
+    "The alliance panel shows details"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Cứ vào bảng liên minh mà coi": "chien_thuat",
+    "The alliance panel shows details": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Full march or small one there?",
+   "dap": [
+    "Đội tải to càng lợi",
+    "Bigger load is better"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội tải to càng lợi": "chien_thuat",
+    "Bigger load is better": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hết đội rảnh mất rồi",
+   "dap": [
+    "Đội nào về thì cho vào sau",
+    "Send one when it returns"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đội nào về thì cho vào sau": "ho_tro",
+    "Send one when it returns": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Cả hội chen nhau vào một mỏ",
+   "dap": [
+    "Đông vui như chợ sáng",
+    "Busy like a morning market"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đông vui như chợ sáng": "hai",
+    "Busy like a morning market": "hai"
+   }
+  },
+  {
+   "hoi": "Is anyone at the alliance mine?",
+   "dap": [
+    "Có đội mình đang đứng đó",
+    "My march is sitting there"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có đội mình đang đứng đó": "chien_thuat",
+    "My march is sitting there": "chien_thuat"
+   }
+  }
+ ]
+}

@@ -1,0 +1,224 @@
+{
+ "ten": "Chào nhau",
+ "tu_khoa": [
+  "chào",
+  "hello",
+  "morning",
+  "ngủ"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Chào chỉ huy, hôm nay ra sao?",
+   "dap": [
+    "Vẫn ổn, kho còn chút ít",
+    "Holding up fine, commander"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Vẫn ổn, kho còn chút ít": "ho_tro",
+    "Holding up fine, commander": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Morning, commanders!",
+   "dap": [
+    "Sáng vui, nhớ nhận quà ngày nha",
+    "Morning, go claim your dailies"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Sáng vui, nhớ nhận quà ngày nha": "ho_tro",
+    "Morning, go claim your dailies": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Ngủ đây, giữ nhà giùm mình nhé",
+   "dap": [
+    "Ngủ ngon, nhớ bật khiên đó",
+    "Sleep well, check your shield"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ngủ ngon, nhớ bật khiên đó": "ho_tro",
+    "Sleep well, check your shield": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Back again, what did I miss?",
+   "dap": [
+    "Lại hết kim loại như mọi khi",
+    "Same as ever, metal is gone"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lại hết kim loại như mọi khi": "hai",
+    "Same as ever, metal is gone": "hai"
+   }
+  },
+  {
+   "hoi": "Lâu quá mới thấy chỉ huy ghé",
+   "dap": [
+    "Đi mỏ xa quá nên về trễ",
+    "Long march home, you know"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Đi mỏ xa quá nên về trễ": "hai",
+    "Long march home, you know": "hai"
+   }
+  },
+  {
+   "hoi": "Good luck in your battles today",
+   "dap": [
+    "Bạn cũng vậy, thắng nhiều nha",
+    "You too, march safe"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bạn cũng vậy, thắng nhiều nha": "ho_tro",
+    "You too, march safe": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Cả nhà đánh đâu thắng đó nha",
+   "dap": [
+    "Nhận lời chúc, cảm ơn bạn",
+    "Thanks, back at you"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhận lời chúc, cảm ơn bạn": "ho_tro",
+    "Thanks, back at you": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Logging off for now, stay safe",
+   "dap": [
+    "Hẹn gặp, quân về đủ nhé",
+    "See you, may your mines be full"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Hẹn gặp, quân về đủ nhé": "ho_tro",
+    "See you, may your mines be full": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Sáng ra có ai ở đây không?",
+   "dap": [
+    "Có nè, đang gom quà sáng",
+    "Here, grabbing morning gifts"
+   ],
+   "kieu_dap": {
+    "Có nè, đang gom quà sáng": "ho_tro",
+    "Here, grabbing morning gifts": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Anyone still around tonight?",
+   "dap": [
+    "Còn đây, chờ quân về",
+    "Yes, waiting on marches"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Còn đây, chờ quân về": "ho_tro",
+    "Yes, waiting on marches": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Good morning, war never sleeps",
+   "dap": [
+    "Chiến tranh tăng ca hoài",
+    "War works overtime"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chiến tranh tăng ca hoài": "hai",
+    "War works overtime": "hai"
+   }
+  },
+  {
+   "hoi": "Đi ăn cơm đây, lát quay lại",
+   "dap": [
+    "Ăn ngon nha, khiên nhớ ngó",
+    "Enjoy, check that shield"
+   ],
+   "kieu_dap": {
+    "Ăn ngon nha, khiên nhớ ngó": "ho_tro",
+    "Enjoy, check that shield": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Hope your day is going well",
+   "dap": [
+    "Ổn lắm, cảm ơn bạn hỏi",
+    "Doing fine, thanks for asking"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Ổn lắm, cảm ơn bạn hỏi": "ho_tro",
+    "Doing fine, thanks for asking": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Chào buổi tối các vị tướng",
+   "dap": [
+    "Tướng này đang mặc đồ ngủ",
+    "This general wears pajamas"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tướng này đang mặc đồ ngủ": "hai",
+    "This general wears pajamas": "hai"
+   }
+  },
+  {
+   "hoi": "Weekend greetings, commanders",
+   "dap": [
+    "Cuối tuần thắng nhiều nha",
+    "Win big this weekend"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Cuối tuần thắng nhiều nha": "ho_tro",
+    "Win big this weekend": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Chúc cả nhà ngày không bị đánh",
+   "dap": [
+    "Lời chúc quý nhất hôm nay",
+    "Best wish of the day"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Lời chúc quý nhất hôm nay": "ho_tro",
+    "Best wish of the day": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Roll call, who is awake?",
+   "dap": [
+    "Nửa tỉnh nửa mơ xin điểm danh",
+    "Half awake, reporting anyway"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nửa tỉnh nửa mơ xin điểm danh": "hai",
+    "Half awake, reporting anyway": "hai"
+   }
+  },
+  {
+   "hoi": "Chúc mọi người đánh đâu thắng đó",
+   "dap": [
+    "Cảm ơn, bạn cũng vậy nhé",
+    "Thanks, same to you"
+   ],
+   "kieu_dap": {
+    "Cảm ơn, bạn cũng vậy nhé": "ho_tro",
+    "Thanks, same to you": "ho_tro"
+   }
+  }
+ ]
+}

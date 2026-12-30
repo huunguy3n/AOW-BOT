@@ -1,0 +1,215 @@
+{
+ "ten": "Nhà chính",
+ "hoi_dap": [
+  {
+   "hoi": "what level is your HQ now?",
+   "dap": [
+    "Not high yet, still working on it",
+    "Stuck on requirements for now",
+    "Chưa cao đâu, đang cày từ từ"
+   ]
+  },
+  {
+   "hoi": "how's your main building going?",
+   "dap": [
+    "Slowly, always short on metal",
+    "Waiting for my gatherers to return",
+    "Chậm thôi, kim loại lúc nào cũng thiếu"
+   ]
+  },
+  {
+   "hoi": "có nên dồn hết cho nhà chính không?",
+   "dap": [
+    "Nên, mở được nhiều thứ hơn",
+    "Có, nhưng nhớ nâng cả Sở Công Nghệ",
+    "Yes, it unlocks the most"
+   ]
+  },
+  {
+   "hoi": "nâng nhà chính tốn loại nào nhất?",
+   "dap": [
+    "Kim loại với lương thực là chính",
+    "Bên mình lúc nào cũng thiếu kim loại",
+    "Metal and food mostly"
+   ]
+  },
+  {
+   "hoi": "nhà chính cấp mấy thì có 3 quân đoàn?",
+   "dap": [
+    "Từ cấp 19 là ra được 3 đội",
+    "Cấp 19 nhé, trước đó chỉ 2 đội",
+    "Level 19 gives you the third one"
+   ]
+  },
+  {
+   "hoi": "nhà chính kẹt điều kiện gì thế?",
+   "dap": [
+    "Game bắt nâng công trình khác trước",
+    "Thiếu tài nguyên thôi, chờ mỏ về",
+    "It wants other buildings upgraded first"
+   ]
+  },
+  {
+   "hoi": "lên cấp nhà chính tới đâu rồi?",
+   "dap": [
+    "Vẫn đang gom tài nguyên từ từ",
+    "Kẹt kim loại nên chưa bấm được",
+    "Chậm mà chắc bạn ơi",
+    "Slowly saving up for the next one"
+   ]
+  },
+  {
+   "hoi": "Nhà chính bao giờ lên cấp đây?",
+   "dap": [
+    "Khi nào kim loại thương mình",
+    "When metal finally loves me"
+   ],
+   "kieu_dap": {
+    "Khi nào kim loại thương mình": "hai",
+    "When metal finally loves me": "hai"
+   }
+  },
+  {
+   "hoi": "What blocks your HQ upgrade?",
+   "dap": [
+    "Công trình phụ đòi nâng trước",
+    "A side building requirement"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Công trình phụ đòi nâng trước": "chien_thuat",
+    "A side building requirement": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My HQ and patience both stuck",
+   "dap": [
+    "Kẹt đôi luôn cho có bạn",
+    "Stuck together, how sweet"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Kẹt đôi luôn cho có bạn": "hai",
+    "Stuck together, how sweet": "hai"
+   }
+  },
+  {
+   "hoi": "Bấm nâng nhà chính xong kho trống",
+   "dap": [
+    "Trống mà có nhà mới, đáng rồi",
+    "Empty stock, shiny new house"
+   ],
+   "kieu_dap": {
+    "Trống mà có nhà mới, đáng rồi": "ho_tro",
+    "Empty stock, shiny new house": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Big house, tiny wallet",
+   "dap": [
+    "Nhà lầu xe tăng mà túi rỗng",
+    "Rich outside, broke inside"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nhà lầu xe tăng mà túi rỗng": "hai",
+    "Rich outside, broke inside": "hai"
+   }
+  },
+  {
+   "hoi": "Nên nâng nhà chính liên tục không?",
+   "dap": [
+    "Nâng đều, đừng bỏ quên lính",
+    "Yes, but keep training too"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nâng đều, đừng bỏ quên lính": "chien_thuat",
+    "Yes, but keep training too": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Does HQ level unlock troops?",
+   "dap": [
+    "Lên cao mở thêm nhiều thứ lắm",
+    "Higher levels open more options"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lên cao mở thêm nhiều thứ lắm": "chien_thuat",
+    "Higher levels open more options": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thấy người ta nhà to mà thèm",
+   "dap": [
+    "Nhà ai cũng từng bé xíu",
+    "Every base started small"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhà ai cũng từng bé xíu": "ho_tro",
+    "Every base started small": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Lên cấp cái là oai nguyên ngày",
+   "dap": [
+    "Mai lại than thiếu đồ cho coi",
+    "Tomorrow you complain again"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Mai lại than thiếu đồ cho coi": "hai",
+    "Tomorrow you complain again": "hai"
+   }
+  },
+  {
+   "hoi": "Nhà chính đứng yên cả tuần rồi",
+   "dap": [
+    "Gom từ từ, sẽ nhúc nhích",
+    "Slow gathering still moves it"
+   ],
+   "kieu_dap": {
+    "Gom từ từ, sẽ nhúc nhích": "ho_tro",
+    "Slow gathering still moves it": "ho_tro"
+   }
+  },
+  {
+   "hoi": "What do you save for the HQ?",
+   "dap": [
+    "Để dành đúng loại nó đòi",
+    "Exactly what it asks for"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Để dành đúng loại nó đòi": "chien_thuat",
+    "Exactly what it asks for": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My HQ is comfortable as is",
+   "dap": [
+    "Nó không muốn lớn đâu",
+    "It refuses to grow up"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Nó không muốn lớn đâu": "hai",
+    "It refuses to grow up": "hai"
+   }
+  },
+  {
+   "hoi": "Upgrade button, so grey, so sad",
+   "dap": [
+    "Xám mãi cũng thành quen",
+    "Grey is my favorite color now"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Xám mãi cũng thành quen": "hai",
+    "Grey is my favorite color now": "hai"
+   }
+  }
+ ]
+}

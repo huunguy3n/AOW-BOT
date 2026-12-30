@@ -1,0 +1,162 @@
+{
+ "ten": "VIP",
+ "tu_khoa": [
+  "vip"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "VIP của mọi người cấp mấy rồi?",
+   "dap": [
+    "Thấp thôi, được tới đâu hay đó",
+    "Low, but it grows slowly"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thấp thôi, được tới đâu hay đó": "chien_thuat",
+    "Low, but it grows slowly": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "VIP sounds fancy, is it?",
+   "dap": [
+    "Sang cái tên, ví vẫn mỏng",
+    "Very important, very broke"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sang cái tên, ví vẫn mỏng": "hai",
+    "Very important, very broke": "hai"
+   }
+  },
+  {
+   "hoi": "Should I use VIP time items?",
+   "dap": [
+    "Có sẵn thì dùng cho có rương",
+    "Use what you have for the chest"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có sẵn thì dùng cho có rương": "chien_thuat",
+    "Use what you have for the chest": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Hết giờ VIP lúc nào không hay",
+   "dap": [
+    "Đang sang tự nhiên hết sang",
+    "Luxury expired, back to normal"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đang sang tự nhiên hết sang": "hai",
+    "Luxury expired, back to normal": "hai"
+   }
+  },
+  {
+   "hoi": "What is VIP good for?",
+   "dap": [
+    "Thêm tiện ích với quà hằng ngày",
+    "Extra perks and daily goodies"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thêm tiện ích với quà hằng ngày": "chien_thuat",
+    "Extra perks and daily goodies": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Không nạp thì VIP thấp hoài",
+   "dap": [
+    "Điểm miễn phí tích lâu vẫn lên",
+    "Free points still add up"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Điểm miễn phí tích lâu vẫn lên": "ho_tro",
+    "Free points still add up": "ho_tro"
+   }
+  },
+  {
+   "hoi": "I feel important for five minutes",
+   "dap": [
+    "Năm phút đó ráng tận hưởng",
+    "Savour every second"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Năm phút đó ráng tận hưởng": "hai",
+    "Savour every second": "hai"
+   }
+  },
+  {
+   "hoi": "Điểm VIP kiếm ở đâu vậy?",
+   "dap": [
+    "Đăng nhập với quà sự kiện đó",
+    "Logins and event gifts"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đăng nhập với quà sự kiện đó": "chien_thuat",
+    "Logins and event gifts": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lên VIP cấp mới chưa ai ơi?",
+   "dap": [
+    "Lên trong mơ rồi",
+    "Only in my dreams"
+   ],
+   "kieu_dap": {
+    "Lên trong mơ rồi": "hai",
+    "Only in my dreams": "hai"
+   }
+  },
+  {
+   "hoi": "Do you notice VIP perks?",
+   "dap": [
+    "Có chút tiện, không nhiều lắm",
+    "Small comforts, nothing wild"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có chút tiện, không nhiều lắm": "chien_thuat",
+    "Small comforts, nothing wild": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "VIP chest, my fancy moment",
+   "dap": [
+    "Năm giây làm đại gia",
+    "Five seconds of luxury"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Năm giây làm đại gia": "hai",
+    "Five seconds of luxury": "hai"
+   }
+  },
+  {
+   "hoi": "VIP hết hạn nên quà mất",
+   "dap": [
+    "Dùng vật phẩm thời gian là lại có",
+    "A VIP time item brings it back"
+   ],
+   "kieu_dap": {
+    "Dùng vật phẩm thời gian là lại có": "ho_tro",
+    "A VIP time item brings it back": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Premium vibes, discount wallet",
+   "dap": [
+    "Sang chảnh giá bình dân",
+    "Luxury on a budget"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Sang chảnh giá bình dân": "hai",
+    "Luxury on a budget": "hai"
+   }
+  }
+ ]
+}

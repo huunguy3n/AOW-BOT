@@ -1,0 +1,211 @@
+{
+ "ten": "Trinh sát",
+ "tu_khoa": [
+  "trinh sát",
+  "scout"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nên trinh sát trước khi đánh không?",
+   "dap": [
+    "Có, đánh mù là dễ ăn đòn",
+    "Always look before you march"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, đánh mù là dễ ăn đòn": "chien_thuat",
+    "Always look before you march": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Someone keeps scouting me",
+   "dap": [
+    "Chắc ngắm nhà bạn đẹp quá đó",
+    "Put your shield on just in case"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Chắc ngắm nhà bạn đẹp quá đó": "hai",
+    "Put your shield on just in case": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Bị trinh sát thì làm gì?",
+   "dap": [
+    "Bật khiên trước, tính sau",
+    "Shield up first, think later"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Bật khiên trước, tính sau": "chien_thuat",
+    "Shield up first, think later": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "What does scouting show?",
+   "dap": [
+    "Thấy quân thủ với tài nguyên bên đó",
+    "Defenders and what they hold"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Thấy quân thủ với tài nguyên bên đó": "chien_thuat",
+    "Defenders and what they hold": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thư trinh sát tới là tim đập",
+   "dap": [
+    "Đập nhanh hơn lúc quay tướng",
+    "That mail always scares me"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đập nhanh hơn lúc quay tướng": "hai",
+    "That mail always scares me": "hai"
+   }
+  },
+  {
+   "hoi": "Mình sợ bị dòm ngó quá",
+   "dap": [
+    "Khiên có sẵn là yên tâm liền",
+    "Keep a shield ready, you're fine"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Khiên có sẵn là yên tâm liền": "ho_tro",
+    "Keep a shield ready, you're fine": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Scouting is just online stalking",
+   "dap": [
+    "Hàng xóm quan tâm nhau đó mà",
+    "Very caring neighbours, clearly"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hàng xóm quan tâm nhau đó mà": "hai",
+    "Very caring neighbours, clearly": "hai"
+   }
+  },
+  {
+   "hoi": "Trinh sát có mất quân không?",
+   "dap": [
+    "Không, chỉ cử đi ngó thôi",
+    "No troops lost, just a look"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Không, chỉ cử đi ngó thôi": "chien_thuat",
+    "No troops lost, just a look": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Có thư báo ai đó dòm nhà mình",
+   "dap": [
+    "Bật khiên cho chắc ăn đi",
+    "Shield now, just in case"
+   ],
+   "kieu_dap": {
+    "Bật khiên cho chắc ăn đi": "ho_tro",
+    "Shield now, just in case": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you scout before every hit?",
+   "dap": [
+    "Luôn, khỏi bất ngờ",
+    "Always, no surprises"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Luôn, khỏi bất ngờ": "chien_thuat",
+    "Always, no surprises": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "I scouted and got scared",
+   "dap": [
+    "Coi xong thôi khỏi đánh",
+    "Suddenly I am a pacifist"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Coi xong thôi khỏi đánh": "hai",
+    "Suddenly I am a pacifist": "hai"
+   }
+  },
+  {
+   "hoi": "Không biết bên đó mạnh cỡ nào",
+   "dap": [
+    "Trinh sát một cái là rõ",
+    "One scout tells you"
+   ],
+   "kieu_dap": {
+    "Trinh sát một cái là rõ": "ho_tro",
+    "One scout tells you": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Spy mail, my morning coffee",
+   "dap": [
+    "Tỉnh ngủ liền luôn",
+    "Wakes me right up"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tỉnh ngủ liền luôn": "hai",
+    "Wakes me right up": "hai"
+   }
+  },
+  {
+   "hoi": "Trinh sát xong địch có biết không?",
+   "dap": [
+    "Họ nhận thư báo đó",
+    "Yes, they get a notice"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Họ nhận thư báo đó": "chien_thuat",
+    "Yes, they get a notice": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "What matters in a scout report?",
+   "dap": [
+    "Lính thủ với khiên còn không",
+    "Defenders and whether shielded"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Lính thủ với khiên còn không": "chien_thuat",
+    "Defenders and whether shielded": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Bị dòm hoài, sợ ghê",
+   "dap": [
+    "Khiên dài vào là khỏi lo",
+    "A long shield fixes worry"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Khiên dài vào là khỏi lo": "ho_tro",
+    "A long shield fixes worry": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Nosy neighbours everywhere",
+   "dap": [
+    "Hàng xóm rảnh quá mà",
+    "Neighbours with free time"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hàng xóm rảnh quá mà": "hai",
+    "Neighbours with free time": "hai"
+   }
+  }
+ ]
+}

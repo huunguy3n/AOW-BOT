@@ -14,7 +14,7 @@ import logging, os, re, time
 import cv2
 from bot.badges import is_badge, red_dots, stuck_dots
 from aowbot.domain import drain
-from bot import iconbook, scheduler, screens, stepgate, tapguard, visit
+from bot import iconbook, scheduler, screens, stepgate, tapguard, visit, widgets
 from bot.modules import notify, rewards, intel, campaign, daily, alliance, play, rebels, research, train, upgrade, chat
 
 log = logging.getLogger("aow")
@@ -411,11 +411,14 @@ def _open_dot(ctx, x, y):
         mission.festival_at(ctx, x, y)
         return fest + notify.hub(ctx, cards=True)
     n = notify.heal_event(ctx) + notify.hub(ctx, cards=True) + notify.event_tiles(ctx) + ctx.claim_buttons()
-    if not n:
+    n += notify.tab_rows(ctx)              # 29/12: bang la co hang tab chu -> tung tab co cham do
+    if not n and widgets.tabs(opened, kind="icon"):
+        log.info("Cham do @%d,%d: da xem het tab, khong co gi de nhan", x, y)
+    elif not n:
         # chu du an 2026-11-21: tinh nang chua co cach xu ly -> dua vao muc hoc (web "Hoc & Agent", man la) de day
         path = screens.save_unknown(opened, ctx.dev.idx, "reddot")
         if path:
-            log.info("Cham do @%d,%d: chua biet xu ly - luu %s de chu du an day", x, y, path)
+            log.info("Cham do @%d,%d: chua biet xu ly (%s) - luu %s de chu du an day", x, y, widgets.summary(opened), path)
     return n
 
 
@@ -570,6 +573,14 @@ def run(ctx, final=False, claimed=0):  # noqa: C901 - vong quet giu nguyen cau t
                 m.set_fact(idx, "reddots_left_visit", vid)
             return 0
         log.info("Cham do: quet (%s), toi da %s s", why_, rc["max_s"] or "-")
+        if not final:                   # 29/12 (chu du an): loi chao kenh Lien minh, 1 lan / luot ghe khi lam cham do
+            t_chat = time.time()
+            try:
+                chat.hello(ctx)
+            except Exception as e:      # noqa: BLE001 - chat hong khong duoc lam hong buoc cham do
+                log.warning("Chat Lien minh: loi %s", e)
+                ctx.ensure_city()
+            deadline = deadline + time.time() - t_chat if deadline else None
     total, dead = 0, set()          # dead: vi tri da mo ma khong nhan duoc gi -> khong mo lai trong buoc nay
     useless, worked_at = set(), set()   # vo ich -> nho lau dan; lam duoc viec -> xoa dem vo ich
     # G3: tri nho cham do vo ich giua cac lan ghe (het han) -> khong mo lai moi lan ghe

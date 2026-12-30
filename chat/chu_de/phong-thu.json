@@ -1,0 +1,259 @@
+{
+ "ten": "Phòng thủ căn cứ",
+ "tu_khoa": [
+  "phòng thủ",
+  "căn cứ",
+  "base"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Nhà bị đánh thì lo gì trước?",
+   "dap": [
+    "Khiên trước, quân rút về sau",
+    "Shield first, then call troops home"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên trước, quân rút về sau": "chien_thuat",
+    "Shield first, then call troops home": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "How do I keep my base safe?",
+   "dap": [
+    "Có khiên sẵn trong túi là chắc nhất",
+    "Keep spare shields in your bag"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có khiên sẵn trong túi là chắc nhất": "chien_thuat",
+    "Keep spare shields in your bag": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My resources are under attack",
+   "dap": [
+    "Tài nguyên xin được bảo vệ",
+    "Shield now, cry later"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tài nguyên xin được bảo vệ": "hai",
+    "Shield now, cry later": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Căn cứ mình trông hiền lắm",
+   "dap": [
+    "Hiền quá nên ai cũng ghé chơi",
+    "A very welcoming base indeed"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Hiền quá nên ai cũng ghé chơi": "ca_khia",
+    "A very welcoming base indeed": "hai"
+   }
+  },
+  {
+   "hoi": "Tường cao có giữ được nhà không?",
+   "dap": [
+    "Khiên chắc hơn tường nhiều đó",
+    "A shield beats any wall"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Khiên chắc hơn tường nhiều đó": "chien_thuat",
+    "A shield beats any wall": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Vừa bị đốt nhà, buồn ghê",
+   "dap": [
+    "Chữa lính rồi xây lại từ từ",
+    "Sorry to hear, heal and rebuild"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Chữa lính rồi xây lại từ từ": "ho_tro",
+    "Sorry to hear, heal and rebuild": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Leave troops home or send them out?",
+   "dap": [
+    "Đang có khiên thì giữ ở nhà cũng được",
+    "Under attack, keep them home"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đang có khiên thì giữ ở nhà cũng được": "chien_thuat",
+    "Under attack, keep them home": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Nhà mình khói lên như bếp củi",
+   "dap": [
+    "Ấm cúng quá mức luôn đó",
+    "Cozy, but in a bad way"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Ấm cúng quá mức luôn đó": "hai",
+    "Cozy, but in a bad way": "hai"
+   }
+  },
+  {
+   "hoi": "Nhà mình thủ có ai lo không đó?",
+   "dap": [
+    "Có cái khiên lo giùm rồi",
+    "The shield handles security"
+   ],
+   "kieu_dap": {
+    "Có cái khiên lo giùm rồi": "hai",
+    "The shield handles security": "hai"
+   }
+  },
+  {
+   "hoi": "What stands guard at your base?",
+   "dap": [
+    "Đội ở nhà với bệnh viện rộng",
+    "Home troops and hospital space"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Đội ở nhà với bệnh viện rộng": "chien_thuat",
+    "Home troops and hospital space": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My wall is made of dreams",
+   "dap": [
+    "Tường mơ, đạn thật",
+    "Dream walls, real missiles"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tường mơ, đạn thật": "hai",
+    "Dream walls, real missiles": "hai"
+   }
+  },
+  {
+   "hoi": "Về thấy nhà cháy khét lẹt",
+   "dap": [
+    "Chữa lính trước, sửa nhà sau",
+    "Heal first, repair after"
+   ],
+   "kieu_dap": {
+    "Chữa lính trước, sửa nhà sau": "ho_tro",
+    "Heal first, repair after": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Defense strategy: be invisible",
+   "dap": [
+    "Tàng hình bằng cách bé xíu",
+    "Too small to notice"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tàng hình bằng cách bé xíu": "hai",
+    "Too small to notice": "hai"
+   }
+  },
+  {
+   "hoi": "Kho bảo vệ được bao nhiêu nhỉ?",
+   "dap": [
+    "Coi mức bảo vệ trong kho đó",
+    "Check the warehouse details"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Coi mức bảo vệ trong kho đó": "chien_thuat",
+    "Check the warehouse details": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Do you ever leave no shield?",
+   "dap": [
+    "Chỉ khi ngồi canh tại chỗ",
+    "Only while actively watching"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Chỉ khi ngồi canh tại chỗ": "chien_thuat",
+    "Only while actively watching": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Lần đầu bị đánh, hoảng quá",
+   "dap": [
+    "Bình tĩnh, lính trong viện còn mà",
+    "Stay calm, wounded can heal"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Bình tĩnh, lính trong viện còn mà": "ho_tro",
+    "Stay calm, wounded can heal": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Attack warning, snack dropped",
+   "dap": [
+    "Rớt luôn tô mì",
+    "My noodles hit the floor"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Rớt luôn tô mì": "hai",
+    "My noodles hit the floor": "hai"
+   }
+  },
+  {
+   "hoi": "Đêm qua bị đốt nhà hai lần",
+   "dap": [
+    "Thương ghê, lần này khiên dài nha",
+    "Sorry, use a longer shield"
+   ],
+   "kieu_dap": {
+    "Thương ghê, lần này khiên dài nha": "ho_tro",
+    "Sorry, use a longer shield": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Do you keep spare shields?",
+   "dap": [
+    "Luôn chừa một cái trong túi",
+    "Always one in the bag"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Luôn chừa một cái trong túi": "chien_thuat",
+    "Always one in the bag": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My base has an open door policy",
+   "dap": [
+    "Đóng cửa lại giùm cái",
+    "Please close the gate"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đóng cửa lại giùm cái": "hai",
+    "Please close the gate": "hai"
+   }
+  },
+  {
+   "hoi": "Smoke signals from my base",
+   "dap": [
+    "Khỏi cần nhắn, thấy rồi",
+    "Message received"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khỏi cần nhắn, thấy rồi": "hai",
+    "Message received": "hai"
+   }
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+ "ten": "Báo cáo trận",
+ "tu_khoa": [
+  "báo cáo",
+  "report"
+ ],
+ "hoi_dap": [
+  {
+   "hoi": "Thua trận rồi xem gì trong báo cáo?",
+   "dap": [
+    "Xem số lính mất với tướng bên kia",
+    "Check losses and enemy heroes"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Xem số lính mất với tướng bên kia": "chien_thuat",
+    "Check losses and enemy heroes": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "My battle report is a horror story",
+   "dap": [
+    "Đọc xong không ngủ được luôn",
+    "Heal up, learn, try again"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đọc xong không ngủ được luôn": "hai",
+    "Heal up, learn, try again": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Tổn thất khác bị thương chỗ nào?",
+   "dap": [
+    "Tổn thất là mất hẳn, thương thì vào viện",
+    "Losses are gone, wounded heal"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tổn thất là mất hẳn, thương thì vào viện": "chien_thuat",
+    "Losses are gone, wounded heal": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thắng mà mất quá trời lính",
+   "dap": [
+    "Thắng vậy xin đừng thắng nữa",
+    "Victory, but at what cost"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Thắng vậy xin đừng thắng nữa": "hai",
+    "Victory, but at what cost": "hai"
+   }
+  },
+  {
+   "hoi": "Why did the weaker army win?",
+   "dap": [
+    "Tướng hợp bộ với quân đúng là ăn",
+    "Hero combos can beat raw power"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Tướng hợp bộ với quân đúng là ăn": "chien_thuat",
+    "Hero combos can beat raw power": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Chụp báo cáo thắng khoe cái nào",
+   "dap": [
+    "Khoe đi, lâu lâu mới có một lần",
+    "Frame it, rare footage"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Khoe đi, lâu lâu mới có một lần": "ca_khia",
+    "Frame it, rare footage": "hai"
+   }
+  },
+  {
+   "hoi": "Đọc báo cáo mà chẳng hiểu gì",
+   "dap": [
+    "Nhìn lính mất hai bên trước là được",
+    "Start with losses on both sides"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Nhìn lính mất hai bên trước là được": "ho_tro",
+    "Start with losses on both sides": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Does march size matter a lot?",
+   "dap": [
+    "Kéo đầy quân là khác hẳn",
+    "Fill it up, it matters a lot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Kéo đầy quân là khác hẳn": "chien_thuat",
+    "Fill it up, it matters a lot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Đọc báo cáo trận xong buồn ghê",
+   "dap": [
+    "Số mất toàn chữ to",
+    "All my losses in bold"
+   ],
+   "kieu_dap": {
+    "Số mất toàn chữ to": "hai",
+    "All my losses in bold": "hai"
+   }
+  },
+  {
+   "hoi": "Do you study your reports?",
+   "dap": [
+    "Có, học được nhiều lắm",
+    "Yes, they teach a lot"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Có, học được nhiều lắm": "chien_thuat",
+    "Yes, they teach a lot": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "The report says I tried",
+   "dap": [
+    "Tinh thần mười điểm",
+    "Ten out of ten effort"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Tinh thần mười điểm": "hai",
+    "Ten out of ten effort": "hai"
+   }
+  },
+  {
+   "hoi": "Không hiểu sao lính mất nhiều",
+   "dap": [
+    "Coi tướng địch với quân họ đông cỡ nào",
+    "Compare troop counts and heroes"
+   ],
+   "kieu_dap": {
+    "Coi tướng địch với quân họ đông cỡ nào": "ho_tro",
+    "Compare troop counts and heroes": "ho_tro"
+   }
+  },
+  {
+   "hoi": "Victory report, framed forever",
+   "dap": [
+    "Đóng khung treo tường",
+    "Hanging it in my HQ"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Đóng khung treo tường": "hai",
+    "Hanging it in my HQ": "hai"
+   }
+  },
+  {
+   "hoi": "Chấn thương nhỏ là sao nhỉ?",
+   "dap": [
+    "Loại hồi ngay, đỡ lo",
+    "Those recover right away"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Loại hồi ngay, đỡ lo": "chien_thuat",
+    "Those recover right away": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Can reports help pick troops?",
+   "dap": [
+    "Nhìn loại nào sống dai là biết",
+    "See which troops survive"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Nhìn loại nào sống dai là biết": "chien_thuat",
+    "See which troops survive": "chien_thuat"
+   }
+  },
+  {
+   "hoi": "Thua mà không biết sai đâu",
+   "dap": [
+    "Gửi mọi người coi giùm đi",
+    "Ask the alliance to look"
+   ],
+   "kieu": "ho_tro",
+   "kieu_dap": {
+    "Gửi mọi người coi giùm đi": "ho_tro",
+    "Ask the alliance to look": "ho_tro"
+   }
+  },
+  {
+   "hoi": "My general wrote this in tears",
+   "dap": [
+    "Báo cáo dính nước mắt",
+    "Tear stained paperwork"
+   ],
+   "kieu": "hai",
+   "kieu_dap": {
+    "Báo cáo dính nước mắt": "hai",
+    "Tear stained paperwork": "hai"
+   }
+  },
+  {
+   "hoi": "Do you share your reports?",
+   "dap": [
+    "Trận đẹp thì khoe, xấu thì giấu",
+    "Only the pretty ones"
+   ],
+   "kieu": "chien_thuat",
+   "kieu_dap": {
+    "Trận đẹp thì khoe, xấu thì giấu": "chien_thuat",
+    "Only the pretty ones": "chien_thuat"
+   }
+  }
+ ]
+}
