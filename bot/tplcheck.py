@@ -3,10 +3,28 @@
 Quet chuoi "nhom/ten" trong bot/**/*.py voi nhom = thu muc con cua templates/, cong them anh mau
 sinh dong (digits/0-9, gather/lv/N, tab mo theo priority, tuyen rewards/daily).
 """
-import os, re
+import marshal, os, re
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPL = os.path.join(BASE, "templates")
+
+
+def _texts(path):
+    """Chu can quet cua 1 file ma: .py -> nguyen van; .pyc (ban release) -> moi hang chuoi, boc lai trong ngoac kep."""
+    if path.endswith(".py"):
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    with open(path, "rb") as f:
+        todo, out = [marshal.loads(f.read()[16:])], []
+    while todo:
+        c = todo.pop()
+        if isinstance(c, str):
+            out.append(f'"{c}"')
+        elif isinstance(c, (tuple, frozenset)):
+            todo.extend(c)
+        elif hasattr(c, "co_consts"):
+            todo.extend(c.co_consts)
+    return "\n".join(out)
 
 
 def needed(cfg):
@@ -15,8 +33,8 @@ def needed(cfg):
     names = set()
     for root, _, files in os.walk(os.path.join(BASE, "bot")):
         for fn in files:
-            if fn.endswith(".py"):
-                names |= set(pat.findall(open(os.path.join(root, fn), encoding="utf-8").read()))
+            if fn.endswith((".py", ".pyc")) and "__pycache__" not in root:
+                names |= set(pat.findall(_texts(os.path.join(root, fn))))
     g = cfg.get("gather", {})
     for r in g.get("priority", []):
         names.add(f"gather/tab_{r}")
