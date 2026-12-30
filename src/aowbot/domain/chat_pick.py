@@ -4,10 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from difflib import SequenceMatcher
-from random import Random
-from typing import Any
+from typing import Any, Protocol
 
 Log = Sequence[Mapping[str, Any]]
+
+
+class Chooser(Protocol):
+    """Bo boc ngau nhien do noi goi dua vao (domain khong tu dung ngau nhien)."""
+
+    def choices(self, population: Sequence[str], weights: Sequence[float] | None = None) -> list[str]: ...
 
 STYLES = ("binh_thuong", "hai", "ca_khia", "canh_tranh", "ho_tro", "chien_thuat", "phan_ung")
 # chi noi voi tai khoan cua bot; khong bao gio voi nguoi choi that, khong dung de mo chuyen
@@ -38,7 +43,7 @@ def style_of(line: str, tagged: str | None = None) -> str:
     return "phan_ung" if len(line.split()) <= 3 else "binh_thuong"
 
 
-def choose(pool: Iterable[str], rng: Random, styles: Mapping[str, str] | None = None, *,  # noqa: PLR0913
+def choose(pool: Iterable[str], rng: Chooser, styles: Mapping[str, str] | None = None, *,  # noqa: PLR0913
            prefs: Mapping[str, float] | None = None, relation: Mapping[str, float] | None = None,
            player: bool = False) -> str | None:
     """Boc 1 cau trong `pool` (da dung chu de) theo trong so phong cach cua nguoi noi x quan he.
