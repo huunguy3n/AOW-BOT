@@ -53,7 +53,7 @@ def test_live_retries_frames(monkeypatch):
 
     class C:
         v = V
-        shots = [blank, good]
+        shots = [blank, good]  # noqa: RUF012
 
         def shot(self):
             return self.shots.pop(0)

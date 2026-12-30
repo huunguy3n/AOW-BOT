@@ -1,5 +1,7 @@
-"""Thoi gian vet can mo = tru luong / (toc do goc x he so). Luat thuan (chu du an 26/12: "chi can khi gui di la co the xac
-dinh gan dung gio ve"). Do 707 lan gui 19-26/12: he so co dinh theo doi (tuong) + tai khoan, chi nhay bac khi co tang toc /
+"""Thoi gian vet can mo = tru luong / (toc do goc x he so). Luat thuan (chu du an 26/12: "chi can khi gui di la co
+the xac
+dinh gan dung gio ve"). Do 707 lan gui 19-26/12: he so co dinh theo doi (tuong) + tai khoan, chi nhay bac khi co
+tang toc /
 nghien cuu moi -> lay he so MOI NHAT da lap lai 2 lan; mau don le = gan nham doi / doc sai."""
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 BASE = MappingProxyType({"metal": 45.12, "food": 45.12, "alloy": 2.1, "oil": 8.607})     # don vi / giay khi he so = 1
-GROUP = MappingProxyType({"metal": "mf", "food": "mf"})                                  # kim loai va luong thuc cung he so
+GROUP = MappingProxyType({"metal": "mf", "food": "mf"})      # kim loai va luong thuc cung he so
 SAME = 0.005            # 2 he so lech duoi 0,5 % = mot (cac bac that cach nhau >= 1,4 %)
 SANE = (0.5, 5.0)       # he so ngoai khoang nay = gan nham doi voi mo
 WINDOW = 12             # so mau gan nhat duoc xet
@@ -72,7 +74,8 @@ def predict(samples: Sequence[Sample], rtype: str, amount: float | None, tab: st
 
 
 def fit_error(coefs: Iterable[float], rtype: str, amount: float | None, secs: float) -> float | None:
-    """Lech (giay) giua thoi gian thu thap doc duoc va he so gan nhat da biet; None = khong he so nao giai thich duoc."""
+    """Lech (giay) giua thoi gian thu thap doc duoc va he so gan nhat da biet; None = khong he so nao giai thich
+    duoc."""
     base = BASE.get(rtype)
     if not base or not amount or secs <= 0:
         return None

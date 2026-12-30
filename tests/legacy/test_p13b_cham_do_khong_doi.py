@@ -1,15 +1,19 @@
 """P13b: cham do 'Quan quan tuan' - bam giua-the roi xuong khoang trong duoi nut 'Vao lich thi dau', man khong doi.
 Luat: cung diem 2 lan khong doi / moi diem cua cham do khong doi -> danh sach den, khong lap vo han."""
+import os
 import types
 
 import cv2
 import numpy as np
+import pytest
 
 from bot import device, tapguard
 from bot.device import clamp_xy
 from bot.modules import notify
 
 IMG = "data/owner-feedback/p13/quan_quan_tuan_bam_sai.png"
+# anh that khong co trong git (data/); anh gia chi co cham do, khong co nut de bam
+needs_img = pytest.mark.skipif(not os.path.exists(IMG), reason="thieu anh that (data/ khong co trong git)")
 
 
 class FakeCtx:
@@ -41,6 +45,7 @@ def _base():
     return img
 
 
+@needs_img
 def test_point_hits_button_body_not_gap():
     base = _base()
     pts = notify.dot_tap_points(base, (346, 862))
@@ -50,6 +55,7 @@ def test_point_hits_button_body_not_gap():
     assert (x, y) != (298, 932)
 
 
+@needs_img
 def test_gap_noop_then_button_works():
     base = _base()
     c = FakeCtx(base, lambda x, y: 190 <= x <= 348 and 860 <= y <= 912)
@@ -95,6 +101,7 @@ def test_device_tap_clamps():
     assert sent[1][3:7] == (10, 959, 539, 5)
 
 
+@needs_img
 def test_all_noop_blacklists_no_loop():
     base = _base()
     c = FakeCtx(base, lambda x, y: False)

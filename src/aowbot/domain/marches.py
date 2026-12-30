@@ -84,7 +84,8 @@ def timers_from_rows(rows: Sequence[Mapping[str, Any]]) -> list[MarchTimer]:
         state = m.get("state")
         if (m.get("pred_done") and m.get("travel")
                 and (m.get("arrive_at") if state == "marching" else state == "gathering" and not m.get("gather_done"))):
-            # 11/12: biet du doan thoi gian thu thap (bot/gather_dur.py) -> hen ghe luc doi ve, khong ghe luc toi mo de doc gio
+            # 11/12: biet du doan thoi gian thu thap (bot/gather_dur.py) -> hen ghe luc doi ve, khong ghe luc toi
+            # mo de doc gio
             # 26/12: pred_conf = tinh theo he so toc do da lap lai (domain.gathertime) -> tin nhu doc dong ho
             conf = float(m.get("pred_conf") or 0.5)
             slack = RETURN_SLACK_S if conf >= CONFIDENT else 0.0
@@ -173,7 +174,8 @@ def link_dispatches(  # noqa: C901 - 4 luot gan theo thu tu tin cay
             take(i, *kept)
     gone = {p["depart_at"] for p in old if p["gather_done"] + SAME_CLOCK_S < now}      # da xong tu lau -> dang / da ve
     if fit is not None:
-        here = [i for i, m in enumerate(rows) if out[i] is None and m.get("state") == "gathering" and m.get("gather_done")]
+        here = [i for i, m in enumerate(rows)
+                if out[i] is None and m.get("state") == "gathering" and m.get("gather_done")]
         cand = [(fit(d, float(rows[i]["gather_done"]) - _arrival(d)), i, d) for i in here for d in free
                 if d["t"] not in gone and _arrival(d) <= now + 60]
         for _, i, d in sorted(((e, i, d) for e, i, d in cand if e is not None), key=lambda c: c[0]):

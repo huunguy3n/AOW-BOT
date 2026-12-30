@@ -40,7 +40,7 @@ class HqPlan:
     last_level: int | None = None
     last_note: str = ""
     res_mark: float = 0.0              # R3: tong tai nguyen luc thieu (WAIT_RESOURCES) - tang du thi thu som
-    need: dict | None = None           # 16/12: {loai: so can} doc tren man Tang cap (dong do) - du moi mo lai
+    need: dict[str, Any] | None = None           # 16/12: {loai: so can} doc tren man Tang cap (dong do) - du moi mo lai
 
     def to_json(self) -> dict[str, Any]:
         d = asdict(self)
@@ -59,7 +59,7 @@ class HqPlan:
             return None
 
 
-def need_met(need: dict | None, have: Any) -> bool | None:
+def need_met(need: dict[str, Any] | None, have: Any) -> bool | None:
     """16/12: True = du moi loai can, False = chac chan thieu 1 loai, None = khong biet (khong co need / thieu so)."""
     if not need or not isinstance(have, dict):
         return None
@@ -75,7 +75,7 @@ def need_met(need: dict | None, have: Any) -> bool | None:
 
 
 def record(prev: HqPlan | None, result: str, now: float, level: int | None = None,  # noqa: PLR0913, PLR0917
-           busy_s: float | None = None, res: float | None = None, need: dict | None = None) -> HqPlan:
+           busy_s: float | None = None, res: float | None = None, need: dict[str, Any] | None = None) -> HqPlan:
     """Cap nhat ke hoach sau mot lan buoc 'upgrade'. result: ket qua cua build.upgrade_here / goto_hq
     ('started' | 'busy' | 'no_builder' | 'blocked' | 'expanded' | 'none' | 'hq_cap' | 'maxed' | 'no_hq')."""
     streak = prev.none_streak if prev else 0

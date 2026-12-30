@@ -14,7 +14,10 @@ real = pytest.mark.skipif(not (FX / "base_def.png").exists(), reason="anh that c
 
 @pytest.fixture(autouse=True, scope="module")
 def _ocr():
+    old = ocr._ok     # tra lai sau module: de bat thi test sau dung anh gia goi Tesseract that va vo
     ocr.init(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+    yield
+    ocr._ok = old
 
 
 def test_row_key_reads_label_not_order():

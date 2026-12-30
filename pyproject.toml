@@ -55,6 +55,10 @@ ignore = ["PLR2004"]  # so "ma thuat" trong test va toa do man hinh 540x960 la b
 [tool.ruff.lint.per-file-ignores]
 # test tham so hoa nhieu cot (bang chan tri) la binh thuong
 "tests/**" = ["PLR0913", "PLR0917"]
+"tests/conftest.py" = ["PLR0913", "PLR0917", "PLC0415"]    # nap bot sau khi pytest dung xong
+# test cho ma cu (bot/): import trong ham la co y (nap sau khi gia lap), dong dai / bien thua khong dang chan CI
+"tests/legacy/**" = ["PLR0913", "PLR0917", "PLC0415", "E501", "RUF005", "RUF007", "RUF012", "RUF059",
+                     "SIM115", "B905", "B007", "PLW0108"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

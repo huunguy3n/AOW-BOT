@@ -106,4 +106,4 @@ def gains(b: Bonus, points: float = 10.0) -> list[tuple[str, float]]:
 
 def troop_gain(pct: float) -> float:
     """Them pct % linh -> suc manh tong (sat thuong x tong mau) tang bao nhieu %."""
-    return ((1 + pct / 100) ** (1 + SIZE_POW) - 1) * 100
+    return float(((1 + pct / 100) ** (1 + SIZE_POW) - 1) * 100)

@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
+from typing import Any
 
 FIRST = ("warday", "shield", "tutorial")       # luat cung: dau luot
 LAST = ("gather", "observe")                   # luat cung: cuoi luot (gather cuoi moi ngay - P7-1)
@@ -26,7 +27,7 @@ class StepValue:
     mean_min: float
     value: float          # lan lam duoc viec / phut chay
 
-    def as_dict(self) -> dict:
+    def as_dict(self) -> dict[str, Any]:
         return {"step": self.step, "runs": self.runs, "work_rate": round(self.work_rate, 3),
                 "mean_min": round(self.mean_min, 2), "value": round(self.value, 3)}
 
@@ -91,14 +92,14 @@ class GapDecision:
     gap_min: float = 0.0
 
 
-def gap_cfg(cfg: dict | None) -> dict:
+def gap_cfg(cfg: dict[str, Any] | None) -> dict[str, Any]:
     return {**GAP_DEFAULTS, **(cfg or {})}
 
 
 Row = tuple[float, float | None, str | None]
 
 
-def learned_gap(rows: Sequence[Row], now: float, cfg: dict | None = None) -> GapDecision:
+def learned_gap(rows: Sequence[Row], now: float, cfg: dict[str, Any] | None = None) -> GapDecision:
     """rows: (bat dau, thoi gian giay, verdict C1 'ok'|'idle'|'fail'|'err') cua 1 buoc tren 1 tai khoan, MOI NHAT TRUOC.
     Buoc chi lam duoc viec <= low_rate trong `window` lan gan nhat, moi lan ton >= min_cost_s giay, va `min_streak` lan
     gan nhat deu khong lam duoc gi -> khoang cach toi thieu giua 2 lan = base_min x so lan rong lien tiep / 2 (trong

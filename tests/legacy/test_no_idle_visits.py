@@ -2,7 +2,8 @@
 import time
 import types
 
-from bot import runner, scheduler, war_recall as R
+from bot import runner, scheduler
+from bot import war_recall as R
 from bot.memory import Memory
 
 NOW = 1_797_000_000.0

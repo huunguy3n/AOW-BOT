@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Mapping
+from typing import Any
 
 OK, IDLE, FAIL, ERR = "ok", "idle", "fail", "err"
 VERDICTS = (OK, IDLE, FAIL, ERR)
@@ -100,7 +101,7 @@ def judge(step: str, result: str | None, ret: object, taps: int, goals: Mapping[
     return FAIL
 
 
-def summarize(rows: Iterable[tuple[str, str | None]]) -> list[dict]:
+def summarize(rows: Iterable[tuple[str, str | None]]) -> list[dict[str, Any]]:
     """rows: (buoc, nhan). -> moi buoc: so lan theo nhan + ti le thanh cong ok/(ok+fail), thap nhat truoc."""
     acc: dict[str, dict[str, int]] = {}
     for step, v in rows:
