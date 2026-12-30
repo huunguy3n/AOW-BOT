@@ -3,6 +3,15 @@ import pytest
 from bot import ocr
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _restore_ocr_flag_module():
+    """Fixture cap module goi ocr.init (test_battle_report, test_siphon_gems) chay truoc fixture tung test ben duoi,
+    nen phai tra co lai sau ca module."""
+    old = ocr._ok
+    yield
+    ocr._ok = old
+
+
 @pytest.fixture(autouse=True)
 def _restore_ocr_flag():
     """Test OCR that (@pytest.mark.ocr) goi ocr.init -> bat Tesseract toan cuc; test sau dung anh gia se goi Tesseract
